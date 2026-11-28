@@ -94,6 +94,8 @@ Uma lição leva de 20 a 30 minutos, em blocos curtos que dá para parar e volta
 2. **Aula falada:** na Voz 1, com quadros na tela. Traz a regra geral e a nota cultural.
 3. **Vocabulário:** imagem, áudio e legenda.
 4. **Kanji:** a leitura usada nesta lição, com aviso das outras leituras e de quando elas entram.
+   A segunda leitura de um kanji na mesma unidade vem depois da primeira (`blocosDa`), e palavra da
+   unidade com o kanji numa leitura sem cartão próprio é avisada (一つ no cartão do 一).
 5. **Gramática:** padrão, regra e exemplos feitos só com o que já foi ensinado.
 6. **Prática guiada:** os jogos entram aqui como exercícios, só com o conteúdo da lição e das
    anteriores, sem perder vida.

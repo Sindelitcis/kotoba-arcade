@@ -181,10 +181,17 @@ export function blocosDa(u: Unidade): Bloco[] {
     if (paraMontar.length > 0) out.push({ tipo: 'frases', id: `${chave}:frases`, exemplos: paraMontar });
   };
   const restantes = [...u.kanji];
+  const vistas = new Set<string>();
   lotes.forEach((lote, i) => {
     out.push({ tipo: 'palavras', id: `${u.id}:palavras:${i + 1}`, palavras: lote });
-    const jps = new Set(lote.map((p) => p.jp));
-    const daqui = restantes.filter((k) => jps.has(k.em));
+    for (const p of lote) vistas.add(p.jp);
+    // A segunda leitura de um kanji espera a primeira (日 = び de 月曜日 depois de 日 = にち de
+    // 日曜日), mesmo que a palavra dela venha antes na lista.
+    const daqui: KanjiDaUnidade[] = [];
+    for (const k of restantes) {
+      const primeira = restantes.find((x) => x.k === k.k);
+      if (vistas.has(k.em) && (primeira === k || daqui.includes(primeira as KanjiDaUnidade))) daqui.push(k);
+    }
     for (const k of daqui) restantes.splice(restantes.indexOf(k), 1);
     emLotes(daqui).forEach((kl, j) => out.push({ tipo: 'kanji', id: `${u.id}:kanji:${i + 1}.${j + 1}`, kanji: kl }));
     if (i < lotes.length - 1) gramatica(u.gramatica.filter((g) => quando.get(g) === i + 1));
@@ -360,8 +367,9 @@ export interface CursoSave {
  * 2: a gramática passou a vir intercalada com as palavras.
  * 3: no máximo 45 palavras novas por unidade; as que sobravam foram para outra unidade do tema.
  * 4: a parte Palavras em uso, antes do completar.
+ * 5: a segunda leitura de um kanji espera a primeira (日 = び depois de 日 = にち).
  */
-export const VERSAO_DAS_PARTES = 4;
+export const VERSAO_DAS_PARTES = 5;
 
 /**
  * Na versão 3, palavras do A2 que não cabiam na unidade delas foram para uma unidade anterior.

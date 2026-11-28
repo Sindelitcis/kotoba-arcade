@@ -82,6 +82,16 @@ export function explicacaoDoKanji(k: KanjiDaUnidade): string {
   const todas = outrasLeituras(k);
   const vistas = todas.filter((o) => o.ordem < ordem).map((o) => `em ${comLeitura(o.em)} se lê ${o.leitura}`);
   const agora = todas.filter((o) => o.ordem === ordem).map((o) => `em ${comLeitura(o.em)} se lê ${o.leitura}`);
+  // Palavra da mesma unidade com o kanji em outra leitura que não tem cartão próprio (一つ, ひとつ,
+  // junto do 一 = いち): avisa, senão "sozinho se lê いち" parece a regra toda.
+  const citadas = new Set([k.em, ...todas.map((o) => o.em)]);
+  const conhecidas = [k.leitura, ...todas.map((o) => o.leitura)];
+  const u = unidadeDoKanji(k);
+  for (const p of u ? palavrasDa(u) : [])
+    if (p.jp.includes(k.k) && !citadas.has(p.jp) && !conhecidas.some((l) => p.kana.includes(l))) {
+      citadas.add(p.jp);
+      agora.push(`em ${comLeitura(p.jp)}, com outra leitura`);
+    }
   const depois = todas
     .filter((o) => o.ordem > ordem)
     .map((o) => `${o.leitura} na ${o.nome}, em ${palavraAte(o.em, ordem) === o.em ? comLeitura(o.em) : palavraAte(o.em, ordem)}`);

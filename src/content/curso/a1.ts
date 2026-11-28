@@ -63,7 +63,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'はじめまして|はじめまして|prazer (na primeira vez)',
       'よろしくおねがいします|よろしくおねがいします|conto com você|Não tem tradução direta: é pedir uma boa convivência daqui para frente.',
       'こちらこそ|こちらこそ|eu é que digo',
-      '何|なに|o quê|Antes de som de t, d ou n, e em contas, vira なん: なんじ (que horas), 何人 (なんにん).',
+      '何|なに|o quê|Antes de som de t, d ou n, e em contas, vira なん: なんじ (que horas). O 何人 desta unidade é なにじん, "de que país"; contando pessoas, o mesmo 何人 se lê なんにん (unidade 9).',
       'かた|かた|pessoa (educado)|Mais respeitoso que 人: あのかた é "aquela pessoa", falando de alguém de fora.',
       'どなた|どなた|quem (educado)',
       'みなさん|みなさん|todos (vocês), pessoal',

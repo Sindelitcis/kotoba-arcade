@@ -69,8 +69,10 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   (`content/falaMista.ts`), comentário do exemplo em `nota`, fora da tradução que vira opção,
   "Treinar num jogo" no fim da unidade e no mapa (`src/curso/praticar.ts`: só jogos com o bastante
   da unidade, pelo mesmo `foco` da Jornada; a saída volta ao curso), aquecimento do objetivo com
-  três perguntas dos itens mais fracos da unidade anterior (`aquecimentoDa`). Falta: escuta de números, ordem das leituras (日 び antes de にち), "ver mais" no kanji,
-  exercícios e teste do Módulo 0.
+  três perguntas dos itens mais fracos da unidade anterior (`aquecimentoDa`), segunda leitura do
+  kanji sempre depois da primeira e aviso da palavra da unidade com outra leitura (一つ junto do 一;
+  `tests/curso-ordem-leituras.test.ts`). Falta: escuta de números, "ver mais" no kanji, exercícios
+  e teste do Módulo 0.
 
 Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 

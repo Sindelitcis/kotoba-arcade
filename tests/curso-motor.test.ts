@@ -496,6 +496,19 @@ describe('progresso e liberação', () => {
     }
   });
 
+  // Mudar as partes sem subir VERSAO_DAS_PARTES deixa quem está no meio de uma unidade pular a
+  // parte que passou para antes. A impressão abaixo trava a ordem: mudou, sobe a versão e atualiza.
+  it('a ordem das partes só muda junto com VERSAO_DAS_PARTES', () => {
+    const texto = UNIDADES.map((u) =>
+      blocosDa(u)
+        .map((b) => `${b.id}=${b.tipo === 'kanji' ? b.kanji.map((k) => k.k + k.leitura).join('') : b.tipo === 'palavras' ? b.palavras.map((p) => p.jp).join('') : ''}`)
+        .join(','),
+    ).join('|');
+    let h = 0x811c9dc5;
+    for (const c of texto) h = Math.imul(h ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
+    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 5, impressao: '55e3ddf4' });
+  });
+
   // A gramática mudou de lugar: com `feitos` contado na ordem antiga, quem estava no meio pulava
   // o cartão que passou para antes. Agora volta para a primeira parte que não é de palavras.
   it('save da ordem antiga das partes: quem estava no meio volta, sem pular a gramática', () => {
