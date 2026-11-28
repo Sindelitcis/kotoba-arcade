@@ -37,6 +37,8 @@ import { falasDoCurso } from '../src/curso/cartoes';
 import { dialogoDa, exemplosDaUnidade, leituraDa, partesDaFala, usoDa, type Exemplo } from '../src/curso/exemplos';
 import { AULAS_DO_CURSO } from '../src/content/curso/aulas';
 import { UNIDADES } from '../src/content/curso';
+import { LICOES_KANA } from '../src/curso/modulo0';
+import { trechosDoTextoMisto } from '../src/content/falaMista';
 
 export interface Fala {
   /** Exatamente o texto que o jogo passa para `speak()`. */
@@ -434,6 +436,8 @@ export function listarFalas(): Fala[] {
     ),
     ...cenaEtapas(),
     ...aprofundar(),
+    // O kana da introdução de cada lição do Módulo 0.
+    ...LICOES_KANA.flatMap((l) => trechosDoTextoMisto(l.intro).flatMap((t) => (t.tipo === 'jp' ? [falaDoQuadro(t.fala, `curso/modulo0/${l.id}`)] : []))),
   ];
   const vistas = new Set<string>();
   return todas.filter((f) => {

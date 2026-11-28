@@ -31,6 +31,7 @@ function ExemploNaTela({ e }: { e: Exemplo }) {
         <Furigana texto={e.jp} leitura={e.kana} />
       </span>
       <span class="ap-ex-pt">{e.pt}</span>
+      {e.nota && <span class="muted"> {e.nota}</span>}
     </p>
   );
 }

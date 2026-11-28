@@ -64,8 +64,9 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   です na unidade 1, diálogo em toda unidade com pergunta de compreensão antes da tradução, no máximo 45 palavras novas
   por unidade (as que sobravam foram para outra unidade do tema; `VINDAS_DE_DEPOIS` em motor.ts leva
   de volta quem já tinha passado), toda palavra numa frase da própria unidade (`frases-uso.ts`,
-  `tests/curso-uso.test.ts`). Falta: áudio das introduções e
-  jogos ligados à unidade.
+  `tests/curso-uso.test.ts`), introdução e mnemônico do kana falados mesmo com kana no meio
+  (`content/falaMista.ts`), comentário do exemplo em `nota`, fora da tradução que vira opção.
+  Falta: jogos ligados à unidade.
 
 Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 

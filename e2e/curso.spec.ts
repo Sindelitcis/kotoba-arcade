@@ -60,6 +60,27 @@ test('aluno do zero: o Enter abre o Módulo 0, não a unidade 1', async ({ page 
   await expect(page.getByTestId('m0-intro')).toBeVisible();
 });
 
+// A introdução da lição de kana não tinha áudio.
+test('aluno do zero: a introdução da lição de kana é falada, o português e o kana', async ({ page }) => {
+  await page.addInitScript(() => {
+    const tocados: string[] = [];
+    (window as unknown as { __tocados: string[] }).__tocados = tocados;
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+      tocados.push(this.src);
+      return play.call(this);
+    };
+  });
+  await page.reload();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('m0-intro')).toBeVisible();
+  await expect(page.getByTestId('m0-ouvir-intro')).toBeVisible();
+  const tocados = () => page.evaluate(() => (window as unknown as { __tocados: string[] }).__tocados);
+  // "O ひらがな é a escrita básica...": o português e a palavra em japonês.
+  await expect.poll(async () => (await tocados()).some((s) => s.includes('/vozes-pt/')), { timeout: 15_000 }).toBe(true);
+  await expect.poll(async () => (await tocados()).some((s) => /\/vozes\/(?!.*vozes-pt)/.test(s)), { timeout: 15_000 }).toBe(true);
+});
+
 // Quem saía da lição de kana com Esc caía no mapa, e o Continuar dali pulava para a unidade 1.
 test('aluno do zero: o Continuar do mapa também leva ao Módulo 0', async ({ page }) => {
   await page.keyboard.press('Enter');

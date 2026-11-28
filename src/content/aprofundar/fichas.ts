@@ -11,6 +11,7 @@ import { EXPRESSOES, GRAMATICA, KANJI_ESCOLA, LEITURAS_NOVAS, PALAVRAS_TEMA, SIT
 import { leituraContinua, textoSimples } from '../escola/ruby';
 import { NOME_REGISTRO, type Marcado } from '../escola/tipos';
 import { KANA_IMAGENS, kanaDaPalavra, type KanaItem } from '../kana';
+import { trechosDoTextoMisto } from '../falaMista';
 import { LEITURAS } from '../leituras';
 import { KANJI_PECAS, PARECIDOS, peca as pecaDoKanji, type KanjiPeca } from '../../games/pecas/dados';
 import { COURSE } from '../../games/gramatica/pontos';
@@ -341,7 +342,8 @@ function fichaKana(id: string): Ficha | null {
   const fala: FalaFicha = { texto: k.fala, voz: 'palavra', kana: k.fala };
   const exemplo = falaPalavra(k.exemplo.jp, k.exemplo.kana);
   const ouvir: Trecho[] = [];
-  if (falavelEmPt(k.mnemonico)) ouvir.push(pt(k.mnemonico));
+  // Mnemônico com kana no meio ("Parece あ..."): o português e o kana, cada um na sua voz.
+  ouvir.push(...trechosDoTextoMisto(k.mnemonico));
   if (k.fala === k.char) ouvir.push(jp(fala));
   ouvir.push(pt(FRASES_FIXAS.exemplo), jp(exemplo));
   return {

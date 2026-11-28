@@ -26,6 +26,8 @@ export interface Exemplo {
   kana: string;
   pt: string;
   pecas: Peca[];
+  /** Comentário de quem ensina (ExemploLinha.nota): aparece com o exemplo, nunca como opção. */
+  nota?: string;
   /** Peças que também caberiam na frase (ExemploLinha.tambem). */
   tambem?: readonly string[];
 }
@@ -77,6 +79,7 @@ function montar(ponto: string, u: Unidade, linha: ExemploLinha, vocab: ReadonlyM
     kana: pecas.map((p) => p.kana).join('') + fim,
     pt: linha.pt,
     pecas,
+    ...(linha.nota ? { nota: linha.nota } : {}),
     ...(linha.tambem ? { tambem: linha.tambem } : {}),
   };
 }

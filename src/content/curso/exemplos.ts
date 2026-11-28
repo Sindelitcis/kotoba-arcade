@@ -20,6 +20,11 @@ export interface ExemploLinha {
   fim?: '。' | '？';
   pt: string;
   /**
+   * Comentário de quem ensina (registro, uso). Fica fora de `pt` porque a tradução vira opção de
+   * resposta na escuta e no "Palavras em uso", e lá o comentário entregaria ou poluiria a opção.
+   */
+  nota?: string;
+  /**
    * Peças que também ficariam certas no lugar de alguma peça desta frase, para o completar nunca
    * pôr como errada (ここにすわる e ここですわる estão as duas certas).
    */
@@ -68,13 +73,13 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
   ],
   san: [
     { pecas: ['やまだ', 'さん', 'は', '日本人', 'です'], pt: 'A senhora Yamada é japonesa.' },
-    { pecas: ['はい', '、', 'ラファエル', 'です'], pt: 'Sim, sou o Rafael. (sem さん: é o próprio nome)' },
+    { pecas: ['はい', '、', 'ラファエル', 'です'], pt: 'Sim, sou o Rafael.', nota: 'Sem さん: é o próprio nome.' },
   ],
 
   /* Unidade 2 */
   numeros: [
     { pecas: ['先生', 'は', '四十さい=よんじゅっさい<四', 'です'], pt: 'O professor tem quarenta anos.' },
-    { pecas: ['いくつ', 'です', 'か'], pt: 'Quantos são? (também serve para perguntar a idade)' },
+    { pecas: ['いくつ', 'です', 'か'], pt: 'Quantos são?', nota: 'Também serve para perguntar a idade.' },
   ],
   nansai: [
     { pecas: ['何さい', 'です', 'か'], pt: 'Quantos anos você tem?' },
@@ -237,7 +242,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['おにぎり', 'が', '食べたい=たべたい<食べる', 'です'], pt: 'Quero comer onigiri.' },
   ],
   datas: [
-    { pecas: ['きょう', 'は', '何月', '何日', 'です', 'か'], pt: 'Que dia é hoje (mês e dia)?' },
+    { pecas: ['きょう', 'は', '何月', '何日', 'です', 'か'], pt: 'Que dia do mês é hoje?' },
     { pecas: ['来月', 'は', '四月', 'です'], pt: 'Mês que vem é abril.' },
   ],
 
@@ -269,8 +274,8 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
 
   /* Unidade 16 */
   'jisho-kei': [
-    { pecas: ['あした', '、', 'えいが', 'を', '見る'], pt: 'Amanhã vou ver um filme. (fala casual)' },
-    { pecas: ['毎日', '日本語', 'を', 'べんきょうする'], pt: 'Estudo japonês todo dia. (fala casual)' },
+    { pecas: ['あした', '、', 'えいが', 'を', '見る'], pt: 'Amanhã vou ver um filme.', nota: 'Fala casual.' },
+    { pecas: ['毎日', '日本語', 'を', 'べんきょうする'], pt: 'Estudo japonês todo dia.', nota: 'Fala casual.' },
   ],
   'nai-kei': [
     { pecas: ['きょう', 'は', 'コーヒー', 'を', '飲まない=のまない<飲む'], pt: 'Hoje não vou tomar café.' },
@@ -281,7 +286,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['けさないで<けす', 'ください'], pt: 'Não desligue, por favor.' },
   ],
   casual: [
-    { pecas: ['この', 'えいが', '、', 'おもしろい'], fim: '？', pt: 'Esse filme é bom? (entre amigos)' },
+    { pecas: ['この', 'えいが', '、', 'おもしろい'], fim: '？', pt: 'Esse filme é bom?', nota: 'Entre amigos.' },
     { pecas: ['うん', '、', 'たのしい'], pt: 'É, é divertido.' },
   ],
   'yo-ne': [

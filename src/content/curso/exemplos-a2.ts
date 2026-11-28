@@ -181,7 +181,7 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['母', 'は', '子ども', 'に', 'やさい', 'を', '食べさせます=たべさせます<食べる'], pt: 'A mãe faz a criança comer verdura.' },
   ],
   meirei: [
-    { pecas: ['ここ', 'で', '止まれ=とまれ<止まる'], pt: 'Pare aqui! (placa de trânsito)' },
+    { pecas: ['ここ', 'で', '止まれ=とまれ<止まる'], pt: 'Pare aqui!', nota: 'Placa de trânsito.' },
     { pecas: ['ここ', 'で', 'たばこ', 'を', 'すう', 'な'], pt: 'Não fume aqui!' },
   ],
 

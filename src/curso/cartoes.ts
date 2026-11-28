@@ -136,7 +136,7 @@ export function cartaoDoPonto(id: string, unidade: string): ItemNovo {
     // Sem explicação separada ("A は B です"), o padrão já diz tudo: nada repetido embaixo.
     pt,
     explicacao: regra?.regra,
-    ...(ex ? { exemplo: { jp: ex.jp, kana: ex.kana, pt: ex.pt } } : {}),
+    ...(ex ? { exemplo: { jp: ex.jp, kana: ex.kana, pt: ex.nota ? `${ex.pt} ${ex.nota}` : ex.pt } } : {}),
     ...(tabela ? { tabela: { como: tabela.como, colunas: tabela.colunas, linhas: tabela.linhas.map((l) => ({ rotulo: NOME_DO_TIPO[l.palavra.tipo], formas: l.formas })) } } : {}),
     falas: ex ? [{ tipo: 'jp', fala: { texto: ex.jp, voz: 'frase', kana: ex.kana } }] : [],
   };

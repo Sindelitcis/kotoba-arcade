@@ -341,13 +341,18 @@ No hiragana: vogais, K e S; T, N e H; M, Y, R, W e ん; tenten e maru; pequenos,
 longos. No katakana, as mesmas, com o traço longo (ー) junto dos pequenos, e no fim os sons de fora.
 Os kana pequenos (っゃゅょ, ッャュョー) vêm num lote só deles antes dos combinados, que são feitos com
 eles, e a vogal longa tem um cartão (おばさん e おばあさん). Cada lição abre com o que o desenho não
-mostra (し é shi, o R é um toque, っ é uma pausa) e segue por lotes de 3 a 6 kana: apresentação e um
+mostra (し é shi, o R é um toque, っ é uma pausa), falado, e segue por lotes de 3 a 6 kana: apresentação e um
 treino curto, ouvindo (qual kana é este som) ou lendo (como se lê). O exemplo de cada kana é a
 palavra mais curta, do curso ou do Kana em imagens, escrita só com kana já vistos (sem kanji); sem
 nenhuma, o cartão fica sem exemplo. As opções erradas só vêm de kana já apresentados no módulo. O
 módulo não tranca o A1: quem já lê kana vai direto para a unidade 1. O progresso fica em
 `games.curso.modulo0` (lotes feitos); quando a ordem dos lotes muda, `VERSAO_DO_MODULO0` sobe e quem
 fez na ordem antiga fica só com os lotes cujos kana já viu.
+
+O texto com kana no meio (a introdução da lição, o mnemônico "Parece あ...") vira fala em
+`content/falaMista.ts`: o português na voz em português, o kana na japonesa; o romaji repetido
+logo depois do kana sai, o romaji que é leitura ("ka" vira "ga") e hiragana, katakana, tenten e
+maru são ditos em japonês, e o pequeno solto vira "や pequeno" (`tests/fala-mista.test.ts`).
 
 ## O que já existe
 

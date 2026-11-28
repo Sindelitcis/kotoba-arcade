@@ -3,7 +3,7 @@
  * a apresentação dos kana (com o desenho do Kana em imagens) e um treino curto. Enquanto ela está
  * aberta, a legenda da voz mostra o romaji: o kana ainda é novo.
  */
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { kanaItem } from '../content/kana';
 import { app, commit, cursoSave } from '../core/app';
 import { Apresentacao } from '../core/Apresentacao';
@@ -17,6 +17,8 @@ import { Imagem } from '../games/kanaimagens/Imagem';
 import '../games/kanaimagens/kanaimagens.css';
 import { inicioDaLicao, itensDoLote, LOTES_DO_MODULO, perguntasDoLote, posicaoDoLote, type LicaoKana, type PerguntaKana } from './modulo0';
 import { useTeclado } from './teclado';
+import { tocarSequencia, type Tocador } from '../core/sequencia';
+import { trechosDoTextoMisto } from '../content/falaMista';
 
 const desenho = (item: ItemNovo) => (item.alvo.t === 'kana' ? <Imagem item={kanaItem(item.alvo.id)} letra={false} class="ki-grande" /> : null);
 
@@ -159,9 +161,25 @@ export function ModuloZeroTela({ licao, onSair }: { licao: LicaoKana; onSair: ()
     } else setFase('fim');
   };
 
+  // A introdução é falada: o português na voz em português, o kana na japonesa.
+  const tocador = useRef<Tocador | null>(null);
+  const ouvirIntro = () => {
+    tocador.current?.parar();
+    tocador.current = tocarSequencia(trechosDoTextoMisto(licao.intro));
+  };
+  useEffect(() => {
+    if (fase !== 'intro') return;
+    ouvirIntro();
+    return () => tocador.current?.parar();
+  }, [fase]);
+
   useTeclado((tecla) => {
     if (tecla === 'Escape') {
       onSair();
+      return true;
+    }
+    if (fase === 'intro' && tecla.toLowerCase() === 'r') {
+      ouvirIntro();
       return true;
     }
     if ((fase === 'intro' || fase === 'fim') && (tecla === 'Enter' || tecla === ' ')) {
@@ -184,6 +202,9 @@ export function ModuloZeroTela({ licao, onSair }: { licao: LicaoKana; onSair: ()
           <p class="muted">Enquanto o kana é novo, a legenda embaixo da tela mostra o romaji (o som escrito com as nossas letras) junto com a voz.</p>
         </div>
         <div class="actions center">
+          <button onClick={ouvirIntro} data-testid="m0-ouvir-intro">
+            <Icone nome="volume-2" /> Ouvir <kbd>R</kbd>
+          </button>
           <button class="primary" onClick={() => setFase('apresentar')} data-testid="m0-comecar">
             Começar <kbd>Enter</kbd>
           </button>
