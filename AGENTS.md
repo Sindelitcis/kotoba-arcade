@@ -48,7 +48,8 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   ou pelo QR. A unidade de revisão é o simulado do JLPT (vocabulário, gramática, leitura e escuta),
   que dá o certificado do nível. Também há nivelamento, apostila (com ditado por QR), cartões para
   recortar e folha de escrita dos kanji. Detalhes em [docs/curso.md](docs/curso.md#provas).
-- Os jogos e a Jornada continuam no fliperama, como prática livre.
+- Os jogos e a Jornada continuam no fliperama, como prática livre. A unidade feita pode abrir um
+  jogo só com o conteúdo dela (`src/curso/praticar.ts`, `PraticarUnidade.tsx`).
 - **Em andamento (relatório do "aluno do zero", 27/11/2026):** feito: legenda que não entrega a
   escuta, Continuar que começa pelo Módulo 0 e pela revisão de hoje (`src/curso/hoje.ts`), prova com
   frases, diálogos só com o que foi ensinado, e tabela de formas no cartão de gramática com o
@@ -65,8 +66,11 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   por unidade (as que sobravam foram para outra unidade do tema; `VINDAS_DE_DEPOIS` em motor.ts leva
   de volta quem já tinha passado), toda palavra numa frase da própria unidade (`frases-uso.ts`,
   `tests/curso-uso.test.ts`), introdução e mnemônico do kana falados mesmo com kana no meio
-  (`content/falaMista.ts`), comentário do exemplo em `nota`, fora da tradução que vira opção.
-  Falta: jogos ligados à unidade.
+  (`content/falaMista.ts`), comentário do exemplo em `nota`, fora da tradução que vira opção,
+  "Treinar num jogo" no fim da unidade e no mapa (`src/curso/praticar.ts`: só jogos com o bastante
+  da unidade, pelo mesmo `foco` da Jornada; a saída volta ao curso), aquecimento do objetivo com
+  três perguntas dos itens mais fracos da unidade anterior (`aquecimentoDa`). Falta: escuta de números, ordem das leituras (日 び antes de にち), "ver mais" no kanji,
+  exercícios e teste do Módulo 0.
 
 Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 

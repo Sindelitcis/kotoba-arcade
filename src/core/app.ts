@@ -43,9 +43,11 @@ export function go(next: Screen): void {
   // Jogo aberto por uma missão da Jornada: a saída dele volta para a Jornada e conta a missão.
   const f = foco.value;
   if (next === 'hub' && f) {
-    registrarMissao(jornadaSave(), f.missao);
     foco.value = null;
-    next = 'jornada';
+    if (f.missao) {
+      registrarMissao(jornadaSave(), f.missao);
+      next = 'jornada';
+    } else if (f.unidade) next = 'curso';
   }
   if (next !== 'hub' && next !== 'jornada') {
     if (next !== 'licao' && next !== 'ouvir' && next !== 'curso') app.data.profile.lastGame = next === 'kanjidex' || next === 'booster' ? 'kanjimon' : next;

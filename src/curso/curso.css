@@ -9,8 +9,7 @@
 .cs-unidade.feita .cs-num { background: var(--ok-soft); color: var(--ok-text); }
 .cs-unidade.trancada { opacity: 0.6; }
 .cs-pergunta-jp { font-size: 4rem; }
-.cs-revisar, .cs-falas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.cs-revisar .jn-jp { font-size: 1.3rem; line-height: 1.9; }
+.cs-falas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .cs-falas li { display: grid; gap: 6px; justify-items: start; opacity: 0.6; }
 .cs-falas li.agora { opacity: 1; }
 .cs-nota + .cs-nota { margin-top: 12px; }
@@ -64,3 +63,16 @@
 .cs-licoes-kana { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; }
 .cs-licoes-kana button { width: 100%; text-align: left; }
 .cs-licoes-kana button.feita { opacity: 0.75; }
+
+/* Praticar esta unidade num jogo (PraticarUnidade.tsx). */
+.cs-praticar { display: grid; gap: 8px; justify-items: center; margin-top: 8px; }
+.cs-praticar-jogos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.cs-praticar-jogos button { display: grid; gap: 2px; text-align: center; }
+.cs-praticar-jogos small { font-size: 0.75rem; color: var(--text-2); font-weight: normal; }
+.cs-praticar.compacto { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 0; flex-basis: 100%; }
+.cs-praticar.compacto .cs-praticar-jogos { gap: 6px; justify-content: flex-start; }
+.cs-praticar-rotulo { font-size: 0.85rem; color: var(--text-2); }
+.faixa-treino { position: fixed; left: 16px; bottom: 16px; z-index: 40; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 92px); padding: 4px 4px 4px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--sh-2); font-size: 0.85rem; }
+.faixa-treino span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.faixa-treino button { font-size: 0.8rem; padding: 4px 10px; white-space: nowrap; }
+@media (max-width: 760px) { .faixa-treino { bottom: 70px; } }

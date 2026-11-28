@@ -50,3 +50,14 @@ export function lerPalavra(linha: PalavraLinha): Palavra {
 export function palavrasDa(u: Pick<Unidade, 'palavras'>): Palavra[] {
   return u.palavras.map(lerPalavra);
 }
+
+let porId: Map<string, Palavra & { id: string }> | null = null;
+
+/** A palavra do curso pelo id dos jogos (`w:名前`), para um jogo aberto pelo "Praticar esta unidade". */
+export function palavraDoCurso(id: string): (Palavra & { id: string }) | undefined {
+  if (!porId) {
+    porId = new Map();
+    for (const u of UNIDADES) for (const p of palavrasDa(u)) if (!porId.has(`w:${p.jp}`)) porId.set(`w:${p.jp}`, { ...p, id: `w:${p.jp}` });
+  }
+  return porId.get(id);
+}

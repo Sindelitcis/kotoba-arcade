@@ -89,7 +89,8 @@ cultural só vai para a lição com `conferida: true`, depois de conferida contr
 
 Uma lição leva de 20 a 30 minutos, em blocos curtos que dá para parar e voltar:
 
-1. **Objetivo:** "Ao final, você consegue..." e uma revisão rápida da lição anterior.
+1. **Objetivo:** "Ao final, você consegue..." e um aquecimento: três perguntas da unidade anterior,
+   das palavras e kanji mais fracos na memória (`aquecimentoDa` em motor.ts), com "Pular".
 2. **Aula falada:** na Voz 1, com quadros na tela. Traz a regra geral e a nota cultural.
 3. **Vocabulário:** imagem, áudio e legenda.
 4. **Kanji:** a leitura usada nesta lição, com aviso das outras leituras e de quando elas entram.
@@ -359,6 +360,15 @@ maru são ditos em japonês, e o pequeno solto vira "や pequeno" (`tests/fala-m
 O conteúdo atual (vocabulário, figuras, vozes, kanji, cenas) é reaproveitado e redistribuído pelas
 unidades. Por enquanto a Jornada continua ao lado do curso, no fliperama; ela vai ser absorvida
 por ele. Os jogos continuam, como exercícios das lições e como prática livre.
+
+**Treinar a unidade num jogo.** Com as partes da unidade feitas, o fim da unidade e o mapa mostram
+"Treinar num jogo" (`src/curso/praticar.ts`, `PraticarUnidade.tsx`). O botão põe o `foco` da
+unidade (core/foco.ts, o mesmo das missões da Jornada): as palavras, os kanji e os pontos de
+gramática dela. Só aparece o jogo que tem o bastante da unidade no próprio conteúdo (Kana Beat com 4
+palavras, Memória com 4 figuras, KanjiMon com 3 kanji, Kumitate com 1 ponto); com menos, o recorte
+cairia no jogo inteiro. O Kana Beat acha as palavras que só existem no curso (`palavraDoCurso`).
+Enquanto o jogo roda, uma faixa no canto diz de que unidade é o treino, e sair do jogo volta ao
+curso (`go` em core/app.ts). A unidade de revisão não oferece jogo (`tests/curso-praticar.test.ts`).
 
 ## Fases
 

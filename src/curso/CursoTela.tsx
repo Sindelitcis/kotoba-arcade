@@ -29,12 +29,13 @@ import { MOEDAS_LICAO, XP_ACERTO, XP_LICAO } from '../jornada/andamento';
 import { cartaoDaPalavra, cartaoDoKanji, cartaoDoPonto, falaDaPalavra } from './cartoes';
 import { figuraDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
-import { blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, proximaLicao, registrarBloco, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
+import { aquecimentoDa, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, proximaLicao, registrarBloco, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
 import { abrirImpresso } from './Impresso';
 import { lerCodigo, OPCOES_PROVA } from './prova';
 import { falaDoExemplo, type Dialogo, type Exemplo } from './exemplos';
 import { NivelamentoTela, ProvaTela } from './ProvaTela';
 import { useTeclado } from './teclado';
+import { BotoesPraticar } from './PraticarUnidade';
 import { kanaFeitos, LICOES_KANA, perguntasDosKana, posicaoDoLote } from './modulo0';
 import { ModuloZeroTela, TreinoKana } from './ModuloZero';
 import { ateOndeFoi, lacunasDaRevisao, proximoPasso, revisaoDeHoje } from './hoje';
@@ -305,6 +306,7 @@ function Mapa() {
                       Certificado
                     </button>
                   )}
+                  {(feita || faltaProva) && <BotoesPraticar unidade={x} compacto />}
                 </div>
               )}
             </li>
@@ -479,6 +481,7 @@ function Intervalo({ unidade, bloco, total, acertos, concluiu, onParar }: { unid
                 Agora vem a prova. Passando com 80%, {oQueAbre(unidade)}. Pode fazer agora ou depois: o curso guarda este ponto.
               </p>
             )}
+            <BotoesPraticar unidade={unidade} />
           </>
         ) : (
           <>
@@ -506,15 +509,20 @@ function Intervalo({ unidade, bloco, total, acertos, concluiu, onParar }: { unid
 
 function Objetivo({ unidade, onFim }: { unidade: Unidade; onFim: () => void }) {
   const anterior = UNIDADES[unidade.ordem - 2];
-  // Revisão rápida: algumas palavras da unidade anterior, para lembrar antes de começar.
-  const revisar = useMemo(() => (anterior ? palavrasDa(anterior).filter((p) => app.data.cards[cartaDaPalavra(p)]).slice(0, 5) : []), [anterior]);
+  // Aquecimento: perguntas das palavras e kanji mais fracos da unidade anterior, antes de começar.
+  const lembrar = useMemo(() => aquecimentoDa(unidade, app.data.cards, Math.random), [unidade]);
+  const [fase, setFase] = useState<'objetivo' | 'lembrar'>('objetivo');
+  const comecar = () => (lembrar.length > 0 ? setFase('lembrar') : onFim());
   useTeclado((tecla) => {
+    if (fase !== 'objetivo') return false;
     if (tecla === 'Enter' || tecla === ' ') {
-      onFim();
+      comecar();
       return true;
     }
     return false;
   });
+  if (fase === 'lembrar')
+    return <PraticaView itens={lembrar} conhecidos={itensAte(unidade.ordem - 1)} cartaoDe={(i) => cartaoDoItem(i, null, unidade)} onFim={() => onFim()} rotulo="Lembrar" />;
   return (
     <div class="koma lc-quadro" data-testid="cs-objetivo">
       <div class="lc-conteudo">
@@ -525,26 +533,20 @@ function Objetivo({ unidade, onFim }: { unidade: Unidade; onFim: () => void }) {
             {unidade.palavras.length} palavras, {new Set(unidade.kanji.map((k) => k.k)).size} kanji e {unidade.gramatica.length} {unidade.gramatica.length === 1 ? 'ponto' : 'pontos'} de gramática, em partes curtas.
           </p>
         )}
-        {revisar.length > 0 && (
-          <>
-            <p class="lc-linha">Antes, lembre da {anterior ? nomeDaUnidade(anterior) : ''}:</p>
-            <ul class="cs-revisar">
-              {revisar.map((p) => (
-                <li key={p.jp}>
-                  <button class="ghost" onClick={() => void tocarSequencia([{ tipo: 'jp', fala: falaDaPalavra(p) }])}>
-                    <span lang="ja" class="jn-jp">
-                      <Furigana texto={p.jp} leitura={p.kana} />
-                    </span>{' '}
-                    <span class="lc-ex-pt">{p.pt}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
+        {lembrar.length > 0 && (
+          <p class="lc-linha" data-testid="cs-aquecimento">
+            Antes, {lembrar.length === 1 ? 'uma pergunta' : `${lembrar.length} perguntas`} da {anterior ? nomeDaUnidade(anterior) : ''}, das que
+            estão mais fracas na sua memória.
+          </p>
         )}
       </div>
       <div class="actions center">
-        <button class="primary" onClick={() => onFim()} data-testid="cs-seguir">
+        {lembrar.length > 0 && (
+          <button class="ghost" onClick={() => onFim()} data-testid="cs-pular-aquecimento">
+            Pular
+          </button>
+        )}
+        <button class="primary" onClick={comecar} data-testid="cs-seguir">
           Começar <kbd>Enter</kbd>
         </button>
       </div>

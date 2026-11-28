@@ -11,6 +11,7 @@
  */
 import { cardKey, KANA, WORDS } from '../../content';
 import { acharPalavra } from '../../content/escola';
+import { palavraDoCurso } from '../../content/curso';
 import { foco } from '../../core/foco';
 import { kanaToRomaji, matchTyping } from '../../core/kana';
 import { pickNext } from '../../core/picker';
@@ -131,7 +132,7 @@ function candidates(mode: Mode): Candidate[] {
   if (mode === 'katakana') return KANA.map((k) => ({ card: cardKey(`ak:${k.kata}`, 'reading'), text: k.kata, kana: k.kata }));
   // Missão da Jornada com palavras de um tema: só elas (de qualquer parte do conteúdo).
   const ids = foco.value?.palavras;
-  const words = ids && ids.length > 0 ? ids.flatMap((id) => acharPalavra(id) ?? []) : WORDS;
+  const words = ids && ids.length > 0 ? ids.flatMap((id) => acharPalavra(id) ?? palavraDoCurso(id) ?? []) : WORDS;
   return words.map((w) => ({ card: cardKey(w.id, 'reading'), text: w.jp, kana: w.kana, pt: w.pt }));
 }
 

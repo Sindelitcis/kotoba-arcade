@@ -1,4 +1,4 @@
-import { passarApresentacao } from './apoio';
+import { firmarCartas, passarApresentacao } from './apoio';
 import { expect, test, type Page } from './base';
 import { readFileSync } from 'node:fs';
 
@@ -556,4 +556,50 @@ test('Módulo 0: a lição de kana apresenta, treina e marca o lote como feito',
   await expect(page.locator('[data-testid="m0-treino"]')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-testid="cs-licao-kana"][data-id="m0-1"]')).toContainText('1 de 3');
+});
+
+// O aluno pediu: treinar a unidade num jogo, sem cair no conteúdo inteiro do fliperama.
+test('praticar a unidade num jogo: o KanjiMon abre com a faixa do treino e a saída volta ao mapa do curso', async ({ page }) => {
+  await comCurso(page, { feitos: { 'a1-01': 99 }, concluidas: { 'a1-01': 1 } });
+  await page.keyboard.press('u');
+  const u1 = page.locator('li', { has: page.locator('[data-testid="cs-unidade"][data-unidade="a1-01"]') });
+  const u2 = page.locator('li', { has: page.locator('[data-testid="cs-unidade"][data-unidade="a1-02"]') });
+  // Só a unidade já estudada oferece treino: nada de jogo com o que não foi ensinado.
+  await expect(u2.getByTestId('cs-praticar')).toHaveCount(0);
+  await u1.locator('[data-testid="cs-praticar-jogo"][data-jogo="kanjimon"]').click();
+  await expect(page.getByTestId('faixa-treino')).toContainText('Treino da unidade 1');
+  // A primeira apresentação do KanjiMon é de um kanji da unidade 1.
+  await expect(page.getByTestId('apresentacao')).toBeVisible();
+  const item = (await page.getByTestId('apresentacao').getAttribute('data-item')) ?? '';
+  expect(['日', '本', '人', '国', '何', '名', '前', '学', '生', '語']).toContain(item.replace(/^k:/, '').replace(/#.*/, ''));
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-praticar.png` });
+  await page.getByTestId('faixa-treino-voltar').click();
+  await expect(page.getByTestId('faixa-treino')).toHaveCount(0);
+  await expect(page.locator('[data-testid="cs-unidade"][data-unidade="a1-01"]')).toBeVisible();
+});
+
+// O aluno pediu: a revisão antes da unidade era uma lista para ler, sempre as mesmas cinco palavras.
+test('antes da unidade 2, três perguntas das palavras vistas da unidade 1; depois começa a unidade', async ({ page }) => {
+  const vistas = ['わたし', 'あなた', '名前', '日本'];
+  await firmarCartas(page, vistas.map((p) => `w:${p}#meaning`));
+  await comCurso(page, { feitos: { 'a1-01': 99 }, concluidas: { 'a1-01': 1 }, provas: { 'a1-01': { melhor: 0.9, aprovada: true, tentativas: 1 } } });
+  await page.keyboard.press('u');
+  await page.locator('[data-testid="cs-unidade"][data-unidade="a1-02"]').click();
+  await expect(page.getByTestId('cs-aquecimento')).toContainText('3 perguntas da unidade 1');
+  await page.keyboard.press('Enter');
+  const perguntas = new Set<string>();
+  for (let volta = 0; volta < 20 && (await page.getByTestId('cs-pergunta').isVisible()); volta++) {
+    const pergunta = page.getByTestId('cs-pergunta');
+    perguntas.add((await pergunta.getAttribute('data-item')) ?? '');
+    const certas = await page.getByTestId('cs-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
+    await page.keyboard.press(String(certas.indexOf(true) + 1));
+    await expect(page.getByTestId('cs-retorno')).toBeVisible();
+    await page.waitForTimeout(300);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(300);
+  }
+  expect([...perguntas].length).toBe(3);
+  for (const id of perguntas) expect(vistas.map((p) => `w:${p}`)).toContain(id);
+  await expect(page.getByTestId('cs-objetivo')).toHaveCount(0);
+  await expect(page.getByTestId('cs-pergunta')).toHaveCount(0);
 });

@@ -583,13 +583,31 @@ export function itensDoBloco(b: Bloco): ItemPratica[] {
 /** Na revisão de nível, quantas perguntas (do próprio nível). */
 export const PERGUNTAS_DA_REVISAO = 10;
 
-/** Os itens da revisão: os já apresentados, dos menos firmes para os mais firmes. */
-export function itensDaRevisao(u: Unidade, cards: Readonly<Record<string, CardState>>, rng: Rng): ItemPratica[] {
-  const vistos = itensAte(u.ordem - 1, u.nivel).filter((i) => foiApresentado(cards, i.carta));
+/** Os já apresentados, dos menos firmes para os mais firmes; empate em ordem sorteada. */
+function maisFracos(itens: readonly ItemPratica[], cards: Readonly<Record<string, CardState>>, rng: Rng, n: number): ItemPratica[] {
+  const vistos = itens.filter((i) => foiApresentado(cards, i.carta));
   const estab = (i: ItemPratica) => cards[i.carta]?.stability ?? 0;
   return shuffle(rng, vistos)
     .sort((a, b) => estab(a) - estab(b))
-    .slice(0, PERGUNTAS_DA_REVISAO);
+    .slice(0, n);
+}
+
+/** Os itens da revisão: os já apresentados, dos menos firmes para os mais firmes. */
+export function itensDaRevisao(u: Unidade, cards: Readonly<Record<string, CardState>>, rng: Rng): ItemPratica[] {
+  return maisFracos(itensAte(u.ordem - 1, u.nivel), cards, rng, PERGUNTAS_DA_REVISAO);
+}
+
+export const PERGUNTAS_DO_AQUECIMENTO = 3;
+
+/**
+ * O aquecimento antes da unidade: perguntas da unidade anterior, das mais fracas. Antes era uma
+ * lista para ler, sempre as cinco primeiras palavras; lembrar respondendo fixa mais que reler.
+ */
+export function aquecimentoDa(u: Unidade, cards: Readonly<Record<string, CardState>>, rng: Rng): ItemPratica[] {
+  const anterior = UNIDADES[u.ordem - 2];
+  if (!anterior) return [];
+  const itens: ItemPratica[] = [...palavrasDa(anterior).map(itemDaPalavra), ...anterior.kanji.map(itemDoKanji)];
+  return maisFracos(itens, cards, rng, PERGUNTAS_DO_AQUECIMENTO);
 }
 
 export interface Pergunta {

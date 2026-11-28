@@ -22,6 +22,7 @@ import { PecasGame } from './games/pecas/PecasGame';
 import { MemoriaGame } from './games/memoria/MemoriaGame';
 import { RoguelikeGame } from './games/roguelike/RoguelikeGame';
 import { CursoTela } from './curso/CursoTela';
+import { FaixaTreino } from './curso/PraticarUnidade';
 import { Impresso, pedidoDoEndereco } from './curso/Impresso';
 import { Hub } from './hub/Hub';
 import { JornadaTela } from './jornada/JornadaTela';
@@ -86,6 +87,7 @@ function Raiz() {
     <>
       <App />
       <HelpButton tela={screen.value} />
+      <FaixaTreino />
       <Aprofundar />
       <LegendaVoz />
     </>

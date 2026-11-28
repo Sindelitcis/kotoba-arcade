@@ -1,7 +1,7 @@
 /**
- * Foco da Jornada: quando uma missão abre um jogo, o jogo usa só o conteúdo daquela
- * etapa (estes kanji, estas palavras, esta cena). Sem missão, `foco` é null e cada
- * jogo funciona como sempre.
+ * Foco de um jogo: quando uma missão da Jornada ou o "Praticar esta unidade" do curso abre um
+ * jogo, ele usa só aquele conteúdo (estes kanji, estas palavras, esta cena). Sem foco, `foco` é
+ * null e cada jogo funciona como sempre.
  *
  * O foco vive só na memória. Recarregar a página ou voltar ao fliperama solta o foco;
  * nada disso é gravado no save.
@@ -27,7 +27,9 @@ export interface FocoJogo {
 
 export interface Foco extends FocoJogo {
   /** Missão da Jornada que abriu o jogo. */
-  missao: string;
+  missao?: string;
+  /** Unidade do curso que abriu o jogo: a saída volta para o curso. */
+  unidade?: string;
   /** Nome curto do recorte, mostrado no jogo ("Comida e bebida"). */
   titulo: string;
 }
