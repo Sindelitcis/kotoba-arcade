@@ -12,7 +12,7 @@
  *   formas      transformar a forma (ます, て...), quando o ponto tem tabela
  *   frases      montar frases com os outros exemplos desses pontos
  *   notas       notas culturais já conferidas contra a fonte (as outras ficam de fora)
- *   dialogo     a situação da unidade: escuta, leitura com furigana e repetição
+ *   dialogo     a situação da unidade: escuta sem tradução, pergunta de compreensão e repetição
  *   miniteste   小テスト: perguntas da unidade com todas as alternativas, sem perder nada
  *   revisao     unidade de revisão: prática com o que já foi visto no nível
  *

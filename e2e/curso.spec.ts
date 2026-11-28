@@ -342,6 +342,36 @@ async function irParaParte(page: Page, nome: string, unidade = 'a1-01'): Promise
   throw new Error(`parte ${nome} não encontrada`);
 }
 
+test('diálogo: ouvir sem tradução, responder e só depois repetir com a tradução', async ({ page }) => {
+  test.setTimeout(60_000);
+  await irParaParte(page, 'Diálogo');
+  const d = page.getByTestId('cs-dialogo');
+  await expect(d).toHaveAttribute('data-fase', 'ouvir');
+  await expect(d.locator('.lc-ex-pt')).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect(d).toHaveAttribute('data-fase', 'pergunta');
+  await expect(page.getByTestId('cs-dialogo-pergunta')).toContainText('?');
+  // Sem responder, não segue.
+  await page.keyboard.press('Enter');
+  await expect(d).toHaveAttribute('data-fase', 'pergunta');
+  const marcas = await page.getByTestId('cs-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
+  await page.keyboard.press(String(marcas.indexOf(false) + 1));
+  await expect(page.getByTestId('cs-retorno')).toContainText('A resposta é');
+  // No erro, a fala que responde aparece com a tradução.
+  await expect(page.getByTestId('cs-dialogo-resposta').locator('.lc-ex-pt')).toHaveCount(1);
+  if (SHOTS) {
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${SHOTS}/curso-dialogo-pergunta.png` });
+  }
+  await page.keyboard.press('Enter');
+  await expect(d).toHaveAttribute('data-fase', 'repetir');
+  await expect(d.locator('.lc-ex-pt')).toHaveCount(1);
+  const falas = await d.locator('.cs-falas li').count();
+  expect(falas).toBe(1);
+  for (let i = 0; i < 20 && (await d.isVisible()); i++) await page.keyboard.press('Enter');
+  await expect(page.getByTestId('cs-intervalo')).toBeVisible();
+});
+
 test('gramática com a tabela de formas e o exercício de transformar', async ({ page }) => {
   test.setTimeout(60_000);
   // Unidade 5: o primeiro cartão é o da forma ます.

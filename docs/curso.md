@@ -112,8 +112,10 @@ próxima parte; a tecla U mostra o mapa das unidades.
   traz a última palavra ou kanji de que os exemplos, a tabela e a aula dele precisam, nunca antes
   do ponto anterior, com a aula falada dele, o cartão, as formas e o montar frases. Depois de todas
   as palavras vêm o completar, o ditado, a
-  leitura graduada com shadowing, as notas culturais, o diálogo da situação (`content/curso/dialogos.ts`, feito só com o que já
-  foi ensinado, conferido em `tests/curso-leituras.test.ts`) e, no fim, o mini-teste (8 perguntas da unidade, com quatro alternativas, como na
+  leitura graduada com shadowing, as notas culturais, o diálogo da situação (`content/curso/dialogos.ts`, um em
+  toda unidade com conteúdo novo, feito só com o que já foi ensinado, conferido em `tests/curso-leituras.test.ts`:
+  primeiro a conversa inteira sem tradução e uma pergunta de compreensão, depois o shadowing fala por fala, com a
+  tradução) e, no fim, o mini-teste (8 perguntas da unidade, com quatro alternativas, como na
   prova). A unidade de revisão tem só o objetivo e uma prática com o que já foi visto. O progresso
   conta as partes feitas; quando a ordem delas muda, `VERSAO_DAS_PARTES` sobe e quem estava no meio
   de uma unidade volta para a primeira parte que não é de palavras: pode rever, nunca pular.

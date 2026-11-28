@@ -61,8 +61,9 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   (`avaliarPonto`, `cartoesParaRever` em rever.ts), três pontos de gramática na revisão do dia
   (`lacunasDaRevisao`), prática também de português para japonês depois da primeira vez (`inversa`),
   notas e cartões só com kanji já ensinado (`tests/curso-so-o-ensinado.test.ts`), さん logo depois de
-  です na unidade 1. Falta: unidades menores (e palavra que nunca aparece em frase), diálogo em toda
-  unidade com pergunta de compreensão sem tradução, áudio das introduções e jogos ligados à unidade.
+  です na unidade 1, diálogo em toda unidade com pergunta de compreensão antes da tradução. Falta:
+  unidades menores (e palavra que nunca aparece em frase), áudio das introduções e jogos ligados à
+  unidade.
 
 Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 

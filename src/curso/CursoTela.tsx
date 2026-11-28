@@ -22,7 +22,8 @@ import { apresentar } from '../core/ensino';
 import { Furigana, Misto } from '../core/Furigana';
 import { Icone } from '../core/Icone';
 import { useAprofundar } from '../core/aprofundar/estado';
-import { tocarSequencia } from '../core/sequencia';
+import { tocarSequencia, type Trecho } from '../core/sequencia';
+import { shuffle } from '../core/rng';
 import type { Alvo } from '../content/aprofundar/alvo';
 import { MOEDAS_LICAO, XP_ACERTO, XP_LICAO } from '../jornada/andamento';
 import { cartaoDaPalavra, cartaoDoKanji, cartaoDoPonto, falaDaPalavra } from './cartoes';
@@ -874,55 +875,135 @@ function Notas({ bloco, onFim }: { bloco: Extract<Bloco, { tipo: 'notas' }>; onF
 /* ───────── Diálogo ───────── */
 
 /** Uma fala por vez: ela toca, dá um tempo para repetir em voz alta (shadowing) e toca de novo. */
+/**
+ * O diálogo em duas fases. Primeiro a conversa inteira, sem tradução, e uma pergunta de
+ * compreensão: dá para entender só com o que foi ensinado? Depois, fala por fala, com a tradução,
+ * o shadowing (ouvir, repetir no intervalo, ouvir de novo).
+ */
 function DialogoView({ dialogo: s, onFim }: { dialogo: Dialogo; onFim: () => void }) {
+  const [fase, setFase] = useState<'ouvir' | 'pergunta' | 'repetir'>('ouvir');
   const [i, setI] = useState(0);
+  const [escolha, setEscolha] = useState<string | null>(null);
   const falas = s.falas;
+  const q = s.pergunta;
+  const opcoes = useMemo(() => shuffle(Math.random, [q.certa, ...q.erradas]), [q]);
+  const tocarTudo = () => {
+    const seq: Trecho[] = [];
+    falas.forEach((f, n) => {
+      if (n > 0) seq.push({ tipo: 'pausa', vezes: 0.6 });
+      seq.push(falaDoExemplo(f));
+    });
+    void tocarSequencia(seq);
+  };
   const tocar = (n: number) => {
     const f = falas[n];
     if (!f) return;
     const jp = falaDoExemplo(f);
     void tocarSequencia([jp, { tipo: 'pausa', vezes: 1.2 }, jp]);
   };
-  useLayoutEffect(() => tocar(i), [i]);
+  useLayoutEffect(() => {
+    if (fase === 'ouvir') tocarTudo();
+    else if (fase === 'repetir') tocar(i);
+  }, [fase, i]);
+  const escolher = (o: string) => {
+    if (escolha !== null) return;
+    setEscolha(o);
+    if (o !== q.certa) {
+      const f = falas[q.fala];
+      if (f) void tocarSequencia([falaDoExemplo(f)]);
+    }
+  };
   const seguir = () => {
-    if (i + 1 < falas.length) setI(i + 1);
+    if (fase === 'ouvir') setFase('pergunta');
+    else if (fase === 'pergunta') {
+      if (escolha !== null) setFase('repetir');
+    } else if (i + 1 < falas.length) setI(i + 1);
     else onFim();
   };
   useTeclado((tecla) => {
+    if (fase === 'pergunta' && /^[1-3]$/.test(tecla)) {
+      const o = opcoes[Number(tecla) - 1];
+      if (o) escolher(o);
+      return true;
+    }
     if (tecla === 'Enter' || tecla === ' ') {
       seguir();
       return true;
     }
     if (tecla.toLowerCase() === 'r') {
-      tocar(i);
+      if (fase === 'repetir') tocar(i);
+      else tocarTudo();
       return true;
     }
     return false;
   });
+  const linha = (f: (typeof falas)[number], n: number, comPt: boolean, agora = false) => (
+    <li key={n} class={agora ? 'agora' : ''}>
+      <span class="lc-quem">{f.quem}</span>
+      <span class="lc-fala">
+        <Furigana texto={f.jp} leitura={f.kana} />
+      </span>
+      {comPt && <span class="lc-ex-pt">{f.pt}</span>}
+    </li>
+  );
+  const resposta = falas[q.fala];
   return (
-    <div class="koma lc-quadro" data-testid="cs-dialogo">
+    <div class="koma lc-quadro" data-testid="cs-dialogo" data-fase={fase}>
       <div class="lc-conteudo">
         <span class="gr-tag">Diálogo · {s.titulo}</span>
         <p class="lc-linha">{s.contexto}</p>
-        <p class="muted">Ouça, repita em voz alta no intervalo e ouça de novo.</p>
-        <ol class="cs-falas">
-          {falas.slice(0, i + 1).map((f, n) => (
-            <li key={n} class={n === i ? 'agora' : ''}>
-              <span class="lc-quem">{f.quem}</span>
-              <span class="lc-fala">
-                <Furigana texto={f.jp} leitura={f.kana} />
-              </span>
-              <span class="lc-ex-pt">{f.pt}</span>
-            </li>
-          ))}
-        </ol>
+        {fase === 'ouvir' && (
+          <>
+            <p class="muted">Ouça a conversa inteira. A tradução vem depois: tente entender só com o que você já sabe.</p>
+            <ol class="cs-falas">{falas.map((f, n) => linha(f, n, false))}</ol>
+          </>
+        )}
+        {fase === 'pergunta' && (
+          <>
+            <p class="lc-enunciado" data-testid="cs-dialogo-pergunta">
+              {q.pt}
+            </p>
+            <div class="cs-pecas">
+              {opcoes.map((o, n) => (
+                <button
+                  key={o}
+                  class={`cs-peca${escolha !== null && o === q.certa ? ' certa' : ''}${escolha === o && o !== q.certa ? ' errada' : ''}`}
+                  disabled={escolha !== null}
+                  onClick={() => escolher(o)}
+                  data-testid="cs-opcao"
+                  data-certa={o === q.certa ? '1' : undefined}
+                >
+                  <kbd>{n + 1}</kbd> {o}
+                </button>
+              ))}
+            </div>
+            {escolha !== null && (
+              <p class={escolha === q.certa ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
+                {escolha === q.certa ? 'Isso: você entendeu a conversa.' : `A resposta é: ${q.certa} Está nesta fala:`}
+              </p>
+            )}
+            {escolha !== null && escolha !== q.certa && resposta && (
+              <ol class="cs-falas" data-testid="cs-dialogo-resposta">
+                {linha(resposta, q.fala, true, true)}
+              </ol>
+            )}
+          </>
+        )}
+        {fase === 'repetir' && (
+          <>
+            <p class="muted">Agora fala por fala: ouça, repita em voz alta no intervalo e ouça de novo.</p>
+            <ol class="cs-falas">{falas.slice(0, i + 1).map((f, n) => linha(f, n, true, n === i))}</ol>
+          </>
+        )}
       </div>
       <div class="actions center">
-        <button onClick={() => tocar(i)}>
-          <Icone nome="volume-2" /> Ouvir <kbd>R</kbd>
-        </button>
-        <button class="primary" onClick={seguir} data-testid="cs-seguir">
-          {i + 1 < falas.length ? 'Próxima fala' : 'Seguir'} <kbd>Enter</kbd>
+        {fase !== 'pergunta' && (
+          <button onClick={() => (fase === 'repetir' ? tocar(i) : tocarTudo())}>
+            <Icone nome="volume-2" /> Ouvir <kbd>R</kbd>
+          </button>
+        )}
+        <button class="primary" onClick={seguir} disabled={fase === 'pergunta' && escolha === null} data-testid="cs-seguir">
+          {fase === 'ouvir' ? 'Responder' : fase === 'pergunta' ? 'Repetir fala por fala' : i + 1 < falas.length ? 'Próxima fala' : 'Seguir'} <kbd>Enter</kbd>
         </button>
       </div>
     </div>

@@ -45,6 +45,21 @@ describe('leitura graduada', () => {
 
 // O diálogo da escola trazia と申します e keigo na unidade 1: o do curso só usa o que já foi ensinado.
 describe('diálogo da unidade', () => {
+  // Só 7 das 38 unidades com conteúdo tinham diálogo; o A2 não tinha nenhum.
+  it('toda unidade com conteúdo novo tem diálogo', () => {
+    for (const u of UNIDADES) if (!u.revisao) expect(DIALOGOS[u.id], u.id).toBeDefined();
+  });
+
+  // O diálogo só tinha a tradução embaixo de cada fala: nada conferia se a pessoa entendia sem ela.
+  it('cada diálogo tem pergunta de compreensão com três respostas diferentes e a fala que responde', () => {
+    for (const [id, d] of Object.entries(DIALOGOS)) {
+      const q = d.pergunta;
+      expect(q.pt, id).toMatch(/\?$/);
+      expect(new Set([q.certa, ...q.erradas]).size, id).toBe(3);
+      expect(Number.isInteger(q.fala) && q.fala >= 0 && q.fala < d.falas.length, id).toBe(true);
+    }
+  });
+
   it('só usa vocabulário, kanji e gramática já ensinados até a unidade', () => {
     for (const [id, d] of Object.entries(DIALOGOS)) {
       const u = UNIDADES.find((x) => x.id === id);
