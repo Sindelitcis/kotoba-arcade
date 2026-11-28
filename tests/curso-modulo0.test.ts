@@ -152,3 +152,72 @@ describe('progresso do Módulo 0', () => {
     expect(ensureCursoSave({ curso: { modulo0: 16, modulo0Ordem: VERSAO_DO_MODULO0 } }).modulo0).toBe(16);
   });
 });
+
+// Relatório do aluno do zero: o retorno dizia "Soa como gruda na letra de antes".
+describe('retorno da resposta do kana', () => {
+  it('kana sem som próprio diz como funciona; os outros, como soam', async () => {
+    const { KANA_IMAGENS } = await import('../src/content/kana');
+    const { retornoDoKana } = await import('../src/curso/modulo0');
+    const ya = KANA_IMAGENS.find((k) => k.char === 'ゃ')!;
+    const tsu = KANA_IMAGENS.find((k) => k.char === 'っ')!;
+    expect(retornoDoKana(ya, true)).toBe('Isso. Como funciona: gruda na letra de antes e vira uma batida só.');
+    expect(retornoDoKana(tsu, false)).toMatch(/^É っ, \(pausa\)\. Como funciona: /);
+    for (const k of KANA_IMAGENS) {
+      const t = retornoDoKana(k, true);
+      expect(t, k.char).not.toMatch(/Soa como|Soa: (gruda|uma pausinha|a vogal)/);
+      expect(t, k.char).not.toMatch(/\.\./);
+    }
+  });
+});
+
+// Relatório do aluno do zero: nenhuma palavra inteira para ler, nenhum teste do módulo, nenhuma folha de kana.
+describe('Módulo 0: palavras, teste e folha de escrita', () => {
+  it('no fim de cada lição, palavras escritas só com os kana já vistos e com algum desta lição', async () => {
+    const { palavrasDaLicao, palavrasParaLer, PALAVRAS_POR_LICAO } = await import('../src/curso/modulo0');
+    const { kanaToRomaji } = await import('../src/core/kana');
+    for (const l of LICOES_KANA) {
+      const ultimo = Math.max(...l.lotes.map(posicaoDoLote));
+      const vistos = new Set(kanaAte(ultimo).flatMap((k) => [...k.char]));
+      const novos = new Set(l.lotes.flatMap((id) => kanaDoLote(LOTES_DO_MODULO[posicaoDoLote(id)]!)).flatMap((k) => [...k.char]));
+      const ps = palavrasDaLicao(l, seededRng(3));
+      expect(ps, l.id).toHaveLength(PALAVRAS_POR_LICAO);
+      // Com palavras bastantes, todas treinam um kana da lição; sem, a lição completa com revisão.
+      const comNovos = palavrasParaLer(kanaAte(ultimo), l.lotes.flatMap((id) => kanaDoLote(LOTES_DO_MODULO[posicaoDoLote(id)]!))).length;
+      for (const p of ps) {
+        for (const c of p.kana) expect(vistos.has(c), `${l.id} ${p.kana}: ${c}`).toBe(true);
+        if (comNovos >= 8) expect([...p.kana].some((c) => novos.has(c)), `${l.id} ${p.kana}`).toBe(true);
+        expect(p.certa).toBe(kanaToRomaji(p.kana));
+        expect(new Set(p.opcoes).size).toBe(3);
+        expect(p.opcoes).toContain(p.certa);
+        expect(p.pt.startsWith('(')).toBe(false);
+      }
+    }
+  });
+
+  it('toda palavra que pode cair tem gravação na voz de palavra (a voz fala depois da resposta)', async () => {
+    const { palavrasParaLer } = await import('../src/curso/modulo0');
+    const manifesto = JSON.parse(readFileSync(join(__dirname, '../public/vozes/manifesto.json'), 'utf8')) as Manifesto;
+    const todas = palavrasParaLer(kanaAte(LOTES_DO_MODULO.length - 1));
+    expect(todas.length).toBeGreaterThan(100);
+    const sem = todas.filter((p) => !manifesto.falas[p.kana]?.[VOZ_PALAVRA]).map((p) => p.kana);
+    expect(sem).toEqual([]);
+  });
+
+  it('o teste do módulo mistura kana de todas as lições e palavras, com 80% para passar', async () => {
+    const { testeDoModulo, TESTE_KANA } = await import('../src/curso/modulo0');
+    const t = testeDoModulo(seededRng(9));
+    expect(t.filter((q) => q.tipo === 'palavra')).toHaveLength(TESTE_KANA.palavras);
+    expect(t.filter((q) => q.tipo === 'kana').length).toBeGreaterThanOrEqual(TESTE_KANA.kana - 2);
+    expect(TESTE_KANA.passa).toBe(0.8);
+    const licoes = new Set(t.flatMap((q) => (q.tipo === 'kana' ? [licaoDaPosicao(LOTES_DO_MODULO.findIndex((l) => l.ids.includes(q.p.kana.id)))?.id] : [])));
+    expect(licoes.size).toBeGreaterThan(3);
+  });
+
+  it('a melhor nota do teste fica no save, e lixo vira nada', async () => {
+    const { ensureCursoSave } = await import('../src/curso/motor');
+    expect(ensureCursoSave({ curso: { feitos: {}, testeKana: 0.9 } }).testeKana).toBe(0.9);
+    expect(ensureCursoSave({ curso: { feitos: {}, testeKana: 'x' } }).testeKana).toBeUndefined();
+    expect(ensureCursoSave({ curso: { feitos: {}, testeKana: 7 } }).testeKana).toBe(1);
+  });
+
+});

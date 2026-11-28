@@ -74,7 +74,11 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   `tests/curso-ordem-leituras.test.ts`), número sem cartão repetido (一 palavra e kanji num cartão
   só) e a parte Ouvir números com telefones (`src/curso/numeros.ts`), cartão do kanji com a leitura
   de agora e a historinha do Kanji em peças na frente e as outras leituras em "Ver mais"
-  (`textoDoKanji`, `ItemNovo.mais`). Falta: exercícios e teste do Módulo 0.
+  (`textoDoKanji`, `ItemNovo.mais`), Módulo 0 com palavras inteiras no fim de cada lição, teste do
+  módulo e folha de escrita do kana (`?imprimir=kana`, traços em `src/curso/kana-tracos.json`), e a
+  legenda que não fica por cima da tela seguinte (`calar` em core/audio.ts). Falta, das melhorias
+  do relatório: ditado com segunda tentativa, o ろ de 〜ろ・〜な, conversa curta com a IA sobre a
+  unidade e figura para mais palavras.
 
 Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 

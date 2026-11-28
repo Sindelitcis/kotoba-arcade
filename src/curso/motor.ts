@@ -363,6 +363,8 @@ export interface CursoSave {
   nome?: string;
   /** Módulo 0: quantos lotes de kana já foram feitos, em ordem. */
   modulo0?: number;
+  /** Melhor nota no teste do Módulo 0, de 0 a 1. */
+  testeKana?: number;
   /** A ordem das partes com que `feitos` foi contado (VERSAO_DAS_PARTES). */
   partes?: number;
   /** A ordem dos lotes com que `modulo0` foi contado (VERSAO_DO_MODULO0). */
@@ -457,7 +459,8 @@ export function ensureCursoSave(games: Record<string, unknown>): CursoSave {
   const concluidas = limpar(raw?.concluidas);
   if (raw && raw.partes !== VERSAO_DAS_PARTES) migrarPartes(feitos, concluidas);
   if (raw && (raw.partes ?? 0) < 3) migrarVindasDeDepois(feitos, concluidas);
-  const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
+  const teste = typeof raw?.testeKana === 'number' && raw.testeKana > 0 ? Math.min(1, raw.testeKana) : 0;
+  const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), ...(teste ? { testeKana: teste } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
   games.curso = save;
   return save;
 }

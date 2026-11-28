@@ -65,7 +65,8 @@ const CHAMADAS: Record<string, string[]> = {
   'src/games/kanabeat/KanaBeatGame.tsx': ['speakWord(e.note.kana)', 'speakWord(n.kana)'],
   // Letras, exemplos e palavras do Kana em imagens: tudo passa por ouvir() (tests/kanaimagens.test.ts confere).
   'src/games/kanaimagens/KanaImagensGame.tsx': ['speakWord(texto)'],
-  'src/curso/ModuloZero.tsx': ['speakWord(p.kana.fala)'], // a fala do kana, a mesma do Kana em imagens
+  // A fala do kana (a mesma do Kana em imagens) e a palavra inteira de PALAVRAS_DO_CURSO (tests/curso-modulo0.test.ts confere o manifesto).
+  'src/curso/ModuloZero.tsx': ['speakWord(q.p.kana)', 'speakWord(q.p.kana)', 'speakWord(q.p.kana.fala)', 'speakWord(q.p.kana.fala)'],
   'src/games/kanjimon/Booster.tsx': ['speakKanji(card.kanji.kanji, card.kanji.reading)'], // kanji sozinho
   'src/games/kanjimon/Dex.tsx': ['speakKanji(open.kanji, open.reading)', 'speakWord(w.kana)', 'speak(s.jp)'],
   'src/games/kanjimon/KanjiMonGame.tsx': ['speak(asked.speak, VOZ_PALAVRA, asked.speakKana)'], // kanji sozinho ou palavra

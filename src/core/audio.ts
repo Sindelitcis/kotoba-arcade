@@ -100,6 +100,15 @@ export function assumirFala(parar: () => void): void {
   outraFala = parar;
 }
 
+/**
+ * Cala a voz e a sequência que estiverem tocando (a legenda some junto). Ao trocar de tela ou de
+ * pergunta: a fala da tela de antes ficava tocando, com a legenda por cima da seguinte.
+ */
+export function calar(): void {
+  ++request;
+  silence();
+}
+
 /** Larga a vez sem calar nada (a sequência terminou sozinha). */
 export function largarFala(parar: () => void): void {
   if (outraFala === parar) outraFala = null;

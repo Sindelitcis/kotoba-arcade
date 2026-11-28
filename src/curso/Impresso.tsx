@@ -10,6 +10,7 @@
  *   ?ditado=a1-04                        o áudio do ditado da apostila (é para onde o QR dela leva)
  *   ?escuta=U20-K7QH                     o áudio da parte de escuta do simulado impresso
  *   ?imprimir=certificado&unidade=a1-20  o certificado do nível, depois do simulado aprovado
+ *   ?imprimir=kana&escrita=hiragana     folha de escrita do hiragana (ou katakana), do Módulo 0
  */
 import qrcode from 'qrcode-generator';
 import { useEffect, useState } from 'preact/hooks';
@@ -29,6 +30,7 @@ import { outrasLeituras, palavraDoCurso, partesDoPonto } from './motor';
 import { deItem, NOME_SECAO, provaDoCodigo, type Prova, type Questao } from './prova';
 import { FraseDaQuestao, OpcaoDeFrase } from './QuestaoFrase';
 import { cursoSave } from '../core/app';
+import { KANA_IMAGENS } from '../content/kana';
 import './impresso.css';
 
 export type Pedido =
@@ -36,7 +38,8 @@ export type Pedido =
   | { tipo: 'gabarito'; codigo: string }
   | { tipo: 'escuta'; codigo: string }
   | { tipo: 'certificado'; unidade: string }
-  | { tipo: 'apostila' | 'cartoes' | 'escrita' | 'ditado'; unidade: string };
+  | { tipo: 'apostila' | 'cartoes' | 'escrita' | 'ditado'; unidade: string }
+  | { tipo: 'kana'; escrita: 'hiragana' | 'katakana' };
 
 /** Lê o pedido de impressão do endereço. `null`: é o site normal. */
 export function pedidoDoEndereco(busca: string): Pedido | null {
@@ -49,6 +52,7 @@ export function pedidoDoEndereco(busca: string): Pedido | null {
   if (ditado) return { tipo: 'ditado', unidade: ditado };
   const tipo = q.get('imprimir');
   if (tipo === 'prova') return { tipo, codigo: q.get('codigo') ?? '' };
+  if (tipo === 'kana') return { tipo, escrita: q.get('escrita') === 'katakana' ? 'katakana' : 'hiragana' };
   if (tipo === 'apostila' || tipo === 'cartoes' || tipo === 'escrita' || tipo === 'certificado') return { tipo, unidade: q.get('unidade') ?? '' };
   return null;
 }
@@ -60,6 +64,7 @@ export function enderecoDe(p: Pedido): string {
   if (p.tipo === 'escuta') return `${base}?escuta=${encodeURIComponent(p.codigo)}`;
   if (p.tipo === 'ditado') return `${base}?ditado=${encodeURIComponent(p.unidade)}`;
   if (p.tipo === 'prova') return `${base}?imprimir=prova&codigo=${encodeURIComponent(p.codigo)}`;
+  if (p.tipo === 'kana') return `${base}?imprimir=kana&escrita=${p.escrita}`;
   return `${base}?imprimir=${p.tipo}&unidade=${encodeURIComponent(p.unidade)}`;
 }
 
@@ -109,6 +114,7 @@ export function Impresso({ pedido }: { pedido: Pedido }) {
     if (pedido.tipo === 'escuta') return <AudioDaEscuta prova={p} />;
     return pedido.tipo === 'prova' ? <ProvaImpressa prova={p} /> : <Gabarito prova={p} />;
   }
+  if (pedido.tipo === 'kana') return <EscritaKana escrita={pedido.escrita} />;
   const u = UNIDADES.find((x) => x.id === pedido.unidade);
   if (!u) return <Erro texto="Essa unidade não existe." />;
   if (pedido.tipo === 'apostila') return <Apostila unidade={u} />;
@@ -733,6 +739,64 @@ function Escrita({ unidade: u }: { unidade: Unidade }) {
           </section>
         );
       })}
+      <p class="im-rodape">Traços: KanjiVG (Ulrich Apel e colaboradores, CC BY-SA 3.0).</p>
+    </main>
+  );
+}
+
+/* ───────── Escrita do kana (Módulo 0) ───────── */
+
+const ORDEM_DO_KANA: Readonly<Record<'hiragana' | 'katakana', string>> = {
+  hiragana: 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん',
+  katakana: 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン',
+};
+
+/** Os traços dos 92 kana básicos (scripts/kana-tracos.py), baixados só quando a folha abre. */
+function useTracosDoKana(): Readonly<Record<string, readonly string[]>> | null {
+  const [t, setT] = useState<Readonly<Record<string, readonly string[]>> | null>(null);
+  useEffect(() => {
+    void import('./kana-tracos.json').then((m) => setT((m as unknown as { default: Record<string, string[]> }).default));
+  }, []);
+  return t;
+}
+
+/** A folha de escrita do hiragana ou do katakana: a ordem dos traços e caixas para treinar. */
+function EscritaKana({ escrita }: { escrita: 'hiragana' | 'katakana' }) {
+  const tracosKana = useTracosDoKana();
+  const romaji = new Map(KANA_IMAGENS.filter((k) => k.escrita === escrita).map((k) => [k.char, k.romaji]));
+  return (
+    <main class="im" data-testid="im-escrita-kana" data-escrita={escrita}>
+      <Barra titulo={`Escrita do ${escrita}`} />
+      <h1>Módulo 0 · escrita do {escrita}</h1>
+      <p class="im-instrucao">Siga a ordem dos traços. Cubra os modelos cinza e depois escreva sozinho nas caixas vazias, dizendo o som em voz alta.</p>
+      {[...ORDEM_DO_KANA[escrita]].map((c) => (
+        <section key={c} class="im-escrita" data-kana={c}>
+          <p>
+            <b lang="ja" class="im-kanji">
+              {c}
+            </b>{' '}
+            {romaji.get(c)}
+          </p>
+          {tracosKana?.[c] && (
+            <div class="im-ordem" aria-label={`ordem dos traços de ${c}`}>
+              {tracosKana[c].map((_, i) => (
+                <svg key={i} viewBox="0 0 109 109" class="im-passo">
+                  {tracosKana[c]!.slice(0, i + 1).map((d, j) => (
+                    <path key={j} d={d} class={j === i ? 'agora' : ''} />
+                  ))}
+                </svg>
+              ))}
+            </div>
+          )}
+          <div class="im-caixas" lang="ja">
+            {Array.from({ length: CAIXAS }, (_, i) => (
+              <span key={i} class={`im-caixa${i === 0 ? ' modelo' : i < 4 ? ' guia' : ''}`}>
+                {i < 4 ? c : ''}
+              </span>
+            ))}
+          </div>
+        </section>
+      ))}
       <p class="im-rodape">Traços: KanjiVG (Ulrich Apel e colaboradores, CC BY-SA 3.0).</p>
     </main>
   );

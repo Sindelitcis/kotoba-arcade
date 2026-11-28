@@ -422,6 +422,8 @@ test('palavras em uso: a frase errada volta no fim, e a parte só acaba com toda
     await page.keyboard.press('Enter');
   }
   await expect(page.getByTestId('cs-intervalo')).toBeVisible();
+  // A voz da última frase para no intervalo, e a legenda dela não fica por cima.
+  await expect(page.getByTestId('legenda')).toHaveCount(0);
 });
 
 test('gramática com a tabela de formas e o exercício de transformar', async ({ page }) => {
@@ -652,4 +654,73 @@ test('cartão do kanji: as outras leituras ficam fechadas em "Ver mais"', async 
   await mais.locator('summary').click();
   await expect(mais.locator('.ap-explica')).toContainText(/Mais adiante|Você já viu/);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-kanji-ver-mais.png` });
+});
+
+// O aluno pediu: ler palavras inteiras, um teste do Módulo 0 e uma folha de escrita de kana.
+test('Módulo 0: no fim da lição, palavras inteiras para ler; a errada volta no fim', async ({ page }) => {
+  await comCurso(page, { feitos: {}, concluidas: {}, modulo0: 2 });
+  await page.keyboard.press('u');
+  await page.locator('[data-testid="cs-licao-kana"][data-id="m0-1"]').click();
+  await passarApresentacao(page);
+  const treino = page.getByTestId('m0-treino');
+  for (let i = 0; i < 20 && (await treino.getAttribute('data-tipo')) === 'kana'; i++) {
+    const marcas = await page.getByTestId('m0-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
+    await page.keyboard.press(String(marcas.indexOf(true) + 1));
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(100);
+  }
+  await expect(treino).toHaveAttribute('data-tipo', 'palavra');
+  await expect(treino.locator('.gr-tag')).toContainText('Ler palavras · 1 de 4');
+  await expect(page.getByTestId('m0-escrito')).toHaveText(/^[ぁ-ゖァ-ヺー]+$/);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-modulo0-palavras.png` });
+  const marcas = await page.getByTestId('m0-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
+  await page.keyboard.press(String(marcas.indexOf(false) + 1));
+  await expect(page.getByTestId('m0-retorno')).toContainText('quer dizer');
+  await expect(page.getByTestId('m0-retorno')).toContainText('volta no fim');
+  await page.keyboard.press('Enter');
+  await expect(treino.locator('.gr-tag')).toContainText('de 5');
+  for (let i = 0; i < 6 && (await treino.isVisible()); i++) {
+    const certas = await page.getByTestId('m0-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
+    await page.keyboard.press(String(certas.indexOf(true) + 1));
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(100);
+  }
+  await expect(page.getByTestId('m0-fim')).toBeVisible();
+});
+
+test('teste do Módulo 0: aparece com o módulo feito, dá a nota e guarda a melhor', async ({ page }) => {
+  test.setTimeout(60_000);
+  await comCurso(page, { feitos: {}, concluidas: {}, modulo0: 99 });
+  await page.keyboard.press('u');
+  await page.getByTestId('cs-teste-kana').click();
+  await expect(page.getByTestId('m0-teste-inicio')).toContainText('80%');
+  await page.keyboard.press('Enter');
+  const treino = page.getByTestId('m0-treino');
+  await expect(treino).toBeVisible();
+  const total = Number((await treino.locator('.gr-tag').textContent())?.match(/de (\d+)/)?.[1]);
+  expect(total).toBeGreaterThanOrEqual(20);
+  for (let i = 0; i < total; i++) {
+    await expect(treino).toHaveAttribute('data-i', String(i));
+    const marcas = await page.getByTestId('m0-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
+    // Erra a primeira: no teste nada volta, a fila não cresce.
+    await page.keyboard.press(String((i === 0 ? marcas.indexOf(false) : marcas.indexOf(true)) + 1));
+    if (i === 0) await expect(page.getByTestId('m0-retorno')).not.toContainText('volta no fim');
+    await page.keyboard.press('Enter');
+  }
+  const resultado = page.getByTestId('m0-teste-resultado');
+  await expect(resultado).toHaveAttribute('data-passou', '1');
+  await expect(resultado).toContainText(`${total - 1} de ${total}`);
+  await expect(page.getByTestId('m0-teste-errados')).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-modulo0-teste.png` });
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('cs-teste-kana')).toContainText(`${Math.round(((total - 1) / total) * 100)}%`);
+});
+
+test('folha de escrita do hiragana: ordem dos traços de cada kana e caixas para treinar', async ({ page }) => {
+  await page.keyboard.press('u');
+  const [popup] = await Promise.all([page.waitForEvent('popup'), page.getByTestId('cs-folha-hiragana').click()]);
+  await expect(popup.getByTestId('im-escrita-kana')).toHaveAttribute('data-escrita', 'hiragana');
+  await expect(popup.locator('section[data-kana]')).toHaveCount(46);
+  await expect(popup.locator('section[data-kana="あ"] .im-passo')).toHaveCount(3);
+  if (SHOTS) await popup.screenshot({ path: `${SHOTS}/curso-folha-kana.png` });
 });

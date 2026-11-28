@@ -15,6 +15,7 @@ import { palavrasDa, UNIDADES } from '../content/curso';
 import { FRASES_FIXAS } from '../content/aprofundar/fichas';
 import { itemNovoDe, type ItemNovo } from '../content/ensino';
 import { KANA_IMAGENS, kanaDaPalavra, kanaItem, LOTES, type KanaItem } from '../content/kana';
+import { kanaToRomaji } from '../core/kana';
 import { shuffle, type Rng } from '../core/rng';
 
 export interface LoteDoModulo {
@@ -254,6 +255,16 @@ export function perguntasDoLote(posicao: number, rng: Rng): PerguntaKana[] {
 /** "(pausa)", "(ya pequeno)": romaji que é descrição; entre as opções, só junto de outros iguais. */
 const descrito = (k: KanaItem) => k.romaji.startsWith('(');
 
+/**
+ * O retorno da resposta. Kana que não tem som próprio (っ, ゃ, ー) não "soa" nada: o texto dele diz
+ * como funciona. Antes saía "Soa: gruda na letra de antes", que o aluno do zero achou quebrado.
+ */
+export function retornoDoKana(k: KanaItem, certa: boolean): string {
+  const inicio = certa ? 'Isso.' : `É ${k.char}, ${k.romaji}.`;
+  if (!k.soa) return inicio;
+  return `${inicio} ${descrito(k) ? 'Como funciona' : 'Soa'}: ${k.soa}.`;
+}
+
 /** Uma pergunta para cada kana de `kanas`, com as opções erradas tiradas de `vistos`. */
 export function perguntasDosKana(kanas: readonly KanaItem[], vistos: readonly KanaItem[], rng: Rng): PerguntaKana[] {
   return shuffle(rng, kanas).flatMap((k, i): PerguntaKana[] => {
@@ -294,4 +305,82 @@ export function licaoDaPosicao(posicao: number): LicaoKana | undefined {
 export function inicioDaLicao(licao: LicaoKana, feitos: number): number {
   const posicoes = licao.lotes.map(posicaoDoLote);
   return posicoes.find((p) => p >= feitos) ?? (posicoes[0] as number);
+}
+
+/* ───────── Ler palavras inteiras e o teste do módulo ───────── */
+
+/** Uma palavra do curso para ler em kana: a pessoa escolhe o romaji; depois ouve e vê o sentido. */
+export interface PerguntaPalavra {
+  kana: string;
+  pt: string;
+  certa: string;
+  opcoes: string[];
+}
+
+/**
+ * Palavras do curso (uma por kana), de 2 a 6 letras, para ler no Módulo 0. Fica de fora a de sentido
+ * que é só descrição entre parênteses ("(contador de livros)"), que não diz nada a quem começa.
+ */
+const PALAVRAS_DO_CURSO = (() => {
+  const porKana = new Map<string, string>();
+  for (const p of UNIDADES.flatMap(palavrasDa)) {
+    const n = [...p.kana].length;
+    if (!porKana.has(p.kana) && n >= 2 && n <= 6 && !p.pt.startsWith('(')) porKana.set(p.kana, p.pt);
+  }
+  return [...porKana].map(([kana, pt]) => ({ kana, pt }));
+})();
+
+/**
+ * As palavras escritas só com os kana `vistos` e com pelo menos um dos `novos` (a leitura treina o
+ * que a lição acabou de ensinar). O aluno do zero notou que o módulo nunca pedia uma palavra inteira.
+ */
+export function palavrasParaLer(vistos: readonly KanaItem[], novos: readonly KanaItem[] = vistos): { kana: string; pt: string }[] {
+  const letras = new Set(vistos.flatMap((k) => [...k.char]));
+  const dosNovos = new Set(novos.flatMap((k) => [...k.char]));
+  return PALAVRAS_DO_CURSO.filter((p) => [...p.kana].every((c) => letras.has(c)) && [...p.kana].some((c) => dosNovos.has(c)));
+}
+
+export function perguntasDePalavras(vistos: readonly KanaItem[], novos: readonly KanaItem[], n: number, rng: Rng): PerguntaPalavra[] {
+  const todas = palavrasParaLer(vistos, novos);
+  const romaji = (k: string) => kanaToRomaji(k);
+  return shuffle(rng, todas)
+    .slice(0, n)
+    .flatMap((p): PerguntaPalavra[] => {
+      const certa = romaji(p.kana);
+      // As erradas: palavras de tamanho parecido, com outro som.
+      const perto = shuffle(rng, palavrasParaLer(vistos).filter((x) => Math.abs([...x.kana].length - [...p.kana].length) <= 1 && romaji(x.kana) !== certa));
+      const erradas = [...new Set(perto.map((x) => romaji(x.kana)))].slice(0, 2);
+      if (erradas.length < 2) return [];
+      return [{ kana: p.kana, pt: p.pt, certa, opcoes: shuffle(rng, [certa, ...erradas]) }];
+    });
+}
+
+/** Palavras lidas no fim de cada lição. */
+export const PALAVRAS_POR_LICAO = 4;
+
+/**
+ * As palavras do fim da lição: só com os kana vistos até ela, e algum desta lição. Quando o curso
+ * não tem palavras bastantes com os kana novos (as vogais e o K e o S do katakana não escrevem
+ * palavra nenhuma do curso), completa com palavras de revisão, dos kana já vistos.
+ */
+export function palavrasDaLicao(licao: LicaoKana, rng: Rng): PerguntaPalavra[] {
+  const ultimo = Math.max(...licao.lotes.map(posicaoDoLote));
+  const vistos = kanaAte(ultimo);
+  const novos = licao.lotes.flatMap((id) => kanaDoLote(LOTES_DO_MODULO[posicaoDoLote(id)] as LoteDoModulo));
+  const comNovos = perguntasDePalavras(vistos, novos, PALAVRAS_POR_LICAO, rng);
+  if (comNovos.length >= PALAVRAS_POR_LICAO) return comNovos;
+  const revisao = perguntasDePalavras(vistos, vistos, PALAVRAS_POR_LICAO * 2, rng).filter((p) => !comNovos.some((x) => x.kana === p.kana));
+  return [...comNovos, ...revisao].slice(0, PALAVRAS_POR_LICAO);
+}
+
+/** O teste do módulo: kana de todas as lições e palavras inteiras. Passa com 80%, como as provas. */
+export const TESTE_KANA = { kana: 16, palavras: 6, passa: 0.8 } as const;
+
+export type QuestaoDoTeste = { tipo: 'kana'; p: PerguntaKana } | { tipo: 'palavra'; p: PerguntaPalavra };
+
+export function testeDoModulo(rng: Rng): QuestaoDoTeste[] {
+  const todos = kanaAte(LOTES_DO_MODULO.length - 1);
+  const kana = perguntasDosKana(shuffle(rng, todos).slice(0, TESTE_KANA.kana), todos, rng).map((p): QuestaoDoTeste => ({ tipo: 'kana', p }));
+  const palavras = perguntasDePalavras(todos, todos, TESTE_KANA.palavras, rng).map((p): QuestaoDoTeste => ({ tipo: 'palavra', p }));
+  return shuffle(rng, [...kana, ...palavras]);
 }

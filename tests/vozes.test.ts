@@ -174,3 +174,43 @@ describe('speak', () => {
     expect(avisos).toEqual([]);
   });
 });
+
+// Relatório do aluno do zero: a legenda da parte que acabou ficava por cima do intervalo.
+describe('calar', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('para a voz que está tocando, e a legenda some com ela', async () => {
+    vi.resetModules();
+    const M: Manifesto = { versao: 1, falas: { はし: { mao: 'a.mp3' } } };
+    const ouvintes: Record<string, (() => void)[]> = {};
+    let pausou = 0;
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(M))));
+    vi.stubGlobal(
+      'Audio',
+      class {
+        constructor(public src: string) {}
+        addEventListener(ev: string, f: () => void) {
+          (ouvintes[ev] ??= []).push(f);
+        }
+        play() {
+          for (const f of ouvintes.playing ?? []) f();
+          return Promise.resolve();
+        }
+        pause() {
+          pausou++;
+          for (const f of ouvintes.pause ?? []) f();
+        }
+      },
+    );
+    const { speak, calar } = await import('../src/core/audio');
+    const { legenda } = await import('../src/core/legenda');
+    await speak('はし');
+    await vi.waitFor(() => expect(legenda.value?.texto).toBe('はし'));
+    calar();
+    expect(pausou).toBe(1);
+    expect(legenda.value).toBeNull();
+  });
+});

@@ -325,7 +325,8 @@ A voz em japonês (AivisSpeech) pronuncia mal um kana sozinho. Duas frentes:
 1. **Legenda (feita).** Toda fala em japonês gravada mostra, enquanto toca, o texto com furigana
    embaixo da tela (`src/core/legenda.ts` e `LegendaVoz.tsx`). Quem toca o áudio liga a legenda
    (`legendar`): a fala solta, a sequência das aulas e a Conversa. No Módulo 0 ela mostra também
-   o romaji.
+   o romaji. Ao acabar uma parte do curso e ao passar de pergunta no treino de kana, `calar()`
+   (core/audio.ts) para a voz, e a legenda não fica por cima da tela seguinte.
 2. **Gravação melhor dos kana isolados (feita).** O gravador sabe quatro jeitos
    (`KANA_METODOS` em `scripts/gravar_vozes.py`): o de sempre (VOICEVOX, kana sozinho); esticado
    (mais devagar, vogal mais longa e silêncio em volta); recortado (o motor fala か、か e fica só a
@@ -358,6 +359,16 @@ nenhuma, o cartão fica sem exemplo. As opções erradas só vêm de kana já ap
 módulo não tranca o A1: quem já lê kana vai direto para a unidade 1. O progresso fica em
 `games.curso.modulo0` (lotes feitos); quando a ordem dos lotes muda, `VERSAO_DO_MODULO0` sobe e quem
 fez na ordem antiga fica só com os lotes cujos kana já viu.
+
+No fim de cada lição, "Ler palavras": quatro palavras do curso escritas só com kana já vistos e com
+algum kana da lição (`palavrasDaLicao`; quando o curso não tem palavras bastantes com os kana novos,
+como nas vogais do katakana, completa com revisão). A pessoa escolhe o romaji; depois ouve a palavra e
+vê o sentido, e a errada volta no fim. Com o módulo feito, o mapa oferece o teste do Módulo 0
+(`testeDoModulo`): 16 kana de todas as lições e 6 palavras, sem nada voltar, passa com 80%; não
+tranca nada, mostra o que errou e guarda a melhor nota em `games.curso.testeKana`. O retorno de kana
+sem som próprio (っ, ゃ, ー) diz "Como funciona", não "Soa" (`retornoDoKana`). O mapa também abre a
+folha de escrita do hiragana e do katakana (`?imprimir=kana&escrita=hiragana`), com a ordem dos traços
+do KanjiVG em `src/curso/kana-tracos.json`, gerado por `scripts/kana-tracos.py`.
 
 O texto com kana no meio (a introdução da lição, o mnemônico "Parece あ...") vira fala em
 `content/falaMista.ts`: o português na voz em português, o kana na japonesa; o romaji repetido

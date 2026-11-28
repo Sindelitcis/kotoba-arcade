@@ -16,7 +16,7 @@ import { NIVEIS, NomeDaUnidade, nomeDaUnidade, oQueAbre, palavrasDa, seguinteDe,
 import { app, commit, cursoAberto, cursoSave, go } from '../core/app';
 import { cenaStyle } from '../core/arte';
 import { Apresentacao } from '../core/Apresentacao';
-import { sfx } from '../core/audio';
+import { calar, sfx } from '../core/audio';
 import { acertou, errou } from '../core/cor';
 import { apresentar } from '../core/ensino';
 import { Furigana, Misto } from '../core/Furigana';
@@ -37,8 +37,8 @@ import { NivelamentoTela, ProvaTela } from './ProvaTela';
 import { useTeclado } from './teclado';
 import { BotoesPraticar } from './PraticarUnidade';
 import { NumerosView } from './NumerosView';
-import { kanaFeitos, LICOES_KANA, perguntasDosKana, posicaoDoLote } from './modulo0';
-import { ModuloZeroTela, TreinoKana } from './ModuloZero';
+import { kanaFeitos, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana, posicaoDoLote } from './modulo0';
+import { ModuloZeroTela, TesteDoModulo, TreinoKana } from './ModuloZero';
 import { ateOndeFoi, lacunasDaRevisao, proximoPasso, revisaoDeHoje } from './hoje';
 import { AulaView, CompletarView, DitadoView, FormasView, LeituraView, MontarView } from './BlocosAula';
 import { Pratica } from './pratica';
@@ -82,6 +82,21 @@ export function CursoTela() {
     cursoAberto.value = null;
     commit();
   };
+  if (aberto?.modo === 'teste-kana')
+    return (
+      <main class="lc cs">
+        <header class="lc-topo">
+          <button class="ghost" onClick={sair}>
+            ← Parar aqui <kbd>Esc</kbd>
+          </button>
+          <div>
+            <h1>Módulo 0 · teste</h1>
+            <small class="muted">Kana e palavras</small>
+          </div>
+        </header>
+        <TesteDoModulo onSair={sair} />
+      </main>
+    );
   const licaoKana = aberto?.modo === 'modulo0' ? LICOES_KANA.find((l) => l.id === aberto.unidade) : undefined;
   if (licaoKana)
     return (
@@ -145,6 +160,7 @@ export function CursoTela() {
 
 /** As lições do Módulo 0, antes do A1. Não trancam nada: quem já lê kana pode pular. */
 function ModuloZeroNoMapa({ feitos }: { feitos: number }) {
+  const melhor = cursoSave().testeKana;
   return (
     <section class="cs-modulo0" data-testid="cs-modulo0">
       <h2>Módulo 0 · kana e sons</h2>
@@ -168,6 +184,19 @@ function ModuloZeroNoMapa({ feitos }: { feitos: number }) {
           );
         })}
       </ol>
+      <div class="cs-material">
+        {feitos >= LOTES_DO_MODULO.length && (
+          <button class="ghost" onClick={() => (cursoAberto.value = { unidade: 'modulo0', bloco: 0, modo: 'teste-kana' })} data-testid="cs-teste-kana">
+            {melhor ? `Refazer o teste do módulo (${Math.round(melhor * 100)}%)` : 'Teste do módulo'}
+          </button>
+        )}
+        <button class="ghost" onClick={() => abrirImpresso({ tipo: 'kana', escrita: 'hiragana' })} data-testid="cs-folha-hiragana">
+          Folha de escrita: hiragana
+        </button>
+        <button class="ghost" onClick={() => abrirImpresso({ tipo: 'kana', escrita: 'katakana' })}>
+          Folha de escrita: katakana
+        </button>
+      </div>
     </section>
   );
 }
@@ -372,6 +401,8 @@ function Tocador({ unidade, bloco }: { unidade: Unidade; bloco: number }) {
     app.data.profile.xp += XP_LICAO + acertos * XP_ACERTO;
     if (concluiu) app.data.profile.coins += MOEDAS_LICAO;
     commit();
+    // No intervalo, a voz da parte que acabou para, e a legenda dela some.
+    calar();
     setFeito({ acertos, concluiu });
   };
 
