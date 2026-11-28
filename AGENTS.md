@@ -72,8 +72,9 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   três perguntas dos itens mais fracos da unidade anterior (`aquecimentoDa`), segunda leitura do
   kanji sempre depois da primeira e aviso da palavra da unidade com outra leitura (一つ junto do 一;
   `tests/curso-ordem-leituras.test.ts`), número sem cartão repetido (一 palavra e kanji num cartão
-  só) e a parte Ouvir números com telefones (`src/curso/numeros.ts`). Falta: "ver mais" no kanji,
-  exercícios e teste do Módulo 0.
+  só) e a parte Ouvir números com telefones (`src/curso/numeros.ts`), cartão do kanji com a leitura
+  de agora e a historinha do Kanji em peças na frente e as outras leituras em "Ver mais"
+  (`textoDoKanji`, `ItemNovo.mais`). Falta: exercícios e teste do Módulo 0.
 
 Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 

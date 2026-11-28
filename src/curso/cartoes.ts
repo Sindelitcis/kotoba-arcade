@@ -14,6 +14,7 @@ import { cartaDaPalavra, FICHA_DA_GRAMATICA, outrasLeituras, palavraDoCurso, par
 import { REGRAS } from '../content/curso/regras';
 import { exemplosDoPonto, kanjiAte } from './exemplos';
 import { NOME_DO_TIPO, notaDoGrupo, tabelaDoPonto } from './formas';
+import { kanjiPeca } from '../games/pecas/dados';
 
 /** A palavra solta, como nos jogos: a gravação fica no kana, na voz de palavra. */
 export function falaDaPalavra(p: Pick<Palavra, 'jp' | 'kana'>): FalaJp {
@@ -67,13 +68,36 @@ export function palavraAte(jp: string, ordem: number): string {
   return [...jp].every((c) => !/[一-鿿々]/u.test(c) || ensinados.has(c)) ? jp : (palavraDoCurso(jp)?.kana ?? jp);
 }
 
-export function explicacaoDoKanji(k: KanjiDaUnidade): string {
+/** Kanji e peças (radicais como 亻): as faixas CJK, por número, para a fonte do site não precisar delas. */
+function ehCjk(c: string): boolean {
+  const n = c.codePointAt(0) ?? 0;
+  return (n >= 0x2e80 && n <= 0x2fdf) || (n >= 0x3400 && n <= 0x9fff) || n === 0x3005;
+}
+
+/**
+ * A historinha do Kanji em peças (o desenho que virou o kanji), na primeira vez que o kanji
+ * aparece no curso. Só quando ela não cita kanji nem peça que a pessoa ainda não aprendeu.
+ */
+export function historiaDoKanji(k: KanjiDaUnidade): string | undefined {
+  const primeira = UNIDADES.flatMap((u) => u.kanji).find((x) => x.k === k.k);
+  if (primeira !== k) return undefined;
+  const h = kanjiPeca(k.k)?.historia;
+  if (!h) return undefined;
+  const ensinados = kanjiAte((unidadeDoKanji(k)?.ordem ?? 0) - 1);
+  return [...h].some((c) => ehCjk(c) && c !== k.k && !ensinados.has(c)) ? undefined : h;
+}
+
+/**
+ * O cartão do kanji em duas camadas: na frente, a leitura de agora, a historinha e o que muda nesta
+ * unidade; em "ver mais", as leituras que a pessoa já viu e as que vêm depois. O aluno do zero
+ * achava o cartão carregado demais com tudo junto.
+ */
+export function textoDoKanji(k: KanjiDaUnidade): { explicacao: string; mais?: string } {
   const partes: string[] = [];
-  // Toda palavra citada leva a leitura junto: nenhum kanji fica sem leitura na tela.
-  const comLeitura = (jp: string) => {
-    const kana = palavraDoCurso(jp)?.kana;
-    return kana && kana !== jp ? `${jp} (${kana})` : jp;
-  };
+  const mais: string[] = [];
+  // A palavra citada ganha furigana pela lista de leituras do cartão (`leiturasCitadas`); a leitura
+  // entre parênteses repetia o que a furigana já mostra.
+  const comLeitura = (jp: string) => jp;
   if (k.muda) partes.push(k.muda);
   else partes.push(k.em === k.k ? `Sozinho, ${k.k} se lê ${k.leitura}.` : `Em ${comLeitura(k.em)}, ${k.k} se lê ${k.leitura}.`);
   // Separa o que a pessoa já viu do que vem depois. Do que vem depois, a palavra só vai com kanji se
@@ -95,11 +119,19 @@ export function explicacaoDoKanji(k: KanjiDaUnidade): string {
   const depois = todas
     .filter((o) => o.ordem > ordem)
     .map((o) => `${o.leitura} na ${o.nome}, em ${palavraAte(o.em, ordem) === o.em ? comLeitura(o.em) : palavraAte(o.em, ordem)}`);
-  if (vistas.length > 0) partes.push(`Você já viu: ${vistas.join('; ')}.`);
+  const historia = historiaDoKanji(k);
+  if (historia) partes.push(historia);
   if (agora.length > 0) partes.push(`Nesta unidade, também: ${agora.join('; ')}.`);
-  if (depois.length > 0) partes.push(`Mais adiante, ${k.k} também se lê ${depois.join('; ')}.`);
   if (k.extra) partes.push('Não cai no N5, mas aparece muito no dia a dia.');
-  return partes.join(' ');
+  if (vistas.length > 0) mais.push(`Você já viu: ${vistas.join('; ')}.`);
+  if (depois.length > 0) mais.push(`Mais adiante, ${k.k} também se lê ${depois.join('; ')}.`);
+  return { explicacao: partes.join(' '), ...(mais.length > 0 ? { mais: mais.join(' ') } : {}) };
+}
+
+/** O texto inteiro do cartão, a frente e o "ver mais". */
+export function explicacaoDoKanji(k: KanjiDaUnidade): string {
+  const t = textoDoKanji(k);
+  return [t.explicacao, t.mais].filter(Boolean).join(' ');
 }
 
 export function cartaoDoKanji(k: KanjiDaUnidade, unidade: string): ItemNovo {
@@ -120,7 +152,7 @@ export function cartaoDoKanji(k: KanjiDaUnidade, unidade: string): ItemNovo {
     // na explicação e no exemplo, que é o que a fala diz.
     leitura: k.em === k.k ? k.leitura : undefined,
     pt: sig,
-    explicacao: explicacaoDoKanji(k),
+    ...textoDoKanji(k),
     leituras: leiturasCitadas(explicacaoDoKanji(k)),
     exemplo: palavra && palavra.jp !== k.k ? { jp: palavra.jp, kana: palavra.kana, pt: palavra.pt } : undefined,
     falas,
@@ -135,6 +167,7 @@ export function cartaoDaPalavraComKanji(base: ItemNovo, k: KanjiDaUnidade, unida
     chaves: [...base.chaves, ...doKanji.chaves],
     tipo: 'Palavra e kanji',
     explicacao: [base.explicacao, doKanji.explicacao].filter(Boolean).join(' '),
+    ...(doKanji.mais ? { mais: doKanji.mais } : {}),
     leituras: { ...base.leituras, ...doKanji.leituras },
   };
 }

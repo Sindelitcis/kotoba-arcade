@@ -170,7 +170,7 @@ describe('cartões', () => {
   it('o cartão do kanji avisa das outras leituras e de quando elas entram', () => {
     const kin = UNIDADES.flatMap((u) => u.kanji).find((k) => k.k === '金' && k.leitura === 'きん');
     expect(kin).toBeDefined();
-    expect(explicacaoDoKanji(kin!)).toMatch(/かね na unidade \d+, em (お金 \(おかね\)|おかね)/);
+    expect(explicacaoDoKanji(kin!)).toMatch(/かね na unidade \d+, em (お金|おかね)/);
   });
 
   // O cartão de 人 na unidade 1 citava 三人, e o de 日, 曜 e 月: kanji que só vêm depois.
@@ -184,7 +184,7 @@ describe('cartões', () => {
     const texto = explicacaoDoKanji(hito);
     expect(texto).toContain('さんにん');
     // A leitura da mesma unidade não é "mais adiante".
-    expect(texto).toMatch(/Nesta unidade, também: em 人 \(ひと\) se lê ひと/);
+    expect(texto).toMatch(/Nesta unidade, também: em 人 se lê ひと/);
     expect(texto).not.toMatch(/Mais adiante[^.]*ひと/);
   });
 

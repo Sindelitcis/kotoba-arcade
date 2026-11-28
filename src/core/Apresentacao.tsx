@@ -170,6 +170,14 @@ export function Apresentacao({ itens, onFim, modo = 'novos', fim, visual, onItem
               <Misto texto={item.explicacao} assunto={item.alvo.t === 'kanji' ? item.grande : undefined} leituras={item.leituras} />
             </p>
           )}
+          {item.mais && (
+            <details class="ap-mais" key={item.chaves[0]} data-testid="ap-mais">
+              <summary>Ver mais</summary>
+              <p class="ap-explica">
+                <Misto texto={item.mais} assunto={item.alvo.t === 'kanji' ? item.grande : undefined} leituras={item.leituras} />
+              </p>
+            </details>
+          )}
           {item.exemplo && (
             <p class="ap-exemplo">
               <span class="ap-ex-jp" lang="ja">

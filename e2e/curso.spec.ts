@@ -637,3 +637,19 @@ test('ouvir números: toca o número, o errado volta no fim com o kana do que fo
   }
   await expect(page.getByTestId('cs-intervalo')).toBeVisible();
 });
+
+// O aluno pediu: o cartão do kanji só com a leitura de agora; as outras atrás de "Ver mais".
+test('cartão do kanji: as outras leituras ficam fechadas em "Ver mais"', async ({ page }) => {
+  test.setTimeout(60_000);
+  await irParaParte(page, 'Kanji');
+  const cartao = page.getByTestId('apresentacao');
+  await expect(cartao).toBeVisible();
+  for (let i = 0; i < 6 && (await page.getByTestId('ap-mais').count()) === 0; i++) await page.keyboard.press('Enter');
+  const mais = page.getByTestId('ap-mais');
+  await expect(mais).toBeVisible();
+  await expect(mais.locator('.ap-explica')).toBeHidden();
+  await expect(cartao.locator('.ap-texto > .ap-explica')).not.toContainText('Mais adiante');
+  await mais.locator('summary').click();
+  await expect(mais.locator('.ap-explica')).toContainText(/Mais adiante|Você já viu/);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-kanji-ver-mais.png` });
+});

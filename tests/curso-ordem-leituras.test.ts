@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { palavrasDa, UNIDADES } from '../src/content/curso';
-import { cartaoDaPalavra, cartaoDaPalavraComKanji, explicacaoDoKanji } from '../src/curso/cartoes';
+import { cartaoDaPalavra, cartaoDaPalavraComKanji, explicacaoDoKanji, historiaDoKanji, textoDoKanji } from '../src/curso/cartoes';
+import { kanjiAte } from '../src/curso/exemplos';
 import { blocosDa, cartaDaPalavra, itensDoBloco, kanjiDoBloco } from '../src/curso/motor';
 
 // Relatório do aluno do zero: leituras fora de ordem ou sem aviso.
@@ -22,7 +23,7 @@ describe('ordem e aviso das leituras do kanji', () => {
   it('o kanji que "sozinho se lê" avisa da palavra da mesma unidade com outra leitura (一 e 一つ)', () => {
     const u2 = UNIDADES.find((u) => u.id === 'a1-02')!;
     const um = u2.kanji.find((k) => k.k === '一')!;
-    expect(explicacaoDoKanji(um)).toContain('一つ (ひとつ), com outra leitura');
+    expect(explicacaoDoKanji(um)).toContain('em 一つ, com outra leitura');
     // O aviso não repete leitura que o cartão já explica (火曜日 é び, igual a 月曜日).
     const nichi = UNIDADES.find((u) => u.id === 'a1-03')!.kanji.find((k) => k.k === '日' && k.leitura === 'にち')!;
     expect(explicacaoDoKanji(nichi)).not.toContain('火曜日');
@@ -57,12 +58,51 @@ describe('número que é palavra e kanji', () => {
     const um = palavrasDa(u2).find((p) => p.jp === '一')!;
     const cartao = cartaoDaPalavraComKanji(cartaoDaPalavra(um), u2.kanji.find((k) => k.k === '一')!, u2.id);
     expect(cartao.chaves).toEqual([cartaDaPalavra(um), 'curso:a1-02:一:いち']);
-    expect(cartao.explicacao).toContain('一つ (ひとつ)');
+    expect(cartao.explicacao).toContain('一つ, com outra leitura');
+    // A furigana do 一つ vem da lista de leituras do cartão.
+    expect(cartao.leituras?.['一つ']).toBe('ひとつ');
   });
 
   it('kanji com outra leitura que a palavra sozinha continua com cartão próprio (人 じん em 日本人)', () => {
     const u1 = UNIDADES.find((u) => u.id === 'a1-01')!;
     const doKanji = blocosDa(u1).flatMap((b) => (b.tipo === 'kanji' ? b.kanji.map((k) => k.k + k.leitura) : []));
     expect(doKanji).toContain('人じん');
+  });
+});
+
+// Relatório do aluno do zero: o cartão de kanji vinha carregado, sem a historinha do Kanji em peças.
+describe('cartão do kanji em duas camadas', () => {
+  const doKanji = (u: string, k: string, leitura?: string) => UNIDADES.find((x) => x.id === u)!.kanji.find((x) => x.k === k && (!leitura || x.leitura === leitura))!;
+
+  it('na frente, a leitura de agora; o que já foi visto e o que vem depois ficam em "ver mais"', () => {
+    const kin = textoDoKanji(doKanji('a1-03', '金', 'きん'));
+    expect(kin.explicacao).toContain('きん');
+    expect(kin.explicacao).not.toContain('Mais adiante');
+    expect(kin.mais).toMatch(/Mais adiante, 金 também se lê かね/);
+    const mizu = textoDoKanji(doKanji('a1-04', '水', 'みず'));
+    expect(mizu.explicacao).not.toContain('Você já viu');
+    expect(mizu.mais).toContain('Você já viu');
+  });
+
+  it('a historinha do Kanji em peças entra na primeira vez do kanji, só com kanji já ensinados', () => {
+    expect(historiaDoKanji(doKanji('a1-01', '生'))).toMatch(/plantinha/);
+    expect(textoDoKanji(doKanji('a1-01', '生')).explicacao).toMatch(/plantinha/);
+    // 人 = ひと é a segunda vez do 人: a história já veio no primeiro cartão.
+    expect(historiaDoKanji(doKanji('a1-01', '人', 'ひと'))).toBeUndefined();
+    for (const u of UNIDADES)
+      for (const k of u.kanji) {
+        const h = historiaDoKanji(k);
+        if (!h) continue;
+        const ensinados = kanjiAte(u.ordem - 1);
+        for (const c of h.match(/[一-鿿々]/gu) ?? []) expect(c === k.k || ensinados.has(c), `${u.id} ${k.k}: ${c}`).toBe(true);
+      }
+  });
+
+  it('a palavra citada não leva a leitura entre parênteses: a furigana já mostra', () => {
+    for (const u of UNIDADES)
+      for (const k of u.kanji) {
+        const { explicacao, mais } = textoDoKanji(k);
+        for (const t of [explicacao.replace(k.muda ?? '', ''), mais ?? '']) for (const p of palavrasDa(u)) if (p.jp !== p.kana) expect(t, `${u.id} ${k.k}`).not.toContain(`${p.jp} (${p.kana})`);
+      }
   });
 });

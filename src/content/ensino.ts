@@ -21,6 +21,8 @@ export interface ItemNovo {
   pt: string;
   /** Uma ou duas linhas que explicam (história do kanji, regra, mnemônico). */
   explicacao?: string;
+  /** O que fica atrás de "Ver mais": detalhe que não precisa vir de cara (outras leituras do kanji). */
+  mais?: string;
   exemplo?: ExemploFicha;
   /** Imagem do item, quando o jogo tem (figura da Memória, do Kana em imagens). */
   img?: string;
