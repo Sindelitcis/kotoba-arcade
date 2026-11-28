@@ -192,12 +192,20 @@ Feito na fase 4, em `src/content/curso/`:
   errada (は, が, も e を; に e へ; と e や; os fins de frase) nunca são opção errada uma da outra, e a
   tradução desfaz o resto. No ditado, a frase só toca; a pessoa digita em romaji (vira kana na
   hora) ou usa o teclado japonês. Vale a partícula escrita (は, へ) ou falada (わ, え), e を ou お.
+  A frase errada mostra a certa e volta uma vez no fim, depois das outras; só a primeira tentativa
+  conta na nota.
+- **Conversa da unidade** (`src/curso/conversa-da-unidade.ts`): "Conversar sobre a unidade", no fim
+  dela e no mapa, abre a Conversa por voz com o diálogo da aula virado cena. Quem abre é o outro
+  personagem, com a primeira pergunta dele (fala já gravada na voz da Conversa); as respostas
+  prontas do Tab são as do Rafael no diálogo; os passos são o tema da unidade, uma palavra nova
+  dela (o kana conta sozinho) e a despedida. A IA recebe o diálogo inteiro para saber o tom.
 - **Leitura graduada** (`leituras.ts`): um texto de 4 ou 5 frases por unidade, em peças, conferido
   como os exemplos (`tests/curso-leituras.test.ts`). Primeiro o texto inteiro (T mostra a
   tradução), depois o shadowing: cada frase toca, há uma pausa para falar junto e toca de novo.
 - **Figura no vocabulário** (`src/curso/figura.ts`): a palavra do curso usa a figura do site quando
   há uma com a mesma escrita, ou o mesmo kana e o mesmo sentido (あめ é chuva no curso e bala na
-  figura de 飴, então não vale). Hoje são umas 55 palavras, na tela e no verso dos cartões impressos.
+  figura de 飴, então não vale), ou o mesmo kana sem o お ou ご de educação (お水 usa a de 水). Na tela e
+  no verso dos cartões impressos.
 - **Tarefa de uso** (`tarefas.ts`): aparece depois da prova aprovada e na apostila.
 - **Notas culturais:** as 16 do A1 conferidas contra a fonte em 23/11/2026 (com três correções) e
   liberadas.

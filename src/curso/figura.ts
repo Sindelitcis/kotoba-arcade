@@ -9,15 +9,25 @@ import { FIGURAS, type Figura } from '../content/imagens';
 /** O primeiro sentido, sem detalhe: "chá (verde)" → "chá", "ouvir; perguntar" → "ouvir". */
 export const primeiroSentido = (pt: string): string => (pt.split(/[,;/(]/)[0] ?? '').trim().toLowerCase();
 
-const mesmoSentido = (a: string, b: string) => {
-  const [x, y] = [primeiroSentido(a), primeiroSentido(b)];
-  return x.length > 0 && y.length > 0 && (x.startsWith(y) || y.startsWith(x));
-};
+/** Todos os sentidos, sem detalhe: "marmita, bentô" → ["marmita", "bentô"]. */
+const sentidos = (pt: string): string[] =>
+  pt
+    .replace(/\([^)]*\)/g, '')
+    .split(/[,;/]/)
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+
+const parecidos = (x: string, y: string) => x.length > 0 && y.length > 0 && (x.startsWith(y) || y.startsWith(x));
+const mesmoSentido = (a: string, b: string) => sentidos(a).some((x) => sentidos(b).some((y) => parecidos(x, y)));
+
+/** O お e o ご de educação não mudam a coisa: お水 é a figura de 水, おべんとう a de お弁当. */
+const semEducacao = (kana: string) => kana.replace(/^[おご](?=.{2})/u, '');
 
 /** A figura da palavra; `existe` diz se a imagem está no site (o padrão aceita qualquer uma). */
 export function figuraDoCurso(p: Pick<Palavra, 'jp' | 'kana' | 'pt'>, existe: (img: string) => boolean = () => true): Figura | undefined {
   return (
     FIGURAS.find((f) => f.word.jp === p.jp && existe(f.img)) ??
-    FIGURAS.find((f) => f.word.kana === p.kana && mesmoSentido(f.word.pt, p.pt) && existe(f.img))
+    FIGURAS.find((f) => f.word.kana === p.kana && mesmoSentido(f.word.pt, p.pt) && existe(f.img)) ??
+    FIGURAS.find((f) => semEducacao(f.word.kana) === semEducacao(p.kana) && mesmoSentido(f.word.pt, p.pt) && existe(f.img))
   );
 }

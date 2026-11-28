@@ -76,9 +76,10 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   de agora e a historinha do Kanji em peças na frente e as outras leituras em "Ver mais"
   (`textoDoKanji`, `ItemNovo.mais`), Módulo 0 com palavras inteiras no fim de cada lição, teste do
   módulo e folha de escrita do kana (`?imprimir=kana`, traços em `src/curso/kana-tracos.json`), e a
-  legenda que não fica por cima da tela seguinte (`calar` em core/audio.ts). Falta, das melhorias
-  do relatório: ditado com segunda tentativa, o ろ de 〜ろ・〜な, conversa curta com a IA sobre a
-  unidade e figura para mais palavras.
+  legenda que não fica por cima da tela seguinte (`calar` em core/audio.ts), ditado com segunda
+  tentativa, o ろ de 〜ろ・〜な e a conversa da unidade com a IA (`src/curso/conversa-da-unidade.ts`:
+  o diálogo da aula vira cena da Conversa). Falta, das melhorias do relatório: figura para mais
+  palavras (só umas 200 das 1.667 do curso têm).
 
 Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 

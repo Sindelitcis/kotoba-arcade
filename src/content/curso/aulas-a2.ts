@@ -75,7 +75,7 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Para ter de fazer, use a forma do não, troque a ponta {ない} por {なければ}, e acrescente {なりません}. Quer dizer, ao pé da letra: se não fizer, não dá.', tela: '起きない → 起きなければなりません', ex: 'nakereba' },
     { fala: 'Para não precisar, a forma do não troca a ponta {ない} por {なくても}, mais {いいです}: mesmo sem fazer, tudo bem.', tela: '来ない → 来なくてもいいです', ex: 'nakutemo' },
     { fala: 'A forma causativa é fazer ou deixar alguém fazer. No grupo do {かう}, a última vogal vira a, mais {せる}. No grupo do {食べる|たべる}, entra {させる}. E {する} vira {させる}.', tela: '食べる → 食べさせる · する → させる · 来る → こさせる', ex: 'shieki' },
-    { fala: 'Nas placas e nos gritos de alerta aparece a forma de ordem, bem seca: {止まれ|とまれ}, pare. E o verbo de dicionário com {な} no fim é proibição: não faça. No dia a dia, ninguém fala assim com os outros.', tela: '止まる → 止まれ · すう → すうな', ex: 'meirei' },
+    { fala: 'Nas placas e nos gritos de alerta aparece a forma de ordem, bem seca: {止まれ|とまれ}, pare. Em {起きる|おきる}, o {る} vira {ろ}: {起きろ|おきろ}, levanta. E o verbo de dicionário com {な} no fim é proibição: não faça. No dia a dia, ninguém fala assim com os outros.', tela: '止まる → 止まれ · 起きる → 起きろ · すう → すうな', ex: 'meirei' },
   ],
 
   'a2-11': [

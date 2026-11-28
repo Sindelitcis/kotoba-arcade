@@ -39,6 +39,7 @@ import { AULAS_DO_CURSO } from '../src/content/curso/aulas';
 import { UNIDADES } from '../src/content/curso';
 import { LICOES_KANA } from '../src/curso/modulo0';
 import { falasDosNumeros } from '../src/curso/numeros';
+import { CENAS_DAS_UNIDADES } from '../src/curso/conversa-da-unidade';
 import { trechosDoTextoMisto } from '../src/content/falaMista';
 
 export interface Fala {
@@ -219,6 +220,12 @@ function conversa(): Fala[] {
     for (const s of cena.primeiras) out.push({ texto: s.jp, voz: VOZ_PADRAO, tts: s.jp, partes: [{ t: s.jp }], origem: `conversa/${cena.id}/pronta` });
     // Palavras novas do resumo: o botão de ouvir fala o kana.
     for (const t of cena.vocabulario) out.push(palavra(t, `conversa/${cena.id}/palavra`));
+  }
+  // A conversa da unidade: só a abertura, na voz do personagem. As respostas prontas são falas do
+  // diálogo da aula, que não tocam na Conversa, e as palavras já vêm do curso.
+  for (const cena of CENAS_DAS_UNIDADES) {
+    const a = marcado(cena.abertura.texto);
+    out.push({ texto: a.jp, voz: VOZ_CONVERSA[cena.personagem.voz] ?? VOZ_PADRAO, tts: a.jp, partes: rubyPartes(a.ruby), origem: `conversa/${cena.id}/abertura` });
   }
   return out;
 }

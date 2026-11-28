@@ -496,11 +496,33 @@ test('completar, ditado e leitura com shadowing: nada passa sem a pessoa', async
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('cs-retorno')).toContainText('Compare');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-ditado.png` });
-  const d = Number((await page.getByTestId('cs-ditado').locator('.gr-tag').textContent())?.match(/de (\d+)/)?.[1]);
+  await expect(page.getByTestId('cs-retorno')).toContainText('volta no fim');
+  const ditado = page.getByTestId('cs-ditado');
+  // A errada já entrou no fim da fila: o total mostrado tem uma a mais que as frases do ditado.
+  const d = Number((await ditado.locator('.gr-tag').textContent())?.match(/de (\d+)/)?.[1]) - 1;
+  const primeira = await ditado.locator('.cs-ditado-kana.certa').textContent();
+  await page.keyboard.press('Enter');
+  // As outras também erradas: cada uma volta uma vez no fim, e a segunda volta não volta mais.
+  for (let i = 1; i < d; i++) {
+    await campo.fill('a');
+    await expect(page.getByTestId('cs-ditado-kana')).toHaveText('あ');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('cs-retorno')).toContainText('volta no fim');
+    await page.keyboard.press('Enter');
+  }
+  await expect(ditado).toHaveAttribute('data-de-novo', 'sim');
+  await expect(ditado.locator('.gr-tag')).toContainText(`${d + 1} de ${2 * d}`);
+  // A primeira que errou é a primeira a voltar; agora certa.
+  await campo.fill(primeira!.trim());
+  await expect(page.getByTestId('cs-ditado-kana')).toHaveText(primeira!.trim());
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('cs-retorno')).toContainText('Isso');
   await page.keyboard.press('Enter');
   for (let i = 1; i < d; i++) {
     await campo.fill('a');
+    await expect(page.getByTestId('cs-ditado-kana')).toHaveText('あ');
     await page.keyboard.press('Enter');
+    await expect(page.getByTestId('cs-retorno')).toContainText('Ainda não');
     await page.keyboard.press('Enter');
   }
   await expect(page.getByTestId('cs-intervalo')).toBeVisible();
@@ -723,4 +745,46 @@ test('folha de escrita do hiragana: ordem dos traços de cada kana e caixas para
   await expect(popup.locator('section[data-kana]')).toHaveCount(46);
   await expect(popup.locator('section[data-kana="あ"] .im-passo')).toHaveCount(3);
   if (SHOTS) await popup.screenshot({ path: `${SHOTS}/curso-folha-kana.png` });
+});
+
+// Relatório do aluno do zero: o curso não tinha produção livre. A conversa da unidade abre a
+// Conversa por voz com a cena do diálogo da aula; a saída volta ao mapa do curso.
+test('conversar sobre a unidade: a Conversa abre com a pergunta do diálogo e o tema vai para a IA', async ({ page }) => {
+  const SERVIDOR = 'http://127.0.0.1:8791';
+  const pedidos: { mensagens: { role: string; content: string }[] }[] = [];
+  const json = (body: unknown) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route(`${SERVIDOR}/saude`, (r) => r.fulfill(json({ ok: true, conversa: { ok: true, modelo: 'falso' }, fala: { ok: true }, voz: { ok: false, motor: 'nenhum' } })));
+  await page.route(`${SERVIDOR}/conversa`, (r) => {
+    pedidos.push(r.request().postDataJSON());
+    const texto = JSON.stringify({ entendi: true, correcao: null, passos: ['tema'], fala: 'そうですか。', traducao: 'Ah, é?', dica: 'Diga o seu nome.', sugestoes: [] });
+    return r.fulfill(json({ texto, ms: 10 }));
+  });
+  await page.route(`${SERVIDOR}/leitura`, (r) => r.fulfill(json({ tokens: [{ t: (r.request().postDataJSON() as { texto: string }).texto }] })));
+  await comCurso(page, { feitos: { 'a1-01': 99 }, concluidas: { 'a1-01': 1 } });
+  await page.keyboard.press('u');
+  const u1 = page.locator('li', { has: page.locator('[data-testid="cs-unidade"][data-unidade="a1-01"]') });
+  const u2 = page.locator('li', { has: page.locator('[data-testid="cs-unidade"][data-unidade="a1-02"]') });
+  await expect(u2.getByTestId('cs-conversar')).toHaveCount(0);
+  await u1.getByTestId('cs-conversar').click();
+  await expect(page.getByTestId('faixa-treino')).toContainText('Treino da unidade 1');
+  await expect(page.getByTestId('cv')).toHaveAttribute('data-phase', 'menu');
+  await expect(page.getByTestId('cv-start')).toContainText('Conversa: Prazer em conhecer');
+  await page.keyboard.press('Enter');
+  if (await page.getByTestId('apresentacao').isVisible()) await passarApresentacao(page);
+  await expect(page.getByTestId('cv')).toHaveAttribute('data-phase', 'conversa');
+  await expect(page.getByTestId('cv-npc').first()).toContainText('ブラジル人');
+  // Tab: primeiro a dica em português; de novo, as respostas prontas, que são as do Rafael no diálogo.
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('cv-hint')).toContainText('conversa da aula');
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('cv-suggest').first()).toContainText('hai, burajirujin desu');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-conversa.png` });
+  await page.getByTestId('cv-text').fill('hai, burajirujin desu');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('cv-npc')).toHaveCount(2);
+  const sistema = pedidos[0]!.mensagens.find((m) => m.role === 'system')!.content;
+  expect(sistema).toContain('me apresentar');
+  expect(sistema).toContain('Tanaka');
+  await page.getByTestId('faixa-treino-voltar').click();
+  await expect(page.locator('[data-testid="cs-unidade"][data-unidade="a1-01"]')).toBeVisible();
 });

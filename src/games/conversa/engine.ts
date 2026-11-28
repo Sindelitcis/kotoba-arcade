@@ -159,7 +159,7 @@ export interface Passo {
   sinais?: string[];
 }
 
-const AGRADECER = ['ありがとう', 'しつれいします', 'さようなら', 'どうも'];
+export const AGRADECER = ['ありがとう', 'しつれいします', 'さようなら', 'どうも'];
 
 /** O jogador disse uma das expressões que cumprem o passo? */
 export function cumpreSozinho(passo: Passo, fala: string, leitura = ''): boolean {
@@ -215,7 +215,8 @@ export interface Cena {
   resumo: string;
   /** O que está acontecendo, para o jogador. */
   lugar: string;
-  personagem: { nome: string; papel: string; voz: string };
+  /** `pessoa`: o retrato (assets/pessoas-cor), quando não é o da cena (core/arte.ts, arteDaConversa). */
+  personagem: { nome: string; papel: string; voz: string; pessoa?: string };
   /** O que o modelo precisa saber para fazer o papel. */
   papel: string;
   passos: Passo[];

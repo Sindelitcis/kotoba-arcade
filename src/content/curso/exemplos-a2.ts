@@ -182,6 +182,7 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
   ],
   meirei: [
     { pecas: ['ここ', 'で', '止まれ=とまれ<止まる'], pt: 'Pare aqui!', nota: 'Placa de trânsito.' },
+    { pecas: ['早く=はやく<早い', '起きろ=おきろ<起きる'], pt: 'Levanta logo!', nota: 'Grupo 2: る vira ろ. Um pai bravo, de manhã.' },
     { pecas: ['ここ', 'で', 'たばこ', 'を', 'すう', 'な'], pt: 'Não fume aqui!' },
   ],
 

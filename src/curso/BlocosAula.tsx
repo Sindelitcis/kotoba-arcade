@@ -401,12 +401,15 @@ export function CompletarView({ unidade, lacunas: dadas, rotulo = 'Completar', o
 /* ───────── Ditado ───────── */
 
 export function DitadoView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; onFim: (acertos: number) => void }) {
+  // A frase errada volta uma vez no fim, depois das outras: a pessoa já viu a certa e tenta de novo.
+  const [fila, setFila] = useState<number[]>(() => exemplos.map((_, n) => n));
   const [i, setI] = useState(0);
   const [texto, setTexto] = useState('');
   const [conferido, setConferido] = useState<boolean | null>(null);
   const [acertos, setAcertos] = useState(0);
   const campo = useRef<HTMLInputElement>(null);
-  const e = exemplos[i];
+  const e = exemplos[fila[i] ?? -1];
+  const deNovo = fila.indexOf(fila[i] ?? -1) < i;
   useSemLegenda(conferido === null);
   const ouvir = () => {
     if (e) void tocarSequencia([falaDoExemplo(e)]);
@@ -421,11 +424,13 @@ export function DitadoView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
     if (!e || conferido !== null || !texto.trim()) return;
     const ok = confereDitado(kana, e);
     setConferido(ok);
-    if (ok) setAcertos((a) => a + 1);
+    // Só a primeira tentativa conta na nota; a segunda é para fixar.
+    if (ok && !deNovo) setAcertos((a) => a + 1);
+    if (!ok && !deNovo) setFila((f) => [...f, f[i]!]);
   };
   const seguir = () => {
     if (conferido === null) return conferir();
-    if (i + 1 < exemplos.length) {
+    if (i + 1 < fila.length) {
       setI(i + 1);
       setTexto('');
       setConferido(null);
@@ -447,10 +452,11 @@ export function DitadoView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
 
   if (!e) return null;
   return (
-    <div class="koma lc-quadro" data-testid="cs-ditado" data-i={i}>
+    <div class="koma lc-quadro" data-testid="cs-ditado" data-i={i} data-de-novo={deNovo ? 'sim' : undefined}>
       <div class="lc-conteudo">
         <span class="gr-tag">
-          Ditado · {i + 1} de {exemplos.length}
+          Ditado · {i + 1} de {fila.length}
+          {deNovo && ' · de novo'}
         </span>
         <p class="lc-enunciado">Ouça e escreva a frase em kana. Digite em romaji (watashi) ou use o teclado japonês.</p>
         <input
@@ -477,7 +483,11 @@ export function DitadoView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
         {conferido !== null && (
           <>
             <p class={conferido ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
-              {conferido ? 'Isso, igual ao áudio.' : 'Quase. Compare com a frase certa e ouça de novo.'}
+              {conferido
+                ? 'Isso, igual ao áudio.'
+                : deNovo
+                  ? 'Ainda não. Compare com a frase certa e ouça de novo.'
+                  : 'Quase. Compare com a frase certa e ouça de novo. Ela volta no fim para você tentar outra vez.'}
             </p>
             <ExemploNaTela e={e} />
             <p class="cs-ditado-kana certa" lang="ja">

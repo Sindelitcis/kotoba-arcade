@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useAprofundar } from '../../core/aprofundar/estado';
 import { gramaticaDaFrase } from '../../content/aprofundar/detectar';
 import { app, commit, conversaSave, go, screen } from '../../core/app';
-import { CENA_CONVERSA, cenaStyle, pessoaUrl } from '../../core/arte';
+import { arteDaConversa, CENA_CONVERSA, cenaStyle, pessoaUrl } from '../../core/arte';
 import { sfx, speakSeGravado, speakWord } from '../../core/audio';
 import { legendar } from '../../core/legenda';
 import { acompanharVoz, esperarEfeitos } from '../../core/som/mixer';
@@ -34,6 +34,7 @@ import {
   type Motor,
   type Saude,
 } from './cliente';
+import { cenaDaUnidadePorId } from '../../curso/conversa-da-unidade';
 import { apresentarTermos, CENAS, Conversa, proximaCena, termosParaApresentar, type Cena, type Dica, type Evento, type Linha, type Resumo, type Ruby, type Termo } from './engine';
 import { Apresentacao } from '../../core/Apresentacao';
 import { cardKey } from '../../content';
@@ -67,7 +68,7 @@ function RubyText({ ruby }: { ruby: readonly Ruby[] }) {
 
 /** Missão da Jornada: a situação dela vem primeiro no Enter. Sem missão, a próxima da lista. */
 function cenaSugerida(save: Parameters<typeof proximaCena>[0]): Cena {
-  return CENAS.find((c) => c.id === foco.value?.conversa) ?? proximaCena(save);
+  return CENAS.find((c) => c.id === foco.value?.conversa) ?? cenaDaUnidadePorId(foco.value?.conversa) ?? proximaCena(save);
 }
 
 export function ConversaGame() {
@@ -103,7 +104,8 @@ export function ConversaGame() {
       ? [
           ...cenaAberta.vocabulario.filter((t) => ultima.includes(t.jp) || ultima.includes(t.kana)).map((t) => ({ t: 'palavra', id: t.id }) as const),
           ...gramaticaDaFrase(ultima),
-          { t: 'cena', id: `conversa:${cenaAberta.id}` },
+          // A cena da unidade não tem ficha própria: a unidade já é a ficha dela.
+          ...(CENAS.includes(cenaAberta) ? [{ t: 'cena', id: `conversa:${cenaAberta.id}` } as const] : []),
         ]
       : [],
   );
@@ -851,10 +853,10 @@ export function ConversaGame() {
       </header>
 
       <section class="cv-chat">
-        <div class="cv-cena" style={cenaStyle(CENA_CONVERSA[c.cena.id]?.cena)} data-testid="cv-cena">
-          {pessoaUrl(CENA_CONVERSA[c.cena.id]?.pessoa) && (
+        <div class="cv-cena" style={cenaStyle(arteDaConversa(c.cena).cena)} data-testid="cv-cena">
+          {pessoaUrl(arteDaConversa(c.cena).pessoa) && (
             <img
-              src={pessoaUrl(CENA_CONVERSA[c.cena.id]?.pessoa)}
+              src={pessoaUrl(arteDaConversa(c.cena).pessoa)}
               alt={c.cena.personagem.nome}
             />
           )}

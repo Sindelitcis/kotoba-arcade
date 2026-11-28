@@ -55,3 +55,8 @@ export const CENA_CONVERSA: Readonly<Record<string, { cena: Cena; pessoa: Pessoa
   apresentacao: { cena: 'conversa-sharehouse', pessoa: 'yui' },
   entrevista: { cena: 'conversa-restaurante', pessoa: 'tanaka' },
 };
+
+/** A arte da cena da Conversa. A conversa da unidade (curso) não tem cenário: só a pessoa, pela voz. */
+export function arteDaConversa(c: { id: string; personagem: { voz: string; pessoa?: string } }): { cena?: Cena; pessoa?: string } {
+  return CENA_CONVERSA[c.id] ?? { pessoa: c.personagem.pessoa ?? c.personagem.voz };
+}
