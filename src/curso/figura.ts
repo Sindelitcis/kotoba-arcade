@@ -31,3 +31,30 @@ export function figuraDoCurso(p: Pick<Palavra, 'jp' | 'kana' | 'pt'>, existe: (i
     FIGURAS.find((f) => semEducacao(f.word.kana) === semEducacao(p.kana) && mesmoSentido(f.word.pt, p.pt) && existe(f.img))
   );
 }
+
+/**
+ * A palavra do curso que é outra palavra para a mesma coisa de uma figura do site: おまわりさん é o
+ * policial, 駅 é o cenário da estação da Cena Viva (src/assets/lugares). Escrita do curso → imagem.
+ */
+export const MESMA_FIGURA: Readonly<Record<string, string>> = {
+  男: 'otokonohito',
+  女: 'onnanohito',
+  おまわりさん: 'keisatsukan',
+  けいかん: 'keisatsukan',
+  じどうしゃ: 'kuruma-aka',
+  しょうゆ: 'shoyu',
+  ボールペン: 'pen',
+  駅: 'eki',
+  へや: 'heya',
+  だいどころ: 'daidokoro',
+  レストラン: 'resutoran',
+  みち: 'michi',
+  コンビニ: 'konbini',
+};
+
+/** A imagem da palavra no cartão do curso: a figura dela, ou a da mesma coisa. */
+export function imagemDoCurso(p: Pick<Palavra, 'jp' | 'kana' | 'pt'>, existe: (img: string) => boolean): string | undefined {
+  const igual = MESMA_FIGURA[p.jp];
+  if (igual && existe(igual)) return igual;
+  return figuraDoCurso(p, existe)?.img;
+}

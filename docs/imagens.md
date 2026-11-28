@@ -64,6 +64,8 @@ $PY -I scripts/estudio.py tudo scripts/imagens/objetos.json
 5. **exportar**: a melhor candidata aprovada vira WebP no `destino` da lista. Com `"recorte": true` o fundo some (fica transparente).
 6. **folha**: folhas de contato em JPG para olhar tudo de uma vez. A reprovada na revisão aparece em vermelho com o defeito. Mesmo com as duas conferências, olhe a folha antes de publicar.
 
+Duas listas podem exportar para a mesma pasta (`objetos.json` e `curso.json`, as palavras do curso, vão para `src/assets/imagens`): o `exportar` junta as medidas novas com as que já estão no `medidas.json`.
+
 Cada passo também roda sozinho: `gerar`, `conferir`, `exportar`, `folha` (e `folha ... x` para ver só as reprovadas). `gerar` aceita ids para gerar só alguns.
 
 O CLIP pega muita coisa (um "comendo" que parece só um hashi, uma chave deformada), mas não tudo. Depois de cada lote, olhe as folhas. Para vetar uma candidata, ponha a chave dela em `"vetadas"`. Para fixar uma à mão, use `"escolha": {"id": seed}`. Se nenhuma serve, mude o prompt e rode de novo.

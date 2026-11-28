@@ -24,7 +24,7 @@ import { ditadoDa, lacunasDa } from './exercicios';
 import { tocarSequencia } from '../core/sequencia';
 import { carregarTracos, tracos } from '../games/pecas/Tracos';
 import { palavraAte, significadoDoKanji } from './cartoes';
-import { figuraDoCurso } from './figura';
+import { imagemDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
 import { outrasLeituras, palavraDoCurso, partesDoPonto } from './motor';
 import { deItem, NOME_SECAO, provaDoCodigo, type Prova, type Questao } from './prova';
@@ -636,8 +636,8 @@ interface Cartao {
 function cartoesDa(u: Unidade): Cartao[] {
   return [
     ...palavrasDa(u).map((p) => {
-      const f = figuraDoCurso(p, temFigura);
-      const img = f ? figuraUrl(f.img) : undefined;
+      const f = imagemDoCurso(p, temFigura);
+      const img = f ? figuraUrl(f) : undefined;
       return { frente: p.jp, leitura: p.kana, verso: p.pt, ...(img ? { img } : {}) };
     }),
     ...u.kanji.map((k) => ({ frente: k.k, leitura: `${k.leitura} (${k.em})`, verso: significadoDoKanji(k.k) })),

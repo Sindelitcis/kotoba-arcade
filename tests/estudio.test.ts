@@ -144,6 +144,19 @@ print(json.dumps([estudio.prompt_de(m, lista, {"prompt": "one cup"}), estudio.pr
   });
 });
 
+// O lote curso exportou para src/assets/imagens, a mesma pasta dos objetos, e apagou as medidas deles.
+describe.runIf(PY)('estúdio: medidas das imagens', () => {
+  it('exportar outra lista para a mesma pasta junta as medidas, sem apagar as que já estavam', () => {
+    const r = py(`
+d = pathlib.Path(${JSON.stringify(pasta)}) / "medidas"
+d.mkdir(exist_ok=True)
+(d / "medidas.json").write_text(json.dumps({"hon": [384, 300], "inu": [1, 1]}), encoding="utf-8")
+estudio.gravar_medidas(d, {"inu": [200, 384], "bataa": [384, 250]})
+print(json.dumps(json.loads((d / "medidas.json").read_text(encoding="utf-8"))))`);
+    expect(r).toEqual({ bataa: [384, 250], hon: [384, 300], inu: [200, 384] });
+  });
+});
+
 describe.runIf(PY)('estúdio: revisão de defeitos com o modelo de visão', () => {
   // Bug: o gato de costas com o rabo virado mancha solta passou, porque o CLIP não vê anatomia.
   const PREPARO = `

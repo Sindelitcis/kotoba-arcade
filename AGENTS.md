@@ -78,8 +78,9 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   módulo e folha de escrita do kana (`?imprimir=kana`, traços em `src/curso/kana-tracos.json`), e a
   legenda que não fica por cima da tela seguinte (`calar` em core/audio.ts), ditado com segunda
   tentativa, o ろ de 〜ろ・〜な e a conversa da unidade com a IA (`src/curso/conversa-da-unidade.ts`:
-  o diálogo da aula vira cena da Conversa). Falta, das melhorias do relatório: figura para mais
-  palavras (só umas 200 das 1.667 do curso têm).
+  o diálogo da aula vira cena da Conversa) e figura para mais palavras (lote
+  `scripts/imagens/curso.json`, `MESMA_FIGURA` em `src/curso/figura.ts`). As melhorias do relatório
+  estão todas feitas; umas 240 das 1.667 palavras do curso têm figura, o resto é abstrato ou do A2.
 
 Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 

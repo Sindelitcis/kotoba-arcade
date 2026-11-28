@@ -27,7 +27,7 @@ import { shuffle } from '../core/rng';
 import type { Alvo } from '../content/aprofundar/alvo';
 import { MOEDAS_LICAO, XP_ACERTO, XP_LICAO } from '../jornada/andamento';
 import { cartaoDaPalavra, cartaoDaPalavraComKanji, cartaoDoKanji, cartaoDoPonto, falaDaPalavra } from './cartoes';
-import { figuraDoCurso } from './figura';
+import { imagemDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
 import { aquecimentoDa, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, proximaLicao, registrarBloco, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
 import { abrirImpresso } from './Impresso';
@@ -617,8 +617,8 @@ function Estudo({ unidade, bloco, onFim }: { unidade: Unidade; bloco: Extract<Bl
 
 /** O cartão da palavra, com a figura dela quando o site tem uma. */
 function cartaoComFigura(p: Palavra) {
-  const f = figuraDoCurso(p, temFigura);
-  const img = f ? figuraUrl(f.img) : undefined;
+  const f = imagemDoCurso(p, temFigura);
+  const img = f ? figuraUrl(f) : undefined;
   return { ...cartaoDaPalavra(p), ...(img ? { img } : {}) };
 }
 

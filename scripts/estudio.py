@@ -715,9 +715,20 @@ def exportar(lista: dict, repo: pathlib.Path, relatorio: dict) -> list[str]:
     if not lista.get("medidas", True):
         # Cenários e retratos dos outros jogos não usam medidas; a pasta deles só tem imagens.
         return faltando
-    # Largura e altura de cada imagem: os jogos usam para montar a cena sem esperar a imagem carregar.
-    (destino / "medidas.json").write_text(json.dumps(dict(sorted(medidas.items())), indent=0) + "\n", encoding="utf-8", newline="\n")
+    gravar_medidas(destino, medidas)
     return faltando
+
+
+def gravar_medidas(destino: pathlib.Path, novas: dict[str, list[int]]) -> None:
+    """
+    Largura e altura de cada imagem: os jogos usam para montar a cena sem esperar a imagem carregar.
+    Junta com as que já estão lá: duas listas podem exportar para a mesma pasta (objetos e curso, em
+    src/assets/imagens), e o lote novo apagava as medidas do outro.
+    """
+    arq = destino / "medidas.json"
+    todas = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
+    todas.update(novas)
+    arq.write_text(json.dumps(dict(sorted(todas.items())), indent=0) + "\n", encoding="utf-8", newline="\n")
 
 
 def folha(lista: dict, relatorio: dict, so_reprovadas: bool = False) -> list[pathlib.Path]:

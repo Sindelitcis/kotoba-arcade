@@ -1,0 +1,183 @@
+{
+  "lote": "curso",
+  "destino": "src/assets/imagens",
+  "largura": 896,
+  "altura": 896,
+  "saida": 384,
+  "recorte": true,
+  "estilo": "no humans, object focus, still life, single object, centered, white background, simple background, black outline, clean lineart, flat color, anime coloring, cel shading, bright colors",
+  "negativo": "multiple objects, duplicate, frame, border, photo, realistic, 3d, scenery, person, hands, gradient background, drop shadow, cast shadow, glossy, rainbow, iridescent, holographic, sticker, price tag, text, letters, english text, japanese text, kanji, numbers, logo, label, brand name, watermark, signature",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "distratores": [
+    "a person",
+    "a room",
+    "a book",
+    "a box"
+  ],
+  "itens": [
+    {
+      "id": "hankachi",
+      "rotulo": "a handkerchief",
+      "prompt": "one folded cloth handkerchief, square, simple blue checked pattern"
+    },
+    {
+      "id": "fuutou",
+      "rotulo": "an envelope",
+      "prompt": "one closed brown paper envelope, back side with triangular flap, plain"
+    },
+    {
+      "id": "kado",
+      "rotulo": "a plastic card",
+      "prompt": "one blank plastic credit card, rounded corners, gold chip, plain blue, no text, no numbers"
+    },
+    {
+      "id": "rajio",
+      "rotulo": "a radio",
+      "prompt": "one small retro portable radio, round speaker grill, tuning dial, telescopic antenna"
+    },
+    {
+      "id": "shawaa",
+      "rotulo": "a shower head",
+      "prompt": "one chrome hand shower head on a metal hose, water spraying from it"
+    },
+    {
+      "id": "nimotsu",
+      "rotulo": "a pile of luggage",
+      "prompt": "a cardboard box and two travel bags stacked together, a pile of luggage"
+    },
+    {
+      "id": "waishatsu",
+      "rotulo": "a dress shirt",
+      "prompt": "one white long sleeve dress shirt with collar and buttons, front view, laid flat"
+    },
+    {
+      "id": "botan",
+      "rotulo": "a sewing button",
+      "prompt": "one big round sewing button with four holes, brown"
+    },
+    {
+      "id": "kami",
+      "rotulo": "a sheet of paper",
+      "prompt": "one blank white sheet of paper, slightly curled corner, nothing written"
+    },
+    {
+      "id": "tabako",
+      "rotulo": "a cigarette",
+      "prompt": "one lit cigarette lying on its side, white paper with orange filter, thin smoke"
+    },
+    {
+      "id": "naifu",
+      "rotulo": "a table knife",
+      "prompt": "one silver dinner table knife, side view, rounded tip"
+    },
+    {
+      "id": "kabin",
+      "rotulo": "an empty flower vase",
+      "prompt": "one empty blue ceramic flower vase, tall, no flowers"
+    },
+    {
+      "id": "denkyu",
+      "rotulo": "a light bulb",
+      "prompt": "one glowing light bulb, warm yellow light, rays around it"
+    },
+    {
+      "id": "koucha",
+      "rotulo": "a cup of black tea",
+      "prompt": "one white teacup on a saucer full of reddish brown black tea, tea bag string and tag hanging out"
+    },
+    {
+      "id": "bataa",
+      "rotulo": "a block of butter",
+      "prompt": "one block of yellow butter on a small white dish, butter knife beside it"
+    },
+    {
+      "id": "shio",
+      "rotulo": "a salt shaker",
+      "prompt": "one glass salt shaker full of white salt, silver cap with holes"
+    },
+    {
+      "id": "satou",
+      "rotulo": "sugar cubes",
+      "prompt": "a small pile of white sugar cubes on a saucer"
+    },
+    {
+      "id": "e-kaiga",
+      "rotulo": "a framed painting",
+      "prompt": "one framed painting of a mountain and a lake, wooden frame, hanging"
+    },
+    {
+      "id": "toire",
+      "rotulo": "a toilet",
+      "prompt": "one white western toilet with the lid open, side view"
+    },
+    {
+      "id": "kouen",
+      "rotulo": "a small park",
+      "prompt": "small public park with one green tree, a wooden bench and a slide, on a round patch of grass, isolated"
+    },
+    {
+      "id": "puuru",
+      "rotulo": "a swimming pool",
+      "prompt": "small rectangular outdoor swimming pool with clear blue water and a metal ladder, isolated"
+    },
+    {
+      "id": "onsen",
+      "rotulo": "a hot spring bath",
+      "prompt": "outdoor japanese hot spring bath, rocks around steaming water, wooden bucket, isolated"
+    },
+    {
+      "id": "niwa",
+      "rotulo": "a garden",
+      "prompt": "small japanese garden with a stone lantern, a small pine tree and stepping stones, isolated"
+    },
+    {
+      "id": "apaato",
+      "rotulo": "a small apartment building",
+      "prompt": "small two story japanese apartment building with outdoor staircase and four doors, isolated"
+    },
+    {
+      "id": "ginkou",
+      "rotulo": "a bank building",
+      "prompt": "small bank building with stone columns and a big gold coin emblem above the door, isolated, no text"
+    },
+    {
+      "id": "hare",
+      "rotulo": "a bright sun",
+      "prompt": "a bright cartoon sun with rays in a small patch of clear blue sky"
+    },
+    {
+      "id": "ame-furu",
+      "rotulo": "a rain cloud",
+      "prompt": "one dark blue rain cloud with many raindrops falling"
+    },
+    {
+      "id": "haru",
+      "rotulo": "cherry blossoms",
+      "prompt": "one branch of pink cherry blossoms in full bloom, spring"
+    },
+    {
+      "id": "natsu",
+      "rotulo": "summer at the beach",
+      "prompt": "a beach umbrella, a watermelon slice and a straw hat on sand, summer"
+    },
+    {
+      "id": "aki",
+      "rotulo": "autumn leaves",
+      "prompt": "a few red and orange maple leaves falling, autumn"
+    },
+    {
+      "id": "fuyu",
+      "rotulo": "a snowman",
+      "prompt": "one snowman with a red scarf and a bucket hat, snowflakes, winter"
+    }
+  ],
+  "escolha": {
+    "hare": 10002,
+    "denkyu": 10002,
+    "fuyu": 10002
+  }
+}

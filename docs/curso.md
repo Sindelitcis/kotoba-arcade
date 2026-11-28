@@ -204,8 +204,13 @@ Feito na fase 4, em `src/content/curso/`:
   tradução), depois o shadowing: cada frase toca, há uma pausa para falar junto e toca de novo.
 - **Figura no vocabulário** (`src/curso/figura.ts`): a palavra do curso usa a figura do site quando
   há uma com a mesma escrita, ou o mesmo kana e o mesmo sentido (あめ é chuva no curso e bala na
-  figura de 飴, então não vale), ou o mesmo kana sem o お ou ご de educação (お水 usa a de 水). Na tela e
-  no verso dos cartões impressos.
+  figura de 飴, então não vale), ou o mesmo kana sem o お ou ご de educação (お水 usa a de 水).
+  Palavra que é outro nome da mesma coisa aponta para a figura dela em `MESMA_FIGURA` (おまわりさん
+  → policial, 駅 → o cenário da estação). As 31 palavras concretas do A1 que ainda não tinham figura
+  ganharam uma no lote `scripts/imagens/curso.json` (objetos, lugares, estações do ano, chuva e sol).
+  Ficaram de fora as que o modelo desenhou com letra falsa (jornal, prova, claquete), o こうばん (saiu
+  uma cabine inglesa) e as cores (as manchas pareciam bolas). Na tela e no verso dos cartões
+  impressos; umas 240 palavras do curso têm figura.
 - **Tarefa de uso** (`tarefas.ts`): aparece depois da prova aprovada e na apostila.
 - **Notas culturais:** as 16 do A1 conferidas contra a fonte em 23/11/2026 (com três correções) e
   liberadas.
