@@ -116,6 +116,46 @@ export function palavrasDasFormas(ordem: number): Palavra[] {
   return out;
 }
 
+/* ───────── O grupo de cada verbo do curso ───────── */
+
+/**
+ * Os verbos que terminam em -iru ou -eru e mesmo assim são do grupo 1 (かえる → かえります). A
+ * regra do -iru/-eru erra justamente nesses: o cartão do verbo avisa (tests/curso-formas.test.ts).
+ */
+const GRUPO_1_EM_IRU_ERU = new Set(['かえる', '帰る', 'はいる', '入る', 'はしる', '走る', 'きる|cortar', '切る', 'しる', '知る', 'いる|precisar', 'まいる', 'すべる', 'へる', 'ちる']);
+
+/** Palavras que terminam como verbo e têm tradução de verbo, mas não são verbo. */
+const NAO_E_VERBO = new Set<string>(['さとう', 'せんたく', 'ねぼう', 'したく', '来ます', '外国', 'だんぼう', 'しちゃくしつ', '校長', 'しばらく']);
+
+const INFINITIVO = /^(?:\p{L}*(?:ar|er|ir|or)|pôr)(?:-se)?(?=$|[\s,;(])/u;
+
+/** O grupo do verbo do curso, ou `undefined` se a palavra não é verbo. */
+export function grupoDoVerbo(p: { jp: string; kana: string; pt: string }): Grupo | undefined {
+  if (!/[うくぐすつぬぶむる]$/u.test(p.kana) || NAO_E_VERBO.has(p.jp) || !INFINITIVO.test(p.pt.trim())) return undefined;
+  if (p.kana.endsWith('する')) return 'suru';
+  if (p.kana === 'くる' || p.jp.endsWith('来る') || p.kana.endsWith('てくる')) return 'kuru';
+  const primeiro = (p.pt.split(/[,;(]/)[0] ?? '').trim();
+  if (GRUPO_1_EM_IRU_ERU.has(p.jp) || GRUPO_1_EM_IRU_ERU.has(`${p.jp}|${primeiro}`)) return 'godan';
+  return /[いきぎしじちぢにひびぴみりえけげせぜてでねへべぺめれ]る$/u.test(p.kana) ? 'ichidan' : 'godan';
+}
+
+/**
+ * A frase do cartão do verbo: o grupo e a forma educada dele. Só a partir da unidade do ます
+ * (antes, a pessoa ainda não sabe o que é a forma educada). Em kana: o cartão já mostra o kanji.
+ */
+export function notaDoGrupo(p: { jp: string; kana: string; pt: string }, ordem: number): string | undefined {
+  const g = grupoDoVerbo(p);
+  const masu = unidadeDoPonto('masu');
+  if (!g || !masu || ordem < masu.ordem) return undefined;
+  const educada = conjugar({ jp: p.jp, kana: p.kana, tipo: g }, 'masu');
+  if (g === 'suru') return `Verbo com する: na forma educada, する vira します (${p.kana} → ${educada}).`;
+  if (g === 'kuru') return `Verbo irregular: くる vira きます (${p.kana} → ${educada}).`;
+  if (g === 'ichidan') return `Verbo do grupo 2 (termina em -iru ou -eru): na forma educada, tire o る e ponha ます (${p.kana} → ${educada}).`;
+  if (/[いきぎしじちぢにひびぴみりえけげせぜてでねへべぺめれ]る$/u.test(p.kana))
+    return `Atenção: termina em -iru ou -eru, mas é do grupo 1. Na forma educada, o る vira り (${p.kana} → ${educada}).`;
+  return `Verbo do grupo 1: na forma educada, o último som passa para o som em i e vem ます (${p.kana} → ${educada}).`;
+}
+
 /** Todas as grafias da lista (o teste confere que cada uma existe no curso). */
 export const GRAFIAS_DAS_FORMAS: readonly string[] = PALAVRAS.flatMap(([, ...g]) => g);
 

@@ -4,7 +4,9 @@ import { UNIDADES } from '../src/content/curso';
 import { seededRng } from '../src/core/rng';
 import { cartaoDoPonto } from '../src/curso/cartoes';
 import { kanjiAte, unidadeDoPonto, vocabularioAte } from '../src/curso/exemplos';
-import { conjugar, escrever, GRAFIAS_DAS_FORMAS, perguntasDeForma, TABELAS, tabelaDoPonto, type Forma, type Palavra } from '../src/curso/formas';
+import { conjugar, escrever, GRAFIAS_DAS_FORMAS, grupoDoVerbo, palavrasDasFormas, perguntasDeForma, TABELAS, tabelaDoPonto, type Forma, type Palavra } from '../src/curso/formas';
+import { cartaoDaPalavra } from '../src/curso/cartoes';
+import { palavrasDa } from '../src/content/curso';
 import { blocosDa } from '../src/curso/motor';
 
 const KANJI = /[一-鿿々]/gu;
@@ -125,5 +127,35 @@ describe('o exercício de transformar', () => {
       });
     }
     expect(com).toBeGreaterThanOrEqual(15);
+  });
+});
+
+// O exercício de formas cobra o grupo, e nada dizia que かえる (termina em -eru) é do grupo 1.
+describe('o grupo de cada verbo', () => {
+  const vocab = vocabularioAte(UNIDADES.length);
+  const de = (jp: string) => grupoDoVerbo(vocab.get(jp)!);
+
+  it('acerta os do grupo 1 que parecem do grupo 2, e não confunde palavra com verbo', () => {
+    for (const jp of ['かえる', '帰る', '入る', 'はしる', '切る', '知る', 'いる', 'まいる']) expect(de(jp), jp).toBe('godan');
+    for (const jp of ['食べる', '見る', 'きる', 'おきる', 'できる', '教える', '出る', 'ゆでる']) expect(de(jp), jp).toBe('ichidan');
+    expect(de('べんきょうする')).toBe('suru');
+    expect(de('来る')).toBe('kuru');
+    expect(de('行く')).toBe('godan');
+    for (const jp of ['さとう', '外国', 'しばらく', '来ます', 'ひる']) expect(de(jp), jp).toBeUndefined();
+  });
+
+  it('bate com o grupo da lista conferida à mão das tabelas', () => {
+    for (const p of palavrasDasFormas(UNIDADES.length)) if (p.tipo !== 'adj-i' && p.tipo !== 'adj-na') expect(de(p.jp), p.jp).toBe(p.tipo);
+  });
+
+  it('o cartão do verbo diz o grupo e a forma educada, a partir da unidade do ます', () => {
+    const kaeru = palavrasDa(UNIDADES.find((u) => u.id === 'a1-07')!).find((p) => p.jp === 'かえる')!;
+    expect(cartaoDaPalavra(kaeru).explicacao).toContain('grupo 1');
+    expect(cartaoDaPalavra(kaeru).explicacao).toContain('かえります');
+    const taberu = vocab.get('食べる')!;
+    expect(cartaoDaPalavra(taberu).explicacao).toContain('たべます');
+    // Antes do ます (unidade 5), o cartão não fala de grupo.
+    const u4 = UNIDADES.find((u) => u.id === 'a1-04')!;
+    for (const p of palavrasDa(u4)) expect(cartaoDaPalavra(p).explicacao ?? '', p.jp).not.toContain('grupo');
   });
 });

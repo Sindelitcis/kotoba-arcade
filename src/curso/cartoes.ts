@@ -11,16 +11,30 @@ import { frasePtDoSignificado, type ItemNovo } from '../content/ensino';
 import { FRASES_FIXAS, fichaDe } from '../content/aprofundar/fichas';
 import type { FalaJp, Trecho } from '../core/sequencia';
 import { cartaDaPalavra, FICHA_DA_GRAMATICA, outrasLeituras, palavraDoCurso, partesDoPonto, unidadeDoKanji } from './motor';
+import { REGRAS } from '../content/curso/regras';
 import { exemplosDoPonto, kanjiAte } from './exemplos';
-import { NOME_DO_TIPO, tabelaDoPonto } from './formas';
+import { NOME_DO_TIPO, notaDoGrupo, tabelaDoPonto } from './formas';
 
 /** A palavra solta, como nos jogos: a gravação fica no kana, na voz de palavra. */
 export function falaDaPalavra(p: Pick<Palavra, 'jp' | 'kana'>): FalaJp {
   return { texto: p.kana, voz: 'palavra', kana: p.kana };
 }
 
+/** A ordem da unidade em que a palavra entra no curso. */
+let ordemDasPalavras: Map<string, number> | null = null;
+function ordemDaPalavra(jp: string): number {
+  if (!ordemDasPalavras) {
+    ordemDasPalavras = new Map();
+    for (const u of UNIDADES) for (const x of palavrasDa(u)) if (!ordemDasPalavras.has(x.jp)) ordemDasPalavras.set(x.jp, u.ordem);
+  }
+  return ordemDasPalavras.get(jp) ?? Number.MAX_SAFE_INTEGER;
+}
+
 export function cartaoDaPalavra(p: Palavra): ItemNovo {
   const frase = frasePtDoSignificado(p.pt);
+  // O verbo diz o grupo: かえる termina em -eru e é do grupo 1, e o exercício de formas cobra isso.
+  const grupo = notaDoGrupo(p, ordemDaPalavra(p.jp));
+  const explicacao = [p.nota, grupo].filter(Boolean).join(' ') || undefined;
   return {
     chaves: [cartaDaPalavra(p)],
     alvo: { t: 'palavra', id: `w:${p.jp}` },
@@ -28,7 +42,7 @@ export function cartaoDaPalavra(p: Palavra): ItemNovo {
     grande: p.jp,
     leitura: p.jp === p.kana ? undefined : p.kana,
     pt: p.pt,
-    explicacao: p.nota,
+    explicacao,
     falas: [{ tipo: 'jp', fala: falaDaPalavra(p) }, ...(frase ? [{ tipo: 'pt', texto: frase } as const] : [])],
   };
 }
@@ -103,27 +117,14 @@ export function cartaoDoKanji(k: KanjiDaUnidade, unidade: string): ItemNovo {
   };
 }
 
-/** A regra curta do ponto, pela ficha que já existe no site (Kumitate ou escola). */
-function regraDoPonto(id: string): string | undefined {
-  const ficha = FICHA_DA_GRAMATICA[id];
-  const f = ficha ? fichaDe({ t: 'gramatica', id: ficha }) : null;
-  if (!f) return undefined;
-  for (const s of f.secoes) {
-    if (s.titulo !== 'A regra') continue;
-    for (const b of s.blocos) {
-      if (b.k === 'texto') return b.t;
-      if (b.k === 'lista' && b.itens[0]) return b.itens[0];
-    }
-  }
-  return undefined;
-}
-
 /**
  * O cartão do ponto de gramática: o padrão, a regra e um exemplo feito só com o que já foi
  * ensinado (curso/exemplos.ts), falado em japonês.
  */
 export function cartaoDoPonto(id: string, unidade: string): ItemNovo {
-  const { grande, pt } = partesDoPonto(id);
+  const { grande, pt: doNivel } = partesDoPonto(id);
+  const regra = REGRAS[id];
+  const pt = regra?.pt ?? doNivel;
   const ficha = FICHA_DA_GRAMATICA[id];
   const [ex] = exemplosDoPonto(id);
   const tabela = tabelaDoPonto(id);
@@ -134,7 +135,7 @@ export function cartaoDoPonto(id: string, unidade: string): ItemNovo {
     grande,
     // Sem explicação separada ("A は B です"), o padrão já diz tudo: nada repetido embaixo.
     pt,
-    explicacao: regraDoPonto(id),
+    explicacao: regra?.regra,
     ...(ex ? { exemplo: { jp: ex.jp, kana: ex.kana, pt: ex.pt } } : {}),
     ...(tabela ? { tabela: { como: tabela.como, colunas: tabela.colunas, linhas: tabela.linhas.map((l) => ({ rotulo: NOME_DO_TIPO[l.palavra.tipo], formas: l.formas })) } } : {}),
     falas: ex ? [{ tipo: 'jp', fala: { texto: ex.jp, voz: 'frase', kana: ex.kana } }] : [],

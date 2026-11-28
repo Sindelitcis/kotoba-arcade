@@ -53,6 +53,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
   'a1-05': [
     { fala: 'Unidade cinco: comida e bebida. Agora entram os verbos, e com eles a frase ganha ação.' },
     { fala: 'O verbo aparece no dicionário numa forma, e na conversa educada em outra, que termina em {ます}. Comer vira {たべます}. Beber vira {のみます}. Por enquanto, use sempre essa forma.', tela: '食べる → 食べます · 飲む → 飲みます', ex: 'masu' },
+    { fala: 'Os verbos se dividem em grupos, e cada grupo chega no {ます} de um jeito. O grupo dois tem o som i ou e logo antes do {る} final, e só troca o {る} por {ます}: {たべる}, {たべます}. O grupo um é o resto: o último som passa para o som em i, como {のむ}, {のみます}. Alguns têm i ou e antes do {る} e mesmo assim são do grupo um. O cartão de cada verbo avisa o grupo dele. E {する} e {くる} são irregulares: viram {します} e {きます}.', tela: '② たべる → たべます · ① のむ → のみます · する → します · くる → きます' },
     { fala: 'O verbo vai sempre no fim da frase. A coisa que você come ou bebe ganha a partícula {を}, que tem uma letra própria só para esse papel.', tela: 'X を 食べます。', ex: 'wo' },
     { fala: 'Para dizer que gosta, a coisa de que você gosta vem com {が}, e depois {すきです}. Essa palavra não é verbo: funciona como um adjetivo.', tela: 'さかな が 好きです。', ex: 'ga-suki' },
     { fala: 'A partícula {と} junta coisas numa lista completa: pão e café, só isso. A partícula {や} dá exemplos e deixa a lista aberta: carne, peixe e outras coisas.', ex: 'to-ya' },

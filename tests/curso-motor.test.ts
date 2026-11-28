@@ -5,6 +5,7 @@ import { VERSAO_DO_MODULO0 } from '../src/curso/modulo0';
 import { DIALOGOS } from '../src/content/curso/dialogos';
 import { exemplosDoPonto, kanjiAte, partesDaFala } from '../src/curso/exemplos';
 import { tabelaDoPonto } from '../src/curso/formas';
+import { REGRAS } from '../src/content/curso/regras';
 import { apresentar, foiApresentado } from '../src/core/ensino';
 import { seededRng } from '../src/core/rng';
 import type { CardState } from '../src/core/srs';
@@ -132,6 +133,28 @@ describe('blocos da unidade', () => {
 });
 
 describe('cartões', () => {
+  // 122 dos 141 cartões de gramática vinham sem regra, e o de に (tempo) explicava へ e 行く.
+  it('todo ponto de gramática tem regra e sentido próprios, só com kanji já ensinados', () => {
+    const usados = new Set<string>();
+    for (const u of UNIDADES)
+      for (const g of u.gramatica) {
+        usados.add(g);
+        const c = cartaoDoPonto(g, u.id);
+        expect(REGRAS[g]?.regra, g).toBeTruthy();
+        expect(c.explicacao, g).toBe(REGRAS[g]!.regra);
+        expect(c.pt, `${g}: sentido`).toBeTruthy();
+        const ensinados = kanjiAte(u.ordem);
+        for (const ch of `${c.explicacao} ${c.pt}`) if (/[一-鿿々]/u.test(ch)) expect(ensinados.has(ch), `${g}: ${ch}`).toBe(true);
+      }
+    expect(Object.keys(REGRAS).filter((k) => !usados.has(k))).toEqual([]);
+  });
+
+  it('a regra de に (tempo) fala de tempo, não de destino', () => {
+    const c = cartaoDoPonto('ni-tempo', 'a1-06');
+    expect(c.explicacao).toContain('ろくじに');
+    expect(c.explicacao).not.toContain('へ');
+  });
+
   it('todo kanji do curso tem significado e o cartão explica a leitura', () => {
     for (const u of UNIDADES)
       for (const k of u.kanji) {
