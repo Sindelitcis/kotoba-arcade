@@ -29,10 +29,10 @@ import { MOEDAS_LICAO, XP_ACERTO, XP_LICAO } from '../jornada/andamento';
 import { cartaoDaPalavra, cartaoDoKanji, cartaoDoPonto, falaDaPalavra } from './cartoes';
 import { figuraDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
-import { blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, ondeContinuar, proximaLicao, registrarBloco, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
+import { blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, proximaLicao, registrarBloco, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
 import { abrirImpresso } from './Impresso';
 import { lerCodigo, OPCOES_PROVA } from './prova';
-import { falaDoExemplo, type Dialogo } from './exemplos';
+import { falaDoExemplo, type Dialogo, type Exemplo } from './exemplos';
 import { NivelamentoTela, ProvaTela } from './ProvaTela';
 import { useTeclado } from './teclado';
 import { kanaFeitos, LICOES_KANA, perguntasDosKana, posicaoDoLote } from './modulo0';
@@ -424,6 +424,8 @@ function BlocoView({ unidade, bloco, onFim }: { unidade: Unidade; bloco: Bloco; 
       return <Notas bloco={bloco} onFim={onFim} />;
     case 'dialogo':
       return <DialogoView dialogo={bloco.dialogo} onFim={onFim} />;
+    case 'uso':
+      return <UsoView unidade={unidade} exemplos={bloco.exemplos} onFim={onFim} />;
     case 'revisao':
       return <Revisao unidade={unidade} onFim={onFim} />;
     case 'miniteste':
@@ -875,6 +877,95 @@ function Notas({ bloco, onFim }: { bloco: Extract<Bloco, { tipo: 'notas' }>; onF
 /* ───────── Diálogo ───────── */
 
 /** Uma fala por vez: ela toca, dá um tempo para repetir em voz alta (shadowing) e toca de novo. */
+/**
+ * Palavras em uso: a frase toca, aparece em japonês, e a pessoa escolhe a tradução. Errou, a frase
+ * volta no fim, até cada uma ser entendida uma vez.
+ */
+function UsoView({ unidade, exemplos, onFim }: { unidade: Unidade; exemplos: readonly Exemplo[]; onFim: (acertos: number) => void }) {
+  const [fila, setFila] = useState(() => perguntasDeUso(unidade, exemplos, Math.random));
+  const [escolha, setEscolha] = useState<string | null>(null);
+  const [acertos, setAcertos] = useState(0);
+  const [vistas, setVistas] = useState(0);
+  const q = fila[0];
+  const ouvir = () => {
+    if (q) void tocarSequencia([falaDoExemplo(q.exemplo)]);
+  };
+  useLayoutEffect(ouvir, [q]);
+  const escolher = (o: string) => {
+    if (!q || escolha !== null) return;
+    setEscolha(o);
+    if (o === q.exemplo.pt) setAcertos((a) => a + 1);
+  };
+  const seguir = () => {
+    if (!q || escolha === null) return;
+    const resto = fila.slice(1);
+    // Errou: a mesma frase volta no fim, com as opções em outra ordem.
+    const nova = escolha === q.exemplo.pt ? resto : [...resto, { ...q, opcoes: shuffle(Math.random, q.opcoes) }];
+    setEscolha(null);
+    setVistas((v) => v + 1);
+    if (nova.length === 0) onFim(acertos);
+    else setFila(nova);
+  };
+  useTeclado((tecla) => {
+    if (q && /^[1-3]$/.test(tecla)) {
+      const o = q.opcoes[Number(tecla) - 1];
+      if (o) escolher(o);
+      return true;
+    }
+    if (tecla === 'Enter' || tecla === ' ') {
+      seguir();
+      return true;
+    }
+    if (tecla.toLowerCase() === 'r') {
+      ouvir();
+      return true;
+    }
+    return false;
+  });
+  if (!q) return null;
+  const certa = escolha === q.exemplo.pt;
+  return (
+    <div class="koma lc-quadro" data-testid="cs-uso" data-i={vistas}>
+      <div class="lc-conteudo">
+        <span class="gr-tag">
+          Palavras em uso · faltam {fila.length}
+        </span>
+        <p class="lc-enunciado">O que quer dizer esta frase?</p>
+        <p class="cs-montada" lang="ja">
+          <Furigana texto={q.exemplo.jp} leitura={q.exemplo.kana} />
+        </p>
+        <div class="cs-pecas">
+          {q.opcoes.map((o, n) => (
+            <button
+              key={o}
+              class={`cs-peca${escolha !== null && o === q.exemplo.pt ? ' certa' : ''}${escolha === o && !certa ? ' errada' : ''}`}
+              disabled={escolha !== null}
+              onClick={() => escolher(o)}
+              data-testid="cs-opcao"
+              data-certa={o === q.exemplo.pt ? '1' : undefined}
+            >
+              <kbd>{n + 1}</kbd> {o}
+            </button>
+          ))}
+        </div>
+        {escolha !== null && (
+          <p class={certa ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
+            {certa ? 'Isso.' : `Quer dizer: “${q.exemplo.pt}” Esta volta no fim.`}
+          </p>
+        )}
+      </div>
+      <div class="actions center">
+        <button onClick={ouvir}>
+          <Icone nome="volume-2" /> Ouvir <kbd>R</kbd>
+        </button>
+        <button class="primary" disabled={escolha === null} onClick={seguir} data-testid="cs-seguir">
+          Seguir <kbd>Enter</kbd>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /**
  * O diálogo em duas fases. Primeiro a conversa inteira, sem tradução, e uma pergunta de
  * compreensão: dá para entender só com o que foi ensinado? Depois, fala por fala, com a tradução,

@@ -376,6 +376,33 @@ test('diálogo: ouvir sem tradução, responder e só depois repetir com a tradu
   await expect(page.getByTestId('cs-intervalo')).toBeVisible();
 });
 
+test('palavras em uso: a frase errada volta no fim, e a parte só acaba com todas certas', async ({ page }) => {
+  test.setTimeout(90_000);
+  await irParaParte(page, 'Palavras em uso');
+  const uso = page.getByTestId('cs-uso');
+  const faltam = async () => Number(((await uso.locator('.gr-tag').textContent()) ?? '').match(/faltam (\d+)/)?.[1]);
+  const total = await faltam();
+  expect(total).toBeGreaterThan(1);
+  // Sem responder, não segue.
+  await page.keyboard.press('Enter');
+  await expect(uso).toHaveAttribute('data-i', '0');
+  const marcas = await page.getByTestId('cs-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
+  expect(marcas.filter(Boolean)).toHaveLength(1);
+  await page.keyboard.press(String(marcas.indexOf(false) + 1));
+  await expect(page.getByTestId('cs-retorno')).toContainText('volta no fim');
+  await page.keyboard.press('Enter');
+  await expect(uso).toHaveAttribute('data-i', '1');
+  // Errou: a fila não encolhe.
+  expect(await faltam()).toBe(total);
+  for (let i = 0; i < total + 2 && (await uso.isVisible()); i++) {
+    const certas = await page.getByTestId('cs-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
+    await page.keyboard.press(String(certas.indexOf(true) + 1));
+    await expect(page.getByTestId('cs-retorno')).toHaveText('Isso.');
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.getByTestId('cs-intervalo')).toBeVisible();
+});
+
 test('gramática com a tabela de formas e o exercício de transformar', async ({ page }) => {
   test.setTimeout(60_000);
   // Unidade 5: o primeiro cartão é o da forma ます.

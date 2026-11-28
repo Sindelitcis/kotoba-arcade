@@ -28,7 +28,7 @@ import { cardKey } from '../content';
 import { AULAS_DO_CURSO, type QuadroAula } from '../content/curso/aulas';
 import { migrarModulo0, VERSAO_DO_MODULO0 } from './modulo0';
 import { perguntasDeForma, tabelaDoPonto } from './formas';
-import { dialogoDa, exemplosDaUnidade, exemplosDoPonto, leituraDa, partesDaFala, type Dialogo, type Exemplo, type Leitura } from './exemplos';
+import { dialogoDa, exemplosDaUnidade, exemplosDoPonto, leituraDa, partesDaFala, usoDa, type Dialogo, type Exemplo, type Leitura } from './exemplos';
 import { ditadoDa, lacunasDa } from './exercicios';
 import { avaliar, emPratica, foiApresentado, itemDe, itensApresentados, notaDaPratica } from '../core/ensino';
 import { shuffle, type Rng } from '../core/rng';
@@ -44,6 +44,7 @@ export type Bloco =
   | { tipo: 'gramatica'; id: string; pontos: readonly string[] }
   | { tipo: 'formas'; id: string; pontos: readonly string[] }
   | { tipo: 'frases'; id: string; exemplos: readonly Exemplo[] }
+  | { tipo: 'uso'; id: string; exemplos: readonly Exemplo[] }
   | { tipo: 'completar'; id: string }
   | { tipo: 'ditado'; id: string; exemplos: readonly Exemplo[] }
   | { tipo: 'leitura'; id: string; leitura: Leitura }
@@ -62,6 +63,7 @@ export const NOME_BLOCO: Readonly<Record<TipoBloco, string>> = {
   gramatica: 'Gramática',
   formas: 'Formas',
   frases: 'Montar frases',
+  uso: 'Palavras em uso',
   completar: 'Completar',
   ditado: 'Ditado',
   leitura: 'Leitura',
@@ -191,6 +193,9 @@ export function blocosDa(u: Unidade): Bloco[] {
   emLotes(restantes).forEach((kl, j) => out.push({ tipo: 'kanji', id: `${u.id}:kanji:fim.${j + 1}`, kanji: kl }));
   // Unidade sem palavras: a gramática toda aqui. Com palavras, os pontos que precisam do último lote.
   gramatica(u.gramatica.filter((g) => lotes.length === 0 || quando.get(g) === lotes.length));
+  // Com todas as palavras e a gramática vistas: as palavras que nenhum exemplo usa, dentro de frases.
+  const uso = usoDa(u);
+  if (uso.length > 0) out.push({ tipo: 'uso', id: `${u.id}:uso`, exemplos: uso });
   // Completar e ditado usam todos os exemplos (os do cartão também): ali a frase já foi vista.
   if (lacunasDa(u, () => 0.5).length > 0) out.push({ tipo: 'completar', id: `${u.id}:completar` });
   const ditado = ditadoDa(u);
@@ -203,6 +208,24 @@ export function blocosDa(u: Unidade): Bloco[] {
   if (dialogo) out.push({ tipo: 'dialogo', id: `${u.id}:dialogo`, dialogo });
   out.push({ tipo: 'miniteste', id: `${u.id}:miniteste` });
   return out;
+}
+
+export interface PerguntaDeUso {
+  exemplo: Exemplo;
+  /** Três traduções: a da frase e duas de outras frases da mesma unidade. */
+  opcoes: string[];
+}
+
+/**
+ * Palavras em uso: ouvir e ler a frase e escolher a tradução. As erradas são de outras frases da
+ * unidade (as de uso e os exemplos dela): tudo o que aparece já foi ensinado.
+ */
+export function perguntasDeUso(u: Unidade, exemplos: readonly Exemplo[], rng: Rng): PerguntaDeUso[] {
+  const todas = [...new Set([...exemplos, ...exemplosDaUnidade(u)].map((e) => e.pt))];
+  return exemplos.map((e) => {
+    const outras = shuffle(rng, todas.filter((pt) => pt !== e.pt)).slice(0, 2);
+    return { exemplo: e, opcoes: shuffle(rng, [e.pt, ...outras]) };
+  });
 }
 
 export function unidadePorId(id: string): Unidade | undefined {
@@ -336,8 +359,9 @@ export interface CursoSave {
  *
  * 2: a gramática passou a vir intercalada com as palavras.
  * 3: no máximo 45 palavras novas por unidade; as que sobravam foram para outra unidade do tema.
+ * 4: a parte Palavras em uso, antes do completar.
  */
-export const VERSAO_DAS_PARTES = 3;
+export const VERSAO_DAS_PARTES = 4;
 
 /**
  * Na versão 3, palavras do A2 que não cabiam na unidade delas foram para uma unidade anterior.

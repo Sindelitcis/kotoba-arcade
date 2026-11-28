@@ -8,6 +8,7 @@ import type { Trecho } from '../core/sequencia';
 import { EXEMPLOS, GRAMATICA_EM_KANA, NOMES, type ExemploLinha } from '../content/curso/exemplos';
 import { LEITURAS } from '../content/curso/leituras';
 import { DIALOGOS, type PerguntaDoDialogo } from '../content/curso/dialogos';
+import { FRASES_DE_USO } from '../content/curso/frases-uso';
 
 const KANJI = /[一-鿿々]/u;
 
@@ -140,6 +141,14 @@ export function leituraDa(u: Unidade): Leitura | undefined {
   if (!l) return undefined;
   const vocab = vocabularioAte(u.ordem);
   return { titulo: l.titulo, frases: l.frases.map((f) => montar(`leitura:${u.id}`, u, f, vocab)) };
+}
+
+/* ───────── Palavras em uso ───────── */
+
+/** As frases de uso da unidade (content/curso/frases-uso.ts), montadas com o vocabulário dela. */
+export function usoDa(u: Unidade): Exemplo[] {
+  const vocab = vocabularioAte(u.ordem);
+  return (FRASES_DE_USO[u.id] ?? []).map((f) => montar(`uso:${u.id}`, u, f, vocab));
 }
 
 /* ───────── Diálogo ───────── */

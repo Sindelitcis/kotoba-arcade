@@ -92,7 +92,9 @@ describe('ditado', () => {
     for (const u of conteudo) {
       const tipos = blocosDa(u).map((b) => b.tipo);
       const ultimaGramatica = Math.max(...(['gramatica', 'formas', 'frases', 'palavras', 'kanji'] as const).map((t) => tipos.lastIndexOf(t)));
-      expect(tipos.indexOf('completar'), u.id).toBe(ultimaGramatica + 1);
+      // Entre a gramática e o completar só pode estar "Palavras em uso".
+      const depois = tipos[ultimaGramatica + 1] === 'uso' ? 2 : 1;
+      expect(tipos.indexOf('completar'), u.id).toBe(ultimaGramatica + depois);
       expect(tipos.indexOf('ditado')).toBe(tipos.indexOf('completar') + 1);
       if (tipos.includes('notas')) expect(tipos.indexOf('notas')).toBeGreaterThan(tipos.indexOf('ditado'));
     }

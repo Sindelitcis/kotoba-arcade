@@ -309,8 +309,6 @@ export const A1: readonly UnidadeEscrita[] = [
       'ください|ください|por favor, me dê',
       'ありがとうございます|ありがとうございます|obrigado',
       'すみません|すみません|com licença; desculpe',
-      'かう|かう|comprar|Na forma educada: かいます.',
-      'うる|うる|vender|Na forma educada: うります.',
       'もの|もの|coisa (concreta)',
       'おかし|おかし|doce, salgadinho',
       'おべんとう|おべんとう|marmita, bentô',
@@ -391,6 +389,8 @@ export const A1: readonly UnidadeEscrita[] = [
       'まずい|まずい|ruim (de sabor)',
       'つめたい|つめたい|gelado (ao tocar, bebida)',
       'など|など|etc., e outros',
+      'かう|かう|comprar|Na forma educada: かいます.',
+      'うる|うる|vender|Na forma educada: うります.',
     ],
     notas: [
       {
@@ -596,7 +596,6 @@ export const A1: readonly UnidadeEscrita[] = [
       'むこう|むこう|do outro lado, lá',
       'さき|さき|à frente, adiante',
       'がわ|がわ|lado (de um dos dois)|右がわ (みぎがわ): do lado direito.',
-      'ところ|ところ|lugar',
       'まち|まち|cidade, bairro',
       'かど|かど|esquina',
       'まっすぐ|まっすぐ|reto, em frente',
@@ -897,6 +896,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'しょくどう|しょくどう|refeitório, restaurante simples',
       'えいがかん|えいがかん|cinema',
       'プール|プール|piscina',
+      'ところ|ところ|lugar',
     ],
     notas: [
       {

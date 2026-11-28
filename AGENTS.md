@@ -40,7 +40,7 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   [docs/curso.md](docs/curso.md#conteúdo-do-a2).
 - **Motor** em `src/curso/`: a tela inicial abre com "Continuar o curso" (Enter), o tocador percorre
   a unidade em partes curtas (palavras com figura, kanji e, intercalados com eles, aula falada, gramática com
-  exemplo, formas e montar frases; no fim, completar, ditado, leitura com shadowing, notas, diálogo, mini-teste) e o progresso
+  exemplo, formas e montar frases; no fim, palavras em uso, completar, ditado, leitura com shadowing, notas, diálogo, mini-teste) e o progresso
   fica salvo. O Módulo 0 (kana e sons, onze lições de 3 a 7 lotes, pequenos antes dos combinados, exemplos só com kana já vistos) fica no alto do mapa e não tranca o A1. Os exemplos só usam o que já foi ensinado
   (`tests/curso-exemplos.test.ts`). Detalhes em [docs/curso.md](docs/curso.md#o-motor-do-curso).
 - **Provas e impressos** em `src/curso/prova.ts`, `ProvaTela.tsx` e `Impresso.tsx`: cada unidade
@@ -63,7 +63,8 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   notas e cartões só com kanji já ensinado (`tests/curso-so-o-ensinado.test.ts`), さん logo depois de
   です na unidade 1, diálogo em toda unidade com pergunta de compreensão antes da tradução, no máximo 45 palavras novas
   por unidade (as que sobravam foram para outra unidade do tema; `VINDAS_DE_DEPOIS` em motor.ts leva
-  de volta quem já tinha passado). Falta: palavra que nunca aparece em frase, áudio das introduções e
+  de volta quem já tinha passado), toda palavra numa frase da própria unidade (`frases-uso.ts`,
+  `tests/curso-uso.test.ts`). Falta: áudio das introduções e
   jogos ligados à unidade.
 
 Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):

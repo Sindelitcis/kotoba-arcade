@@ -112,7 +112,10 @@ próxima parte; a tecla U mostra o mapa das unidades.
   logo depois delas e, intercalada com elas, a gramática: cada ponto entra logo depois do lote que
   traz a última palavra ou kanji de que os exemplos, a tabela e a aula dele precisam, nunca antes
   do ponto anterior, com a aula falada dele, o cartão, as formas e o montar frases. Depois de todas
-  as palavras vêm o completar, o ditado, a
+  as palavras e da gramática vem "Palavras em uso" (`content/curso/frases-uso.ts` e `frases-uso-a2.ts`):
+  frases curtas que juntas usam toda palavra da unidade, feitas só com o que já foi ensinado; a pessoa
+  ouve e escolhe a tradução entre três, e a frase errada volta no fim da fila
+  (`tests/curso-uso.test.ts`). Depois vêm o completar, o ditado, a
   leitura graduada com shadowing, as notas culturais, o diálogo da situação (`content/curso/dialogos.ts`, um em
   toda unidade com conteúdo novo, feito só com o que já foi ensinado, conferido em `tests/curso-leituras.test.ts`:
   primeiro a conversa inteira sem tradução e uma pergunta de compreensão, depois o shadowing fala por fala, com a
