@@ -38,6 +38,7 @@ import { dialogoDa, exemplosDaUnidade, leituraDa, partesDaFala, usoDa, type Exem
 import { AULAS_DO_CURSO } from '../src/content/curso/aulas';
 import { UNIDADES } from '../src/content/curso';
 import { LICOES_KANA } from '../src/curso/modulo0';
+import { falasDosNumeros } from '../src/curso/numeros';
 import { trechosDoTextoMisto } from '../src/content/falaMista';
 
 export interface Fala {
@@ -436,6 +437,8 @@ export function listarFalas(): Fala[] {
     ),
     ...cenaEtapas(),
     ...aprofundar(),
+    // Ouvir números: cada número e telefone da parte (src/curso/numeros.ts).
+    ...falasDosNumeros().map((f) => falaDoQuadro(f, 'curso/numeros')),
     // O kana da introdução de cada lição do Módulo 0.
     ...LICOES_KANA.flatMap((l) => trechosDoTextoMisto(l.intro).flatMap((t) => (t.tipo === 'jp' ? [falaDoQuadro(t.fala, `curso/modulo0/${l.id}`)] : []))),
   ];

@@ -38,13 +38,19 @@ import type { CardState } from '../core/srs';
 
 export type Bloco =
   | { tipo: 'objetivo'; id: string }
-  | { tipo: 'palavras'; id: string; palavras: readonly Palavra[] }
+  /**
+   * `kanji`: o kanji que é a própria palavra, com a mesma leitura (一, いち). Ele entra no cartão
+   * da palavra, sem cartão repetido logo depois; a prática cobra a palavra e a leitura do kanji.
+   */
+  | { tipo: 'palavras'; id: string; palavras: readonly Palavra[]; kanji?: readonly KanjiDaUnidade[] }
   | { tipo: 'kanji'; id: string; kanji: readonly KanjiDaUnidade[] }
   | { tipo: 'aula'; id: string; quadros: readonly QuadroAula[] }
   | { tipo: 'gramatica'; id: string; pontos: readonly string[] }
   | { tipo: 'formas'; id: string; pontos: readonly string[] }
   | { tipo: 'frases'; id: string; exemplos: readonly Exemplo[] }
   | { tipo: 'uso'; id: string; exemplos: readonly Exemplo[] }
+  /** Ouvir números e telefones (numeros.ts), na unidade que ensina os números. */
+  | { tipo: 'numeros'; id: string }
   | { tipo: 'completar'; id: string }
   | { tipo: 'ditado'; id: string; exemplos: readonly Exemplo[] }
   | { tipo: 'leitura'; id: string; leitura: Leitura }
@@ -64,6 +70,7 @@ export const NOME_BLOCO: Readonly<Record<TipoBloco, string>> = {
   formas: 'Formas',
   frases: 'Montar frases',
   uso: 'Palavras em uso',
+  numeros: 'Ouvir números',
   completar: 'Completar',
   ditado: 'Ditado',
   leitura: 'Leitura',
@@ -183,7 +190,10 @@ export function blocosDa(u: Unidade): Bloco[] {
   const restantes = [...u.kanji];
   const vistas = new Set<string>();
   lotes.forEach((lote, i) => {
-    out.push({ tipo: 'palavras', id: `${u.id}:palavras:${i + 1}`, palavras: lote });
+    // O kanji que é a palavra inteira, com a mesma leitura, vai junto do cartão dela.
+    const junto = restantes.filter((k) => k.em === k.k && lote.some((p) => p.jp === k.k && p.kana === k.leitura) && restantes.find((x) => x.k === k.k) === k);
+    for (const k of junto) restantes.splice(restantes.indexOf(k), 1);
+    out.push({ tipo: 'palavras', id: `${u.id}:palavras:${i + 1}`, palavras: lote, ...(junto.length > 0 ? { kanji: junto } : {}) });
     for (const p of lote) vistas.add(p.jp);
     // A segunda leitura de um kanji espera a primeira (日 = び de 月曜日 depois de 日 = にち de
     // 日曜日), mesmo que a palavra dela venha antes na lista.
@@ -203,6 +213,7 @@ export function blocosDa(u: Unidade): Bloco[] {
   // Com todas as palavras e a gramática vistas: as palavras que nenhum exemplo usa, dentro de frases.
   const uso = usoDa(u);
   if (uso.length > 0) out.push({ tipo: 'uso', id: `${u.id}:uso`, exemplos: uso });
+  if (u.gramatica.includes('numeros')) out.push({ tipo: 'numeros', id: `${u.id}:numeros` });
   // Completar e ditado usam todos os exemplos (os do cartão também): ali a frase já foi vista.
   if (lacunasDa(u, () => 0.5).length > 0) out.push({ tipo: 'completar', id: `${u.id}:completar` });
   const ditado = ditadoDa(u);
@@ -368,8 +379,10 @@ export interface CursoSave {
  * 3: no máximo 45 palavras novas por unidade; as que sobravam foram para outra unidade do tema.
  * 4: a parte Palavras em uso, antes do completar.
  * 5: a segunda leitura de um kanji espera a primeira (日 = び depois de 日 = にち).
+ * 6: o kanji que é a própria palavra (一, いち) entra no cartão dela, sem parte de kanji repetida;
+ *    a unidade dos números ganha a parte Ouvir números.
  */
-export const VERSAO_DAS_PARTES = 5;
+export const VERSAO_DAS_PARTES = 6;
 
 /**
  * Na versão 3, palavras do A2 que não cabiam na unidade delas foram para uma unidade anterior.
@@ -581,9 +594,14 @@ export function itensDoMiniteste(u: Unidade, rng: Rng): ItemPratica[] {
   return shuffle(rng, daUnidade).slice(0, PERGUNTAS_DO_MINITESTE);
 }
 
+/** Os kanji que o bloco apresenta: os da parte de kanji e os que entram no cartão da palavra. */
+export function kanjiDoBloco(b: Bloco): readonly KanjiDaUnidade[] {
+  return b.tipo === 'kanji' ? b.kanji : b.tipo === 'palavras' ? (b.kanji ?? []) : [];
+}
+
 /** Itens do bloco que viram pergunta. */
 export function itensDoBloco(b: Bloco): ItemPratica[] {
-  if (b.tipo === 'palavras') return b.palavras.map(itemDaPalavra);
+  if (b.tipo === 'palavras') return [...b.palavras.map(itemDaPalavra), ...(b.kanji ?? []).map(itemDoKanji)];
   if (b.tipo === 'kanji') return b.kanji.map(itemDoKanji);
   return [];
 }

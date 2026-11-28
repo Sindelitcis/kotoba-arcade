@@ -26,7 +26,7 @@ import { tocarSequencia, type Trecho } from '../core/sequencia';
 import { shuffle } from '../core/rng';
 import type { Alvo } from '../content/aprofundar/alvo';
 import { MOEDAS_LICAO, XP_ACERTO, XP_LICAO } from '../jornada/andamento';
-import { cartaoDaPalavra, cartaoDoKanji, cartaoDoPonto, falaDaPalavra } from './cartoes';
+import { cartaoDaPalavra, cartaoDaPalavraComKanji, cartaoDoKanji, cartaoDoPonto, falaDaPalavra } from './cartoes';
 import { figuraDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
 import { aquecimentoDa, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, proximaLicao, registrarBloco, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
@@ -36,6 +36,7 @@ import { falaDoExemplo, type Dialogo, type Exemplo } from './exemplos';
 import { NivelamentoTela, ProvaTela } from './ProvaTela';
 import { useTeclado } from './teclado';
 import { BotoesPraticar } from './PraticarUnidade';
+import { NumerosView } from './NumerosView';
 import { kanaFeitos, LICOES_KANA, perguntasDosKana, posicaoDoLote } from './modulo0';
 import { ModuloZeroTela, TreinoKana } from './ModuloZero';
 import { ateOndeFoi, lacunasDaRevisao, proximoPasso, revisaoDeHoje } from './hoje';
@@ -428,6 +429,8 @@ function BlocoView({ unidade, bloco, onFim }: { unidade: Unidade; bloco: Bloco; 
       return <DialogoView dialogo={bloco.dialogo} onFim={onFim} />;
     case 'uso':
       return <UsoView unidade={unidade} exemplos={bloco.exemplos} onFim={onFim} />;
+    case 'numeros':
+      return <NumerosView onFim={onFim} />;
     case 'revisao':
       return <Revisao unidade={unidade} onFim={onFim} />;
     case 'miniteste':
@@ -558,8 +561,14 @@ function Objetivo({ unidade, onFim }: { unidade: Unidade; onFim: () => void }) {
 
 function Estudo({ unidade, bloco, onFim }: { unidade: Unidade; bloco: Extract<Bloco, { tipo: 'palavras' | 'kanji' }>; onFim: (acertos?: number) => void }) {
   const [fase, setFase] = useState<'apresentar' | 'praticar'>('apresentar');
-  const cartoes = useMemo(() => (bloco.tipo === 'palavras' ? bloco.palavras.map(cartaoComFigura) : bloco.kanji.map((k) => cartaoDoKanji(k, unidade.id))), [bloco, unidade]);
-  const cartas = useMemo(() => (bloco.tipo === 'palavras' ? bloco.palavras.map(cartaDaPalavra) : bloco.kanji.flatMap(cartasDoKanji)), [bloco]);
+  const cartoes = useMemo(() => {
+    if (bloco.tipo === 'kanji') return bloco.kanji.map((k) => cartaoDoKanji(k, unidade.id));
+    return bloco.palavras.map((p) => {
+      const k = bloco.kanji?.find((x) => x.k === p.jp);
+      return k ? cartaoDaPalavraComKanji(cartaoComFigura(p), k, unidade.id) : cartaoComFigura(p);
+    });
+  }, [bloco, unidade]);
+  const cartas = useMemo(() => (bloco.tipo === 'palavras' ? [...bloco.palavras.map(cartaDaPalavra), ...(bloco.kanji ?? []).flatMap(cartasDoKanji)] : bloco.kanji.flatMap(cartasDoKanji)), [bloco]);
 
   if (fase === 'apresentar')
     return (

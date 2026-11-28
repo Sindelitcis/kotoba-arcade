@@ -603,3 +603,37 @@ test('antes da unidade 2, três perguntas das palavras vistas da unidade 1; depo
   await expect(page.getByTestId('cs-objetivo')).toHaveCount(0);
   await expect(page.getByTestId('cs-pergunta')).toHaveCount(0);
 });
+
+// O aluno pediu: escuta de número e de telefone, não só ler os números.
+test('ouvir números: toca o número, o errado volta no fim com o kana do que foi dito', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => {
+    const tocados: string[] = [];
+    (window as unknown as { __tocados: string[] }).__tocados = tocados;
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+      tocados.push(this.src);
+      return play.call(this);
+    };
+  });
+  await irParaParte(page, 'Ouvir números', 'a1-02');
+  const n = page.getByTestId('cs-numeros');
+  await expect(n).toBeVisible();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __tocados: string[] }).__tocados.some((s) => s.includes('/vozes/')))).toBe(true);
+  const faltam = async () => Number(((await n.locator('.gr-tag').textContent()) ?? '').match(/faltam (\d+)/)?.[1]);
+  expect(await faltam()).toBe(8);
+  const marcas = await page.getByTestId('cs-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
+  expect(marcas).toHaveLength(4);
+  await page.keyboard.press(String(marcas.indexOf(false) + 1));
+  await expect(page.getByTestId('cs-retorno')).toContainText('volta no fim');
+  await expect(page.getByTestId('cs-retorno')).toContainText(/[ぁ-んァ-ン]/);
+  await page.keyboard.press('Enter');
+  expect(await faltam()).toBe(8);
+  for (let i = 0; i < 12 && (await n.isVisible()); i++) {
+    const certas = await page.getByTestId('cs-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
+    await page.keyboard.press(String(certas.indexOf(true) + 1));
+    await expect(page.getByTestId('cs-retorno')).toContainText('Isso');
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.getByTestId('cs-intervalo')).toBeVisible();
+});

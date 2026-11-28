@@ -127,6 +127,18 @@ export function cartaoDoKanji(k: KanjiDaUnidade, unidade: string): ItemNovo {
   };
 }
 
+/** A palavra que é um kanji sozinho, com a mesma leitura (一, いち): um cartão só, com o que o do kanji dizia. */
+export function cartaoDaPalavraComKanji(base: ItemNovo, k: KanjiDaUnidade, unidade: string): ItemNovo {
+  const doKanji = cartaoDoKanji(k, unidade);
+  return {
+    ...base,
+    chaves: [...base.chaves, ...doKanji.chaves],
+    tipo: 'Palavra e kanji',
+    explicacao: [base.explicacao, doKanji.explicacao].filter(Boolean).join(' '),
+    leituras: { ...base.leituras, ...doKanji.leituras },
+  };
+}
+
 /**
  * O cartão do ponto de gramática: o padrão, a regra e um exemplo feito só com o que já foi
  * ensinado (curso/exemplos.ts), falado em japonês.

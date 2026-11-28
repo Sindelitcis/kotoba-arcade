@@ -24,6 +24,7 @@ import {
   itensAte,
   itensDaRevisao,
   itensDoBloco,
+  kanjiDoBloco,
   itensDoMiniteste,
   liberada,
   PERGUNTAS_DO_MINITESTE,
@@ -43,9 +44,7 @@ const DIA = 86_400_000;
 
 /** As cartas que o bloco apresenta (o que a tela faz no fim da apresentação). */
 function cartasDoBloco(b: Bloco): string[] {
-  if (b.tipo === 'palavras') return b.palavras.map(cartaDaPalavra);
-  if (b.tipo === 'kanji') return b.kanji.flatMap(cartasDoKanji);
-  return [];
+  return [...(b.tipo === 'palavras' ? b.palavras.map(cartaDaPalavra) : []), ...kanjiDoBloco(b).flatMap(cartasDoKanji)];
 }
 
 describe('blocos da unidade', () => {
@@ -63,10 +62,11 @@ describe('blocos da unidade', () => {
       expect(new Set(bs.map((b) => b.id)).size, u.id).toBe(bs.length);
       const palavras = bs.flatMap((b) => (b.tipo === 'palavras' ? b.palavras.map((p) => p.jp) : []));
       expect(palavras, u.id).toEqual(palavrasDa(u).map((p) => p.jp));
-      const kanji = bs.flatMap((b) => (b.tipo === 'kanji' ? b.kanji : []));
+      const kanji = bs.flatMap(kanjiDoBloco);
       expect(kanji.length, u.id).toBe(u.kanji.length);
       for (const k of u.kanji) expect(kanji, `${u.id} ${k.k}`).toContain(k);
-      for (const b of bs) if (b.tipo === 'palavras' || b.tipo === 'kanji') expect(itensDoBloco(b).length, b.id).toBeLessThanOrEqual(5);
+      // O kanji que entra no cartão da palavra (一, いち) não conta: é o mesmo cartão.
+      for (const b of bs) if (b.tipo === 'palavras' || b.tipo === 'kanji') expect(itensDoBloco(b).length - (b.tipo === 'palavras' ? (b.kanji?.length ?? 0) : 0), b.id).toBeLessThanOrEqual(5);
       // Cada ponto num cartão só, na ordem do currículo (a aula cita o ponto de antes).
       const pontos = bs.flatMap((b) => (b.tipo === 'gramatica' ? b.pontos : []));
       expect(pontos, u.id).toEqual(u.gramatica);
@@ -91,7 +91,7 @@ describe('blocos da unidade', () => {
       };
       bs.forEach((b, i) => {
         if (b.tipo === 'palavras') for (const p of b.palavras) vistas.add(p.jp);
-        if (b.tipo === 'kanji') for (const k of b.kanji) kanjiVistos.add(k.k);
+        for (const k of kanjiDoBloco(b)) kanjiVistos.add(k.k);
         if (b.tipo === 'gramatica') {
           if (bs.slice(i).some((x) => x.tipo === 'palavras')) intercaladas++;
           for (const g of b.pontos) {
@@ -115,7 +115,7 @@ describe('blocos da unidade', () => {
       const vistas = new Set<string>();
       for (const b of blocosDa(u)) {
         if (b.tipo === 'palavras') for (const p of b.palavras) vistas.add(p.jp);
-        if (b.tipo === 'kanji') for (const k of b.kanji) expect(vistas.has(k.em), `${u.id}: ${k.k} antes de ${k.em}`).toBe(true);
+        for (const k of kanjiDoBloco(b)) expect(vistas.has(k.em), `${u.id}: ${k.k} antes de ${k.em}`).toBe(true);
       }
     }
   });
@@ -501,12 +501,12 @@ describe('progresso e liberação', () => {
   it('a ordem das partes só muda junto com VERSAO_DAS_PARTES', () => {
     const texto = UNIDADES.map((u) =>
       blocosDa(u)
-        .map((b) => `${b.id}=${b.tipo === 'kanji' ? b.kanji.map((k) => k.k + k.leitura).join('') : b.tipo === 'palavras' ? b.palavras.map((p) => p.jp).join('') : ''}`)
+        .map((b) => `${b.id}=${b.tipo === 'palavras' ? b.palavras.map((p) => p.jp).join('') : ''}${kanjiDoBloco(b).map((k) => k.k + k.leitura).join('')}`)
         .join(','),
     ).join('|');
     let h = 0x811c9dc5;
     for (const c of texto) h = Math.imul(h ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
-    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 5, impressao: '55e3ddf4' });
+    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 6, impressao: '31d549c2' });
   });
 
   // A gramática mudou de lugar: com `feitos` contado na ordem antiga, quem estava no meio pulava

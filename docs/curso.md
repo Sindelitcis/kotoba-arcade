@@ -118,7 +118,11 @@ próxima parte; a tecla U mostra o mapa das unidades.
   as palavras e da gramática vem "Palavras em uso" (`content/curso/frases-uso.ts` e `frases-uso-a2.ts`):
   frases curtas que juntas usam toda palavra da unidade, feitas só com o que já foi ensinado; a pessoa
   ouve e escolhe a tradução entre três, e a frase errada volta no fim da fila
-  (`tests/curso-uso.test.ts`). Depois vêm o completar, o ditado, a
+  (`tests/curso-uso.test.ts`). Na unidade dos números vem também "Ouvir números" (`curso/numeros.ts`):
+  oito perguntas, seis números de 11 a 100 e dois telefones ditos algarismo por algarismo, com
+  erradas parecidas (45 e 54, 14 e 40); o errado volta no fim com o kana do que foi dito. O kanji que é
+  a própria palavra com a mesma leitura (一, いち) entra no cartão da palavra ("Palavra e kanji"), sem
+  parte de kanji repetida (`kanjiDoBloco`). Depois vêm o completar, o ditado, a
   leitura graduada com shadowing, as notas culturais, o diálogo da situação (`content/curso/dialogos.ts`, um em
   toda unidade com conteúdo novo, feito só com o que já foi ensinado, conferido em `tests/curso-leituras.test.ts`:
   primeiro a conversa inteira sem tradução e uma pergunta de compreensão, depois o shadowing fala por fala, com a
