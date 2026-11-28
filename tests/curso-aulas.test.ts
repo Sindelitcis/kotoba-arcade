@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { AULAS_DO_CURSO } from '../src/content/curso/aulas';
+import { EXEMPLOS } from '../src/content/curso/exemplos';
 import { TAREFAS } from '../src/content/curso/tarefas';
 import { seededRng } from '../src/core/rng';
 import { exemplosDaUnidade, exemplosDoPonto, falaEscrita, kanjiAte, partesDaFala, pecasParaMontar, trechosDoQuadro } from '../src/curso/exemplos';
@@ -116,3 +117,17 @@ describe('tarefa de uso', () => {
     }
   });
 });
+
+// Na primeira unidade, o exemplo de です usava さん, que só vinha no fim; e "partícula" aparecia sem explicação.
+describe('primeira unidade sem peça adiantada', () => {
+  it('さん vem logo depois de です, e os exemplos de です não usam さん', () => {
+    const u1 = UNIDADES.find((u) => u.id === 'a1-01')!;
+    expect(u1.gramatica.slice(0, 2)).toEqual(['desu', 'san']);
+    for (const e of EXEMPLOS.desu ?? []) expect(e.pecas).not.toContain('さん');
+  });
+  it('a aula de です diz o que é partícula', () => {
+    const q = (AULAS_DO_CURSO['a1-01'] ?? []).find((x) => x.ex === 'desu')!;
+    expect(q.fala).toMatch(/se chamam partículas/);
+  });
+});
+

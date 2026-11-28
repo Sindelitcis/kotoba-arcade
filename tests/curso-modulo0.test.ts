@@ -7,6 +7,7 @@ import type { Manifesto } from '../src/core/audio';
 import { seededRng } from '../src/core/rng';
 import { VOZ_PALAVRA } from '../src/core/vozes';
 import {
+  exemploDoKana,
   itensDoLote,
   kanaAte,
   kanaDoLote,
@@ -20,6 +21,15 @@ import {
 } from '../src/curso/modulo0';
 
 describe('Módulo 0: kana e sons', () => {
+  // さつ ("(contador de livros)") virava exemplo: a descrição entre parênteses não diz nada a quem começa.
+  it('nenhum exemplo de kana tem sentido que é só descrição entre parênteses', () => {
+    const vistos = LOTES_DO_MODULO.flatMap((l) => kanaDoLote(l));
+    for (const k of vistos) {
+      const ex = exemploDoKana(k, vistos);
+      if (ex) expect(ex.pt.startsWith('('), `${k.char} ${ex.kana}`).toBe(false);
+    }
+  });
+
   it('as lições cobrem todos os kana do Kana em imagens, cada um uma vez, e cada lote uma vez, na ordem', () => {
     const doModulo = LOTES_DO_MODULO.flatMap((l) => l.ids);
     expect([...doModulo].sort()).toEqual(LOTES.flatMap((l) => l.ids).sort());

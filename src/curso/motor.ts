@@ -30,7 +30,7 @@ import { migrarModulo0, VERSAO_DO_MODULO0 } from './modulo0';
 import { perguntasDeForma, tabelaDoPonto } from './formas';
 import { dialogoDa, exemplosDaUnidade, exemplosDoPonto, leituraDa, partesDaFala, type Dialogo, type Exemplo, type Leitura } from './exemplos';
 import { ditadoDa, lacunasDa } from './exercicios';
-import { foiApresentado, itemDe, itensApresentados } from '../core/ensino';
+import { avaliar, emPratica, foiApresentado, itemDe, itensApresentados, notaDaPratica } from '../core/ensino';
 import { shuffle, type Rng } from '../core/rng';
 import type { CardState } from '../core/srs';
 
@@ -250,6 +250,19 @@ export function palavraDoCurso(jp: string): Palavra | undefined {
 }
 
 /* ───────── Gramática ───────── */
+
+/**
+ * A carta do ponto de gramática no FSRS: nasce quando o cartão do ponto é apresentado, o completar
+ * e o exercício de formas dão a nota, e a revisão de hoje traz o ponto de volta quando vence.
+ */
+export const cartaDoPonto = (ponto: string): string => `g:${ponto}#recall`;
+
+/** Dá a nota da carta do ponto, se ele já foi apresentado (a frase da leitura não é de um ponto). */
+export function avaliarPonto(cards: Record<string, CardState>, ponto: string, certa: boolean, now: number): void {
+  const carta = cartaDoPonto(ponto);
+  if (!cards[carta]) return;
+  avaliar(cards, carta, emPratica(cards, carta) ? notaDaPratica(certa) : { correct: certa }, now);
+}
 
 /** Ponto do N5 → ficha que já existe no site (Kumitate ou lição da escola), para a regra e o Aprofundar. */
 export const FICHA_DA_GRAMATICA: Readonly<Record<string, string>> = {
@@ -518,16 +531,22 @@ export function itensDaRevisao(u: Unidade, cards: Readonly<Record<string, CardSt
 export interface Pergunta {
   item: ItemPratica;
   opcoes: string[];
+  /** A opção certa: o sentido (japonês → português) ou, na inversa, a palavra em japonês. */
+  certa: string;
+  /** Português → japonês: mostra o sentido e as opções são palavras (o formato da prova). */
+  inversa?: true;
   /** De onde veio cada alternativa errada: para explicar o erro ("essa é a de 〇〇"). */
   origem: Readonly<Record<string, ItemPratica>>;
 }
 
 /** O que mais pesa para uma alternativa errada parecer com a certa. */
 export interface HistoricoDaPergunta {
-  /** Erradas que a pessoa já marcou neste item: voltam primeiro. */
+  /** Itens (id) que a pessoa já marcou no lugar deste: voltam primeiro, nos dois sentidos. */
   confundidas?: readonly string[];
-  /** Erradas que já apareceram neste item: perdem peso, para variar. */
+  /** Itens (id) que já apareceram como errada neste: perdem peso, para variar. */
   usadas?: readonly string[];
+  /** Pergunta ao contrário: do português para a palavra japonesa (só palavra). */
+  inversa?: boolean;
 }
 
 const KANJI = /[一-鿿々]/u;
@@ -602,6 +621,9 @@ export function montarPergunta(
   rng: Rng,
   historico: HistoricoDaPergunta = {},
 ): Pergunta {
+  const inversa = !!historico.inversa && item.tipo === 'palavra';
+  // Na inversa, a opção é a palavra japonesa; o resto (quem pode ser errada) é igual.
+  const opcaoDe = (o: ItemPratica) => (inversa ? o.jp : o.certa);
   const proibidas = new Set([item.certa, ...item.evitar]);
   const noBloco = new Set(doBloco.map((o) => o.id));
   const confundidas = new Set(historico.confundidas ?? []);
@@ -615,8 +637,8 @@ export function montarPergunta(
     if (o.tipo !== item.tipo || o.id === item.id || proibidas.has(o.certa)) continue;
     let peso = medir(o) + rng() * 2;
     if (noBloco.has(o.id)) peso += 1.5;
-    if (confundidas.has(o.certa)) peso += 10;
-    if (usadas.has(o.certa)) peso -= 2;
+    if (confundidas.has(o.id)) peso += 10;
+    if (usadas.has(o.id)) peso -= 2;
     candidatos.push({ o, peso });
   }
   const sentidos = new Set(item.tipo === 'palavra' ? [sentido(item.certa)] : []);
@@ -632,20 +654,21 @@ export function montarPergunta(
     const { o } = candidatos[m]!;
     candidatos[m] = candidatos[candidatos.length - 1]!;
     candidatos.pop();
-    if (erradas.includes(o.certa)) continue;
+    if (erradas.includes(opcaoDe(o)) || opcaoDe(o) === opcaoDe(item)) continue;
     if (item.tipo === 'palavra' && sentidos.has(sentido(o.certa))) continue;
     if (!foiVisto(o.carta)) continue;
-    erradas.push(o.certa);
-    origem[o.certa] = o;
+    erradas.push(opcaoDe(o));
+    origem[opcaoDe(o)] = o;
     if (item.tipo === 'palavra') sentidos.add(sentido(o.certa));
   }
-  return { item, opcoes: shuffle(rng, [item.certa, ...erradas]), origem };
+  return { item, opcoes: shuffle(rng, [opcaoDe(item), ...erradas]), certa: opcaoDe(item), origem, ...(inversa ? { inversa: true as const } : {}) };
 }
 
 /** A frase que explica a alternativa errada marcada: o que ela é de verdade. */
 export function explicacaoDoErro(p: Pergunta, escolhida: string): string | null {
   const o = p.origem[escolhida];
   if (!o) return null;
+  if (o.tipo === 'palavra' && p.inversa) return `Você marcou ${o.jp === o.kana ? o.jp : `${o.jp} (${o.kana})`}, que quer dizer “${o.certa}”.`;
   if (o.tipo === 'palavra') return `Você marcou “${escolhida}”, que é ${o.jp === o.kana ? o.jp : `${o.jp} (${o.kana})`}.`;
   return o.jp === o.destaque ? `Você marcou ${escolhida}, que é a leitura de ${o.destaque}.` : `Você marcou ${escolhida}, que é a leitura de ${o.destaque} em ${o.jp} (${o.kana}).`;
 }

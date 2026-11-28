@@ -259,3 +259,20 @@ describe('prova da unidade: além do vocabulário', () => {
       }
   });
 });
+
+// Errar uma questão de frase não reabria nada: só palavra e kanji voltavam para rever.
+describe('rever depois da prova', () => {
+  it('o erro numa questão de frase reabre o cartão do ponto de gramática, uma vez só', async () => {
+    const { montarProva: montar } = await import('../src/curso/prova');
+    const { cartoesParaRever } = await import('../src/curso/rever');
+    const u = UNIDADES.find((x) => x.id === 'a1-06')!;
+    const prova = montar(u, 'abc');
+    const deFrase = prova.questoes.filter((q) => !('item' in q));
+    expect(deFrase.length).toBeGreaterThan(0);
+    const cartoes = cartoesParaRever([...deFrase, ...deFrase]);
+    const pontos = cartoes.filter((c) => c.tipo === 'Gramática');
+    expect(pontos.length).toBeGreaterThan(0);
+    expect(new Set(pontos.map((c) => c.chaves[0])).size).toBe(pontos.length);
+    for (const c of pontos) expect(c.explicacao).toBeTruthy();
+  });
+});

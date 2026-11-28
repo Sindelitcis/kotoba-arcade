@@ -18,7 +18,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 1,
     titulo: 'Prazer em conhecer',
     consigo: 'me apresentar: dizer meu nome, de onde sou e o que faço',
-    gramatica: ['desu', 'wa', 'ka', 'ja-arimasen', 'no', 'mo', 'san'],
+    gramatica: ['desu', 'san', 'wa', 'ka', 'ja-arimasen', 'no', 'mo'],
     kanji: [
       { k: '日', leitura: 'に', em: '日本' },
       { k: '本', leitura: 'ほん', em: '日本' },
@@ -43,7 +43,7 @@ export const A1: readonly UnidadeEscrita[] = [
     ],
     palavras: [
       'わたし|わたし|eu',
-      'あなた|あなた|você|Quase não se usa com quem você sabe o nome: o japonês prefere o nome com さん.',
+      'あなた|あなた|você|Quase não se usa com quem você sabe o nome: o japonês prefere chamar a pessoa pelo nome.',
       '名前|なまえ|nome',
       '日本|にほん|Japão|Também se lê にっぽん, mais enfático (em esportes, nas notas de dinheiro).',
       '日本人|にほんじん|japonês, japonesa (pessoa)',
@@ -63,14 +63,14 @@ export const A1: readonly UnidadeEscrita[] = [
       'はじめまして|はじめまして|prazer (na primeira vez)',
       'よろしくおねがいします|よろしくおねがいします|conto com você|Não tem tradução direta: é pedir uma boa convivência daqui para frente.',
       'こちらこそ|こちらこそ|eu é que digo',
-      '何|なに|o quê|Antes de som de t, d ou n, e em contas, vira なん: 何時 (なんじ), 何人 (なんにん).',
-      'かた|かた|pessoa (educado)|Mais respeitoso que 人: あの方 (あのかた) é "aquela pessoa", falando de alguém de fora.',
+      '何|なに|o quê|Antes de som de t, d ou n, e em contas, vira なん: なんじ (que horas), 何人 (なんにん).',
+      'かた|かた|pessoa (educado)|Mais respeitoso que 人: あのかた é "aquela pessoa", falando de alguém de fora.',
       'どなた|どなた|quem (educado)',
       'みなさん|みなさん|todos (vocês), pessoal',
       'えいご|えいご|língua inglesa',
       'だいがく|だいがく|universidade',
       'りゅうがくせい|りゅうがくせい|estudante de intercâmbio',
-      'ええ|ええ|sim (mais solto que はい)',
+      'ええ|ええ|sim (jeito mais solto)',
       'どうぞ|どうぞ|por favor, fique à vontade (ao oferecer)',
       'どうも|どうも|obrigado (curto); olá',
     ],
@@ -83,7 +83,7 @@ export const A1: readonly UnidadeEscrita[] = [
       },
       {
         titulo: 'Reverência e cartão de visita',
-        texto: 'Na apresentação, os japoneses se curvam (お辞儀, おじぎ) em vez de apertar a mão. No trabalho, o cartão de visita (名刺, めいし) é entregue e recebido com as duas mãos, virado para quem vai ler. Guardar o cartão no bolso logo que recebe soa como pouco caso: ele representa a pessoa.',
+        texto: 'Na apresentação, os japoneses se curvam (おじぎ) em vez de apertar a mão. No trabalho, o cartão de visita (めいし) é entregue e recebido com as duas mãos, virado para quem vai ler. Guardar o cartão no bolso logo que recebe soa como pouco caso: ele representa a pessoa.',
         fontes: ['Japan National Tourism Organization (JNTO), guia de etiqueta'],
         conferida: true,
       },
@@ -160,7 +160,7 @@ export const A1: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'Os números que se evitam: 4 e 9',
-        texto: 'し (4) soa como 死 (morte) e く (9) como 苦 (sofrimento). Por isso se prefere よん e きゅう, e há hospitais e hotéis sem quarto 4 ou 9. É o que se chama 忌み数 (いみかず), "número evitado". Presente de quatro peças também costuma ser evitado.',
+        texto: 'し (4) soa como a palavra morte, também し, e く (9) como sofrimento, também く. Por isso se prefere よん e きゅう, e há hospitais e hotéis sem quarto 4 ou 9. É o que se chama いみかず, "número evitado". Presente de quatro peças também costuma ser evitado.',
         fontes: ['日本国語大辞典, verbete 忌み数'],
         conferida: true,
       },
@@ -254,7 +254,7 @@ export const A1: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'Os dias da semana são o Sol, a Lua e cinco planetas',
-        texto: 'Domingo é o dia do Sol (日), segunda o da Lua (月), e os outros cinco têm o nome dos planetas visíveis a olho nu, chamados pelos cinco elementos chineses: Marte é 火星 (fogo), Mercúrio 水星 (água), Júpiter 木星 (madeira), Vênus 金星 (metal) e Saturno 土星 (terra). É a mesma origem dos nomes em inglês e espanhol (Sunday, Monday, martes, miércoles).',
+        texto: 'Domingo é o dia do Sol (日), segunda o da Lua (月), e os outros cinco têm o nome dos planetas visíveis a olho nu, chamados pelos cinco elementos chineses: Marte é かせい, a estrela do 火 (fogo); Mercúrio, すいせい, do 水 (água); Júpiter, もくせい, do 木 (madeira); Vênus, きんせい, do 金 (metal); e Saturno, どせい, do 土 (terra). É a mesma origem dos nomes em inglês e espanhol (Sunday, Monday, martes, miércoles).',
         fontes: ['National Astronomical Observatory of Japan (国立天文台), 暦Wiki, 七曜'],
         conferida: true,
       },
@@ -326,7 +326,7 @@ export const A1: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'O お de お金',
-        texto: 'O お (e o ご) antes de uma palavra é um prefixo de cortesia. Em お金, お水 e お茶 ele é 美化語 (びかご), "linguagem que embeleza": deixa a fala mais educada, e em algumas palavras virou o costume. Quase ninguém diz só 金 para dinheiro no dia a dia. Regra geral: お em palavras de origem japonesa (お金, お水) e ご nas de origem chinesa (ご家族, ご住所), com exceções conhecidas: palavras de origem chinesa do dia a dia que levam お (お電話, お時間). Em ご飯, o ご virou parte da palavra. Na unidade 9 o お volta, com outro papel: respeito pela pessoa, em お母さん.',
+        texto: 'O お (e o ご) antes de uma palavra é um prefixo de cortesia. Em お金, お水 e おちゃ ele é びかご, "linguagem que embeleza": deixa a fala mais educada, e em algumas palavras virou o costume. Quase ninguém diz só 金 para dinheiro no dia a dia. Regra geral: お em palavras de origem japonesa (お金, お水) e ご nas de origem chinesa (ごかぞく, ごじゅうしょ), com exceções conhecidas: palavras de origem chinesa do dia a dia que levam お (おでんわ, おじかん). Em ごはん, o ご virou parte da palavra. Na unidade 9 o お volta, com outro papel: respeito pela pessoa, em おかあさん.',
         fontes: [KEIGO],
         conferida: true,
       },
@@ -710,8 +710,8 @@ export const A1: readonly UnidadeEscrita[] = [
     ],
     notas: [
       {
-        titulo: '内 e 外: a minha mãe e a mãe dos outros',
-        texto: 'O japonês separa o grupo de dentro (内, うち: eu, minha família, minha empresa) do grupo de fora (外, そと). Do meu grupo se fala com modéstia: 母 (はは). Do grupo dos outros, com respeito: お母さん. O お aqui não é o mesmo da unidade 4: lá ele embelezava a palavra; aqui mostra respeito pela pessoa. Essa divisão volta em todo o keigo, a linguagem formal.',
+        titulo: 'うち e そと: a minha mãe e a mãe dos outros',
+        texto: 'O japonês separa o grupo de dentro (うち: eu, minha família, minha empresa) do grupo de fora (そと). Do meu grupo se fala com modéstia: 母 (はは). Do grupo dos outros, com respeito: お母さん. O お aqui não é o mesmo da unidade 4: lá ele embelezava a palavra; aqui mostra respeito pela pessoa. Essa divisão volta em todo o keigo, a linguagem formal.',
         fontes: [KEIGO],
         conferida: true,
       },
@@ -761,7 +761,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'かるい|かるい|leve',
       'おおい|おおい|muitos, numeroso',
       'すくない|すくない|poucos',
-      'はやい|はやい|cedo; rápido|Cedo se escreve 早い e rápido, 速い; o som é o mesmo.',
+      'はやい|はやい|cedo; rápido|Cedo e rápido têm o mesmo som, mas cada um tem o seu kanji, que vem mais adiante.',
       'おそい|おそい|tarde; devagar',
       'つよい|つよい|forte',
       'よわい|よわい|fraco',
@@ -921,7 +921,7 @@ export const A1: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'O "não" que não se diz',
-        texto: 'Recusar um convite com いいえ soa duro. O comum é começar a frase e deixar no ar: "ちょっと..." ou "今日はちょっと用事が...". Quem ouve entende o recado. Isso faz parte da comunicação de alto contexto, em que muito fica implícito.',
+        texto: 'Recusar um convite com いいえ soa duro. O comum é começar a frase e deixar no ar: "ちょっと..." ou "きょうは ちょっと ようじが...". Quem ouve entende o recado. Isso faz parte da comunicação de alto contexto, em que muito fica implícito.',
         fontes: ['Japan Foundation, Irodori: Japanese for Life in Japan (notas de comunicação)'],
         conferida: true,
       },
@@ -962,7 +962,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'いれる|いれる|pôr dentro',
       'おく|おく|pôr, deixar (em algum lugar)',
       'おす|おす|apertar, empurrar',
-      'ひく|ひく|puxar|Tocar violão também é ひく, escrito com outro kanji (弾く).',
+      'ひく|ひく|puxar|Tocar violão também é ひく, escrito com outro kanji.',
       'かす|かす|emprestar (dar emprestado)',
       'かりる|かりる|pegar emprestado',
       'かえす|かえす|devolver',
@@ -971,7 +971,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'たのむ|たのむ|pedir (um favor), encomendar',
       'よぶ|よぶ|chamar',
       'ならべる|ならべる|enfileirar, arrumar em fila',
-      'いる|いる|precisar|Escrito 要る; não é o いる de "estar".',
+      'いる|いる|precisar|Não é o いる de "estar": é outro verbo, escrito com outro kanji, e é do grupo 1.',
       'すぐに|すぐに|já, logo',
       'いかが|いかが|que tal (educado)|コーヒーはいかがですか: aceita um café?',
       'だれか|だれか|alguém',
@@ -1131,7 +1131,7 @@ export const A1: readonly UnidadeEscrita[] = [
       },
       {
         titulo: 'Sapatos e onsen',
-        texto: 'Em casa, se tira o sapato no 玄関 (げんかん), a entrada. No onsen se entra sem roupa, depois de se lavar, e muitos ainda recusam quem tem tatuagem.',
+        texto: 'Em casa, se tira o sapato no げんかん, a entrada. No onsen se entra sem roupa, depois de se lavar, e muitos ainda recusam quem tem tatuagem.',
         fontes: ['Japan National Tourism Organization (JNTO), guia de etiqueta'],
         conferida: true,
       },
@@ -1220,7 +1220,7 @@ export const A1: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'Idade importa',
-        texto: 'Quem é mais velho (先輩, せんぱい) e quem é mais novo (後輩, こうはい) muda o jeito de falar, na escola e no trabalho. Por isso a idade e o ano de entrada aparecem cedo na conversa.',
+        texto: 'Quem é mais velho (せんぱい) e quem é mais novo (こうはい) muda o jeito de falar, na escola e no trabalho. Por isso a idade e o ano de entrada aparecem cedo na conversa.',
         fontes: [KEIGO],
         conferida: true,
       },
@@ -1272,7 +1272,7 @@ export const A1: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'Seguro saúde para quem mora no Japão',
-        texto: 'Quem mora no Japão por mais de três meses, incluindo quem vai de working holiday, entra no seguro de saúde nacional pela prefeitura, a não ser que já esteja no seguro da empresa. Com ele, o adulto paga em geral 30% do preço da consulta. A carteirinha (保険証) vai junto em toda consulta.',
+        texto: 'Quem mora no Japão por mais de três meses, incluindo quem vai de working holiday, entra no seguro de saúde nacional pela prefeitura, a não ser que já esteja no seguro da empresa. Com ele, o adulto paga em geral 30% do preço da consulta. A carteirinha (ほけんしょう) vai junto em toda consulta.',
         fontes: ['Ministério da Saúde do Japão (厚生労働省), 国民健康保険', 'Immigration Services Agency of Japan'],
         conferida: true,
       },
@@ -1336,8 +1336,8 @@ export const A1: readonly UnidadeEscrita[] = [
     ],
     notas: [
       {
-        titulo: '梅雨, a estação das chuvas',
-        texto: 'Entre junho e meados de julho chove quase todo dia na maior parte do Japão: é o 梅雨 (つゆ). Na primavera, a florada das cerejeiras vira programa: o 花見 (はなみ), piquenique debaixo das árvores.',
+        titulo: 'つゆ, a estação das chuvas',
+        texto: 'Entre junho e meados de julho chove quase todo dia na maior parte do Japão: é a つゆ. Na primavera, a florada das cerejeiras vira programa: a はなみ, piquenique debaixo das árvores.',
         fontes: ['Japan Meteorological Agency (気象庁), 梅雨入り・梅雨明け'],
         conferida: true,
       },

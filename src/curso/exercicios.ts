@@ -33,9 +33,13 @@ const PARECIDAS: readonly (readonly string[])[] = [
   ['とき', 'あいだ', 'うちに'],
 ];
 
-/** Opção errada que ficaria certa no lugar: の no fim (安いの。) e よ, ね no meio (あしたね、). */
-function cabeAli(x: string, noFim: boolean): boolean {
+/**
+ * Opção errada que ficaria certa no lugar: の no fim (安いの。), よ e ね no meio (あしたね、), e は ou
+ * も no lugar de uma partícula de lugar (日本は行きたいです e 日本も行きたいです também se dizem).
+ */
+function cabeAli(x: string, noFim: boolean, resposta: string): boolean {
   if (noFim) return x === 'の';
+  if (['に', 'へ', 'で'].includes(resposta) && (x === 'は' || x === 'も')) return true;
   return x === 'よ' || x === 'ね';
 }
 
@@ -71,7 +75,7 @@ export function lacunaDo(e: Exemplo, rng: Rng, conhecidas = gramaticaAte(e.unida
   for (const { p, i } of shuffle(rng, candidatas)) {
     const grupo = grupoDe(p.t);
     const noFim = i === e.pecas.length - 1;
-    const erradas = shuffle(rng, [...conhecidas].filter((x) => !grupo.includes(x) && !cabeAli(x, noFim) && !e.pecas.some((q) => q.t === x))).slice(0, 3);
+    const erradas = shuffle(rng, [...conhecidas].filter((x) => !grupo.includes(x) && !cabeAli(x, noFim, p.t) && !e.tambem?.includes(x) && !e.pecas.some((q) => q.t === x))).slice(0, 3);
     if (erradas.length < 2) continue;
     return { exemplo: e, antes: e.pecas.slice(0, i), resposta: p, depois: e.pecas.slice(i + 1), opcoes: shuffle(rng, [p.t, ...erradas]) };
   }

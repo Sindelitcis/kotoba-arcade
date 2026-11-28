@@ -2,7 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { apresentar, avaliar } from '../src/core/ensino';
 import type { CardState } from '../src/core/srs';
-import { ITENS_DE_HOJE, KANA_DE_HOJE, proximoPasso, revisaoDeHoje } from '../src/curso/hoje';
+import { ITENS_DE_HOJE, KANA_DE_HOJE, lacunasDaRevisao, PONTOS_DE_HOJE, proximoPasso, revisaoDeHoje } from '../src/curso/hoje';
+import { avaliarPonto, cartaDoPonto } from '../src/curso/motor';
+import { UNIDADES } from '../src/content/curso';
 import { kanaFeitos, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana } from '../src/curso/modulo0';
 import { ensureCursoSave, itensAte } from '../src/curso/motor';
 import { seededRng } from '../src/core/rng';
@@ -57,6 +59,35 @@ describe('o que o Continuar abre hoje', () => {
     // Só o que foi visto: nada de unidade que a pessoa ainda não começou.
     const ate2 = new Set(itens);
     for (const i of rev.itens) expect(ate2.has(i.carta)).toBe(true);
+  });
+
+  // A gramática nunca voltava: a revisão de hoje só tinha kana, palavras e kanji.
+  it('ponto de gramática vencido volta numa frase para completar, e só ponto já visto', () => {
+    const save = ensureCursoSave({});
+    save.modulo0 = LOTES_DO_MODULO.length;
+    save.feitos['a1-01'] = 99;
+    save.feitos['a1-02'] = 1;
+    const pontos = UNIDADES.filter((u) => u.ordem <= 2).flatMap((u) => u.gramatica);
+    const cards = vistas(pontos.map(cartaDoPonto));
+    expect(proximoPasso(save, cards, T0 + 1000)?.tipo).toBe('unidade');
+    const depois = T0 + 30 * DIA;
+    expect(proximoPasso(save, cards, depois)?.tipo).toBe('revisao');
+    const rev = revisaoDeHoje(save, cards, depois);
+    expect(rev.pontos.length).toBeGreaterThan(0);
+    expect(rev.pontos.length).toBeLessThanOrEqual(PONTOS_DE_HOJE);
+    for (const p of rev.pontos) expect(pontos).toContain(p);
+    const lacunas = lacunasDaRevisao(rev.pontos, seededRng(2));
+    expect(lacunas.map((l) => l.exemplo.ponto)).toEqual(rev.pontos);
+    for (const l of lacunas) expect(l.opcoes).toContain(l.resposta.t);
+  });
+
+  it('o completar dá a nota do ponto, só se ele já foi apresentado', () => {
+    const cards: Record<string, CardState> = {};
+    avaliarPonto(cards, 'desu', true, T0);
+    expect(cards[cartaDoPonto('desu')]).toBeUndefined();
+    apresentar(cards, [cartaDoPonto('desu')], T0);
+    avaliarPonto(cards, 'desu', true, T0 + 1000);
+    expect(cards[cartaDoPonto('desu')]!.reps).toBeGreaterThan(0);
   });
 
   it('a revisão de kana pergunta cada kana vencido, com opções que a pessoa já viu', () => {

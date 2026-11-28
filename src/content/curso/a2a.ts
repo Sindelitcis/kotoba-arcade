@@ -180,8 +180,8 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
     ],
     notas: [
       {
-        titulo: '敷金 e 礼金',
-        texto: 'Alugar no Japão costuma pedir dois pagamentos antes da mudança. O 敷金 (しききん) é uma caução: fica com o dono e volta na saída, menos o conserto do que o morador estragou. O desgaste normal do uso, como o sol desbotando o papel de parede, não é cobrança do morador. O 礼金 (れいきん) é um "agradecimento" ao dono e não volta nunca. Há imóveis sem 礼金, e vale procurar por eles.',
+        titulo: 'しききん e れいきん',
+        texto: 'Alugar no Japão costuma pedir dois pagamentos antes da mudança. O しききん é uma caução: fica com o dono e volta na saída, menos o conserto do que o morador estragou. O desgaste normal do uso, como o sol desbotando o papel de parede, não é cobrança do morador. O れいきん é um "agradecimento" ao dono e não volta nunca. Há imóveis sem れいきん, e vale procurar por eles.',
         fontes: ['Ministério da Terra, Infraestrutura e Transportes (国土交通省), 原状回復をめぐるトラブルとガイドライン'],
         conferida: true,
       },
@@ -256,7 +256,7 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'Móvel não vai no lixo comum',
-        texto: 'Móveis, colchões e bicicletas são 粗大ごみ (そだいごみ), o lixo grande. Não se deixam na rua: primeiro se marca a retirada com a prefeitura do bairro, depois se compra na konbini um selo de taxa, que vai colado no objeto no dia combinado. Cada cidade tem o seu preço e as suas regras.',
+        texto: 'Móveis, colchões e bicicletas são そだいごみ, o lixo grande. Não se deixam na rua: primeiro se marca a retirada com a prefeitura do bairro, depois se compra na konbini um selo de taxa, que vai colado no objeto no dia combinado. Cada cidade tem o seu preço e as suas regras.',
         fontes: ['Prefeitura de Shinjuku (新宿区), guia do 粗大ごみ'],
         conferida: true,
       },
@@ -342,7 +342,7 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: '14 dias para registrar o endereço',
-        texto: 'Quem chega para morar no Japão tem 14 dias, depois de decidir onde vai viver, para levar o 在留カード à prefeitura do bairro e registrar o endereço. Mudou de cidade, faz de novo: avisa a saída na prefeitura antiga e a chegada na nova, também em 14 dias. O endereço fica anotado no verso do cartão.',
+        texto: 'Quem chega para morar no Japão tem 14 dias, depois de decidir onde vai viver, para levar o ざいりゅうカード à prefeitura do bairro e registrar o endereço. Mudou de cidade, faz de novo: avisa a saída na prefeitura antiga e a chegada na nova, também em 14 dias. O endereço fica anotado no verso do cartão.',
         fontes: ['Agência de Serviços de Imigração do Japão (出入国在留管理庁), 在留カードについて'],
         conferida: true,
       },
@@ -416,7 +416,7 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'O banco que fica no correio',
-        texto: 'O ゆうちょ銀行 (ゆうちょぎんこう) é o banco do grupo do correio japonês, e funciona dentro das agências do correio. Como há correio em quase toda cidade, é um dos bancos mais fáceis de achar no país. Para abrir conta, leve o 在留カード.',
+        texto: 'O ゆうちょ銀行 (ゆうちょぎんこう) é o banco do grupo do correio japonês, e funciona dentro das agências do correio. Como há correio em quase toda cidade, é um dos bancos mais fáceis de achar no país. Para abrir conta, leve o ざいりゅうカード.',
         fontes: ['Japan Post Bank (ゆうちょ銀行), site oficial'],
         conferida: true,
       },

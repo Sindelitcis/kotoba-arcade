@@ -40,6 +40,21 @@ describe('completar', () => {
         }
   });
 
+  // ここ[に]すわらないで tinha で entre as opções, e 日本[に]行きたい tinha も e は: as duas ficavam certas.
+  it('nenhuma opção errada também caberia na lacuna', () => {
+    const suwaru = exemplo('ここにすわらないでください。');
+    const iku = exemplo('日本に行きたいです。');
+    for (let s = 0; s < 40; s++) {
+      const l = lacunaDo(suwaru, seededRng(s));
+      if (l?.resposta.t === 'に') expect(l.opcoes).not.toContain('で');
+      const k = lacunaDo(iku, seededRng(s));
+      if (k?.resposta.t === 'に') {
+        expect(k.opcoes).not.toContain('は');
+        expect(k.opcoes).not.toContain('も');
+      }
+    }
+  });
+
   it('a primeira unidade só usa o que ela apresenta', () => {
     expect([...gramaticaAte(1)].sort()).toEqual(['か', 'じゃありません', 'です', 'の', 'は', 'も'].sort());
   });

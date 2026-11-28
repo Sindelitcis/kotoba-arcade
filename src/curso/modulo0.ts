@@ -92,7 +92,7 @@ export const LICOES_KANA: readonly LicaoKana[] = [
   {
     id: 'm0-6',
     titulo: 'Katakana: as vogais e as linhas do K e do S',
-    intro: 'O katakana tem os mesmos sons do hiragana, com outro desenho, mais reto. É usado nas palavras que vieram de fora, como コーヒー.',
+    intro: 'O katakana tem os mesmos sons do hiragana, com outro desenho, mais reto. É usado nas palavras que vieram de fora, como café e televisão.',
     lotes: serie('k', 1, 3),
   },
   {
@@ -151,13 +151,15 @@ const PALAVRAS_DOS_EXEMPLOS: readonly { kana: string; pt: string }[] = [
 /**
  * O exemplo do kana no Módulo 0: a palavra mais curta (a que vem antes, no empate) que tem
  * o kana e só usa kana já vistos. Escrita em kana: o kanji ainda não foi ensinado. Sem nenhuma, fica
- * sem exemplo (melhor que mostrar letra que a pessoa não conhece).
+ * sem exemplo (melhor que mostrar letra que a pessoa não conhece). Fica de fora a palavra cujo sentido
+ * é uma descrição entre parênteses, como os contadores.
  */
 export function exemploDoKana(k: KanaItem, vistos: readonly KanaItem[]): { jp: string; kana: string; pt: string } | undefined {
   const letras = new Set(vistos.flatMap((x) => [...x.char]));
   let melhor: { jp: string; kana: string; pt: string } | undefined;
   for (const p of PALAVRAS_DOS_EXEMPLOS) {
     const w = p.kana;
+    if (p.pt.startsWith('(')) continue; // "(contador de ...)" não diz nada a quem começa
     if (!w.includes(k.char) || [...w].length < 2 || ![...w].every((c) => letras.has(c))) continue;
     if (!melhor || [...w].length < [...melhor.kana].length) melhor = { jp: w, kana: w, pt: p.pt };
   }

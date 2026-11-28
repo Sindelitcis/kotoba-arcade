@@ -19,6 +19,11 @@ export interface ExemploLinha {
   /** Fim da frase: 。 (padrão) ou ？ na fala casual. */
   fim?: '。' | '？';
   pt: string;
+  /**
+   * Peças que também ficariam certas no lugar de alguma peça desta frase, para o completar nunca
+   * pôr como errada (ここにすわる e ここですわる estão as duas certas).
+   */
+  tambem?: string[];
 }
 
 /** Pedaços de gramática que entram como peça sem estar no vocabulário. */
@@ -39,7 +44,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
   /* Unidade 1 */
   desu: [
     { pecas: ['わたし', 'は', '学生', 'です'], pt: 'Eu sou estudante.' },
-    { pecas: ['ラファエル', 'さん', 'は', 'ブラジル人', 'です'], pt: 'O Rafael é brasileiro.' },
+    { pecas: ['わたし', 'は', 'ブラジル人', 'です'], pt: 'Eu sou brasileiro.' },
   ],
   wa: [
     { pecas: ['たなか', 'さん', 'は', '先生', 'です'], pt: 'O senhor Tanaka é professor.' },
@@ -255,7 +260,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
   /* Unidade 15 */
   'temo-ii': [
     { pecas: ['しゃしん', 'を', 'とっても<とる', 'いい', 'です', 'か'], pt: 'Posso tirar foto?' },
-    { pecas: ['ここ', 'に', 'すわっても<すわる', 'いい', 'です', 'か'], pt: 'Posso sentar aqui?' },
+    { pecas: ['ここ', 'に', 'すわっても<すわる', 'いい', 'です', 'か'], pt: 'Posso sentar aqui?', tambem: ['で'] },
   ],
   'tewa-ikenai': [
     { pecas: ['ここ', 'で', 'たばこ', 'を', 'すっては<すう', 'いけません'], pt: 'Aqui não se pode fumar.' },
@@ -272,7 +277,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['あした', 'は', '行かない=いかない<行く'], pt: 'Amanhã não vou.' },
   ],
   'naide-kudasai': [
-    { pecas: ['ここ', 'に', 'すわらないで<すわる', 'ください'], pt: 'Não sente aqui, por favor.' },
+    { pecas: ['ここ', 'に', 'すわらないで<すわる', 'ください'], pt: 'Não sente aqui, por favor.', tambem: ['で'] },
     { pecas: ['けさないで<けす', 'ください'], pt: 'Não desligue, por favor.' },
   ],
   casual: [

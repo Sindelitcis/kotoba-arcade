@@ -11,12 +11,15 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Unidade } from '../content/curso';
 import type { QuadroAula } from '../content/curso/aulas';
+import { REGRAS } from '../content/curso/regras';
 import { Furigana, Misto } from '../core/Furigana';
 import { Icone } from '../core/Icone';
 import { useSemLegenda } from '../core/LegendaVoz';
 import { romajiToHiragana } from '../core/kana';
 import { tocarSequencia } from '../core/sequencia';
-import { confereDitado, lacunasDa } from './exercicios';
+import { confereDitado, lacunasDa, type Lacuna } from './exercicios';
+import { app, commit } from '../core/app';
+import { avaliarPonto } from './motor';
 import { FORMAS, NOME_DO_TIPO, perguntasDeForma } from './formas';
 import { exemplosDoPonto, falaDoExemplo, falaEscrita, pecasParaMontar, trechosDoQuadro, type Exemplo, type Leitura } from './exemplos';
 import { useTeclado } from './teclado';
@@ -187,7 +190,7 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
         )}
         {errou !== null && !pronta && (
           <p class="lc-retorno" role="status">
-            Essa peça vem depois. Pense na ordem do japonês: o verbo e o です ficam no fim.
+            Essa peça vem depois. Pense na ordem do japonês: o que fecha a frase, como です, fica no fim.
           </p>
         )}
         {pronta && (
@@ -225,6 +228,8 @@ export function FormasView({ unidade, pontos, onFim }: { unidade: Unidade; ponto
   const escolher = (o: string) => {
     if (!q || escolha !== null) return;
     setEscolha(o);
+    avaliarPonto(app.data.cards, q.ponto, o === q.para.kana, Date.now());
+    commit();
     if (o === q.para.kana) setAcertos((a) => a + 1);
     else if (!voltou.has(i)) {
       voltou.add(fila.length);
@@ -297,8 +302,8 @@ export function FormasView({ unidade, pontos, onFim }: { unidade: Unidade; ponto
 
 /* ───────── Completar ───────── */
 
-export function CompletarView({ unidade, onFim }: { unidade: Unidade; onFim: (acertos: number) => void }) {
-  const lacunas = useMemo(() => lacunasDa(unidade, Math.random), [unidade]);
+export function CompletarView({ unidade, lacunas: dadas, rotulo = 'Completar', onFim }: { unidade?: Unidade; lacunas?: readonly Lacuna[]; rotulo?: string; onFim: (acertos: number) => void }) {
+  const lacunas = useMemo(() => dadas ?? (unidade ? lacunasDa(unidade, Math.random) : []), [unidade, dadas]);
   const [i, setI] = useState(0);
   const [escolha, setEscolha] = useState<string | null>(null);
   const [acertos, setAcertos] = useState(0);
@@ -308,6 +313,8 @@ export function CompletarView({ unidade, onFim }: { unidade: Unidade; onFim: (ac
     if (!l || escolha !== null) return;
     setEscolha(o);
     if (o === l.resposta.t) setAcertos((a) => a + 1);
+    avaliarPonto(app.data.cards, l.exemplo.ponto, o === l.resposta.t, Date.now());
+    commit();
     void tocarSequencia([falaDoExemplo(l.exemplo)]);
   };
   const seguir = () => {
@@ -339,10 +346,10 @@ export function CompletarView({ unidade, onFim }: { unidade: Unidade; onFim: (ac
   const certa = escolha === l.resposta.t;
   const pedacos = (ps: readonly { t: string; kana: string }[]) => ps.map((p, k) => <Furigana key={k} texto={p.t} leitura={p.kana} />);
   return (
-    <div class="koma lc-quadro" data-testid="cs-completar" data-i={i}>
+    <div class="koma lc-quadro" data-testid="cs-completar" data-i={i} data-ponto={l.exemplo.ponto}>
       <div class="lc-conteudo">
         <span class="gr-tag">
-          Completar · {i + 1} de {lacunas.length}
+          {rotulo} · {i + 1} de {lacunas.length}
         </span>
         <p class="lc-enunciado">Qual peça falta?</p>
         <p class="cs-montada" lang="ja">
@@ -372,6 +379,12 @@ export function CompletarView({ unidade, onFim }: { unidade: Unidade; onFim: (ac
         {escolha !== null && (
           <p class={certa ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
             {certa ? 'Isso.' : `A peça é ${l.resposta.t}. Ouça a frase inteira e repita.`}
+          </p>
+        )}
+        {/* No erro, a regra do ponto volta: só dizer a peça certa não ensina por quê. */}
+        {escolha !== null && !certa && REGRAS[l.exemplo.ponto] && (
+          <p class="lc-retorno" data-testid="cs-explica-erro" lang="pt">
+            <Misto texto={REGRAS[l.exemplo.ponto]!.regra} />
           </p>
         )}
       </div>

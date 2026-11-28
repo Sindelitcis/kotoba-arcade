@@ -23,13 +23,13 @@ export interface QuadroAula {
 const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
   'a1-01': [
     { fala: 'Primeira unidade. O objetivo é se apresentar: dizer o nome, de onde você é e o que faz. Para isso, uma frase só já resolve quase tudo.' },
-    { fala: 'A frase base do japonês é: o assunto, a partícula do assunto, a informação e, no fim, {です}, que fecha a frase com educação. É como dizer: quanto a mim, estudante, sou.', tela: 'A は B です。 → "Quanto a A, é B."', ex: 'desu' },
+    { fala: 'A frase base do japonês é: o assunto, uma pecinha que marca o assunto, a informação e, no fim, {です}, que fecha a frase com educação. Essas pecinhas que dizem o papel de cada palavra se chamam partículas. É como dizer: quanto a mim, estudante, sou.', tela: 'A は B です。 → "Quanto a A, é B."', ex: 'desu' },
+    { fala: 'A palavra {さん} vai depois do nome dos outros, nunca do seu. Serve para homem e mulher, e é o jeito normal de chamar alguém: {たなかさん}.', ex: 'san' },
     { fala: 'A partícula do assunto se escreve com a letra {は}, mas se fala {わ}. É uma exceção antiga da escrita, e vale sempre que ela é partícula.', tela: 'は como partícula soa わ.', ex: 'wa' },
     { fala: 'Para perguntar, a ordem das palavras não muda: só entra {か} no fim. No japonês escrito com cuidado, a pergunta termina com ponto final, e não com ponto de interrogação.', tela: '〜ですか。', ex: 'ka' },
     { fala: 'Para dizer que não é, troque {です} por {じゃありません}. Com {いいえ} na frente, você nega: não, não sou japonês.', tela: '日本人です → 日本人じゃありません', ex: 'ja-arimasen' },
     { fala: 'A partícula {の} liga duas palavras, como o nosso de. Mas a ordem é a contrária: primeiro o dono, depois a coisa. Meu nome fica assim: {わたしのなまえ}.', tela: 'わたしの名前 = "o nome de mim" = meu nome.', ex: 'no' },
     { fala: 'A partícula {も} quer dizer também. Ela entra no lugar da partícula do assunto, e não junto com ela.', tela: 'わたしは → わたしも', ex: 'mo' },
-    { fala: 'E {さん} vai depois do nome dos outros, nunca do seu. Serve para homem e mulher, e é o jeito normal de chamar alguém.', ex: 'san' },
   ],
   'a1-02': [
     { fala: 'Unidade dois: números. Com eles você diz a idade, o telefone e, mais adiante, preços e horas.' },
@@ -125,7 +125,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Uma delas é o pedido para não fazer: a forma do não, mais {でください}. Não sente aqui, por favor.', tela: 'すわる → すわらない → すわらないで ください', ex: 'naide-kudasai' },
     { fala: 'Na fala casual, {です} some ou vira {だ}, e a pergunta muitas vezes perde o {か}: basta subir a voz no fim.', ex: 'casual' },
     { fala: 'As pontas {よ} e {ね} mudam o tom da frase. A segunda pede concordância: né? A primeira traz uma informação nova: viu, fica sabendo.', ex: 'yo-ne' },
-    { fala: 'A partícula {が}, depois de uma frase inteira, quer dizer mas. É diferente da que marca o sujeito.', ex: 'ga-contraste' },
+    { fala: 'A partícula {が}, depois de uma frase inteira, quer dizer mas. É diferente do {が} que marca o que existe.', ex: 'ga-contraste' },
   ],
   'a1-17': [
     { fala: 'Unidade dezessete: experiências. Você vai contar o que fez e o que já fez alguma vez na vida.' },
@@ -146,7 +146,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'A ponta {でしょう} quer dizer provavelmente. É o que se ouve na previsão do tempo.', ex: 'deshou' },
     { fala: 'Para comparar, {より} marca com o que você compara: o verão é, em relação ao inverno, mais quente. Quando as duas coisas estão em jogo, a escolhida ganha {のほうが}.', tela: 'なつは ふゆより あつい · バスより 電車のほうが 安い', ex: 'yori-hikaku' },
     { fala: 'A palavra {いちばん} é o número um, o mais. Vem antes do adjetivo ou do gostar.', ex: 'ichiban' },
-    { fala: 'Para dizer que algo ficou de outro jeito, o adjetivo do primeiro tipo troca a ponta e ganha {なる}: frio vira {さむくなる}. Com substantivo, é {になる}.', tela: 'さむい → さむくなりました · はるになりました', ex: 'ku-naru' },
+    { fala: 'Para dizer que algo ficou de outro jeito, o adjetivo do primeiro tipo troca a ponta e ganha {なる}: frio vira {さむくなる}. Com uma palavra de coisa, como primavera, é {になる}.', tela: 'さむい → さむくなりました · はるになりました', ex: 'ku-naru' },
   ],
 };
 

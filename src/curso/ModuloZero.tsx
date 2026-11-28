@@ -181,7 +181,7 @@ export function ModuloZeroTela({ licao, onSair }: { licao: LicaoKana; onSair: ()
           <p class="lc-linha" lang="pt-BR">
             {licao.intro}
           </p>
-          <p class="muted">Enquanto o kana é novo, a legenda embaixo da tela mostra o romaji junto com o som.</p>
+          <p class="muted">Enquanto o kana é novo, a legenda embaixo da tela mostra o romaji (o som escrito com as nossas letras) junto com a voz.</p>
         </div>
         <div class="actions center">
           <button class="primary" onClick={() => setFase('apresentar')} data-testid="m0-comecar">

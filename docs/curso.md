@@ -131,6 +131,12 @@ próxima parte; a tecla U mostra o mapa das unidades.
   volta e as já usadas perdem peso, para variar. Errar não tira nada: a resposta fica na tela até a
   pessoa seguir, com a explicação do que é a alternativa marcada (`explicacaoDoErro`), o cartão
   aparece de novo e a pergunta volta no fim. A parte acaba quando cada item foi acertado uma vez.
+  Item já visto pode vir ao contrário, metade das vezes: o sentido em português e as opções em
+  japonês (`inversa`).
+- **Gramática na memória.** Cada ponto tem um cartão no FSRS (`g:<ponto>#recall`), com a regra de
+  `content/curso/regras.ts`. Errar no completar, nas formas ou na prova reabre esse cartão
+  (`avaliarPonto`), e o erro mostra a regra. No completar, nenhuma opção errada também caberia na
+  lacuna (`cabeAli` e `tambem` nos exemplos).
 - **Memória.** As palavras e os kanji entram nas mesmas cartas do FSRS dos jogos (`w:<palavra>#meaning`,
   `k:<kanji>#meaning` e `#reading`). O que foi visto no curso os jogos já podem praticar.
 - **Progresso.** Fica em `games.curso` no save: quantas partes de cada unidade foram feitas, quais
@@ -282,7 +288,8 @@ Tudo sai dos mesmos dados da lição, então o papel nunca fica diferente do sit
 
 ## Reforço depois da prova
 
-- **Revisão diária (FSRS):** o "dever de casa" que aparece na tela inicial.
+- **Revisão diária (FSRS):** o "dever de casa" que aparece na tela inicial: kana, palavras e kanji
+  e três pontos de gramática em lacunas (`lacunasDaRevisao`, em `hoje.ts`).
 - **Unidade de revisão a cada 4 unidades:** junta tudo numa situação maior (um dia inteiro em
   Tóquio, por exemplo).
 - **Jogos livres:** KanjiMon, Kana Beat, Memória, Cena Viva e os outros, só com o que já foi estudado.

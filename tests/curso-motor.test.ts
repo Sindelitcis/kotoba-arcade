@@ -219,6 +219,7 @@ describe('prática: só cobra o que já foi apresentado', () => {
    * passado pela apresentação.
    */
   it('o curso inteiro, do zero', () => {
+    let inversas = 0;
     const cards: Record<string, CardState> = {};
     const rng = seededRng(7);
     let agora = Date.UTC(2026, 10, 22);
@@ -237,19 +238,27 @@ describe('prática: só cobra o que já foi apresentado', () => {
         while (!pr.fim) {
           const p = pr.pergunta!;
           expect(apresentadas.has(p.item.carta), `${b.id}: ${p.item.id}`).toBe(true);
-          expect(p.opcoes, b.id).toContain(p.item.certa);
+          expect(p.opcoes, b.id).toContain(p.certa);
+          expect(p.certa).toBe(p.inversa ? p.item.jp : p.item.certa);
+          if (p.inversa) {
+            inversas++;
+            // Só palavra já respondida antes vem ao contrário.
+            expect(p.item.tipo).toBe('palavra');
+          }
           expect(new Set(p.opcoes).size).toBe(p.opcoes.length);
           expect(p.opcoes.length).toBeLessThanOrEqual(4);
-          for (const o of p.opcoes) if (o !== p.item.certa) expect(explicacaoDoErro(p, o), `${p.item.id}: ${o}`).toBeTruthy();
+          for (const o of p.opcoes) if (o !== p.certa) expect(explicacaoDoErro(p, o), `${p.item.id}: ${o}`).toBeTruthy();
           for (const o of p.opcoes) {
-            if (o === p.item.certa) continue;
+            if (o === p.certa) continue;
             // A alternativa errada é resposta de um item do mesmo tipo já apresentado.
-            const dono = conhecidos.find((i: ItemPratica) => i.tipo === p.item.tipo && i.certa === o && apresentadas.has(i.carta));
+            const dono = conhecidos.find((i: ItemPratica) => i.tipo === p.item.tipo && (p.inversa ? i.jp : i.certa) === o && apresentadas.has(i.carta));
             expect(dono, `${b.id}: "${o}" em ${p.item.id}`).toBeDefined();
             expect(p.item.evitar, `${b.id}: ${o} também é leitura de ${p.item.destaque}`).not.toContain(o);
+            // Na inversa, nenhuma errada quer dizer o mesmo que a certa.
+            if (p.inversa) expect(dono!.certa.split(/[,;(]/)[0]!.trim().toLowerCase()).not.toBe(p.item.certa.split(/[,;(]/)[0]!.trim().toLowerCase());
           }
           const errar = rng() < 0.2;
-          pr.responder(errar ? (p.opcoes.find((o) => o !== p.item.certa) ?? p.item.certa) : p.item.certa);
+          pr.responder(errar ? (p.opcoes.find((o) => o !== p.certa) ?? p.certa) : p.certa);
           pr.seguir();
           agora += 30_000;
           expect(++voltas).toBeLessThan(200);
@@ -257,6 +266,8 @@ describe('prática: só cobra o que já foi apresentado', () => {
         agora += DIA / 4;
       }
     }
+    // A prova cobra do português para o japonês: a prática também treina.
+    expect(inversas).toBeGreaterThan(100);
   });
 
   it('errar mostra o item de novo e a pergunta volta no fim; o bloco só acaba com tudo acertado', () => {
@@ -267,16 +278,16 @@ describe('prática: só cobra o que já foi apresentado', () => {
     const itens = itensDoBloco(b);
     const pr = new Pratica(itens, itensAte(1), { cards, now: () => 1000, rng: seededRng(1) });
     const primeira = pr.pergunta!.item;
-    const errada = pr.pergunta!.opcoes.find((o) => o !== primeira.certa)!;
+    const errada = pr.pergunta!.opcoes.find((o) => o !== pr.pergunta!.certa)!;
     expect(pr.responder(errada)?.certa).toBe(false);
     expect(pr.mostrarDeNovo).toBe(primeira);
     // A primeira resposta é a que vale.
-    expect(pr.responder(primeira.certa)).toBeNull();
+    expect(pr.responder(pr.pergunta!.certa)).toBeNull();
     pr.seguir();
     const vistas: string[] = [];
     while (!pr.fim) {
       vistas.push(pr.pergunta!.item.id);
-      pr.responder(pr.pergunta!.item.certa);
+      pr.responder(pr.pergunta!.certa);
       pr.seguir();
     }
     expect(vistas[vistas.length - 1]).toBe(primeira.id);
@@ -357,14 +368,18 @@ describe('prática: só cobra o que já foi apresentado', () => {
     let marcada = '';
     for (let v = 0; v < 4; v++) {
       const p = pr.pergunta!;
-      if (marcada) expect(p.opcoes).toContain(marcada);
-      conjuntos.add(p.opcoes.filter((o) => o !== alvo.certa && o !== marcada).sort().join('|'));
-      marcada = p.opcoes.find((o) => o !== alvo.certa)!;
-      pr.responder(marcada);
+      const donos = Object.values(p.origem).map((o) => o.id);
+      // Nos dois sentidos (palavra → sentido e sentido → palavra), o item confundido volta.
+      if (marcada) expect(donos).toContain(marcada);
+      conjuntos.add(donos.filter((d) => d !== marcada).sort().join('|'));
+      const errada = p.opcoes.find((o) => o !== p.certa)!;
+      marcada = p.origem[errada]!.id;
+      pr.responder(errada);
       pr.seguir();
     }
     expect(conjuntos.size).toBeGreaterThan(1);
   });
+
 
   it('o erro explica o que é a alternativa marcada', () => {
     const cards: Record<string, CardState> = {};

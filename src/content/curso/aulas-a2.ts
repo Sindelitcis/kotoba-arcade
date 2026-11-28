@@ -53,7 +53,7 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Unidade sete: procurar um bico. Aqui você aprende a contar decisões e a dizer para que faz cada coisa.' },
     { fala: 'Com {ことにする}, a decisão é sua: decidi trabalhar na konbini. No presente contínuo, {ことにしています}, vira um costume que você se impôs.', tela: '働くことにしました · べんきょうすることにしています', ex: 'koto-ni-suru' },
     { fala: 'Com {ことになる}, a decisão veio de fora, da empresa, da escola ou das circunstâncias: ficou decidido.', tela: '働くことになりました。', ex: 'koto-ni-naru' },
-    { fala: 'A palavra {ために} dá o objetivo de uma ação que você controla: junto dinheiro para viajar. Com substantivo, entra {の} antes.', tela: '旅行のために · 働くために', ex: 'tame-ni' },
+    { fala: 'A palavra {ために} dá o objetivo de uma ação que você controla: junto dinheiro para viajar. Com uma palavra de coisa, como viagem, entra {の} antes.', tela: '旅行のために · 働くために', ex: 'tame-ni' },
     { fala: 'Já {ように} é para que algo aconteça, ou deixe de acontecer, e vem muito com o negativo: para não esquecer, para não chegar atrasado.', tela: 'わすれないように · ちこくしないように', ex: 'you-ni' },
   ],
   'a2-08': [
@@ -80,7 +80,7 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
 
   'a2-11': [
     { fala: 'Unidade onze: médico e farmácia. Aqui entram os jeitos de falar sem certeza: talvez, deve ser, parece, dizem que.' },
-    { fala: 'A forma {かもしれません} é talvez, pode ser. Vem depois do verbo, do adjetivo ou do substantivo, sem mudar nada antes.', tela: 'かぜかもしれません · ふるかもしれません', ex: 'kamoshirenai' },
+    { fala: 'A forma {かもしれません} é talvez, pode ser. Vem depois do verbo, do adjetivo ou de uma palavra de coisa, sem mudar nada antes.', tela: 'かぜかもしれません · ふるかもしれません', ex: 'kamoshirenai' },
     { fala: 'A palavra {はず} é o que deveria ser, pela lógica: tomei o remédio, então devo sarar. Se não acontece, a pessoa estranha.', tela: 'なおるはずです · あくはずです', ex: 'hazu' },
     { fala: 'O final {ようです} é parece, por sinais que a própria pessoa nota: o corpo quente, a dor. Na conversa, o mesmo sentido vem com {みたい}, mais solto.', tela: 'ねつがあるようです · おれたみたいです', ex: 'you-da' },
     { fala: 'Depois da forma simples, {そうです} quer dizer dizem que, ouvi que. Não confunda com o parece da unidade dois, que gruda no adjetivo sem a ponta {い}.', tela: '入院したそうです (dizem que) · おいしそうです (parece)', ex: 'sou-ouvi' },
@@ -98,7 +98,7 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'A forma ta com {り}, repetida, mais {する} no fim, lista ações como exemplos: vejo filme, canto, coisas assim.', tela: '見たり、歌ったりします。', ex: 'tari' },
     { fala: 'Para transformar uma ação em coisa, o verbo de dicionário ganha {の} ou {こと}. Com gostar, os dois servem. Para dizer o que algo é, como o meu passatempo é ver filmes, use {こと}.', tela: '歌うのが好き · 見ることです', ex: 'nominalizar' },
     { fala: 'Com {か}, as palavras de pergunta viram algo indefinido: {なにか}, alguma coisa; {どこか}, algum lugar. Com {も} e o verbo no negativo, viram nada, ninguém, lugar nenhum.', tela: '何か · 何も〜ません', ex: 'nanika' },
-    { fala: 'E {でも}, depois de um substantivo, deixa a sugestão leve: um chá, ou outra coisa, se você preferir.', tela: 'お茶でも飲みませんか。', ex: 'demo' },
+    { fala: 'E {でも}, depois de uma palavra de coisa, deixa a sugestão leve: um chá, ou outra coisa, se você preferir.', tela: 'お茶でも飲みませんか。', ex: 'demo' },
   ],
   'a2-14': [
     { fala: 'Unidade catorze: estudar japonês. Aqui você conta o que já consegue fazer e o que procura fazer para melhorar.' },
@@ -116,7 +116,7 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
   'a2-16': [
     { fala: 'Unidade dezesseis: pela cidade. Para explicar caminhos e combinar horários, entram as palavras de tempo: quando, durante, antes que e até.' },
     { fala: 'A forma te mais {いく} ou {くる} mostra movimento ou mudança. Com {くる}, pode ser ir e voltar: vou ali comprar e já volto. Também mostra o que veio mudando até agora: foi esfriando.', tela: '買ってきます · さむくなってきました', ex: 'te-iku-kuru' },
-    { fala: 'A palavra {とき} quer dizer quando. Vem depois do verbo, do adjetivo ou de substantivo com {の}.', tela: '分からないとき · 行くとき · 子どものとき', ex: 'toki' },
+    { fala: 'A palavra {とき} quer dizer quando. Vem depois do verbo, do adjetivo ou de uma palavra de coisa com {の}.', tela: '分からないとき · 行くとき · 子どものとき', ex: 'toki' },
     { fala: 'Com {あいだ}, a ação dura o tempo todo: enquanto eu dirigia, ele dormia. Com {あいだに}, algo acontece em algum ponto desse tempo.', tela: '運転しているあいだ · なつ休みのあいだに', ex: 'aida' },
     { fala: 'A palavra {うちに} é aproveitar enquanto ainda dá: enquanto está claro, antes que chova. Com o negativo, vira antes que.', tela: '明るいうちに · ふらないうちに', ex: 'uchi-ni' },
     { fala: 'Cuidado com a diferença: {まで} é até, de forma contínua, e {までに} é o prazo, até tal hora no máximo.', tela: '四時まで待つ · 四時までに着く', ex: 'made-ni' },

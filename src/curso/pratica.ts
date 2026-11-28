@@ -3,6 +3,7 @@
  *
  * - só pergunta o que já foi apresentado, e as alternativas erradas também já foram vistas;
  * - duas opções na primeira vez, três depois, quatro quando o item já está em cobrança;
+ * - a palavra já respondida antes às vezes vem ao contrário, do português para o japonês;
  * - as erradas são as mais parecidas com a certa, e a que a pessoa marcou errado volta como opção;
  * - errar não tira nada: a resposta certa fica na tela até a pessoa seguir, o item é
  *   mostrado de novo e a pergunta volta no fim da fila;
@@ -68,12 +69,15 @@ export class Pratica {
       return;
     }
     const n = this.opcoesFixas ?? Math.min(OPCOES_MAX, opcoesPara(this.deps.cards, item.carta, OPCOES_MAX));
+    // Do português para o japonês (o formato da prova): só a palavra já respondida antes, metade das vezes.
+    const inversa = item.tipo === 'palavra' && (this.deps.cards[item.carta]?.reps ?? 0) > 0 && this.deps.rng() < 0.5;
     this.pergunta = montarPergunta(item, this.itens, this.conhecidos, this.deps.cards, n, this.deps.rng, {
       confundidas: this.confundidas.get(item.id),
       usadas: this.usadas.get(item.id),
+      inversa,
     });
     const usadas = this.usadas.get(item.id) ?? [];
-    for (const o of this.pergunta.opcoes) if (o !== item.certa && !usadas.includes(o)) usadas.push(o);
+    for (const o of Object.values(this.pergunta.origem)) if (!usadas.includes(o.id)) usadas.push(o.id);
     this.usadas.set(item.id, usadas);
   }
 
@@ -81,7 +85,7 @@ export class Pratica {
   responder(opcao: string): RespostaPratica | null {
     const p = this.pergunta;
     if (!p || this.resposta || !p.opcoes.includes(opcao)) return null;
-    const certa = opcao === p.item.certa;
+    const certa = opcao === p.certa;
     this.resposta = { escolhida: opcao, certa };
     this.feitas++;
     if (certa && !this.errados.has(p.item.id)) this.acertos++;
@@ -90,7 +94,8 @@ export class Pratica {
     if (!certa) {
       this.errados.add(p.item.id);
       const c = this.confundidas.get(p.item.id) ?? [];
-      if (!c.includes(opcao)) c.push(opcao);
+      const dono = p.origem[opcao]?.id;
+      if (dono && !c.includes(dono)) c.push(dono);
       this.confundidas.set(p.item.id, c);
       this.fila.push(p.item);
     }

@@ -151,7 +151,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       'におい|におい|cheiro',
       'わく|わく|ferver',
       'わかす|わかす|pôr para ferver',
-      'ゆ|ゆ|água quente|Quase sempre com お: お湯.',
+      'ゆ|ゆ|água quente|Quase sempre com お: おゆ.',
       'やける|やける|assar, ficar pronto (no forno)',
       'みそ|みそ|missô',
       'ジャム|ジャム|geleia',
@@ -174,7 +174,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'A comida japonesa é patrimônio da UNESCO',
-        texto: 'Em 2013, o 和食 (わしょく), "a cultura alimentar tradicional dos japoneses", entrou na lista de patrimônio cultural imaterial da UNESCO. O registro não é de um prato, mas do jeito de comer: ingredientes da estação, o equilíbrio do arroz com a sopa e os acompanhamentos, e a comida ligada às festas do ano, como o Ano-Novo.',
+        texto: 'Em 2013, a わしょく, "a cultura alimentar tradicional dos japoneses", entrou na lista de patrimônio cultural imaterial da UNESCO. O registro não é de um prato, mas do jeito de comer: ingredientes da estação, o equilíbrio do arroz com a sopa e os acompanhamentos, e a comida ligada às festas do ano, como o Ano-Novo.',
         fontes: ['Ministério da Agricultura, Florestas e Pesca do Japão (農林水産省), 和食がユネスコ無形文化遺産に登録'],
         conferida: true,
       },
@@ -282,7 +282,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'Feriados que caem na segunda',
-        texto: 'Alguns feriados japoneses não têm data fixa: caem sempre numa segunda-feira, para emendar com o fim de semana. É o sistema "Happy Monday", adotado aos poucos a partir de 2000. Entram nele o Dia da Maioridade (成人の日), o Dia do Mar (海の日), o Dia do Respeito aos Idosos (敬老の日) e o Dia do Esporte (スポーツの日).',
+        texto: 'Alguns feriados japoneses não têm data fixa: caem sempre numa segunda-feira, para emendar com o fim de semana. É o sistema "Happy Monday", adotado aos poucos a partir de 2000. Entram nele o Dia da Maioridade (せいじんのひ), o Dia do Mar (海の日), o Dia do Respeito aos Idosos (けいろうのひ) e o Dia do Esporte (スポーツの日).',
         fontes: ['Gabinete do Governo do Japão (内閣府), 「国民の祝日」について'],
         conferida: true,
       },
@@ -398,7 +398,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'O JLPT, duas vezes por ano',
-        texto: 'O Exame de Proficiência em Língua Japonesa (日本語能力試験, o JLPT) tem cinco níveis, do N5, o mais fácil, ao N1. No Japão, a prova é aplicada duas vezes por ano, em julho e em dezembro. Fora do Japão, cada país tem o seu calendário, às vezes com uma prova só por ano. O certificado não vence.',
+        texto: 'O Exame de Proficiência em Língua Japonesa (にほんご のうりょく しけん, o JLPT) tem cinco níveis, do N5, o mais fácil, ao N1. No Japão, a prova é aplicada duas vezes por ano, em julho e em dezembro. Fora do Japão, cada país tem o seu calendário, às vezes com uma prova só por ano. O certificado não vence.',
         fontes: ['Japan Foundation e Japan Educational Exchanges and Services, site oficial do JLPT (jlpt.jp)'],
         conferida: true,
       },
@@ -486,7 +486,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       'うれしい|うれしい|contente, feliz',
       'かなしい|かなしい|triste',
       'はずかしい|はずかしい|envergonhado, com vergonha',
-      'ぼく|ぼく|eu (de homem)|Mais leve que 私 e menos rude que 俺. Bom para conversa com amigos.',
+      'ぼく|ぼく|eu (de homem)|Mais leve que 私 e menos rude que おれ. Bom para conversa com amigos.',
       'きみ|きみ|você (de igual para igual)',
       'かれら|かれら|eles',
       'くん|くん|tratamento de menino ou rapaz',
@@ -512,7 +512,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'Um sobrenome só para o casal',
-        texto: 'Pela lei japonesa, marido e mulher precisam ter o mesmo sobrenome depois do casamento: um dos dois troca. A lei não diz qual, mas na grande maioria dos casais é a mulher que adota o nome do marido. Há anos se discute deixar cada um manter o seu (選択的夫婦別氏), e a mudança ainda não foi aprovada.',
+        texto: 'Pela lei japonesa, marido e mulher precisam ter o mesmo sobrenome depois do casamento: um dos dois troca. A lei não diz qual, mas na grande maioria dos casais é a mulher que adota o nome do marido. Há anos se discute deixar cada um manter o seu (せんたくてき ふうふ べっし), e a mudança ainda não foi aprovada.',
         fontes: ['Ministério da Justiça do Japão (法務省), 選択的夫婦別氏制度（いわゆる選択的夫婦別姓制度）について'],
         conferida: true,
       },

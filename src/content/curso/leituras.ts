@@ -129,7 +129,7 @@ const LEITURAS_A1: Readonly<Record<string, LeituraLinhas>> = {
     frases: [
       { pecas: ['先生', 'は', 'いつも', 'ゆっくり', '話します=はなします<話す'], pt: 'O professor sempre fala devagar.' },
       { pecas: ['本', 'を', 'あけて<あける', 'ください'], pt: 'Abram o livro, por favor.' },
-      { pecas: ['ここ', 'に', 'すわって<すわる', 'ください'], pt: 'Sente aqui, por favor.' },
+      { pecas: ['ここ', 'に', 'すわって<すわる', 'ください'], pt: 'Sente aqui, por favor.', tambem: ['で'] },
       { pecas: ['もう一度', '聞いて=きいて<聞く', 'ください'], pt: 'Ouça mais uma vez.' },
     ],
   },

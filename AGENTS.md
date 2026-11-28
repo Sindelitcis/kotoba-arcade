@@ -56,9 +56,13 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
 - **Segunda auditoria rígida (28/11/2026):** feito: ないでください na unidade 16 (depois de ない), じゃありません
   (unidade 1) e でした (unidade 6), Continuar do mapa pelo mesmo caminho da tela inicial, grupos de verbo (aula da
   unidade 5 e cartão de cada verbo, `grupoDoVerbo` em formas.ts), regra própria em cada cartão de
-  gramática (`src/content/curso/regras.ts`). Falta: completar com
-  duas certas, erro de gramática reabrindo o ponto, gramática na revisão do dia, notas com coisa não
-  vista, prática português → japonês, unidades menores e diálogo em toda unidade.
+  gramática (`src/content/curso/regras.ts`), completar sem segunda resposta certa (`cabeAli` e
+  `tambem` nos exemplos), erro de gramática (completar, formas, prova) reabrindo o cartão do ponto
+  (`avaliarPonto`, `cartoesParaRever` em rever.ts), três pontos de gramática na revisão do dia
+  (`lacunasDaRevisao`), prática também de português para japonês depois da primeira vez (`inversa`),
+  notas e cartões só com kanji já ensinado (`tests/curso-so-o-ensinado.test.ts`), さん logo depois de
+  です na unidade 1. Falta: unidades menores (e palavra que nunca aparece em frase), diálogo em toda
+  unidade com pergunta de compreensão sem tradução, áudio das introduções e jogos ligados à unidade.
 
 Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 

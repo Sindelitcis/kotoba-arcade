@@ -392,6 +392,8 @@ test('completar, ditado e leitura com shadowing: nada passa sem a pessoa', async
     const marcas = await page.getByTestId('cs-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
     await page.keyboard.press(String(marcas.indexOf(i === 0 ? false : true) + 1));
     await expect(page.getByTestId('cs-retorno')).toContainText(i === 0 ? 'A peça é' : 'Isso');
+    // No erro, a regra do ponto volta junto (só a peça certa não explica por quê).
+    if (i === 0 && (await completar.getAttribute('data-ponto'))?.startsWith('leitura:') !== true) await expect(page.getByTestId('cs-explica-erro')).not.toBeEmpty();
     if (i === 0 && SHOTS) await page.screenshot({ path: `${SHOTS}/curso-completar.png` });
     await page.keyboard.press('Enter');
   }

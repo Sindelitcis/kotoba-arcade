@@ -28,7 +28,7 @@ import { MOEDAS_LICAO, XP_ACERTO, XP_LICAO } from '../jornada/andamento';
 import { cartaoDaPalavra, cartaoDoKanji, cartaoDoPonto, falaDaPalavra } from './cartoes';
 import { figuraDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
-import { blocosDa, cartaDaPalavra, cartasDoKanji, concluiuBlocos, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, ondeContinuar, proximaLicao, registrarBloco, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
+import { blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, ondeContinuar, proximaLicao, registrarBloco, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
 import { abrirImpresso } from './Impresso';
 import { lerCodigo, OPCOES_PROVA } from './prova';
 import { falaDoExemplo, type Dialogo } from './exemplos';
@@ -36,7 +36,7 @@ import { NivelamentoTela, ProvaTela } from './ProvaTela';
 import { useTeclado } from './teclado';
 import { kanaFeitos, LICOES_KANA, perguntasDosKana, posicaoDoLote } from './modulo0';
 import { ModuloZeroTela, TreinoKana } from './ModuloZero';
-import { ateOndeFoi, proximoPasso, revisaoDeHoje } from './hoje';
+import { ateOndeFoi, lacunasDaRevisao, proximoPasso, revisaoDeHoje } from './hoje';
 import { AulaView, CompletarView, DitadoView, FormasView, LeituraView, MontarView } from './BlocosAula';
 import { Pratica } from './pratica';
 import './curso.css';
@@ -408,7 +408,17 @@ function BlocoView({ unidade, bloco, onFim }: { unidade: Unidade; bloco: Bloco; 
     case 'kanji':
       return <Estudo unidade={unidade} bloco={bloco} onFim={onFim} />;
     case 'gramatica':
-      return <Apresentacao itens={bloco.pontos.map((p) => cartaoDoPonto(p, unidade.id))} onFim={() => onFim()} fim="Seguir" />;
+      return (
+        <Apresentacao
+          itens={bloco.pontos.map((p) => cartaoDoPonto(p, unidade.id))}
+          onFim={() => {
+            // O ponto ganha carta de memória: volta na revisão de hoje quando vencer.
+            apresentar(app.data.cards, bloco.pontos.map(cartaDoPonto), Date.now());
+            onFim();
+          }}
+          fim="Seguir"
+        />
+      );
     case 'notas':
       return <Notas bloco={bloco} onFim={onFim} />;
     case 'dialogo':
@@ -615,14 +625,15 @@ function PraticaView({
   const p = pr.pergunta;
   const item = p?.item;
 
+  // Antes da resposta, só a palavra na pergunta de japonês → português fala: a leitura do kanji e a
+  // palavra da pergunta ao contrário seriam a resposta.
+  const falaAntes = item?.tipo === 'palavra' && !p?.inversa;
   const ouvir = () => {
-    if (item?.tipo === 'palavra') void tocarSequencia([{ tipo: 'jp', fala: falaDaPalavra(item) }]);
-    else if (item && pr.resposta) void tocarSequencia([{ tipo: 'jp', fala: falaDaPalavra(item) }]);
+    if (item && (falaAntes || pr.resposta)) void tocarSequencia([{ tipo: 'jp', fala: falaDaPalavra(item) }]);
   };
 
-  // A palavra fala quando a pergunta aparece. A leitura do kanji só depois da resposta (senão entrega).
   useLayoutEffect(() => {
-    if (item?.tipo === 'palavra' && !pr.resposta && !deNovo) ouvir();
+    if (falaAntes && !pr.resposta && !deNovo) ouvir();
   }, [p, deNovo]);
 
   const alvos: Alvo[] = item && pr.resposta ? [item.tipo === 'palavra' ? { t: 'palavra', id: item.id } : { t: 'kanji', c: item.destaque as string }] : [];
@@ -678,9 +689,16 @@ function PraticaView({
     if (c) return <Apresentacao itens={[c]} modo="de-novo" onFim={seguir} />;
   }
 
-  const enunciado = item.tipo === 'palavra' ? 'O que quer dizer?' : item.jp === item.destaque ? `Como se lê ${item.destaque}?` : `Em ${item.jp}, como se lê ${item.destaque}?`;
+  const enunciado = p.inversa
+    ? `Qual é “${item.certa}”?`
+    : item.tipo === 'palavra'
+      ? 'O que quer dizer?'
+      : item.jp === item.destaque
+        ? `Como se lê ${item.destaque}?`
+        : `Em ${item.jp}, como se lê ${item.destaque}?`;
+  const kanaDaOpcao = (o: string) => (o === item.jp ? item.kana : p.origem[o]?.kana);
   return (
-    <div class="koma lc-quadro" data-testid="cs-pergunta" data-item={item.id}>
+    <div class="koma lc-quadro" data-testid="cs-pergunta" data-item={item.id} data-inversa={p.inversa ? '1' : undefined}>
       <div class="lc-conteudo">
         <span class="gr-tag">
           {rotulo} · faltam {pr.faltam}
@@ -688,14 +706,21 @@ function PraticaView({
         <p class="lc-enunciado">{enunciado}</p>
         <div class="lc-grande cs-pergunta-jp" lang="ja">
           {/* A leitura do kanji só aparece depois da resposta: ela é a pergunta. */}
-          {item.tipo === 'palavra' || pr.resposta ? <Furigana texto={item.jp} leitura={item.kana} /> : item.jp}
+          {p.inversa && !pr.resposta ? '？' : item.tipo === 'palavra' || pr.resposta ? <Furigana texto={item.jp} leitura={item.kana} /> : item.jp}
         </div>
         <div class="lc-opcoes">
           {p.opcoes.map((o, i) => {
-            const marca = pr.resposta ? (o === item.certa ? ' certa' : o === pr.resposta.escolhida ? ' errada' : ' apagada') : '';
+            const marca = pr.resposta ? (o === p.certa ? ' certa' : o === pr.resposta.escolhida ? ' errada' : ' apagada') : '';
             return (
-              <button key={o} class={`lc-opcao${marca}`} disabled={!!pr.resposta} onClick={() => responder(o)} data-testid="cs-opcao" data-certa={o === item.certa ? '1' : undefined}>
-                <kbd>{i + 1}</kbd> <span lang={item.tipo === 'kanji' ? 'ja' : undefined}>{o}</span>
+              <button key={o} class={`lc-opcao${marca}`} disabled={!!pr.resposta} onClick={() => responder(o)} data-testid="cs-opcao" data-certa={o === p.certa ? '1' : undefined}>
+                <kbd>{i + 1}</kbd>{' '}
+                {p.inversa ? (
+                  <span lang="ja">
+                    <Furigana texto={o} leitura={kanaDaOpcao(o) ?? o} />
+                  </span>
+                ) : (
+                  <span lang={item.tipo === 'kanji' ? 'ja' : undefined}>{o}</span>
+                )}
               </button>
             );
           })}
@@ -733,7 +758,14 @@ function PraticaView({
  */
 function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
   const rev = useMemo(() => revisaoDeHoje(cursoSave(), app.data.cards, Date.now()), []);
-  const [fase, setFase] = useState<'kana' | 'itens' | 'fim'>(rev.kana.length > 0 ? 'kana' : rev.itens.length > 0 ? 'itens' : 'fim');
+  const lacunas = useMemo(() => lacunasDaRevisao(rev.pontos, Math.random), [rev]);
+  type Fase = 'kana' | 'itens' | 'gramatica' | 'fim';
+  const depoisDe = (f: Fase): Fase => {
+    const ordem: Fase[] = ['kana', 'itens', 'gramatica', 'fim'];
+    const tem: Record<Fase, boolean> = { kana: rev.kana.length > 0, itens: rev.itens.length > 0, gramatica: lacunas.length > 0, fim: true };
+    return ordem.slice(ordem.indexOf(f) + 1).find((x) => tem[x]) ?? 'fim';
+  };
+  const [fase, setFase] = useState<Fase>(() => (rev.kana.length > 0 ? 'kana' : depoisDe('kana')));
   const seguir = () => {
     commit();
     continuarCurso();
@@ -756,7 +788,7 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
         gerar={() => perguntasDosKana(rev.kana, kanaFeitos(cursoSave().modulo0 ?? 0), Math.random)}
         onFim={() => {
           commit();
-          setFase(rev.itens.length > 0 ? 'itens' : 'fim');
+          setFase(depoisDe('kana'));
         }}
       />
     );
@@ -766,10 +798,11 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
         itens={rev.itens}
         conhecidos={itensAte(Math.max(1, ateOndeFoi(cursoSave())))}
         cartaoDe={(i) => cartaoDoItem(i, null, UNIDADES[0]!)}
-        onFim={() => setFase('fim')}
+        onFim={() => setFase(depoisDe('itens'))}
         rotulo="Revisão"
       />
     );
+  if (fase === 'gramatica') return <CompletarView lacunas={lacunas} rotulo="Revisão de gramática" onFim={() => setFase('fim')} />;
   return (
     <div class="koma lc-quadro" data-testid="cs-revisao-fim">
       <div class="lc-conteudo">

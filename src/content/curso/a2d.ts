@@ -93,12 +93,12 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       'つかまえる|つかまえる|pegar, prender',
       'にげる|にげる|fugir',
       'ふむ|ふむ|pisar',
-      '二つ目|ふたつめ|o segundo|二つ目の角: a segunda esquina.',
+      '二つ目|ふたつめ|o segundo|二つ目の かど: a segunda esquina.',
       '駅員|えきいん|funcionário da estação',
       'むかう|むかう|ir em direção a',
       '回る|まわる|dar a volta, girar',
       '教会|きょうかい|igreja',
-      'てら|てら|templo budista|Com お: お寺.',
+      'てら|てら|templo budista|Com お: おてら.',
       'じんじゃ|じんじゃ|santuário xintoísta',
       'さか|さか|ladeira',
       'とおく|とおく|longe',
@@ -111,7 +111,7 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'Bicicleta tem registro e tem multa',
-        texto: 'Toda bicicleta no Japão precisa de um registro contra roubo (防犯登録), feito na própria loja na hora da compra, com uma etiqueta no quadro. A polícia pode parar o ciclista e conferir. E bicicleta segue a regra de veículo: anda pela esquerda, na rua, e só vai na calçada onde há placa permitindo. Desde abril de 2026, infrações como pedalar mexendo no celular dão multa.',
+        texto: 'Toda bicicleta no Japão precisa de um registro contra roubo (ぼうはん とうろく), feito na própria loja na hora da compra, com uma etiqueta no quadro. A polícia pode parar o ciclista e conferir. E bicicleta segue a regra de veículo: anda pela esquerda, na rua, e só vai na calçada onde há placa permitindo. Desde abril de 2026, infrações como pedalar mexendo no celular dão multa.',
         fontes: ['Agência Nacional de Polícia do Japão (警察庁), 自転車の交通ルール'],
         conferida: true,
       },
@@ -218,7 +218,7 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'Quem decide que a cerejeira floriu',
-        texto: 'A florada das cerejeiras é anunciada pela Agência Meteorológica do Japão. Em cada cidade há uma árvore-padrão (標本木), e a florada é declarada quando ela abre de cinco a seis flores. A de Tóquio fica no santuário Yasukuni. A florada plena (満開) vem quando 80% dos botões dela se abrem.',
+        texto: 'A florada das cerejeiras é anunciada pela Agência Meteorológica do Japão. Em cada cidade há uma árvore-padrão (ひょうほんぼく), e a florada é declarada quando ela abre de cinco a seis flores. A de Tóquio fica no santuário Yasukuni. A florada plena (まんかい) vem quando 80% dos botões dela se abrem.',
         fontes: ['Agência Meteorológica do Japão (気象庁), 生物季節観測'],
         conferida: true,
       },
@@ -321,7 +321,7 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'O alarme de terremoto no celular',
-        texto: 'Quando um terremoto forte começa, a Agência Meteorológica manda o 緊急地震速報 (きんきゅうじしんそくほう), um alerta que faz o celular, a TV e o rádio tocarem um som alto e diferente, às vezes segundos antes de o tremor forte chegar. Ao ouvir, a ordem é proteger a cabeça e se afastar do que pode cair.',
+        texto: 'Quando um terremoto forte começa, a Agência Meteorológica manda o きんきゅう じしん そくほう, um alerta que faz o celular, a TV e o rádio tocarem um som alto e diferente, às vezes segundos antes de o tremor forte chegar. Ao ouvir, a ordem é proteger a cabeça e se afastar do que pode cair.',
         fontes: ['Agência Meteorológica do Japão (気象庁), 緊急地震速報について'],
         conferida: true,
       },
@@ -376,7 +376,7 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       'むかし|むかし|antigamente',
       '思い出す|おもいだす|lembrar-se',
       '生きる|いきる|viver',
-      'なくなる|なくなる|sumir, acabar|Com o sentido de falecer, escreve-se 亡くなる: é o jeito educado de dizer morrer.',
+      'なくなる|なくなる|sumir, acabar|Com o sentido de falecer, se escreve com outro kanji: é o jeito educado de dizer morrer.',
       'さいしょ|さいしょ|o começo, primeiro',
       'さいご|さいご|o fim, último',
       '終わり|おわり|fim, final',
@@ -390,14 +390,14 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       'おかしい|おかしい|estranho; engraçado',
       'わけ|わけ|explicação, o porquê',
       'おかげ|おかげ|graças a|おかげさまで: graças a vocês (resposta educada a "tudo bem?").',
-      'ひさしぶり|ひさしぶり|faz tempo|お久しぶりです: quanto tempo!',
+      'ひさしぶり|ひさしぶり|faz tempo|おひさしぶりです: quanto tempo!',
       'これから|これから|daqui para a frente',
       '一度|いちど|uma vez',
     ],
     notas: [
       {
         titulo: 'Antes de ir embora do Japão',
-        texto: 'Quem vai deixar o Japão de vez avisa a saída na prefeitura (転出届) antes de partir. No aeroporto, se a pessoa não pretende voltar dentro do prazo do visto, o 在留カード é entregue ao agente da imigração no embarque.',
+        texto: 'Quem vai deixar o Japão de vez avisa a saída na prefeitura (てんしゅつ とどけ) antes de partir. No aeroporto, se a pessoa não pretende voltar dentro do prazo do visto, o ざいりゅうカード é entregue ao agente da imigração no embarque.',
         fontes: ['Agência de Serviços de Imigração do Japão (出入国在留管理庁), 在留カードの返納'],
         conferida: true,
       },

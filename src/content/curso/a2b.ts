@@ -81,7 +81,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'にほんせい|にほんせい|feito no Japão',
       'やわらかい|やわらかい|macio, mole',
       'かたい|かたい|duro',
-      'こまかい|こまかい|miúdo, detalhado|細かいお金: dinheiro trocado.',
+      'こまかい|こまかい|miúdo, detalhado|こまかいお金: dinheiro trocado.',
       'かたち|かたち|forma, formato',
       'いと|いと|linha, fio',
       'スーパー|スーパー|supermercado',
@@ -94,7 +94,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'O preço da etiqueta já tem o imposto',
-        texto: 'Desde abril de 2021, as lojas japonesas têm de mostrar o preço total, com o imposto de consumo incluído (税込, ぜいこみ). Pode aparecer também o preço sem imposto, mas o total vem sempre. O imposto é de 10%, e de 8% na comida e na bebida para levar, sem contar bebida alcoólica.',
+        texto: 'Desde abril de 2021, as lojas japonesas têm de mostrar o preço total, com o imposto de consumo incluído (ぜいこみ). Pode aparecer também o preço sem imposto, mas o total vem sempre. O imposto é de 10%, e de 8% na comida e na bebida para levar, sem contar bebida alcoólica.',
         fontes: ['Agência Nacional de Impostos do Japão (国税庁), 総額表示 e 消費税の軽減税率制度'],
         conferida: true,
       },
@@ -136,7 +136,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       },
     ],
     palavras: [
-      '働く|はたらく|trabalhar|É o はたらく do A1, agora com o kanji: uma pessoa (亻) que se mexe (動).',
+      '働く|はたらく|trabalhar|É o はたらく do A1, agora com o kanji: do lado esquerdo vai a pessoa (o 人, que ali fica fino).',
       '作る|つくる|fazer, fabricar|É o つくる do A1, agora com o kanji.',
       '作業|さぎょう|serviço, trabalho de mão',
       '工場|こうじょう|fábrica',
@@ -179,7 +179,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'Estudante trabalha com limite',
-        texto: 'Quem está no Japão com visto de estudante só pode ter bico depois de tirar uma licença (資格外活動許可), e o limite é de 28 horas por semana. Nas férias longas da escola, o limite sobe para 8 horas por dia. Trabalhar além disso pode custar o visto.',
+        texto: 'Quem está no Japão com visto de estudante só pode ter bico depois de tirar uma licença (a しかくがい かつどう きょか), e o limite é de 28 horas por semana. Nas férias longas da escola, o limite sobe para 8 horas por dia. Trabalhar além disso pode custar o visto.',
         fontes: ['Agência de Serviços de Imigração do Japão (出入国在留管理庁), 資格外活動許可について'],
         conferida: true,
       },
@@ -234,7 +234,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'もうしあげる|もうしあげる|dizer (humilde)',
       'おいでになる|おいでになる|vir, estar (respeito)',
       'よろしい|よろしい|está bem (formal)',
-      'しょうち|しょうち|ciente, de acordo|承知しました: entendido. No trabalho, soa melhor que 分かりました.',
+      'しょうち|しょうち|ciente, de acordo|しょうちしました: entendido. No trabalho, soa melhor que 分かりました.',
       'もちろん|もちろん|claro, com certeza',
       'けれども|けれども|mas, porém',
       'つごう|つごう|disponibilidade, conveniência',
@@ -242,7 +242,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
     notas: [
       {
         titulo: 'As três famílias do keigo',
-        texto: 'O keigo tem três famílias. O de respeito (尊敬語) eleva o que o outro faz: いらっしゃる, おっしゃる. O de humildade (謙譲語) abaixa o que eu faço para alguém: まいる, いたす. O polido (丁寧語) é o です e o ます de sempre. As diretrizes oficiais separam ainda mais, em cinco tipos, mas para o dia a dia as três bastam.',
+        texto: 'O keigo tem três famílias. O de respeito (そんけいご) eleva o que o outro faz: いらっしゃる, おっしゃる. O de humildade (けんじょうご) abaixa o que eu faço para alguém: まいる, いたす. O polido (ていねいご) é o です e o ます de sempre. As diretrizes oficiais separam ainda mais, em cinco tipos, mas para o dia a dia as três bastam.',
         fontes: [KEIGO],
         conferida: true,
       },
@@ -312,7 +312,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'パソコン|パソコン|computador',
       'ソフト|ソフト|programa (de computador)',
       'チェックする|チェックする|conferir, checar',
-      'せわ|せわ|cuidado, ajuda|お世話になります: obrigado pela ajuda que vou receber. Diz-se ao começar num lugar novo.',
+      'せわ|せわ|cuidado, ajuda|おせわになります: obrigado pela ajuda que vou receber. Diz-se ao começar num lugar novo.',
       'ねぼう|ねぼう|perder a hora',
       'したく|したく|arrumar-se, preparação',
       'わすれもの|わすれもの|coisa esquecida',
@@ -322,8 +322,8 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
     ],
     notas: [
       {
-        titulo: 'お疲れさまです serve para quase tudo',
-        texto: 'No trabalho, お疲れさまです (おつかれさまです) é o cumprimento entre colegas: ao chegar, ao cruzar alguém no corredor, ao sair. Quer dizer algo como "obrigado pelo seu esforço". Na saída, quem vai embora antes diz お先に失礼します (おさきにしつれいします), "com licença por sair primeiro".',
+        titulo: 'おつかれさまです serve para quase tudo',
+        texto: 'No trabalho, おつかれさまです é o cumprimento entre colegas: ao chegar, ao cruzar alguém no corredor, ao sair. Quer dizer algo como "obrigado pelo seu esforço". Na saída, quem vai embora antes diz おさきに しつれいします, "com licença por sair primeiro".',
         fontes: ['Agência de Assuntos Culturais do Japão (文化庁), 国語に関する世論調査, 2005'],
         conferida: true,
       },

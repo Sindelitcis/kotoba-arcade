@@ -9,14 +9,14 @@
  * como feita e a seguinte é testada; não passou, o curso começa nela.
  */
 import { useLayoutEffect, useMemo, useState } from 'preact/hooks';
-import { jlptDo, NomeDaUnidade, nomeDaUnidade, oQueAbre, seguinteDe, UNIDADES, type Unidade } from '../content/curso';
+import { jlptDo, NomeDaUnidade, nomeDaUnidade, oQueAbre, seguinteDe, type Unidade } from '../content/curso';
 import { app, commit, cursoAberto, cursoSave } from '../core/app';
 import { Apresentacao } from '../core/Apresentacao';
 import { apresentar, avaliar, foiApresentado } from '../core/ensino';
 import { Furigana, Misto } from '../core/Furigana';
 import { TAREFAS } from '../content/curso/tarefas';
 import { seededRng } from '../core/rng';
-import { cartaoDaPalavra, cartaoDoKanji } from './cartoes';
+import { cartoesParaRever } from './rever';
 import { abrirImpresso } from './Impresso';
 import { cartaDaPalavra, cartasDoKanji, ondeContinuar, palavraDoCurso, registrarProva, type ItemPratica } from './motor';
 import { corrigir, deItem, montarProva, NIVEL_PARA_PASSAR, NOME_SECAO, NOTA_MINIMA, MINIMOS_JLPT, notaJlpt, novaSemente, passariaNoJlpt, questoesDeNivelamento, SIMULADO, UNIDADES_DO_NIVELAMENTO, type Questao, type Resultado, type Secao } from './prova';
@@ -29,16 +29,6 @@ import { useTeclado } from './teclado';
 import { palavrasDa } from '../content/curso';
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
-
-/** O cartão de um item da prova, para rever o que errou. */
-function cartaoDe(item: ItemPratica) {
-  if (item.tipo === 'palavra') {
-    const p = palavraDoCurso(item.jp);
-    return p ? cartaoDaPalavra(p) : null;
-  }
-  for (const u of UNIDADES) for (const k of u.kanji) if (`k:${k.k}:${k.leitura}` === item.id) return cartaoDoKanji(k, u.id);
-  return null;
-}
 
 /** O que aparece em destaque na questão. Na de leitura, sem furigana: a leitura é a pergunta. */
 function Destaque({ q }: { q: Questao }) {
@@ -118,7 +108,7 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
     if (fase === 'questoes') ouvirEscuta();
   }, [fase, i]);
 
-  const cartoesDoErro = () => (resultado?.erradas ?? []).flatMap((x) => (deItem(x) ? [cartaoDe(x.item)] : [])).filter((c) => c !== null);
+  const cartoesDoErro = () => cartoesParaRever(resultado?.erradas ?? []);
   const rever = () => (cartoesDoErro().length > 0 ? setFase('rever') : refazer());
 
   const irParaSeguinte = () => {
