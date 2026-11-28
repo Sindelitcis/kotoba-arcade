@@ -252,6 +252,10 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
       'ガラス|ガラス|vidro',
       'われる|われる|quebrar-se, rachar',
       'うえる|うえる|plantar',
+      'うわさ|うわさ|boato, fofoca',
+      'スマホ|スマホ|celular (smartphone)',
+      'びっくりする|びっくりする|levar um susto',
+      'おどろく|おどろく|espantar-se',
     ],
     notas: [
       {
@@ -338,6 +342,9 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
       'いない|いない|dentro de, no máximo',
       'ふくざつ|ふくざつ|complicado',
       'または|または|ou (nos formulários)',
+      'めんきょ|めんきょ|carteira, licença',
+      'けいさつ|けいさつ|polícia',
+      'こうつう|こうつう|trânsito, transporte',
     ],
     notas: [
       {
@@ -412,6 +419,15 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
       'ばい|ばい|o dobro',
       'お金持ち|おかねもち|pessoa rica',
       '用|よう|assunto a resolver',
+      'けいざい|けいざい|economia',
+      'ゆにゅう|ゆにゅう|importação',
+      'ゆしゅつ|ゆしゅつ|exportação',
+      'ぼうえき|ぼうえき|comércio exterior',
+      'こくさい|こくさい|internacional',
+      'アメリカ|アメリカ|Estados Unidos',
+      'アジア|アジア|Ásia',
+      'アフリカ|アフリカ|África',
+      'インターネット|インターネット|internet',
     ],
     notas: [
       {

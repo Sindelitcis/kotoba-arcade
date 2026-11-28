@@ -335,15 +335,53 @@ export interface CursoSave {
  * perde nada (as palavras e os kanji continuam na mesma ordem entre si).
  *
  * 2: a gramática passou a vir intercalada com as palavras.
+ * 3: no máximo 45 palavras novas por unidade; as que sobravam foram para outra unidade do tema.
  */
-export const VERSAO_DAS_PARTES = 2;
+export const VERSAO_DAS_PARTES = 3;
 
-function migrarPartes(feitos: Record<string, number>): void {
+/**
+ * Na versão 3, palavras do A2 que não cabiam na unidade delas foram para uma unidade anterior.
+ * Quem já passou da parte em que elas entraram, sem ter feito a unidade de onde vieram, volta para
+ * essa parte: senão nunca veria as palavras, e o simulado poderia cobrá-las.
+ */
+const VINDAS_DE_DEPOIS: readonly { para: string; de: string; palavras: readonly string[] }[] = [
+  { para: 'a2-03', de: 'a2-18', palavras: ['うわさ', 'スマホ', 'びっくりする', 'おどろく'] },
+  { para: 'a2-04', de: 'a2-16', palavras: ['めんきょ', 'けいさつ', 'こうつう'] },
+  { para: 'a2-05', de: 'a2-18', palavras: ['けいざい', 'ゆにゅう', 'ゆしゅつ', 'ぼうえき', 'こくさい', 'アメリカ', 'アジア', 'アフリカ', 'インターネット'] },
+  { para: 'a2-07', de: 'a2-16', palavras: ['ていきけん', 'おくれる', 'のりおくれる', 'じゅうたい', 'こむ'] },
+  { para: 'a2-08', de: 'a2-13', palavras: ['ピアノ', 'まんが', 'じゅうどう'] },
+  { para: 'a2-08', de: 'a2-14', palavras: ['すうがく', 'かがく', 'れきし', 'ちり', 'きょういく', 'がくぶ', 'こうぎ', 'けんきゅうしつ', 'そつぎょう'] },
+  { para: 'a2-09', de: 'a2-18', palavras: ['さんせい', 'はんたい'] },
+  { para: 'a2-10', de: 'a2-18', palavras: ['火事', '火'] },
+  { para: 'a2-11', de: 'a2-13', palavras: ['運動'] },
+];
+
+/** A parte (índice) em que a primeira dessas palavras é apresentada na unidade. */
+export function parteDasPalavras(u: Unidade, palavras: readonly string[]): number {
+  return blocosDa(u).findIndex((b) => b.tipo === 'palavras' && b.palavras.some((p) => palavras.includes(p.jp)));
+}
+
+function migrarVindasDeDepois(feitos: Record<string, number>, concluidas: Record<string, number>): void {
+  for (const v of VINDAS_DE_DEPOIS) {
+    const u = unidadePorId(v.para);
+    const f = feitos[v.para];
+    if (!u || f === undefined || concluidas[v.de] || (feitos[v.de] ?? 0) > 0) continue;
+    const i = parteDasPalavras(u, v.palavras);
+    if (i >= 0 && f > i) feitos[v.para] = i;
+  }
+}
+
+function migrarPartes(feitos: Record<string, number>, concluidas: Record<string, number>): void {
   for (const [id, f] of Object.entries(feitos)) {
     const u = unidadePorId(id);
     if (!u) continue;
     const bs = blocosDa(u);
     if (f >= bs.length) continue;
+    // Unidade concluída continua concluída: se ganhou partes, foi com palavras de uma unidade anterior, já vista.
+    if (concluidas[id]) {
+      feitos[id] = bs.length;
+      continue;
+    }
     const primeira = bs.findIndex((b) => b.tipo !== 'objetivo' && b.tipo !== 'palavras' && b.tipo !== 'kanji');
     if (primeira >= 0) feitos[id] = Math.min(f, primeira);
   }
@@ -371,8 +409,10 @@ export function ensureCursoSave(games: Record<string, unknown>): CursoSave {
   const m0lido = typeof raw?.modulo0 === 'number' && Number.isFinite(raw.modulo0) ? Math.max(0, Math.floor(raw.modulo0)) : 0;
   const m0 = m0lido > 0 && raw?.modulo0Ordem !== VERSAO_DO_MODULO0 ? migrarModulo0(m0lido) : m0lido;
   const feitos = limpar(raw?.feitos);
-  if (raw && raw.partes !== VERSAO_DAS_PARTES) migrarPartes(feitos);
-  const save: CursoSave = { feitos, concluidas: limpar(raw?.concluidas), provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
+  const concluidas = limpar(raw?.concluidas);
+  if (raw && raw.partes !== VERSAO_DAS_PARTES) migrarPartes(feitos, concluidas);
+  if (raw && (raw.partes ?? 0) < 3) migrarVindasDeDepois(feitos, concluidas);
+  const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
   games.curso = save;
   return save;
 }

@@ -1,5 +1,9 @@
 import { passarApresentacao } from './apoio';
 import { expect, test, type Page } from './base';
+import { readFileSync } from 'node:fs';
+
+// A ordem das partes atual, lida do motor (importar o motor puxaria o conteúdo todo, com JSON).
+const VERSAO_DAS_PARTES = Number(readFileSync('src/curso/motor.ts', 'utf8').match(/VERSAO_DAS_PARTES = (\d+)/)?.[1]);
 
 const SHOTS = process.env.SHOTS_DIR;
 const SAVE_KEY = 'kotoba-arcade:save';
@@ -132,15 +136,15 @@ test('a unidade 2 só libera depois da prova da 1; com ela aprovada, abre', asyn
 /** Grava um save de curso e recarrega. */
 async function comCurso(page: Page, curso: unknown): Promise<void> {
   await page.evaluate(
-    ([chave, c]) => {
+    ([chave, c, partes]) => {
       // Sem a versão, o site descarta o save: o da página nova pode ainda não ter sido gravado.
       const save = JSON.parse(localStorage.getItem(chave as string) ?? '{"v":2}');
       save.games ??= {};
       // A ordem das partes atual: sem ela, o site trata o save como antigo e recua quem está no meio.
-      save.games.curso = { partes: 2, ...(c as object) };
+      save.games.curso = { partes, ...(c as object) };
       localStorage.setItem(chave as string, JSON.stringify(save));
     },
-    [SAVE_KEY, curso],
+    [SAVE_KEY, curso, VERSAO_DAS_PARTES] as const,
   );
   await page.reload();
 }

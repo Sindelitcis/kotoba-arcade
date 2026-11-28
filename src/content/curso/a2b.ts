@@ -175,6 +175,11 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'きかい|きかい|oportunidade',
       'ふつう|ふつう|normal, comum',
       'ひるま|ひるま|durante o dia',
+      'ていきけん|ていきけん|passe (de trem ou ônibus)',
+      'おくれる|おくれる|atrasar-se',
+      'のりおくれる|のりおくれる|perder (o trem, o ônibus)',
+      'じゅうたい|じゅうたい|congestionamento',
+      'こむ|こむ|ficar lotado',
     ],
     notas: [
       {
@@ -238,6 +243,18 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'もちろん|もちろん|claro, com certeza',
       'けれども|けれども|mas, porém',
       'つごう|つごう|disponibilidade, conveniência',
+      'ピアノ|ピアノ|piano',
+      'まんが|まんが|mangá, quadrinhos',
+      'じゅうどう|じゅうどう|judô',
+      'すうがく|すうがく|matemática',
+      'かがく|かがく|ciência',
+      'れきし|れきし|história',
+      'ちり|ちり|geografia',
+      'きょういく|きょういく|educação',
+      'がくぶ|がくぶ|faculdade (curso)',
+      'こうぎ|こうぎ|aula (na faculdade)',
+      'けんきゅうしつ|けんきゅうしつ|sala do professor, laboratório',
+      'そつぎょう|そつぎょう|formatura',
     ],
     notas: [
       {
@@ -319,6 +336,8 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'そろそろ|そろそろ|já está na hora',
       'さっき|さっき|agora há pouco',
       'コンピューター|コンピューター|computador (de modo geral)',
+      'さんせい|さんせい|a favor, concordar',
+      'はんたい|はんたい|contra, discordar',
     ],
     notas: [
       {
@@ -406,6 +425,8 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'できるだけ|できるだけ|o máximo possível',
       'なるべく|なるべく|se der, de preferência',
       'かまう|かまう|importar-se|Quase sempre no negativo: かまいません, não tem problema.',
+      '火事|かじ|incêndio',
+      '火|ひ|fogo',
     ],
     notas: [
       {

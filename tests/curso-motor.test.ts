@@ -12,6 +12,7 @@ import type { CardState } from '../src/core/srs';
 import { cartaoDaPalavra, cartaoDoKanji, cartaoDoPonto, explicacaoDoKanji, falasDoCurso, significadoDoKanji } from '../src/curso/cartoes';
 import {
   blocosDa,
+  parteDasPalavras,
   cartaDaPalavra,
   cartasDoKanji,
   concluiuBlocos,
@@ -509,6 +510,36 @@ describe('progresso e liberação', () => {
     for (const b of bs.slice(1, primeira)) expect(['palavras', 'kanji']).toContain(b.tipo);
     const atual = ensureCursoSave({ curso: { feitos: { 'a1-05': primeira + 4 }, partes: VERSAO_DAS_PARTES } });
     expect(atual.feitos['a1-05']).toBe(primeira + 4);
+  });
+
+  // A unidade 8 do A1 tinha 65 palavras novas e várias do A2 passavam de 50: demais para uma unidade.
+  it('nenhuma unidade apresenta mais de 45 palavras novas (a que volta com kanji não conta)', () => {
+    const vistas = new Set<string>();
+    for (const u of UNIDADES) {
+      const novas = palavrasDa(u).filter((p) => !vistas.has(p.kana));
+      expect(novas.length, u.id).toBeLessThanOrEqual(45);
+      for (const p of palavrasDa(u)) vistas.add(p.kana);
+    }
+  });
+
+  it('save de antes do limite: unidade concluída que ganhou palavras continua feita', () => {
+    const u = unidadePorId('a1-15')!;
+    const save = ensureCursoSave({ curso: { feitos: { 'a1-15': 10 }, concluidas: { 'a1-15': 1 }, partes: 2 } });
+    expect(save.feitos['a1-15']).toBe(blocosDa(u).length);
+  });
+
+  // Palavras do a2-18 foram para o a2-05: quem já tinha passado do a2-05 nunca as veria.
+  it('save de antes do limite: quem passou da parte que ganhou palavras de uma unidade ainda não feita volta para ela', () => {
+    const u = unidadePorId('a2-05')!;
+    const i = parteDasPalavras(u, ['けいざい']);
+    expect(i).toBeGreaterThan(0);
+    const voltou = ensureCursoSave({ curso: { feitos: { 'a2-05': 999 }, concluidas: { 'a2-05': 1 }, partes: 2 } });
+    expect(voltou.feitos['a2-05']).toBe(i);
+    // Quem já fez o a2-18 viu as palavras lá: não volta.
+    const viu = ensureCursoSave({ curso: { feitos: { 'a2-05': 999, 'a2-18': 5 }, concluidas: { 'a2-05': 1 }, partes: 2 } });
+    expect(viu.feitos['a2-05']).toBe(999);
+    // Save já na versão nova: nada muda.
+    expect(ensureCursoSave({ curso: { feitos: { 'a2-05': 999 }, partes: VERSAO_DAS_PARTES } }).feitos['a2-05']).toBe(999);
   });
 
   it('save estragado ou de unidade que não existe é limpo', () => {

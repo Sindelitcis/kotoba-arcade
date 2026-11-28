@@ -107,7 +107,8 @@ Feito na fase 2, em `src/curso/`. A tela inicial abre com "Continuar o curso" (E
 próxima parte; a tecla U mostra o mapa das unidades.
 
 - **Partes curtas.** `motor.ts` (`blocosDa`) divide a unidade em partes de uns 5 minutos: objetivo
-  (com a revisão rápida da unidade anterior), palavras de 3 a 5 por vez, os kanji dessas palavras
+  (com a revisão rápida da unidade anterior), palavras de 3 a 5 por vez (no máximo 45 novas por
+  unidade; a palavra que volta com kanji não conta), os kanji dessas palavras
   logo depois delas e, intercalada com elas, a gramática: cada ponto entra logo depois do lote que
   traz a última palavra ou kanji de que os exemplos, a tabela e a aula dele precisam, nunca antes
   do ponto anterior, com a aula falada dele, o cartão, as formas e o montar frases. Depois de todas
