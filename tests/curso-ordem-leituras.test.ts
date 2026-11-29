@@ -98,6 +98,19 @@ describe('cartão do kanji em duas camadas', () => {
       }
   });
 
+  // O terceiro aluno: o cartão de 分 vinha sem historinha (分 não está no Kanji em peças).
+  it('todo kanji tem historinha na primeira vez que aparece', () => {
+    const vistos = new Set<string>();
+    const faltam: string[] = [];
+    for (const u of [...UNIDADES].sort((a, b) => a.ordem - b.ordem))
+      for (const k of u.kanji) {
+        if (vistos.has(k.k)) continue;
+        vistos.add(k.k);
+        if (!historiaDoKanji(k)) faltam.push(`${u.id} ${k.k}`);
+      }
+    expect(faltam).toEqual([]);
+  });
+
   // O aluno do zero, segunda rodada: a historinha inteira sumia porque citava uma peça ainda não vista.
   it('peça ainda não ensinada sai do parêntese, e a historinha fica', () => {
     for (const k of ['本', '名', '前', '学', '語', '会']) {

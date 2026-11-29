@@ -100,7 +100,7 @@ function ehCjk(c: string): boolean {
 export function historiaDoKanji(k: KanjiDaUnidade): string | undefined {
   const primeira = UNIDADES.flatMap((u) => u.kanji).find((x) => x.k === k.k);
   if (primeira !== k) return undefined;
-  const h = kanjiPeca(k.k)?.historia;
+  const h = k.historia ?? kanjiPeca(k.k)?.historia;
   if (!h) return undefined;
   const ensinados = kanjiAte((unidadeDoKanji(k)?.ordem ?? 0) - 1);
   const novo = (c: string) => ehCjk(c) && c !== k.k && !ensinados.has(c);
@@ -146,7 +146,7 @@ export function textoDoKanji(k: KanjiDaUnidade): { explicacao: string; mais?: st
   const historia = historiaDoKanji(k);
   if (historia) partes.push(historia);
   if (agora.length > 0) partes.push(`Nesta unidade, também: ${agora.join('; ')}.`);
-  if (k.extra) partes.push('Não cai no N5, mas aparece muito no dia a dia.');
+  if (k.extra) partes.push('Fica fora da lista básica de kanji do curso, mas aparece muito no dia a dia.');
   if (vistas.length > 0) mais.push(`Você já viu: ${vistas.join('; ')}.`);
   if (depois.length > 0) mais.push(`Mais adiante, ${k.k} também se lê ${depois.join('; ')}.`);
   return { explicacao: partes.join(' '), ...(mais.length > 0 ? { mais: mais.join(' ') } : {}) };

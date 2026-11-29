@@ -175,8 +175,14 @@ function palavrasEmOrdem(u: Unidade): Palavra[] {
 
 /** Os blocos da unidade, na ordem. O kanji entra logo depois do lote em que a palavra dele apareceu. */
 export function blocosDa(u: Unidade): Bloco[] {
-  return montarBlocos(u, palavrasEmOrdem(u));
+  // O conteúdo não muda: monta uma vez por unidade (as leituras vistas pedem os blocos de todas).
+  const pronto = blocosProntos.get(u);
+  if (pronto) return pronto;
+  const bs = montarBlocos(u, palavrasEmOrdem(u));
+  blocosProntos.set(u, bs);
+  return bs;
 }
+const blocosProntos = new WeakMap<Unidade, Bloco[]>();
 
 /**
  * Quanto cabe numa parte. Na versão 7 não havia teto: a unidade 1 dava seis pontos de gramática de
@@ -449,8 +455,10 @@ export interface CursoSave {
  *    a unidade dos números ganha a parte Ouvir números.
  * 7: as palavras que o primeiro ponto de gramática usa vêm primeiro, e a primeira frase vem logo.
  * 8: no máximo 2 pontos de gramática juntos e 8 frases no Palavras em uso (TAMANHO_DAS_PARTES).
+ * 9: frases novas no Palavras em uso da unidade 3 (a parte se dividiu em duas). Só entrou parte: quem
+ *    estava no meio volta uma parte no máximo, sem pular nada, e `feitos` fica como está.
  */
-export const VERSAO_DAS_PARTES = 8;
+export const VERSAO_DAS_PARTES = 9;
 
 /**
  * Na versão 3, palavras do A2 que não cabiam na unidade delas foram para uma unidade anterior.
@@ -526,6 +534,7 @@ function migrarPartes(feitos: Record<string, number>, concluidas: Record<string,
       feitos[id] = bs.length;
       continue;
     }
+    if (versao === 8) continue;
     // Da 7 para a 8 as partes só foram divididas: a pessoa segue da primeira parte com algo que ela
     // ainda não fez na ordem antiga (a gramática que faltava, a segunda metade do Palavras em uso).
     if (versao === 7) {
@@ -674,6 +683,31 @@ export function revendoParte(save: CursoSave, u: Unidade, bloco: number): boolea
   return bloco + 1 < blocosDa(u).length || concluiuBlocos(save, u.id);
 }
 
+/**
+ * O que a parte tem, para a página da unidade: com 7 "Vocabulário" e 6 "Gramática" na lista, não
+ * dava para achar a parte em que se errou (o aluno metódico, perfil 3). Só para parte já feita: a
+ * que ainda não foi feita não mostra o que vai ensinar.
+ */
+export function resumoDaParte(b: Bloco): { jp: string; kana?: string }[] {
+  const ate = <T,>(xs: readonly T[], n = 3): (T | { jp: string })[] => [...xs.slice(0, n), ...(xs.length > n ? [{ jp: '…' }] : [])];
+  switch (b.tipo) {
+    case 'palavras':
+      return ate(b.palavras.map((p) => ({ jp: p.jp, kana: p.kana })));
+    case 'kanji':
+      return ate(b.kanji.map((k) => ({ jp: k.k, kana: k.leitura })), 5);
+    case 'aula':
+    case 'gramatica':
+    case 'formas':
+    case 'frases': {
+      // A aula e o montar frases levam no id o primeiro ponto do grupo.
+      const pontos = 'pontos' in b ? b.pontos : [b.id.split(':')[1] ?? ''];
+      return pontos.filter((p) => GRAMATICA[p]).map((p) => ({ jp: partesDoPonto(p).grande }));
+    }
+    default:
+      return [];
+  }
+}
+
 /** Partes sem exercício: no caminho normal, a seguinte já abre, sem a tela de intervalo no meio. */
 const SEM_EXERCICIO: ReadonlySet<TipoBloco> = new Set(['objetivo', 'aula', 'gramatica', 'notas']);
 
@@ -735,6 +769,27 @@ export function itensAte(ate: number, nivel?: Nivel): readonly ItemPratica[] {
   }
   itensProntos.set(chave, out);
   return out;
+}
+
+/**
+ * As leituras de kanji já ensinadas: as das partes feitas (e a da parte `agora`, que acabou de
+ * apresentar), e todas as das unidades aprovadas, menos as puladas sem os kanji. A carta da leitura
+ * é uma por kanji (k:人#reading serve a じん e a ひと): só pela carta, ひと caía como alternativa
+ * errada antes do cartão de 人 = ひと (o aluno metódico, perfil 3).
+ */
+export function leiturasVistas(save: CursoSave, agora?: { unidade: Unidade; bloco: number }): Set<string> {
+  const out = new Set<string>();
+  for (const u of UNIDADES) {
+    const ate = agora?.unidade.id === u.id ? Math.max(save.feitos[u.id] ?? 0, agora.bloco + 1) : (save.feitos[u.id] ?? 0);
+    if (venceu(save, u.id) && !(save.semKanji ?? []).includes(u.id)) for (const k of u.kanji) out.add(itemDoKanji(k).id);
+    else if (ate > 0) for (const b of blocosDa(u).slice(0, ate)) for (const k of kanjiDoBloco(b)) out.add(itemDoKanji(k).id);
+  }
+  return out;
+}
+
+/** Os itens conhecidos sem as leituras de kanji ainda não ensinadas. */
+export function soOVisto(itens: readonly ItemPratica[], vistas: ReadonlySet<string>): ItemPratica[] {
+  return itens.filter((i) => i.tipo !== 'kanji' || vistas.has(i.id));
 }
 
 /** No mini-teste, quantas perguntas da unidade. */

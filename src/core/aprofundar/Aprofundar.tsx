@@ -68,7 +68,7 @@ function Oferta({ alvo }: { alvo: Alvo }) {
         <span>
           Aprofundar{' '}
           <strong lang="ja">
-            <Grande f={f} />
+            {alvo.t === 'kanji' && alvo.leitura ? <Furigana texto={alvo.c} leitura={alvo.leitura} /> : <Grande f={f} />}
           </strong>
         </span>
         <kbd>F4</kbd>

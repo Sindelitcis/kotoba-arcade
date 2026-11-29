@@ -16,7 +16,7 @@
 import { UNIDADES, type Unidade } from '../content/curso';
 import { hashString, seededRng, shuffle, type Rng } from '../core/rng';
 import { exemplosDaUnidade, leituraDa, type Exemplo, type Leitura, type Peca } from './exemplos';
-import { gramaticaAte, lacunaDo } from './exercicios';
+import { gramaticaAte, lacunaDo, pecasDoPonto } from './exercicios';
 import { itensAte, type ItemPratica } from './motor';
 
 export const NOTA_MINIMA = 0.8;
@@ -172,7 +172,8 @@ function questoesDeCompletar(frases: readonly Exemplo[], todas: readonly Exemplo
   const out: QuestaoDeFrase[] = [];
   for (const e of shuffle(rng, frases)) {
     if (out.length >= max) break;
-    const l = lacunaDo(e, rng, conhecidas);
+    // A lacuna prefere a peça da gramática da unidade: antes quase sempre caía は ou です.
+    const l = lacunaDo(e, rng, conhecidas, new Set(e.unidade.gramatica.flatMap(pecasDoPonto)));
     if (!l || l.opcoes.length < OPCOES_PROVA) continue;
     const leituras = Object.fromEntries(todas.flatMap((f) => f.pecas).filter((p) => l.opcoes.includes(p.t)).map((p) => [p.t, p.kana]));
     out.push({ n: 0, secao: 'gramatica', tipo: 'completar', enunciado: 'Qual peça completa a frase?', frase: e, antes: l.antes, depois: l.depois, leituras, opcoes: l.opcoes, certa: l.resposta.t });

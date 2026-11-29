@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { palavrasDa, UNIDADES } from '../src/content/curso';
+import { GRAMATICA_EM_KANA } from '../src/content/curso/exemplos';
 import { FRASES_DE_USO } from '../src/content/curso/frases-uso';
 import { seededRng } from '../src/core/rng';
-import { dialogoDa, exemplosDaUnidade, leituraDa, problemasDaLinha, usoDa } from '../src/curso/exemplos';
+import { dialogoDa, exemplosDaUnidade, leituraDa, problemasDaLinha, usoDa, vocabularioAte } from '../src/curso/exemplos';
 import { blocosDa, perguntasDeUso } from '../src/curso/motor';
 
 // 1238 palavras só apareciam sozinhas, no cartão: nenhum exemplo, leitura ou diálogo da unidade usava.
@@ -34,6 +35,26 @@ describe('palavras em uso', () => {
       const pts = linhas.map((l) => l.pt);
       expect(new Set(pts).size, id).toBe(pts.length);
     }
+  });
+
+  // でした na leitura da unidade 3 e で na 5: peças de gramática que os exemplos só mostram depois.
+  // Leitura, uso e diálogo só usam a gramática que algum exemplo já mostrou até a unidade (ou que é
+  // palavra do vocabulário, como ところ; します é o する, que é palavra desde cedo).
+  it('leitura, uso e diálogo só usam peças de gramática já mostradas nos exemplos', () => {
+    const vistas = new Set<string>();
+    const erros: string[] = [];
+    for (const u of [...UNIDADES].sort((a, b) => a.ordem - b.ordem)) {
+      for (const e of exemplosDaUnidade(u)) for (const p of e.pecas) if (GRAMATICA_EM_KANA.has(p.t)) vistas.add(p.t);
+      const vocab = vocabularioAte(u.ordem);
+      const frases = [...(leituraDa(u)?.frases ?? []), ...usoDa(u), ...(dialogoDa(u)?.falas ?? [])];
+      for (const e of frases)
+        for (const p of e.pecas) {
+          if (!GRAMATICA_EM_KANA.has(p.t) || vistas.has(p.t) || vocab.has(p.t)) continue;
+          if (p.t === 'します' && vocab.has('する')) continue;
+          erros.push(`${u.id}: ${p.t} em ${e.pecas.map((x) => x.t).join('')}`);
+        }
+    }
+    expect(erros).toEqual([]);
   });
 
   // 三かい=さんがい: o か escrito não batia com o が da leitura e o furigana não tinha onde ficar.

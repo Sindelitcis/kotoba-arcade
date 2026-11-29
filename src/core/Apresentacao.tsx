@@ -30,6 +30,8 @@ export interface PropsApresentacao {
   modo?: 'novos' | 'de-novo';
   /** Texto do botão final. */
   fim?: string;
+  /** A etiqueta do canto, no lugar de "Novo" (rever uma parte já feita: "Revendo"). */
+  etiqueta?: string;
   /** Desenho do item quando não é uma imagem (kana desenhado, carta do KanjiMon). */
   visual?: (item: ItemNovo) => ComponentChildren;
   /** Avisa qual item está na tela (a Cena Viva faz a coisa brilhar). */
@@ -91,7 +93,7 @@ export function TabelaFormas({ tabela }: { tabela: TabelaDeFormas }) {
   );
 }
 
-export function Apresentacao({ itens, onFim, modo = 'novos', fim, visual, onItem }: PropsApresentacao) {
+export function Apresentacao({ itens, onFim, modo = 'novos', fim, etiqueta, visual, onItem }: PropsApresentacao) {
   const [i, setI] = useState(0);
   const item = itens[i];
   const ultimo = i >= itens.length - 1;
@@ -146,7 +148,7 @@ export function Apresentacao({ itens, onFim, modo = 'novos', fim, visual, onItem
   return (
     <section class={`ap-cartao ${modo}`} data-testid="apresentacao" data-modo={modo} data-item={item.chaves[0]} data-i={i} data-total={itens.length} aria-live="polite">
       <header class="ap-topo">
-        <span class="gr-tag">{modo === 'novos' ? (itens.length > 1 ? 'Novos' : 'Novo') : 'Olhe de novo'}</span>
+        <span class="gr-tag" data-testid="ap-etiqueta">{etiqueta ?? (modo === 'novos' ? (itens.length > 1 ? 'Novos' : 'Novo') : 'Olhe de novo')}</span>
         {itens.length > 1 && (
           <ol class="ap-pontos" aria-label={`${i + 1} de ${itens.length}`}>
             {itens.map((x, n) => (

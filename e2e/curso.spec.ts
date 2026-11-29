@@ -379,6 +379,9 @@ test('diálogo: ouvir sem tradução, responder e só depois repetir com a tradu
   const d = page.getByTestId('cs-dialogo');
   await expect(d).toHaveAttribute('data-fase', 'ouvir');
   await expect(d.locator('.lc-ex-pt')).toHaveCount(0);
+  // As falas escondidas numa faixa curta: antes eram 500 px de balões vazios para rolar.
+  const oculto = await page.getByTestId('cs-dialogo-oculto').boundingBox();
+  expect(oculto?.height ?? 999).toBeLessThan(160);
   await page.keyboard.press('Enter');
   await expect(d).toHaveAttribute('data-fase', 'pergunta');
   await expect(page.getByTestId('cs-dialogo-pergunta')).toContainText('?');
@@ -847,8 +850,11 @@ test('página da unidade: rever uma parte feita não muda onde parou nem dá moe
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-pagina-unidade.png` });
   const moedas = await page.evaluate((chave) => JSON.parse(localStorage.getItem(chave) ?? '{}').profile?.coins ?? 0, SAVE_KEY);
   // Rever a parte 2 (palavras): apresentação, prática, e o intervalo de quem está revendo.
+  // A parte feita mostra o que ensinou; aberta de novo, o cartão diz "Revendo", não "Novo".
+  await expect(partes.nth(1).getByTestId('cs-parte-resumo')).toBeVisible();
   await partes.nth(1).click();
   await expect(page.getByTestId('cs-parte')).toContainText('Parte 2');
+  await expect(page.getByTestId('ap-etiqueta')).toHaveText('Revendo');
   await passarApresentacao(page);
   await praticar(page, false);
   await expect(page.getByTestId('cs-intervalo')).toHaveAttribute('data-revendo', '');
@@ -861,6 +867,31 @@ test('página da unidade: rever uma parte feita não muda onde parou nem dá moe
   // Esc volta ao mapa; o Enter da página segue de onde parou.
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('cs-parte')).toContainText('Parte 4');
+});
+
+// O terceiro aluno: no "Refazer do começo", o Enter do fim de cada parte voltava à página da unidade.
+test('refazer a unidade do começo: o Enter do fim de uma parte abre a seguinte', async ({ page }) => {
+  test.setTimeout(90_000);
+  const aprovada = { melhor: 1, aprovada: true, tentativas: 1 };
+  await comCurso(page, { feitos: { 'a1-01': 99 }, concluidas: {}, provas: { 'a1-01': aprovada }, modulo0: 99 });
+  await page.keyboard.press('u');
+  await page.locator('[data-testid="cs-unidade"][data-unidade="a1-01"]').click();
+  await expect(page.getByTestId('cs-comecar-unidade')).toContainText('Refazer do começo');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('cs-parte')).toContainText('Parte 1');
+  // Passa pelas partes até o primeiro intervalo.
+  const intervalo = page.getByTestId('cs-intervalo');
+  for (let volta = 0; volta < 60 && !(await intervalo.isVisible()); volta++) {
+    if (await page.getByTestId('apresentacao').isVisible()) await passarApresentacao(page);
+    else if (await page.getByTestId('cs-pergunta').isVisible()) await praticar(page, false);
+    else await page.keyboard.press('Enter');
+    await page.waitForTimeout(150);
+  }
+  await expect(intervalo).toHaveAttribute('data-revendo', '');
+  const antes = Number((await page.getByTestId('cs-parte').textContent())?.match(/Parte (\d+)/)?.[1]);
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('cs-parte')).toContainText(`Parte ${antes + 1}`);
+  await expect(page.getByTestId('cs-pagina-unidade')).toBeHidden();
 });
 
 // O aluno do zero, segunda rodada: abriu a unidade 1 por curiosidade, sem saber kana, e nada avisou.

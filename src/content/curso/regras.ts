@@ -35,7 +35,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
     regra: 'の liga duas palavras, como o nosso de, mas na ordem contrária: primeiro o dono, depois a coisa. わたしの なまえ = o nome de mim = meu nome.',
   },
   mo: {
-    regra: 'も quer dizer também. Ela entra no lugar de は, nunca junto: わたしは vira わたしも (eu também).',
+    regra: 'も quer dizer também. Ela entra no lugar de は, nunca junto: わたしは vira わたしも (eu também). Mais adiante, entra também no lugar de を: おみずもください (uma água também, por favor).',
   },
   san: {
     pt: 'senhor, senhora (depois do nome)',
@@ -45,10 +45,10 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   /* Unidade 2 */
   numeros: {
     pt: 'os números',
-    regra: 'Os números se montam como peças: じゅういち (11) é dez e um; にじゅう (20) é dois e dez; よんじゅうご (45) é quatro, dez e cinco. Sabendo de um a dez, você chega a noventa e nove. Cem é ひゃく.',
+    regra: 'Os números se montam como peças: じゅういち (11) é dez e um; にじゅう (20) é dois e dez; よんじゅうご (45) é quatro, dez e cinco. Sabendo de um a dez, você chega a noventa e nove. Cem é ひゃく; mil e dez mil vêm mais adiante.',
   },
   nansai: {
-    regra: 'A idade é o número com さい no fim: さんじゅっさい (trinta anos). Para perguntar: なんさいですか. Com mais cuidado: おいくつですか.',
+    regra: 'A idade é o número com さい no fim. Antes de さい, じゅう encurta para じゅっ: さんじゅっさい (trinta anos). Para perguntar: なんさいですか. Com mais cuidado: おいくつですか.',
   },
 
   /* Unidade 3 */

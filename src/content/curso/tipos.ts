@@ -37,6 +37,11 @@ export interface KanjiDaUnidade {
   extra?: true;
   /** O significado, só para kanji que não tem ficha no Aprofundar (as fichas vão do N5 ao N3). */
   significado?: string;
+  /**
+   * A historinha do cartão, quando a do Kanji em peças não serve: o kanji não está lá (分) ou a
+   * de lá cita um kanji que o curso ainda não ensinou (百 cita 白).
+   */
+  historia?: string;
 }
 
 export interface Nota {

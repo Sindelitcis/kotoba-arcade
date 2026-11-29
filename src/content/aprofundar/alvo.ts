@@ -6,8 +6,11 @@
 import { parseCardKey } from '../index';
 
 export type Alvo =
-  /** `c`: o caractere (山). Vale para kanji do KanjiMon, da escola e do Kanji em peças. */
-  | { t: 'kanji'; c: string }
+  /**
+   * `c`: o caractere (山). Vale para kanji do KanjiMon, da escola e do Kanji em peças.
+   * `leitura`: a que está na tela, para o botão não mostrar outra (日 na aula de にち, não ひ).
+   */
+  | { t: 'kanji'; c: string; leitura?: string }
   /** `id`: o id da palavra nos jogos (`w:山道`). */
   | { t: 'palavra'; id: string }
   /** `id`: o id do kana nos jogos (`a:あ`, `ak:ア`). */

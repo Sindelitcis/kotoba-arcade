@@ -31,7 +31,7 @@ import { MOEDAS_LICAO, XP_ACERTO, XP_LICAO } from '../jornada/andamento';
 import { cartaoDaPalavra, cartaoDaPalavraComKanji, cartaoDoKanji, cartaoDoPonto, falaDaPalavra } from './cartoes';
 import { imagemDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
-import { aquecimentoDa, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, estadoDasPartes, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, pausaDepois, proximaLicao, registrarBloco, revendoParte, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
+import { aquecimentoDa, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, estadoDasPartes, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, pausaDepois, proximaLicao, leiturasVistas, registrarBloco, resumoDaParte, soOVisto, revendoParte, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
 import { abrirImpresso } from './Impresso';
 import { lerCodigo, OPCOES_PROVA } from './prova';
 import { falaDoExemplo, type Dialogo, type Exemplo } from './exemplos';
@@ -51,9 +51,12 @@ const voltarAoHub = () => {
   go('hub');
 };
 
-/** Abre a unidade no bloco pedido (ou onde ela parou). */
-export function abrirUnidade(u: Unidade, bloco = ondeContinuar(cursoSave(), u)): void {
-  cursoAberto.value = { unidade: u.id, bloco };
+/**
+ * Abre a unidade no bloco pedido (ou onde ela parou). `refazer`: a unidade inteira de novo, do
+ * começo, uma parte atrás da outra (o Enter do fim de cada parte abre a seguinte).
+ */
+export function abrirUnidade(u: Unidade, bloco = ondeContinuar(cursoSave(), u), refazer = false): void {
+  cursoAberto.value = { unidade: u.id, bloco, ...(refazer ? { refazer: true as const } : {}) };
 }
 
 /** Abre a página da unidade: as partes, para continuar, rever ou refazer. */
@@ -408,7 +411,7 @@ function UnidadePagina({ unidade }: { unidade: Unidade }) {
   };
   const seguir = () => {
     if (faltaProva) abrirProva(unidade);
-    else abrirUnidade(unidade, proxima >= 0 ? proxima : 0);
+    else abrirUnidade(unidade, proxima >= 0 ? proxima : 0, proxima < 0);
   };
   useTeclado((tecla) => {
     if (tecla === 'Escape') {
@@ -494,7 +497,20 @@ function UnidadePagina({ unidade }: { unidade: Unidade }) {
             <li key={b.id}>
               <button class={`ghost cs-parte ${e}`} disabled={e === 'trancada'} onClick={() => abrirUnidade(unidade, i)} data-testid="cs-parte-da-unidade" data-estado={e}>
                 <span class="cs-parte-num">{e === 'feita' ? '✓' : i + 1}</span>
-                <span>{NOME_BLOCO[b.tipo]}</span>
+                <span>
+                  {NOME_BLOCO[b.tipo]}
+                  {e === 'feita' && resumoDaParte(b).length > 0 && (
+                    <span class="cs-parte-resumo" lang="ja" data-testid="cs-parte-resumo">
+                      {' · '}
+                      {resumoDaParte(b).map((x, k) => (
+                        <span key={k}>
+                          {k > 0 && ' '}
+                          <Furigana texto={x.jp} leitura={x.kana} />
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                </span>
                 <small class="muted">{e === 'feita' ? 'Rever' : e === 'proxima' ? 'A próxima' : <Icone nome="lock" />}</small>
               </button>
             </li>
@@ -567,6 +583,8 @@ function Tocador({ unidade, bloco }: { unidade: Unidade; bloco: number }) {
   const [feito, setFeito] = useState<{ acertos: number; concluiu: boolean } | null>(null);
   // Parte já feita, aberta de novo pela página da unidade: não conta de novo, e o fim volta para lá.
   const [revendo] = useState(() => revendoParte(cursoSave(), unidade, bloco));
+  // "Refazer do começo": revendo em sequência, sem parar à toa nas partes sem exercício.
+  const refazendo = revendo && cursoAberto.value?.refazer === true;
 
   const parar = () => {
     if (revendo) abrirPaginaDaUnidade(unidade);
@@ -589,8 +607,8 @@ function Tocador({ unidade, bloco }: { unidade: Unidade; bloco: number }) {
     // A voz da parte que acabou para, e a legenda dela some.
     calar();
     // Parte sem exercício (objetivo, aula, gramática, notas): a seguinte já abre, sem intervalo.
-    if (!concluiu && b && !pausaDepois(b, revendo) && blocos[bloco + 1]) {
-      abrirUnidade(unidade, bloco + 1);
+    if (!concluiu && b && !pausaDepois(b, revendo && !refazendo) && blocos[bloco + 1]) {
+      abrirUnidade(unidade, bloco + 1, refazendo);
       return;
     }
     setFeito({ acertos, concluiu });
@@ -620,22 +638,25 @@ function Tocador({ unidade, bloco }: { unidade: Unidade; bloco: number }) {
         <i style={{ width: `${((bloco + (feito ? 1 : 0)) / blocos.length) * 100}%` }} />
       </div>
 
-      {feito ? <Intervalo unidade={unidade} bloco={bloco} total={blocos.length} acertos={feito.acertos} concluiu={feito.concluiu} revendo={revendo} onParar={parar} /> : <BlocoView unidade={unidade} bloco={b} onFim={terminar} />}
+      {feito ? <Intervalo unidade={unidade} bloco={bloco} total={blocos.length} acertos={feito.acertos} concluiu={feito.concluiu} revendo={revendo} refazendo={refazendo} onParar={parar} /> : <BlocoView unidade={unidade} bloco={b} revendo={revendo} onFim={terminar} />}
     </main>
   );
 }
 
-function BlocoView({ unidade, bloco, onFim }: { unidade: Unidade; bloco: Bloco; onFim: (acertos?: number) => void }) {
+function BlocoView({ unidade, bloco, revendo = false, onFim }: { unidade: Unidade; bloco: Bloco; revendo?: boolean; onFim: (acertos?: number) => void }) {
+  // Revendo uma parte já feita, o cartão não diz "Novo".
+  const etiqueta = revendo ? 'Revendo' : undefined;
   switch (bloco.tipo) {
     case 'objetivo':
       return <Objetivo unidade={unidade} onFim={onFim} />;
     case 'palavras':
     case 'kanji':
-      return <Estudo unidade={unidade} bloco={bloco} onFim={onFim} />;
+      return <Estudo unidade={unidade} bloco={bloco} etiqueta={etiqueta} onFim={onFim} />;
     case 'gramatica':
       return (
         <Apresentacao
           itens={bloco.pontos.map((p) => cartaoDoPonto(p, unidade.id))}
+          etiqueta={etiqueta}
           onFim={() => {
             // O ponto ganha carta de memória: volta na revisão de hoje quando vencer.
             apresentar(app.data.cards, bloco.pontos.map(cartaDoPonto), Date.now());
@@ -672,11 +693,14 @@ function BlocoView({ unidade, bloco, onFim }: { unidade: Unidade; bloco: Bloco; 
 }
 
 /** Entre um bloco e outro: o que foi feito e o que vem. Enter segue, Esc para. */
-function Intervalo({ unidade, bloco, total, acertos, concluiu, revendo, onParar }: { unidade: Unidade; bloco: number; total: number; acertos: number; concluiu: boolean; revendo: boolean; onParar: () => void }) {
+function Intervalo({ unidade, bloco, total, acertos, concluiu, revendo, refazendo = false, onParar }: { unidade: Unidade; bloco: number; total: number; acertos: number; concluiu: boolean; revendo: boolean; refazendo?: boolean; onParar: () => void }) {
   const prox = blocosDa(unidade)[bloco + 1];
+  // Refazendo a unidade, o Enter abre a parte seguinte; antes voltava à página e a sequência parava.
+  const seguinte = refazendo && prox;
   useTeclado((tecla) => {
     if (!revendo || (tecla !== 'Enter' && tecla !== ' ')) return false;
-    onParar();
+    if (seguinte) abrirUnidade(unidade, bloco + 1, true);
+    else onParar();
     return true;
   });
   if (revendo)
@@ -688,14 +712,14 @@ function Intervalo({ unidade, bloco, total, acertos, concluiu, revendo, onParar 
           <p class="lc-linha">Rever não muda onde você parou no curso.</p>
         </div>
         <div class="actions center">
+          <button class={seguinte ? 'ghost' : 'primary'} onClick={onParar} data-testid="cs-voltar-unidade">
+            Voltar à unidade {seguinte ? <kbd>Esc</kbd> : <kbd>Enter</kbd>}
+          </button>
           {prox && (
-            <button class="ghost" onClick={() => abrirUnidade(unidade, bloco + 1)} data-testid="cs-rever-proxima">
-              Rever a parte {bloco + 2}
+            <button class={seguinte ? 'primary' : 'ghost'} onClick={() => abrirUnidade(unidade, bloco + 1, refazendo)} data-testid="cs-rever-proxima">
+              Rever a parte {bloco + 2} {seguinte && <kbd>Enter</kbd>}
             </button>
           )}
-          <button class="primary" onClick={onParar} data-testid="cs-voltar-unidade">
-            Voltar à unidade <kbd>Enter</kbd>
-          </button>
         </div>
       </div>
     );
@@ -783,7 +807,7 @@ function Objetivo({ unidade, onFim }: { unidade: Unidade; onFim: () => void }) {
     return false;
   });
   if (fase === 'lembrar')
-    return <PraticaView itens={lembrar} conhecidos={itensAte(unidade.ordem - 1)} cartaoDe={(i) => cartaoDoItem(i, null, unidade)} onFim={() => onFim()} rotulo="Lembrar" />;
+    return <PraticaView itens={lembrar} conhecidos={soOVisto(itensAte(unidade.ordem - 1), leiturasVistas(cursoSave()))} cartaoDe={(i) => cartaoDoItem(i, null, unidade)} onFim={() => onFim()} rotulo="Lembrar" />;
   if (fase === 'kanji')
     return (
       <div class="koma lc-quadro" data-testid="cs-o-que-e-kanji">
@@ -839,7 +863,7 @@ function Objetivo({ unidade, onFim }: { unidade: Unidade; onFim: () => void }) {
 
 /* ───────── Palavras e kanji: apresentar e praticar ───────── */
 
-function Estudo({ unidade, bloco, onFim }: { unidade: Unidade; bloco: Extract<Bloco, { tipo: 'palavras' | 'kanji' }>; onFim: (acertos?: number) => void }) {
+function Estudo({ unidade, bloco, etiqueta, onFim }: { unidade: Unidade; bloco: Extract<Bloco, { tipo: 'palavras' | 'kanji' }>; etiqueta?: string; onFim: (acertos?: number) => void }) {
   const [fase, setFase] = useState<'apresentar' | 'praticar'>('apresentar');
   const cartoes = useMemo(() => {
     if (bloco.tipo === 'kanji') return bloco.kanji.map((k) => cartaoDoKanji(k, unidade.id));
@@ -854,6 +878,7 @@ function Estudo({ unidade, bloco, onFim }: { unidade: Unidade; bloco: Extract<Bl
     return (
       <Apresentacao
         itens={cartoes}
+        etiqueta={etiqueta}
         onFim={() => {
           apresentar(app.data.cards, cartas, Date.now());
           commit();
@@ -861,7 +886,7 @@ function Estudo({ unidade, bloco, onFim }: { unidade: Unidade; bloco: Extract<Bl
         }}
       />
     );
-  return <PraticaView itens={itensDoBloco(bloco)} conhecidos={itensAte(unidade.ordem)} cartaoDe={(i) => cartaoDoItem(i, bloco, unidade)} onFim={onFim} />;
+  return <PraticaView itens={itensDoBloco(bloco)} conhecidos={soOVisto(itensAte(unidade.ordem), leiturasVistas(cursoSave(), { unidade, bloco: blocosDa(unidade).indexOf(bloco) }))} cartaoDe={(i) => cartaoDoItem(i, bloco, unidade)} onFim={onFim} />;
 }
 
 /** O cartão da palavra, com a figura dela quando o site tem uma. */
@@ -885,13 +910,13 @@ function cartaoDoItem(i: ItemPratica, bloco: Bloco | null, unidade: Unidade) {
 function Miniteste({ unidade, onFim }: { unidade: Unidade; onFim: (acertos?: number) => void }) {
   const itens = useMemo(() => itensDoMiniteste(unidade, Math.random), [unidade]);
   if (itens.length === 0) return <Vazio texto="Esta unidade não tem palavras para o mini-teste." onFim={onFim} />;
-  return <PraticaView itens={itens} conhecidos={itensAte(unidade.ordem)} cartaoDe={(i) => cartaoDoItem(i, null, unidade)} onFim={onFim} opcoes={OPCOES_PROVA} rotulo="Mini-teste" />;
+  return <PraticaView itens={itens} conhecidos={soOVisto(itensAte(unidade.ordem), leiturasVistas(cursoSave()))} cartaoDe={(i) => cartaoDoItem(i, null, unidade)} onFim={onFim} opcoes={OPCOES_PROVA} rotulo="Mini-teste" />;
 }
 
 function Revisao({ unidade, onFim }: { unidade: Unidade; onFim: (acertos?: number) => void }) {
   const itens = useMemo(() => itensDaRevisao(unidade, app.data.cards, Math.random), [unidade]);
   if (itens.length === 0) return <Vazio texto="Ainda não há nada visto para revisar. Faça as unidades antes desta." onFim={onFim} />;
-  return <PraticaView itens={itens} conhecidos={itensAte(unidade.ordem)} cartaoDe={(i) => cartaoDoItem(i, null, unidade)} onFim={onFim} />;
+  return <PraticaView itens={itens} conhecidos={soOVisto(itensAte(unidade.ordem), leiturasVistas(cursoSave()))} cartaoDe={(i) => cartaoDoItem(i, null, unidade)} onFim={onFim} />;
 }
 
 function PraticaView({
@@ -930,7 +955,7 @@ function PraticaView({
     if (falaAntes && !pr.resposta && !deNovo) ouvir();
   }, [p, deNovo]);
 
-  const alvos: Alvo[] = item && pr.resposta ? [item.tipo === 'palavra' ? { t: 'palavra', id: item.id } : { t: 'kanji', c: item.destaque as string }] : [];
+  const alvos: Alvo[] = item && pr.resposta ? [item.tipo === 'palavra' ? { t: 'palavra', id: item.id } : { t: 'kanji', c: item.destaque as string, leitura: item.certa }] : [];
   useAprofundar(alvos);
 
   const responder = (o: string) => {
@@ -1104,7 +1129,7 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
     return (
       <PraticaView
         itens={rev.itens}
-        conhecidos={itensAte(Math.max(1, ateOndeFoi(cursoSave())))}
+        conhecidos={soOVisto(itensAte(Math.max(1, ateOndeFoi(cursoSave()))), leiturasVistas(cursoSave()))}
         cartaoDe={(i) => cartaoDoItem(i, null, UNIDADES[0]!)}
         onFim={() => setFase(depoisDe('itens'))}
         rotulo="Revisão"

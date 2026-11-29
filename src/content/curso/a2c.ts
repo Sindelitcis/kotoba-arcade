@@ -113,7 +113,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       { k: '茶', leitura: 'ちゃ', em: 'お茶' },
       { k: '飯', leitura: 'はん', em: 'ご飯' },
       { k: '野', leitura: 'や', em: '野菜' },
-      { k: '菜', leitura: 'さい', em: '野菜', extra: true, significado: 'verdura' },
+      { k: '菜', leitura: 'さい', em: '野菜', extra: true, significado: 'verdura', historia: 'Uma plantinha em cima de uma mão que colhe da árvore (木): o que se colhe para comer, a verdura.' },
     ],
     palavras: [
       '料理|りょうり|comida, prato; culinária|É o りょうり do A1, agora com os kanji.',

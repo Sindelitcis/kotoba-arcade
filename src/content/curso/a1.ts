@@ -107,7 +107,7 @@ export const A1: readonly UnidadeEscrita[] = [
       { k: '八', leitura: 'はち', em: '八' },
       { k: '九', leitura: 'きゅう', em: '九' },
       { k: '十', leitura: 'じゅう', em: '十' },
-      { k: '百', leitura: 'ひゃく', em: '百' },
+      { k: '百', leitura: 'ひゃく', em: '百', historia: 'Um traço (一) em cima de uma forma que dava o som da palavra. O traço marcou a conta: cem.' },
       { k: '千', leitura: 'せん', em: '千' },
       { k: '万', leitura: 'まん', em: '一万' },
       {
@@ -176,7 +176,7 @@ export const A1: readonly UnidadeEscrita[] = [
     kanji: [
       { k: '今', leitura: 'いま', em: '今' },
       { k: '時', leitura: 'じ', em: '何時' },
-      { k: '分', leitura: 'ふん', em: '五分', extra: true },
+      { k: '分', leitura: 'ふん', em: '五分', extra: true, historia: 'Uma faca que corta uma coisa em duas, e as partes se abrem como o 八: dividir. O minuto é a hora dividida.' },
       { k: '半', leitura: 'はん', em: '半' },
       { k: '午', leitura: 'ご', em: '午前' },
       {

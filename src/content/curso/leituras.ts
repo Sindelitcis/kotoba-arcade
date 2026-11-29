@@ -36,7 +36,7 @@ const LEITURAS_A1: Readonly<Record<string, LeituraLinhas>> = {
   'a1-03': {
     titulo: 'Que dia é hoje?',
     frases: [
-      { pecas: ['きのう', 'は', '日曜日', 'でした'], pt: 'Ontem foi domingo.' },
+      { pecas: ['あした', 'は', '火曜日', 'です'], pt: 'Amanhã é terça-feira.' },
       { pecas: ['きょう', 'は', '月曜日', 'です'], pt: 'Hoje é segunda-feira.' },
       { pecas: ['今', '、', '午前', '九時', 'です'], pt: 'Agora são nove da manhã.' },
       { pecas: ['日本語', 'は', '午後', '一時', 'から', '四時', 'まで', 'です'], pt: 'A aula de japonês é da uma às quatro da tarde.' },

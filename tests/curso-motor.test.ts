@@ -511,7 +511,7 @@ describe('progresso e liberação', () => {
     ).join('|');
     let h = 0x811c9dc5;
     for (const c of texto) h = Math.imul(h ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
-    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 8, impressao: '395cf798' });
+    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 9, impressao: 'ecb7b9dc' });
   });
 
   // O aluno do zero, terceira rodada: na unidade 1, seis pontos de gramática seguidos, sem pausa, e
@@ -529,6 +529,10 @@ describe('progresso e liberação', () => {
     // A ordem antiga, sem divisão, tinha o mesmo conteúdo.
     const conteudo = (bs: Bloco[]) => bs.flatMap((b) => (b.tipo === 'gramatica' ? b.pontos : b.tipo === 'uso' ? b.exemplos.map((e) => e.jp) : [b.tipo])).filter((x) => x !== 'gramatica' && x !== 'uso' && x !== 'aula' && x !== 'frases' && x !== 'formas');
     for (const u of UNIDADES.slice(0, 12)) expect(conteudo(blocosDa(u)), u.id).toEqual(conteudo(montarBlocos(u, blocosDa(u).flatMap((b) => (b.tipo === 'palavras' ? b.palavras : [])), TAMANHO_ATE_V7)));
+  });
+
+  it('save da versão 8: só entrou parte, e quem estava no meio fica onde estava', () => {
+    expect(ensureCursoSave({ curso: { feitos: { 'a1-03': 20 }, partes: 8 } }).feitos['a1-03']).toBe(20);
   });
 
   it('save da versão 7: quem estava no meio segue da primeira parte com algo que ainda não fez', () => {

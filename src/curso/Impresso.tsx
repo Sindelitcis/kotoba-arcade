@@ -171,7 +171,7 @@ function ProvaImpressa({ prova }: { prova: Prova }) {
           <p>
             Prova · {prova.questoes.length} questões · para passar: {Math.ceil(prova.questoes.length * 0.8)} acertos (80%)
           </p>
-          <p class="im-linhas">Nome: ______________________________ Data: ____/____/______</p>
+          <p class="im-linhas">Nome: ______________________ Data: ___/___/_____</p>
         </div>
         {temEscuta && (
           <div class="im-codigo" data-testid="im-qr-escuta">
@@ -190,8 +190,9 @@ function ProvaImpressa({ prova }: { prova: Prova }) {
         {prova.questoes.map((q, i) => (
           <li key={q.n} class="im-questao">
             {prova.questoes[i - 1]?.secao !== q.secao && <h2 class="im-secao">{NOME_SECAO[q.secao]}</h2>}
+            {/* O número vem depois do título da seção: o marcador da lista ficava no lugar dele. */}
             <div>
-              <EnunciadoImpresso q={q} />
+              <b class="im-num">{q.n}.</b> <EnunciadoImpresso q={q} />
             </div>
             <ul class="im-opcoes">
               {q.opcoes.map((o, i) => (

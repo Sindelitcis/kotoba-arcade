@@ -386,6 +386,16 @@ describe('painel do Aprofundar', () => {
     expect(naTela.value).toEqual([]);
   });
 
+  // A aula de 日 (にち) oferecia "Aprofundar 日" com furigana ひ, leitura ainda não ensinada.
+  it('a oferta mostra a leitura que a tela pediu', async () => {
+    await montar([]);
+    await act(() => {
+      oferta.value = { t: 'kanji', c: '日', leitura: 'にち' };
+    });
+    const rt = document.querySelector('[data-testid="apr-oferta"] rt');
+    expect(rt?.textContent).toBe('にち');
+  });
+
   it('nada abre sozinho; o botão fica no canto', async () => {
     await montar([{ t: 'kanji', c: '山' }]);
     expect(aprofundarAberto.value).toBe(false);

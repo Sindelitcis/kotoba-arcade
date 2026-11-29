@@ -28,7 +28,7 @@ body.impresso #app { background: #fff; }
 }
 
 .im-cabeca { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #111; padding-bottom: 8px; }
-.im-linhas { margin-top: 10px !important; }
+.im-linhas { margin-top: 10px !important; white-space: nowrap; }
 .im-codigo { display: grid; justify-items: center; gap: 2px; text-align: center; max-width: 34mm; }
 .im-codigo b { font: 700 12pt/1 monospace; letter-spacing: 0.08em; }
 .im-codigo small { font-size: 7pt; color: #444; }
@@ -37,7 +37,10 @@ body.impresso #app { background: #fff; }
 .im-instrucao { font-size: 9.5pt; color: #333; }
 
 .im-questoes { columns: 2; column-gap: 8mm; padding-left: 6mm; margin: 8px 0 0; }
+.im-questoes { list-style: none; padding-left: 0; }
 .im-questao { break-inside: avoid; margin-bottom: 8px; }
+/* A palavra com furigana não se parte no meio da linha (安 / いです). */
+.im-questao ruby, .im-lacuna { white-space: nowrap; }
 .im-questao p { margin: 0 0 2px; }
 .im-opcoes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1px 8px; }
 .im-bola { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; border: 1px solid #111; border-radius: 50%; font-size: 8pt; }

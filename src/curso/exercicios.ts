@@ -7,7 +7,7 @@
  * caberia ali (は, が e も, por exemplo, se trocam em muitas frases). A tradução aparece junto e
  * desfaz o resto (電車で行きます é ir de trem; 電車が行きます, o trem que vai).
  */
-import { UNIDADES, type Unidade } from '../content/curso';
+import { GRAMATICA, UNIDADES, type Unidade } from '../content/curso';
 import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
 import { kataToHira } from '../core/kana';
 import { shuffle, type Rng } from '../core/rng';
@@ -70,9 +70,12 @@ export interface Lacuna {
 }
 
 /** A frase com uma lacuna. `null` se ela não tem peça de gramática que dê para apagar. */
-export function lacunaDo(e: Exemplo, rng: Rng, conhecidas = gramaticaAte(e.unidade.ordem)): Lacuna | null {
+export function lacunaDo(e: Exemplo, rng: Rng, conhecidas = gramaticaAte(e.unidade.ordem), preferir?: ReadonlySet<string>): Lacuna | null {
   const candidatas = e.pecas.map((p, i) => ({ p, i })).filter(({ p }) => GRAMATICA_EM_KANA.has(p.t) && !NAO_APAGA.has(p.t));
-  for (const { p, i } of shuffle(rng, candidatas)) {
+  // Com `preferir`, a peça preferida vai na frente (a prova cobra a gramática da própria unidade).
+  const ordem = shuffle(rng, candidatas);
+  if (preferir) ordem.sort((a, b) => Number(preferir.has(b.p.t)) - Number(preferir.has(a.p.t)));
+  for (const { p, i } of ordem) {
     const grupo = grupoDe(p.t);
     const noFim = i === e.pecas.length - 1;
     const erradas = shuffle(rng, [...conhecidas].filter((x) => !grupo.includes(x) && !cabeAli(x, noFim, p.t) && !e.tambem?.includes(x) && !e.pecas.some((q) => q.t === x))).slice(0, 3);
@@ -80,6 +83,30 @@ export function lacunaDo(e: Exemplo, rng: Rng, conhecidas = gramaticaAte(e.unida
     return { exemplo: e, antes: e.pecas.slice(0, i), resposta: p, depois: e.pecas.slice(i + 1), opcoes: shuffle(rng, [p.t, ...erradas]) };
   }
   return null;
+}
+
+/**
+ * As peças de gramática que o ponto ensina, tiradas do nome dele (`は marca o assunto` → は;
+ * `A は B です` → は, です). Serve para a prova preferir a gramática da unidade e para o erro numa
+ * lacuna abrir o cartão da peça apagada.
+ */
+export function pecasDoPonto(ponto: string): string[] {
+  return (GRAMATICA[ponto] ?? '').split(/[\s・、,+〜:]+/u).filter((t) => GRAMATICA_EM_KANA.has(t));
+}
+
+/**
+ * O ponto que ensina a peça, até a unidade de ordem `ordem`: o de nome mais curto entre os que
+ * a trazem (は é do ponto "は marca o assunto", não do "A は B です").
+ */
+export function pontoDaPeca(peca: string, ordem: number): string | undefined {
+  let melhor: { ponto: string; n: number } | undefined;
+  for (const u of UNIDADES)
+    if (u.ordem <= ordem)
+      for (const g of u.gramatica) {
+        const ps = pecasDoPonto(g);
+        if (ps.includes(peca) && (!melhor || ps.length < melhor.n)) melhor = { ponto: g, n: ps.length };
+      }
+  return melhor?.ponto;
 }
 
 /** As lacunas da unidade: uma por exemplo que tenha peça para apagar, no máximo `max`. */

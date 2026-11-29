@@ -18,6 +18,7 @@ import { TAREFAS } from '../content/curso/tarefas';
 import { seededRng } from '../core/rng';
 import { cartoesParaRever } from './rever';
 import { abrirImpresso } from './Impresso';
+import { MOEDAS_PROVA, XP_PROVA } from '../jornada/andamento';
 import { cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, ondeContinuar, palavraDoCurso, registrarProva, venceu, type ItemPratica } from './motor';
 import { corrigir, deItem, montarProva, NIVEL_PARA_PASSAR, NOME_SECAO, NOTA_MINIMA, MINIMOS_JLPT, notaJlpt, novaSemente, passariaNoJlpt, questoesDeNivelamento, SIMULADO, UNIDADES_DO_NIVELAMENTO, type Questao, type Resultado, type Secao } from './prova';
 import { FraseDaQuestao, OpcaoDeFrase } from './QuestaoFrase';
@@ -59,6 +60,7 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
   const [i, setI] = useState(0);
   const [respostas, setRespostas] = useState<(string | undefined)[]>([]);
   const [resultado, setResultado] = useState<Resultado | null>(null);
+  const [jaAprovada, setJaAprovada] = useState(false);
   const q = prova.questoes[i];
   const seguinte = seguinteDe(unidade);
 
@@ -77,6 +79,13 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
 
   const entregar = () => {
     const res = corrigir(prova, respostas);
+    const antes = venceu(cursoSave(), unidade.id);
+    setJaAprovada(antes);
+    // A primeira aprovação dá moeda e XP, como as partes (antes passar na prova não dava nada).
+    if (res.aprovada && !antes) {
+      app.data.profile.coins += MOEDAS_PROVA;
+      app.data.profile.xp += XP_PROVA;
+    }
     const cards = app.data.cards;
     // Cada resposta conta na memória, como uma revisão (só do que já foi apresentado).
     prova.questoes.forEach((x, n) => {
@@ -209,7 +218,9 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
                   ? `Passou. A unidade ${seguinte.numero}, ${seguinte.titulo}, está liberada.`
                   : `Passou. O ${unidade.nivel} está completo, e o ${seguinte.nivel} começa: ${seguinte.titulo}.`
                 : `Passou. O ${unidade.nivel} está completo.`
-              : `Faltou pouco: precisa de ${pct(NOTA_MINIMA)}. Reveja o que errou e faça outra prova, com outras questões.`}
+              : jaAprovada
+                ? `A unidade continua aprovada. Desta vez foram ${pct(resultado.nota)}: vale rever o que errou.`
+                : `${resultado.nota >= 0.7 ? 'Faltou pouco' : 'Ainda não'}: precisa de ${pct(NOTA_MINIMA)}. Reveja o que errou e faça outra prova, com outras questões.`}
           </p>
           {unidade.revisao && <NotaDoSimulado prova={prova} respostas={respostas} jlpt={jlptDo(unidade.nivel)} />}
           {unidade.revisao && resultado.aprovada && <PedirCertificado unidade={unidade} />}

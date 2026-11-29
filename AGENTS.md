@@ -88,13 +88,17 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   exercício não há intervalo (`pausaDepois`). A unidade 1 avisa do kana enquanto `licaoKanaPendente`.
 - **Ritmo** (aluno com TDAH, 29/11): a revisão de hoje vem uma vez a cada `PAUSA_DA_REVISAO` (3 h,
   `revisouEm`) e não conta carta nos passos de minutos (`venceuParaRevisao`); a gramática entra em
-  grupos de até 2 pontos e o Palavras em uso em partes de até 8 frases (`TAMANHO_DAS_PARTES`, versão
-  8 das partes). O Módulo 0 tem pausa entre os lotes, retomada com lembrete e o teste no Continuar
+  grupos de até 2 pontos e o Palavras em uso em partes de até 8 frases (`TAMANHO_DAS_PARTES`). O Módulo 0 tem pausa entre os lotes, retomada com lembrete e o teste no Continuar
   (`testeNoCaminho`, `viuTeste`). Detalhes em docs/curso.md, "Ritmo".
 - **Quem já sabe** (29/11): o nivelamento fica à mão até a primeira unidade concluída ou aprovada
   (`podeNivelar`), com 2 palavras, 1 frase e 1 kanji por unidade; a unidade pulada apresenta palavras e
   pontos, e os kanji só se acertou (`marcarComoSabida`, `semKanji`). A página da unidade tem "Fazer a
   prova direto". `useTeclado` ignora tecla já tratada (`defaultPrevented`).
+- **Terceiro aluno** (29/11, quem estuda pelo papel e pela ordem): leitura de kanji só vira
+  alternativa depois da parte que a apresenta (`leiturasVistas`, `soOVisto`); leitura, uso e diálogo
+  só usam peça de gramática que um exemplo já mostrou (teste em curso-uso); a lacuna da prova prefere a
+  gramática da unidade e o erro abre o cartão da peça (`pecasDoPonto`, `pontoDaPeca`); "Refazer do
+  começo" segue parte a parte (`refazer`); a primeira aprovação dá `MOEDAS_PROVA`. Partes versão 9.
 
 Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 

@@ -29,6 +29,9 @@ export interface Resposta {
 export const XP_ACERTO = 2;
 export const XP_LICAO = 10;
 export const MOEDAS_LICAO = 3;
+/** A primeira aprovação na prova de uma unidade. */
+export const MOEDAS_PROVA = 10;
+export const XP_PROVA = 30;
 
 export class Andamento {
   i = 0;

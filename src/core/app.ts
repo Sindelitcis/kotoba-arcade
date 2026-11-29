@@ -35,7 +35,7 @@ export function commit(): void {
 
 /** Unidade do curso aberta no tocador e o bloco em que ela está. `null`: o mapa das unidades. */
 /** O que o curso tem aberto. `unidade`: a página da unidade, com as partes para rever ou refazer. */
-export const cursoAberto = signal<{ unidade: string; bloco: number; modo?: 'prova' | 'nivelamento' | 'modulo0' | 'revisao' | 'teste-kana' | 'unidade'; caminho?: true } | null>(null);
+export const cursoAberto = signal<{ unidade: string; bloco: number; modo?: 'prova' | 'nivelamento' | 'modulo0' | 'revisao' | 'teste-kana' | 'unidade'; caminho?: true; refazer?: true } | null>(null);
 
 /** Lição em quadrinhos aberta e a missão da Jornada que a abriu. */
 export const licaoAberta = signal<{ licao: string; missao: string } | null>(null);

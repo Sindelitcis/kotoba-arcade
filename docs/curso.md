@@ -492,3 +492,19 @@ A quarta rodada (29/11/2026), com uma aluna que lê kana e fez uns meses de Duol
   hora em que a rodada acaba, e parar no meio também pula a revisão por hoje. Logo depois dela, o
   objetivo não emenda o aquecimento (`revisouHaPouco`).
 
+## Quem estuda pela ordem e pelo papel
+
+A quinta rodada (29/11/2026), com um aluno que imprime a folha e segue o curso na ordem:
+
+- **Leitura ainda não vista:** a leitura de um kanji só vira alternativa errada depois da parte que a
+  apresenta (`leiturasVistas`, `soOVisto`). Antes ひと aparecia como opção antes da parte de 人 = ひと.
+- **Gramática fora de ordem:** leitura, uso e diálogo só usam peça de gramática que algum exemplo já
+  mostrou até a unidade (でした aparecia na leitura da unidade 3). Um teste em curso-uso barra isso.
+- **Prova:** a lacuna prefere a gramática da própria unidade (antes quase sempre caía は ou です); errar
+  a lacuna abre o cartão da peça apagada (`pontoDaPeca`); a primeira aprovação dá moeda e XP
+  (`MOEDAS_PROVA`, `XP_PROVA`); refazer uma unidade já aprovada não diz "Faltou pouco".
+- **Página da unidade:** a parte feita mostra o que ensinou (`resumoDaParte`); "Refazer do começo"
+  segue parte a parte com o Enter (`refazer`); o cartão revisto diz "Revendo", não "Novo".
+- **Miudezas:** a leitura do Aprofundar é a da aula (日 = にち, não ひ); todo kanji tem historinha na
+  primeira vez (`historia` no conteúdo, quando a do Kanji em peças não serve); no diálogo, as falas
+  escondidas ficam numa faixa só; a folha impressa não quebra palavra com furigana.

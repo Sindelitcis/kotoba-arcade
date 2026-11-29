@@ -1,6 +1,7 @@
 /** Os cartões para rever o que a pessoa errou na prova (curso/ProvaTela.tsx). */
 import { UNIDADES } from '../content/curso';
 import { cartaoDaPalavra, cartaoDoKanji, cartaoDoPonto } from './cartoes';
+import { pontoDaPeca } from './exercicios';
 import { palavraDoCurso, type ItemPratica } from './motor';
 import { deItem, type Questao } from './prova';
 
@@ -27,7 +28,8 @@ export function cartoesParaRever(erradas: readonly Questao[]) {
       if (c) out.push(c);
       continue;
     }
-    const ponto = x.frase.ponto;
+    // Na lacuna, o ponto da peça apagada: errar は abria o cartão de さん, o assunto da frase.
+    const ponto = (x.tipo === 'completar' ? pontoDaPeca(x.certa, x.frase.unidade.ordem) : undefined) ?? x.frase.ponto;
     const u = UNIDADES.find((un) => un.gramatica.includes(ponto));
     if (!u || pontos.has(ponto)) continue;
     pontos.add(ponto);
