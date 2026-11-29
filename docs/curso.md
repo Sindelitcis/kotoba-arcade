@@ -473,3 +473,22 @@ curso travado e com trechos longos demais. Desde então:
   notas de cultura vêm uma por tela, as peças do montar frases guardam o número, a leitura toca frase
   por frase com ↑ e ↓, e a regra da pergunta diz que o curso usa 。 e ？.
 
+## Quem já sabe um pouco
+
+A quarta rodada (29/11/2026), com uma aluna que lê kana e fez uns meses de Duolingo:
+
+- **Nivelamento à mão** enquanto nenhuma unidade foi concluída ou aprovada (`podeNivelar`): no mapa,
+  na tela inicial, na página da unidade e no fim do teste do kana. Antes sumia na primeira parte feita.
+- **Mistura fixa:** 2 palavras, 1 frase para completar e 1 leitura de kanji por unidade, 3 de 4 para
+  pular. Antes eram itens sorteados, e o resultado de quem não lê kanji era sorte.
+- **Unidade pulada:** as palavras e os pontos de gramática entram como vistos e voltam na revisão; os
+  kanji só se a leitura saiu certa (senão `semKanji`, e a página da unidade avisa). Quem passa lê
+  kana (`pulouKana`). A aprovada conta em `ateOndeFoi`, e rever parte dela não conta como fazer.
+- **Prova direta:** a página da unidade ainda não feita oferece a prova; passando, ela vale como
+  sabida (`marcarComoSabida`).
+- **Teste do kana:** sempre na aba do Módulo 0; "Treinar os que errou" apresenta e treina só esses,
+  que passam a voltar na revisão (`kanaDaRevisao`).
+- **Revisão:** uma tecla, uma ação (`useTeclado` ignora o evento já tratado); a pausa é gravada na
+  hora em que a rodada acaba, e parar no meio também pula a revisão por hoje. Logo depois dela, o
+  objetivo não emenda o aquecimento (`revisouHaPouco`).
+

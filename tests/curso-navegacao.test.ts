@@ -61,3 +61,35 @@ describe('navegar pelo curso', () => {
     expect(abaInicial(save)).toBe('A2');
   });
 });
+
+// A aluna do Duolingo, perfil 2.
+describe('quem já sabe um pouco', () => {
+  it('o nivelamento fica à mão até a primeira unidade concluída ou aprovada', async () => {
+    const { podeNivelar } = await import('../src/curso/hoje');
+    const save = ensureCursoSave({});
+    save.feitos[u1.id] = 5;
+    expect(podeNivelar(save)).toBe(true);
+    save.concluidas[u1.id] = 1;
+    expect(podeNivelar(save)).toBe(false);
+    expect(podeNivelar({ ...save, concluidas: {}, provas: { [u1.id]: { melhor: 1, aprovada: true, tentativas: 1 } } })).toBe(false);
+  });
+
+  it('rever uma parte de unidade aprovada pelo nivelamento não conta como fazer', () => {
+    const save = ensureCursoSave({});
+    save.provas[u1.id] = { melhor: 1, aprovada: true, tentativas: 0, nivelamento: true };
+    for (let i = 0; i < blocosDa(u1).length; i++) expect(revendoParte(save, u1, i), `parte ${i}`).toBe(true);
+  });
+
+  it('a unidade aprovada pelo nivelamento entra na revisão, e os kana treinados fora das lições também', async () => {
+    const { ateOndeFoi, kanaDaRevisao } = await import('../src/curso/hoje');
+    const save = ensureCursoSave({});
+    save.provas[u1.id] = { melhor: 1, aprovada: true, tentativas: 0, nivelamento: true };
+    expect(ateOndeFoi(save)).toBe(1);
+    const { kanaFeitos } = await import('../src/curso/modulo0');
+    const kya = kanaFeitos(LOTES_DO_MODULO.length).find((k) => k.char === 'きゃ')!;
+    expect(kanaDaRevisao(save, {}).length).toBe(0);
+    const { newCard } = await import('../src/core/srs');
+    expect(kanaDaRevisao(save, { [kya.carta]: newCard(0) }).map((k) => k.char)).toEqual(['きゃ']);
+    expect(ensureCursoSave({ curso: { ...save, semKanji: ['a1-01', 'lixo'] } }).semKanji).toEqual(['a1-01']);
+  });
+});

@@ -427,6 +427,8 @@ export interface CursoSave {
   viuTeste?: true;
   /** Quando a última revisão de hoje terminou (ms): a seguinte espera `PAUSA_DA_REVISAO`. */
   revisouEm?: number;
+  /** Unidades puladas (nivelamento ou prova direta) sem acertar o kanji: os kanji delas não foram vistos. */
+  semKanji?: string[];
   /** A ordem das partes com que `feitos` foi contado (VERSAO_DAS_PARTES). */
   partes?: number;
   /** A ordem dos lotes com que `modulo0` foi contado (VERSAO_DO_MODULO0). */
@@ -570,9 +572,10 @@ export function ensureCursoSave(games: Record<string, unknown>): CursoSave {
   const concluidas = limpar(raw?.concluidas);
   if (raw && raw.partes !== VERSAO_DAS_PARTES) migrarPartes(feitos, concluidas, raw.partes);
   if (raw && (raw.partes ?? 0) < 3) migrarVindasDeDepois(feitos, concluidas);
+  const semKanji = Array.isArray(raw?.semKanji) ? [...new Set(raw.semKanji.filter((x): x is string => typeof x === 'string' && !!unidadePorId(x)))] : [];
   const revisouEm = typeof raw?.revisouEm === 'number' && Number.isFinite(raw.revisouEm) && raw.revisouEm > 0 ? raw.revisouEm : 0;
   const teste = typeof raw?.testeKana === 'number' && raw.testeKana > 0 ? Math.min(1, raw.testeKana) : 0;
-  const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), ...(teste ? { testeKana: teste } : {}), ...(raw?.pulouKana === true ? { pulouKana: true as const } : {}), ...(raw?.viuTeste === true ? { viuTeste: true as const } : {}), ...(revisouEm ? { revisouEm } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
+  const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), ...(teste ? { testeKana: teste } : {}), ...(raw?.pulouKana === true ? { pulouKana: true as const } : {}), ...(raw?.viuTeste === true ? { viuTeste: true as const } : {}), ...(revisouEm ? { revisouEm } : {}), ...(semKanji.length > 0 ? { semKanji } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
   games.curso = save;
   return save;
 }
@@ -664,6 +667,8 @@ export function estadoDasPartes(save: CursoSave, u: Unidade): EstadoDaParte[] {
  * como revista se a unidade já foi concluída (senão é ela que conclui).
  */
 export function revendoParte(save: CursoSave, u: Unidade, bloco: number): boolean {
+  // Unidade aprovada (até pelo nivelamento, com `feitos` 0): toda parte aberta é revista.
+  if (venceu(save, u.id)) return true;
   const feitos = save.feitos[u.id] ?? 0;
   if (bloco >= feitos) return false;
   return bloco + 1 < blocosDa(u).length || concluiuBlocos(save, u.id);

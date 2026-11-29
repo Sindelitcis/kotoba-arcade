@@ -316,21 +316,38 @@ export function corrigir(p: Prova, respostas: readonly (string | undefined)[]): 
 export const NIVEL_POR_UNIDADE = 4;
 export const NIVEL_PARA_PASSAR = 3;
 
-/** As questões de nivelamento de uma unidade. */
-export function questoesDeNivelamento(u: Unidade, rng: Rng): QuestaoDeItem[] {
+/**
+ * As questões de nivelamento de uma unidade, sempre na mesma mistura: 2 palavras, 1 frase para
+ * completar (a gramática) e 1 leitura de kanji. Antes eram 4 itens sorteados entre palavras e kanji:
+ * quem sabia as palavras e não lia kanji às vezes pulava a unidade, às vezes não (a aluna do
+ * Duolingo, perfil 2), e a gramática nunca era cobrada. Sem kanji ou sem frase, entra mais palavra.
+ */
+export function questoesDeNivelamento(u: Unidade, rng: Rng): Questao[] {
   const ate = itensAte(u.ordem);
   const anteriores = itensAte(u.ordem - 1);
   const daUnidade = ate.filter((i) => !anteriores.some((x) => x.id === i.id));
-  const out: QuestaoDeItem[] = [];
-  for (const item of shuffle(rng, daUnidade)) {
-    if (out.length >= NIVEL_POR_UNIDADE) break;
+  const deItem = (item: ItemPratica): QuestaoDeItem | null => {
     const tipo: TipoQuestao = item.tipo === 'kanji' ? 'leitura' : 'significado';
     const erradas = erradasPara(tipo, item, ate, rng);
-    if (erradas.length < OPCOES_PROVA - 1) continue;
+    if (erradas.length < OPCOES_PROVA - 1) return null;
     const certa = respostaDe(tipo, item);
-    out.push({ n: out.length + 1, secao: 'vocabulario', tipo, item, enunciado: enunciadoDe(tipo, item), opcoes: shuffle(rng, [certa, ...erradas]), certa });
-  }
-  return out;
+    return { n: 0, secao: 'vocabulario', tipo, item, enunciado: enunciadoDe(tipo, item), opcoes: shuffle(rng, [certa, ...erradas]), certa };
+  };
+  const primeiras = (xs: readonly ItemPratica[], n: number): QuestaoDeItem[] => {
+    const out: QuestaoDeItem[] = [];
+    for (const x of shuffle(rng, xs)) {
+      if (out.length >= n) break;
+      const q = deItem(x);
+      if (q) out.push(q);
+    }
+    return out;
+  };
+  const kanji = primeiras(daUnidade.filter((i) => i.tipo === 'kanji'), 1);
+  const daqui = exemplosDaUnidade(u);
+  const doNivel = UNIDADES.filter((x) => x.nivel === u.nivel && x.ordem <= u.ordem && !x.revisao).flatMap(exemplosDaUnidade);
+  const frase = questoesDeCompletar(daqui, doNivel, gramaticaAte(u.ordem), 1, rng);
+  const palavras = primeiras(daUnidade.filter((i) => i.tipo !== 'kanji'), NIVEL_POR_UNIDADE - kanji.length - frase.length);
+  return [...palavras, ...frase, ...kanji].map((q, i) => ({ ...q, n: i + 1 }));
 }
 
 /** As unidades que entram no nivelamento: as de conteúdo, em ordem. */

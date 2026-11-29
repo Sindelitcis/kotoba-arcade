@@ -232,8 +232,14 @@ describe('nivelamento', () => {
       const anteriores = new Set(itensAte(u.ordem - 1).map((i) => i.id));
       const qs = questoesDeNivelamento(u, seededRng(3));
       expect(qs.length, u.id).toBe(NIVEL_POR_UNIDADE);
+      // A mesma mistura sempre: palavras, uma frase de gramática (quando a unidade tem) e um kanji
+      // (quando tem). Antes era sorte: quem não lia kanji às vezes pulava, às vezes não.
+      if (u.kanji.length > 0) expect(qs.filter((q) => deItem(q) && q.tipo === 'leitura').length, u.id).toBe(1);
+      expect(qs.filter((q) => !deItem(q)).length, u.id).toBeLessThanOrEqual(1);
+      if (u.ordem === 1) expect(qs.filter((q) => !deItem(q) && q.tipo === 'completar').length).toBe(1);
+      expect(qs.filter((q) => deItem(q) && q.tipo === 'significado').length, u.id).toBeGreaterThanOrEqual(2);
       for (const q of qs) {
-        expect(anteriores.has(q.item.id)).toBe(false);
+        if (deItem(q)) expect(anteriores.has(q.item.id)).toBe(false);
         expect(new Set(q.opcoes).size).toBe(OPCOES_PROVA);
         expect(q.opcoes).toContain(q.certa);
       }

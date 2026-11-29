@@ -18,7 +18,7 @@ import { TAREFAS } from '../content/curso/tarefas';
 import { seededRng } from '../core/rng';
 import { cartoesParaRever } from './rever';
 import { abrirImpresso } from './Impresso';
-import { cartaDaPalavra, cartasDoKanji, ondeContinuar, palavraDoCurso, registrarProva, type ItemPratica } from './motor';
+import { cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, ondeContinuar, palavraDoCurso, registrarProva, venceu, type ItemPratica } from './motor';
 import { corrigir, deItem, montarProva, NIVEL_PARA_PASSAR, NOME_SECAO, NOTA_MINIMA, MINIMOS_JLPT, notaJlpt, novaSemente, passariaNoJlpt, questoesDeNivelamento, SIMULADO, UNIDADES_DO_NIVELAMENTO, type Questao, type Resultado, type Secao } from './prova';
 import { FraseDaQuestao, OpcaoDeFrase } from './QuestaoFrase';
 import { tocarSequencia } from '../core/sequencia';
@@ -82,6 +82,8 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
     prova.questoes.forEach((x, n) => {
       if (deItem(x) && foiApresentado(cards, x.item.carta)) avaliar(cards, x.item.carta, { correct: respostas[n] === x.certa }, Date.now());
     });
+    // Prova direta (sem as partes feitas) aprovada: a unidade vale como sabida, com os kanji.
+    if (res.aprovada && !concluiuBlocos(cursoSave(), unidade.id) && !venceu(cursoSave(), unidade.id)) marcarComoSabida(unidade, [], true);
     registrarProva(cursoSave(), unidade.id, res.nota, res.aprovada);
     commit();
     setResultado(res);
@@ -168,6 +170,11 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
             {unidade.revisao && `No formato do JLPT ${jlptDo(unidade.nivel)}, em quatro partes: ${(Object.keys(SIMULADO) as Secao[]).map((s) => NOME_SECAO[s].split(' · ')[0]!.toLowerCase()).join(', ')}. Sem tempo marcado. `}
             {prova.questoes.length} questões com quatro alternativas. Passa com {pct(NOTA_MINIMA)} ({Math.ceil(prova.questoes.length * NOTA_MINIMA)} acertos), e então {oQueAbre(unidade)}.
           </p>
+          {!unidade.revisao && !concluiuBlocos(cursoSave(), unidade.id) && !venceu(cursoSave(), unidade.id) && (
+            <p class="lc-linha" data-testid="pv-direta">
+              Você ainda não fez as partes desta unidade: a prova cobra tudo o que ela ensina. Passando, a unidade conta como feita, e as palavras, a gramática e os kanji dela entram na revisão.
+            </p>
+          )}
           <p class="lc-linha">O resultado só aparece no fim. Dá para voltar e trocar uma resposta antes de entregar.</p>
           <p class="muted">
             Código desta prova: <b data-testid="pv-codigo">{prova.codigo}</b>. Prefere no papel? Imprima, responda à mão e confira depois no gabarito.
@@ -341,14 +348,29 @@ function PedirCertificado({ unidade }: { unidade: Unidade }) {
 
 const NAO_SEI = 'Não sei';
 
-/** Marca a unidade como feita pelo nivelamento: as cartas entram como vistas e a prova como aprovada. */
-function passarNoNivelamento(u: Unidade, certas: readonly ItemPratica[]): void {
+/**
+ * A unidade pulada (nivelamento ou prova direta): as palavras e os pontos de gramática entram como
+ * vistos, para voltar na revisão. Os kanji só quando a pessoa mostrou que lê: antes entravam sempre, e
+ * o aquecimento da unidade seguinte cobrava 国 e 何 de quem nunca tinha visto um kanji.
+ */
+export function marcarComoSabida(u: Unidade, certas: readonly ItemPratica[], comKanji: boolean): void {
   const save = cursoSave();
   const cards = app.data.cards;
   const agora = Date.now();
-  apresentar(cards, [...palavrasDa(u).map(cartaDaPalavra), ...u.kanji.flatMap(cartasDoKanji)], agora);
-  for (const it of certas) avaliar(cards, it.carta, { correct: true }, agora);
-  save.provas[u.id] = { melhor: 1, aprovada: true, tentativas: 0, nivelamento: true };
+  apresentar(cards, [...palavrasDa(u).map(cartaDaPalavra), ...u.gramatica.map(cartaDoPonto), ...(comKanji ? u.kanji.flatMap(cartasDoKanji) : [])], agora);
+  for (const it of certas) if (comKanji || it.tipo !== 'kanji') avaliar(cards, it.carta, { correct: true }, agora);
+  const sem = new Set(save.semKanji ?? []);
+  if (comKanji || u.kanji.length === 0) sem.delete(u.id);
+  else sem.add(u.id);
+  if (sem.size > 0) save.semKanji = [...sem];
+  else delete save.semKanji;
+  // Quem passa numa unidade lê kana: o Continuar não volta ao Módulo 0.
+  save.pulouKana = true;
+}
+
+function passarNoNivelamento(u: Unidade, certas: readonly ItemPratica[], comKanji: boolean): void {
+  marcarComoSabida(u, certas, comKanji);
+  cursoSave().provas[u.id] = { melhor: 1, aprovada: true, tentativas: 0, nivelamento: true };
   commit();
 }
 
@@ -360,7 +382,11 @@ export function NivelamentoTela({ onSair }: { onSair: () => void }) {
   const questoes = useMemo(() => (unidade ? questoesDeNivelamento(unidade, rng) : []), [unidade, rng]);
   const [qi, setQi] = useState(0);
   const [certas, setCertas] = useState<ItemPratica[]>([]);
+  const [acertos, setAcertos] = useState(0);
+  const [kanjiOk, setKanjiOk] = useState(false);
   const [paraEm, setParaEm] = useState<Unidade | null>(null);
+  // Unidades puladas sem acertar o kanji, para o fim dizer o que ficou de fora.
+  const [semKanji, setSemKanji] = useState<Unidade[]>([]);
   const q = questoes[qi];
 
   const terminar = (em: Unidade | null) => {
@@ -368,25 +394,40 @@ export function NivelamentoTela({ onSair }: { onSair: () => void }) {
     setFase('fim');
   };
 
-  const fecharUnidade = (acertos: ItemPratica[]) => {
+  const fecharUnidade = (n: number, itens: ItemPratica[], comKanji: boolean) => {
     if (!unidade) return;
-    if (acertos.length >= NIVEL_PARA_PASSAR) {
-      passarNoNivelamento(unidade, acertos);
+    if (n >= NIVEL_PARA_PASSAR) {
+      passarNoNivelamento(unidade, itens, comKanji);
+      if (!comKanji && unidade.kanji.length > 0) setSemKanji((xs) => [...xs, unidade]);
       const prox = UNIDADES_DO_NIVELAMENTO[ui + 1];
       if (!prox) return terminar(seguinteDe(unidade));
       setUi(ui + 1);
       setQi(0);
       setCertas([]);
-    } else terminar(unidade);
+      setAcertos(0);
+      setKanjiOk(false);
+    } else {
+      // Respondeu em kana e acertou algo: lê kana, o Continuar não volta ao Módulo 0.
+      if (n >= 2 || ui > 0) {
+        cursoSave().pulouKana = true;
+        commit();
+      }
+      terminar(unidade);
+    }
   };
 
   const responder = (o: string) => {
     if (!q) return;
-    const acertos = o === q.certa ? [...certas, q.item] : certas;
+    const certa = o === q.certa;
+    const itens = certa && deItem(q) ? [...certas, q.item] : certas;
+    const n = acertos + (certa ? 1 : 0);
+    const k = kanjiOk || (certa && deItem(q) && q.tipo === 'leitura');
     if (qi + 1 < questoes.length) {
-      setCertas(acertos);
+      setCertas(itens);
+      setAcertos(n);
+      setKanjiOk(k);
       setQi(qi + 1);
-    } else fecharUnidade(acertos);
+    } else fecharUnidade(n, itens, k);
   };
 
   const comecarCurso = () => {
@@ -453,8 +494,16 @@ export function NivelamentoTela({ onSair }: { onSair: () => void }) {
           <span class="gr-tag">Nivelamento</span>
           <h2 class="cs-titulo">{paraEm ? `Você começa na ${nomeDaUnidade(paraEm)}` : 'Você passou em todas as unidades'}</h2>
           <p class="lc-linha">
-            {ui > 0 ? `${ui === 1 ? 'A unidade 1 ficou marcada' : `As unidades 1 a ${ui} ficaram marcadas`} como feitas. As palavras e os kanji delas entram na revisão diária, e dá para refazer qualquer uma pelo mapa.` : 'Nenhuma unidade foi pulada. O curso começa do início, com calma.'}
+            {ui > 0
+              ? `${ui === 1 ? 'A unidade 1 ficou marcada como feita' : `As unidades 1 a ${ui} ficaram marcadas como feitas`}. As palavras e a gramática entram na revisão diária, e cada parte dá para rever pelo mapa.`
+              : 'Nenhuma unidade foi pulada. O curso começa do início, com calma.'}
           </p>
+          {semKanji.length > 0 && (
+            <p class="lc-linha" data-testid="nv-sem-kanji">
+              Os kanji {semKanji.length === 1 ? `da ${nomeDaUnidade(semKanji[0]!)}` : `das unidades ${semKanji.map((x) => x.ordem).join(', ')}`} ficaram de fora, porque a leitura não saiu. Na página da unidade, as partes de kanji
+              estão abertas para fazer.
+            </p>
+          )}
         </div>
         <div class="actions center">
           <button class="primary" onClick={comecarCurso} data-testid="nv-seguir">
@@ -466,7 +515,7 @@ export function NivelamentoTela({ onSair }: { onSair: () => void }) {
 
   if (!q || !unidade) return null;
   return (
-    <div class="koma lc-quadro" data-testid="nv-questao" data-unidade={unidade.id}>
+    <div class="koma lc-quadro" data-testid="nv-questao" data-unidade={unidade.id} data-tipo={q.tipo}>
       <div class="lc-conteudo">
         <span class="gr-tag">
           Nivelamento · {nomeDaUnidade(unidade)} · {qi + 1} de {questoes.length}

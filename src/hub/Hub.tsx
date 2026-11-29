@@ -15,9 +15,9 @@ import { Furigana } from '../core/Furigana';
 import { teclaDe } from '../core/teclas';
 import { BOOSTER_COST, canOpenBooster } from '../games/kanjimon/engine';
 import { etapaDa, proximaMissao } from '../jornada/etapas';
-import { comecarPeloA1, continuarCurso } from '../curso/CursoTela';
+import { abrirNivelamento, comecarPeloA1, continuarCurso } from '../curso/CursoTela';
 import { focoDeTeclado } from '../curso/teclado';
-import { proximoPasso } from '../curso/hoje';
+import { podeNivelar, proximoPasso } from '../curso/hoje';
 import { blocosDa, NOME_BLOCO } from '../curso/motor';
 import { NomeDaUnidade } from '../content/curso';
 
@@ -268,6 +268,11 @@ export function Hub() {
       {passo?.tipo === 'kana' && (
         <button class="ghost hub-curso-mapa" onClick={comecarPeloA1} data-testid="hub-ja-sei-kana">
           Já sei ler kana: começar pela unidade 1
+        </button>
+      )}
+      {podeNivelar(cursoSave()) && (
+        <button class="ghost hub-curso-mapa" onClick={abrirNivelamento} data-testid="hub-nivelamento">
+          Já estudou japonês? Fazer o nivelamento
         </button>
       )}
 

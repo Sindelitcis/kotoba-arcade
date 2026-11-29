@@ -91,6 +91,10 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   grupos de até 2 pontos e o Palavras em uso em partes de até 8 frases (`TAMANHO_DAS_PARTES`, versão
   8 das partes). O Módulo 0 tem pausa entre os lotes, retomada com lembrete e o teste no Continuar
   (`testeNoCaminho`, `viuTeste`). Detalhes em docs/curso.md, "Ritmo".
+- **Quem já sabe** (29/11): o nivelamento fica à mão até a primeira unidade concluída ou aprovada
+  (`podeNivelar`), com 2 palavras, 1 frase e 1 kanji por unidade; a unidade pulada apresenta palavras e
+  pontos, e os kanji só se acertou (`marcarComoSabida`, `semKanji`). A página da unidade tem "Fazer a
+  prova direto". `useTeclado` ignora tecla já tratada (`defaultPrevented`).
 
 Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 

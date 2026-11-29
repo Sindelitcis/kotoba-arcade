@@ -12,7 +12,7 @@
  *   Esc             parar aqui (no mapa: voltar ao fliperama)
  */
 import { signal } from '@preact/signals';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { NIVEIS, NomeDaUnidade, nomeDaUnidade, oQueAbre, palavrasDa, seguinteDe, UNIDADES, type Palavra, type Unidade } from '../content/curso';
 import { app, commit, cursoAberto, cursoSave, go } from '../core/app';
 import { cenaStyle } from '../core/arte';
@@ -39,9 +39,9 @@ import { NivelamentoTela, ProvaTela } from './ProvaTela';
 import { useTeclado } from './teclado';
 import { BotoesPraticar } from './PraticarUnidade';
 import { NumerosView } from './NumerosView';
-import { kanaFeitos, licaoKanaPendente, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana, posicaoDoLote } from './modulo0';
+import { licaoKanaPendente, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana, posicaoDoLote } from './modulo0';
 import { ModuloZeroTela, TesteDoModulo, TreinoKana } from './ModuloZero';
-import { abaInicial, ateOndeFoi, lacunasDaRevisao, proximoPasso, revisaoDeHoje, type AbaDoMapa } from './hoje';
+import { abaInicial, ateOndeFoi, kanaDaRevisao, lacunasDaRevisao, podeNivelar, proximoPasso, revisaoDeHoje, revisouHaPouco, type AbaDoMapa } from './hoje';
 import { AulaView, CompletarView, DitadoView, FormasView, LeituraView, MontarView } from './BlocosAula';
 import { Pratica } from './pratica';
 import './curso.css';
@@ -82,6 +82,12 @@ export function continuarCurso(): void {
   else if (passo?.lugar.prova) abrirProva(passo.lugar.unidade);
   else if (passo) abrirUnidade(passo.lugar.unidade, passo.lugar.bloco);
   else cursoAberto.value = null;
+  go('curso');
+}
+
+/** Abre o nivelamento (da tela inicial, do mapa, da página da unidade). */
+export function abrirNivelamento(): void {
+  cursoAberto.value = { unidade: '', bloco: 0, modo: 'nivelamento' };
   go('curso');
 }
 
@@ -143,6 +149,7 @@ export function CursoTela() {
           </div>
         </header>
         <RevisaoDeHojeTela key={aberturas} onSair={sair} />
+        <p class="muted cs-revisao-nota">Parar aqui pula a revisão por hoje: o Continuar segue o curso.</p>
       </main>
     );
   if (aberto?.modo === 'nivelamento')
@@ -203,11 +210,9 @@ function ModuloZeroNoMapa({ feitos }: { feitos: number }) {
         })}
       </ol>
       <div class="cs-material">
-        {feitos >= LOTES_DO_MODULO.length && (
-          <button class="ghost" onClick={() => (cursoAberto.value = { unidade: 'modulo0', bloco: 0, modo: 'teste-kana' })} data-testid="cs-teste-kana">
-            {melhor ? `Refazer o teste do módulo (${Math.round(melhor * 100)}%)` : 'Teste do módulo'}
-          </button>
-        )}
+        <button class="ghost" onClick={() => (cursoAberto.value = { unidade: 'modulo0', bloco: 0, modo: 'teste-kana' })} data-testid="cs-teste-kana">
+          {melhor ? `Refazer o teste do módulo (${Math.round(melhor * 100)}%)` : feitos >= LOTES_DO_MODULO.length ? 'Teste do módulo' : 'Já lê kana? Fazer o teste do módulo'}
+        </button>
         <button class="ghost" onClick={() => abrirImpresso({ tipo: 'kana', escrita: 'hiragana' })} data-testid="cs-folha-hiragana">
           Folha de escrita: hiragana
         </button>
@@ -229,7 +234,7 @@ function Mapa() {
   const prox = proximaLicao(save);
   // O Continuar do mapa segue o mesmo caminho do da tela inicial: revisão de hoje, Módulo 0, unidade.
   const passo = proximoPasso(save, app.data.cards, Date.now());
-  const comecou = UNIDADES.some((x) => (save.feitos[x.id] ?? 0) > 0 || save.provas[x.id]);
+  const comecou = !podeNivelar(save);
   const nada = !comecou && (save.modulo0 ?? 0) === 0;
   const aba = abaEscolhida.value ?? abaInicial(save);
   const ir = () => {
@@ -397,6 +402,7 @@ function UnidadePagina({ unidade }: { unidade: Unidade }) {
   const faltaProva = !feita && concluiuBlocos(save, unidade.id);
   const proxima = estados.indexOf('proxima');
   const kana = unidade.ordem === 1 ? licaoKanaPendente(save) : undefined;
+  const nivelar = podeNivelar(save);
   const voltar = () => {
     cursoAberto.value = null;
   };
@@ -451,6 +457,28 @@ function UnidadePagina({ unidade }: { unidade: Unidade }) {
             </button>
           </div>
         </div>
+      )}
+
+      {!feita && !faltaProva && (
+        <div class="notice cs-ja-sabe" data-testid="cs-ja-sabe">
+          <p>Já sabe o que esta unidade ensina? {nivelar ? 'O nivelamento leva você ao lugar certo do curso, ou' : 'Dá para'} fazer a prova direto: passando, a unidade conta como feita.</p>
+          <div class="cs-material">
+            {nivelar && (
+              <button class="ghost" onClick={() => (cursoAberto.value = { unidade: '', bloco: 0, modo: 'nivelamento' })} data-testid="cs-nivelamento-unidade">
+                Fazer o nivelamento
+              </button>
+            )}
+            <button class="ghost" onClick={() => abrirProva(unidade)} data-testid="cs-prova-direta">
+              Fazer a prova direto
+            </button>
+          </div>
+        </div>
+      )}
+
+      {(save.semKanji ?? []).includes(unidade.id) && (
+        <p class="notice" data-testid="cs-aviso-sem-kanji">
+          Você pulou esta unidade sem os kanji dela. As partes de kanji estão abertas: vale fazê-las antes de seguir, porque as próximas unidades usam esses kanji.
+        </p>
       )}
 
       <div class="actions">
@@ -740,7 +768,8 @@ const PRIMEIRA_COM_KANJI = UNIDADES.find((u) => u.kanji.length > 0);
 function Objetivo({ unidade, onFim }: { unidade: Unidade; onFim: () => void }) {
   const anterior = UNIDADES[unidade.ordem - 2];
   // Aquecimento: perguntas das palavras e kanji mais fracos da unidade anterior, antes de começar.
-  const lembrar = useMemo(() => aquecimentoDa(unidade, app.data.cards, Math.random), [unidade]);
+  // Logo depois da revisão de hoje, sem aquecimento: eram 15 perguntas de revisão seguidas.
+  const lembrar = useMemo(() => (revisouHaPouco(cursoSave(), Date.now()) ? [] : aquecimentoDa(unidade, app.data.cards, Math.random)), [unidade]);
   // Na unidade 1, o que é kanji e furigana fica numa tela só dela: junto do objetivo eram 101
   // palavras de uma vez (o aluno do zero com TDAH, terceira rodada).
   const [fase, setFase] = useState<'objetivo' | 'kanji' | 'lembrar'>('objetivo');
@@ -1030,20 +1059,28 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
     const tem: Record<Fase, boolean> = { kana: rev.kana.length > 0, itens: rev.itens.length > 0, gramatica: lacunas.length > 0, fim: true };
     return ordem.slice(ordem.indexOf(f) + 1).find((x) => tem[x]) ?? 'fim';
   };
-  const [fase, setFase] = useState<Fase>(() => (rev.kana.length > 0 ? 'kana' : depoisDe('kana')));
-  // A rodada acabou: a próxima espera a pausa (hoje.ts), e o "Seguir o curso" leva à lição.
-  useEffect(() => {
-    if (fase !== 'fim') return;
+  const [fase, setFaseCru] = useState<Fase>(() => (rev.kana.length > 0 ? 'kana' : depoisDe('kana')));
+  // A rodada acabou (ou a pessoa parou no meio): a próxima espera a pausa (hoje.ts), e o Continuar
+  // leva à lição. Gravado na hora, não num efeito: o Continuar pode vir no mesmo aperto de tecla.
+  const marcarRevisada = () => {
     cursoSave().revisouEm = Date.now();
     commit();
-  }, [fase]);
+  };
+  const setFase = (f: Fase) => {
+    if (f === 'fim') marcarRevisada();
+    setFaseCru(f);
+  };
   const seguir = () => {
     commit();
     continuarCurso();
   };
+  const parar = () => {
+    marcarRevisada();
+    onSair();
+  };
   useTeclado((tecla) => {
     if (tecla === 'Escape') {
-      onSair();
+      parar();
       return true;
     }
     if (fase === 'fim' && (tecla === 'Enter' || tecla === ' ')) {
@@ -1056,7 +1093,7 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
     return (
       <TreinoKana
         rotulo="Kana"
-        gerar={() => perguntasDosKana(rev.kana, kanaFeitos(cursoSave().modulo0 ?? 0), Math.random)}
+        gerar={() => perguntasDosKana(rev.kana, kanaDaRevisao(cursoSave(), app.data.cards), Math.random)}
         onFim={() => {
           commit();
           setFase(depoisDe('kana'));

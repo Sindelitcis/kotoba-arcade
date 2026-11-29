@@ -907,3 +907,66 @@ test('montar frases: cada peça guarda o número; leitura: as setas tocam frase 
   await page.keyboard.press('ArrowDown');
   await expect(page.getByTestId('cs-leitura-frase').nth(1)).toHaveAttribute('aria-current', 'true');
 });
+
+// A aluna do Duolingo, perfil 2: respondendo só com o teclado, o Enter da última resposta terminava a
+// rodada e, no mesmo aperto, abria outra; a tela "Revisão feita" nunca aparecia (4 rodadas de 10).
+test('revisão de hoje só pelo teclado: uma rodada, a tela de fim, e o Enter segue o curso', async ({ page }) => {
+  test.setTimeout(90_000);
+  await comCurso(page, { feitos: { 'a1-01': 2 }, concluidas: {}, modulo0: 99 });
+  const kana = [...'あいうえおかきくけこさしすせそ'].map((c) => `a:${c}#reading`);
+  await page.evaluate(
+    ([chave, chaves]) => {
+      const save = JSON.parse(localStorage.getItem(chave as string) ?? '{}');
+      save.cards ??= {};
+      const dia = 86_400_000;
+      const agora = Date.now();
+      for (const k of chaves as string[]) save.cards[k] = { due: agora - 5 * dia, stability: 3, difficulty: 5, elapsed_days: 8, scheduled_days: 3, learning_steps: 0, reps: 4, lapses: 0, state: 2, last_review: agora - 8 * dia };
+      localStorage.setItem(chave as string, JSON.stringify(save));
+    },
+    [SAVE_KEY, kana] as const,
+  );
+  await page.reload();
+  await page.keyboard.press('Enter');
+  const treino = page.getByTestId('m0-treino');
+  await expect(treino).toBeVisible();
+  for (let i = 0; i < 30 && (await treino.isVisible()); i++) {
+    const marcas = await page.getByTestId('m0-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
+    await page.keyboard.press(String(marcas.indexOf(true) + 1));
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(60);
+  }
+  await expect(page.getByTestId('cs-revisao-fim')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('cs-parte')).toBeVisible();
+  await expect(page.getByTestId('m0-treino')).toHaveCount(0);
+});
+
+// A aluna do Duolingo: o nivelamento sumia depois da primeira parte da unidade 1, e quem passava
+// numa unidade por ele voltava ao Módulo 0 e via os kanji cobrados sem cartão.
+test('nivelamento à mão até a primeira unidade; a pulada leva a gramática e deixa os kanji de fora', async ({ page }) => {
+  test.setTimeout(90_000);
+  await comCurso(page, { feitos: { 'a1-01': 3 }, concluidas: {}, modulo0: 0, pulouKana: false });
+  await page.keyboard.press('u');
+  await page.locator('[data-testid="cs-aba"][data-aba="A1"]').click();
+  await page.locator('[data-testid="cs-unidade"][data-unidade="a1-01"]').click();
+  await expect(page.getByTestId('cs-ja-sabe')).toContainText('prova direto');
+  await page.getByTestId('cs-nivelamento-unidade').click();
+  await page.getByTestId('nv-comecar').click();
+  // Unidade 1: acerta tudo menos o kanji. Unidade 2: não sabe.
+  for (let n = 0; n < 4; n++) {
+    const q = page.getByTestId('nv-questao');
+    await expect(q).toHaveAttribute('data-unidade', 'a1-01');
+    if ((await q.getAttribute('data-tipo')) === 'leitura') await page.getByTestId('nv-nao-sei').click();
+    else await page.locator('[data-testid="nv-opcao"][data-certa="1"]').click();
+  }
+  for (let n = 0; n < 4 && (await page.getByTestId('nv-questao').isVisible()); n++) await page.getByTestId('nv-nao-sei').click();
+  await expect(page.getByTestId('nv-fim')).toContainText('A unidade 1 ficou marcada como feita.');
+  await expect(page.getByTestId('nv-sem-kanji')).toBeVisible();
+  const save = await page.evaluate((chave) => JSON.parse(localStorage.getItem(chave) ?? '{}'), SAVE_KEY);
+  expect(save.games.curso.pulouKana).toBe(true);
+  expect(save.games.curso.semKanji).toEqual(['a1-01']);
+  expect(Object.keys(save.cards).some((k: string) => k.startsWith('g:'))).toBe(true);
+  expect(Object.keys(save.cards).some((k: string) => k.startsWith('k:国'))).toBe(false);
+  await page.getByTestId('nv-seguir').click();
+  await expect(page.getByTestId('cs-parte')).toBeVisible();
+});

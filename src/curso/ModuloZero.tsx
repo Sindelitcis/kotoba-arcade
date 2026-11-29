@@ -5,7 +5,8 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { kanaItem } from '../content/kana';
-import { app, commit, cursoSave } from '../core/app';
+import { app, commit, cursoAberto, cursoSave } from '../core/app';
+import { podeNivelar } from './hoje';
 import { Apresentacao } from '../core/Apresentacao';
 import { calar, speakWord } from '../core/audio';
 import { useSemLegenda } from '../core/LegendaVoz';
@@ -395,7 +396,7 @@ export function ModuloZeroTela({ licao, onSair, onSeguir = onSair }: { licao: Li
  * unidade 1 e o que rever.
  */
 export function TesteDoModulo({ onSair, onSeguir = onSair, noCaminho = false }: { onSair: () => void; onSeguir?: () => void; noCaminho?: boolean }) {
-  const [fase, setFase] = useState<'inicio' | 'teste' | 'resultado'>('inicio');
+  const [fase, setFase] = useState<'inicio' | 'teste' | 'resultado' | 'treino'>('inicio');
   const [rodada, setRodada] = useState(0);
   const [resultado, setResultado] = useState<{ acertos: number; total: number; errados: string[] } | null>(null);
   const nota = resultado && resultado.total > 0 ? resultado.acertos / resultado.total : 0;
@@ -431,7 +432,19 @@ export function TesteDoModulo({ onSair, onSeguir = onSair, noCaminho = false }: 
     }
     return false;
   });
+  // Os kana errados no teste: o treino apresenta e treina só eles, e eles passam a voltar na revisão.
+  // Antes o teste listava os combinados errados, dizia "Passou" e nada os trazia de volta.
+  const kanaErrados = useMemo(() => {
+    const todos = kanaAte(LOTES_DO_MODULO.length - 1);
+    return todos.filter((k) => resultado?.errados.includes(k.char));
+  }, [resultado]);
+  const treinarErrados = () => {
+    apresentar(app.data.cards, kanaErrados.map((k) => k.carta), Date.now());
+    commit();
+    setFase('treino');
+  };
   if (fase === 'teste') return <TreinoKana key={rodada} rotulo="Teste" teste gerar={() => testeDoModulo(Math.random)} onFim={fim} />;
+  if (fase === 'treino') return <TreinoKana key="errados" rotulo="Os que errou" gerar={() => perguntasDosKana(kanaErrados, kanaAte(LOTES_DO_MODULO.length - 1), Math.random, 2)} onFim={() => setFase('resultado')} />;
   if (fase === 'inicio')
     return (
       <div class="koma lc-quadro" data-testid="m0-teste-inicio">
@@ -475,6 +488,16 @@ export function TesteDoModulo({ onSair, onSeguir = onSair, noCaminho = false }: 
         )}
       </div>
       <div class="actions center">
+        {kanaErrados.length > 0 && (
+          <button class="ghost" onClick={treinarErrados} data-testid="m0-teste-treinar">
+            Treinar os que errou
+          </button>
+        )}
+        {passou && podeNivelar(cursoSave()) && (
+          <button class="ghost" onClick={() => (cursoAberto.value = { unidade: '', bloco: 0, modo: 'nivelamento' })} data-testid="m0-teste-nivelamento">
+            Sabe mais que kana? Nivelamento
+          </button>
+        )}
         <button class={passou ? 'ghost' : 'primary'} onClick={() => (setRodada((n) => n + 1), setFase('teste'))} data-testid="m0-teste-refazer">
           Fazer de novo {!passou && <kbd>Enter</kbd>}
         </button>

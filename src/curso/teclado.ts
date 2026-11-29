@@ -12,6 +12,9 @@ export function useTeclado(fn: Teclado): void {
   // Antes da pintura: tecla apertada logo que a tela aparece não se perde.
   useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Uma tecla, uma ação: a que outra tela já tratou não vale aqui. O Enter da última resposta da
+      // revisão terminava a prática e, no mesmo aperto, o "Seguir o curso" da tela que ela abria.
+      if (e.defaultPrevented) return;
       if (screen.value !== 'curso' || camadaAberta.value || e.ctrlKey || e.altKey || e.metaKey) return;
       const tecla = teclaDe(e);
       if (tecla === null) return;

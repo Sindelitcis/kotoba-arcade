@@ -69,17 +69,39 @@ function vencidos<T>(xs: readonly T[], carta: (x: T) => string, cards: Cards, no
     .slice(0, teto);
 }
 
-/** A unidade mais adiantada que a pessoa já começou (0 se nenhuma). */
+/** A unidade mais adiantada que a pessoa já começou ou aprovou (0 se nenhuma). */
 export function ateOndeFoi(save: CursoSave): number {
   let ate = 0;
-  for (const u of UNIDADES) if ((save.feitos[u.id] ?? 0) > 0 || (save.concluidas[u.id] ?? 0) > 0) ate = Math.max(ate, u.ordem);
+  // A aprovada pelo nivelamento conta: senão as palavras dela só entravam na revisão depois de
+  // começar a unidade seguinte (a aluna do Duolingo, perfil 2).
+  for (const u of UNIDADES) if ((save.feitos[u.id] ?? 0) > 0 || (save.concluidas[u.id] ?? 0) > 0 || save.provas[u.id]?.aprovada) ate = Math.max(ate, u.ordem);
   return ate;
+}
+
+/**
+ * Os kana que podem voltar na revisão: os das lições feitas e os apresentados de outro jeito (o
+ * treino dos que errou no teste do módulo). A carta decide: `vencidos` só pega o que foi apresentado.
+ */
+export function kanaDaRevisao(save: CursoSave, cards: Cards): KanaItem[] {
+  const feitos = kanaFeitos(save.modulo0 ?? 0);
+  const ids = new Set(feitos.map((k) => k.id));
+  return [...feitos, ...kanaFeitos(LOTES_DO_MODULO.length).filter((k) => !ids.has(k.id) && foiApresentado(cards, k.carta))];
+}
+
+/** Pode fazer o nivelamento: nenhuma unidade concluída nem aprovada ainda. */
+export function podeNivelar(save: CursoSave): boolean {
+  return !UNIDADES.some((u) => (save.concluidas[u.id] ?? 0) > 0 || save.provas[u.id]?.aprovada);
+}
+
+/** Revisou há pouco (nesta sessão): o aquecimento da unidade não emenda mais perguntas. */
+export function revisouHaPouco(save: CursoSave, now: number): boolean {
+  return save.revisouEm !== undefined && now >= save.revisouEm && now - save.revisouEm < PAUSA_DA_REVISAO;
 }
 
 export function revisaoDeHoje(save: CursoSave, cards: Cards, now: number): RevisaoDeHoje {
   const ate = ateOndeFoi(save);
   return {
-    kana: vencidos(kanaFeitos(save.modulo0 ?? 0), (k) => k.carta, cards, now, KANA_DE_HOJE),
+    kana: vencidos(kanaDaRevisao(save, cards), (k) => k.carta, cards, now, KANA_DE_HOJE),
     itens: ate > 0 ? vencidos(itensAte(ate), (i) => i.carta, cards, now, ITENS_DE_HOJE) : [],
     pontos: ate > 0 ? vencidos(pontosAte(ate), cartaDoPonto, cards, now, PONTOS_DE_HOJE) : [],
   };
@@ -115,7 +137,7 @@ export function proximoPasso(save: CursoSave, cards: Cards, now: number): Passo 
   // A lição de kana pela metade, estudada há pouco, termina antes da revisão: senão a revisão
   // cortava a lição no meio. Depois de dias, a revisão vem antes e a lição retoma com um lembrete.
   if (licao && licaoPelaMetade(licao, save.modulo0 ?? 0) && estudadaHaPouco(licao, cards, now)) return { tipo: 'kana', licao };
-  const pausa = save.revisouEm !== undefined && now - save.revisouEm < PAUSA_DA_REVISAO && now >= save.revisouEm;
+  const pausa = revisouHaPouco(save, now);
   const revisao = revisaoDeHoje(save, cards, now);
   if (!pausa && revisao.kana.length + revisao.itens.length + revisao.pontos.length >= MINIMO_DA_REVISAO) return { tipo: 'revisao', revisao };
   if (licao) return { tipo: 'kana', licao };
