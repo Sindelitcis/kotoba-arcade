@@ -49,6 +49,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Quando vem uma coisa logo depois, a palavra muda: {この}, {その}, {あの}, {どの}. A primeira família fica sozinha. A segunda sempre vem colada numa coisa.', tela: 'これ は… / この パン は…', ex: 'kono-sono' },
     { fala: 'Para perguntar o preço: {いくらですか}. A resposta vem em ienes, com {えん} depois do número.', ex: 'ikura' },
     { fala: 'E para pedir: a coisa, a partícula {を}, e {ください}. É educado e serve em qualquer loja.', tela: '〜をください。 (を soa お)', ex: 'wo-kudasai' },
+    { fala: 'Duas pontinhas mudam o tom da frase. {ね} no fim pede concordância, como o nosso né. {よ} traz uma informação nova para quem ouve, como viu. Provando um onigiri: {おいしいですね}. Avisando um amigo do preço: {やすいですよ}.', tela: 'おいしいですね。 (né?) · 安いですよ。 (viu?)', ex: 'yo-ne' },
   ],
   'a1-05': [
     { fala: 'Unidade cinco: comida e bebida. Agora entram os verbos, e com eles a frase ganha ação.' },
@@ -98,6 +99,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Para perguntar se a loja tem algo: a coisa, a partícula do assunto e {ありますか}. É a mesma existência da unidade oito, agora como pergunta.', ex: 'arimasu-ka' },
     { fala: 'Com {にします}, você decide: fico com este. É o que se diz no caixa ou no restaurante, apontando.', ex: 'ni-shimasu' },
     { fala: 'A palavra {ほしい} é querer uma coisa. A coisa vem com {が}. Para querer fazer algo, a forma é outra, que vem na próxima unidade.', ex: 'hoshii' },
+    { fala: 'A partícula {が}, depois de uma frase inteira, quer dizer mas. É caro, mas é bom. É diferente do {が} que marca o que existe.', tela: '高いですが、いいです。', ex: 'ga-contraste' },
   ],
   'a1-12': [
     { fala: 'Unidade doze: convidar e combinar. Você vai chamar alguém para sair e marcar o dia.' },
@@ -125,9 +127,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'A forma do dicionário é também o presente da fala casual. {たべる} quer dizer comer e também eu como, entre amigos.', ex: 'jisho-kei' },
     { fala: 'A forma do não, como {のまない}, é o não da fala casual. Ela também serve de base para outras formas.', tela: '飲む → 飲まない · 行く → 行かない', ex: 'nai-kei' },
     { fala: 'Uma delas é o pedido para não fazer: a forma do não, mais {でください}. Não sente aqui, por favor.', tela: 'すわる → すわらない → すわらないで ください', ex: 'naide-kudasai' },
-    { fala: 'Na fala casual, {です} some ou vira {だ}, e a pergunta muitas vezes perde o {か}: basta subir a voz no fim.', ex: 'casual' },
-    { fala: 'As pontas {よ} e {ね} mudam o tom da frase. A segunda pede concordância: né? A primeira traz uma informação nova: viu, fica sabendo.', ex: 'yo-ne' },
-    { fala: 'A partícula {が}, depois de uma frase inteira, quer dizer mas. É diferente do {が} que marca o que existe.', ex: 'ga-contraste' },
+    { fala: 'Na fala casual, o {です} sai. Depois de um adjetivo como {たかい}, ele só cai: fica {たかい}, nunca com {だ}. Depois de palavra de coisa e de adjetivo do segundo tipo, ele vira {だ}: {やすみだ}. E a pergunta perde o {か}: basta subir a voz no fim. As pontas {よ} e {ね}, da unidade quatro, agora entram direto: {おいしいね}.', tela: '高いです → 高い · 休みです → 休みだ · おいしいね', ex: 'casual' },
   ],
   'a1-17': [
     { fala: 'Unidade dezessete: experiências. Você vai contar o que fez e o que já fez alguma vez na vida.' },

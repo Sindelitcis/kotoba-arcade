@@ -687,12 +687,13 @@ function migrarPartes(feitos: Record<string, number>, concluidas: Record<string,
     const u = unidadePorId(id);
     if (!u) continue;
     const bs = blocosDa(u);
-    if (f >= bs.length) continue;
     // Unidade concluída continua concluída: se ganhou partes, foi com palavras de uma unidade anterior, já vista.
     if (concluidas[id]) {
-      feitos[id] = bs.length;
+      feitos[id] = Math.max(f, bs.length);
       continue;
     }
+    // Com o retrato, até quem tinha feito quase tudo de uma unidade que encolheu é conferido.
+    if (f >= bs.length && !(versao !== undefined && RETRATOS[versao])) continue;
     // Da 8, da 9 e da 10, a ordem antiga vem do retrato: a pessoa segue da primeira parte com algo que
     // ela ainda não fez nela (a gramática que faltava, a frase de uso que passou para antes, o ponto
     // novo, a parte nova). O kanji que saiu da unidade não segura ninguém: ele não está mais nas partes.

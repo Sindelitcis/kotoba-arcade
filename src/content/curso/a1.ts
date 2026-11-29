@@ -266,7 +266,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 4,
     titulo: 'Na konbini',
     consigo: 'comprar numa loja de conveniência: perguntar o preço, pedir e pagar',
-    gramatica: ['kosoado', 'kono-sono', 'ikura', 'wo-kudasai'],
+    gramatica: ['kosoado', 'kono-sono', 'ikura', 'wo-kudasai', 'yo-ne'],
     kanji: [
       { k: '円', leitura: 'えん', em: '百円' },
       {
@@ -320,6 +320,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'ふうとう|ふうとう|envelope',
       'ぜんぶ|ぜんぶ|tudo',
       'だけ|だけ|só, apenas|これだけ: só isto.',
+      'おいしい|おいしい|gostoso',
     ],
     notas: [
       {
@@ -366,7 +367,6 @@ export const A1: readonly UnidadeEscrita[] = [
       '好き|すき|gostar de|Gramaticalmente é um adjetivo: "X é querido por mim", X が好きです.',
       '大好き|だいすき|adorar',
       'きらい|きらい|não gostar',
-      'おいしい|おいしい|gostoso',
       'いただきます|いただきます|(antes de comer)',
       'ごちそうさまでした|ごちそうさまでした|(depois de comer)',
       '食べもの|たべもの|comida',
@@ -768,7 +768,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 11,
     titulo: 'Comprar roupa',
     consigo: 'perguntar se tem, pedir outro tamanho ou cor e escolher',
-    gramatica: ['arimasu-ka', 'ni-shimasu', 'hoshii'],
+    gramatica: ['arimasu-ka', 'ni-shimasu', 'hoshii', 'ga-contraste'],
     kanji: [
       { k: '白', leitura: 'しろ', em: '白' },
       { k: '赤', leitura: 'あか', em: '赤', extra: true },
@@ -1135,7 +1135,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 16,
     titulo: 'Com amigos',
     consigo: 'conversar no jeito casual com amigos',
-    gramatica: ['jisho-kei', 'nai-kei', 'naide-kudasai', 'casual', 'yo-ne', 'ga-contraste'],
+    gramatica: ['jisho-kei', 'nai-kei', 'naide-kudasai', 'casual'],
     kanji: [],
     palavras: [
       'うん|うん|é, sim (casual)',

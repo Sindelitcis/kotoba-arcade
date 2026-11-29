@@ -165,6 +165,13 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['お水', 'を', 'ください'], pt: 'Água, por favor.' },
     { pecas: ['これ', 'を', 'ください'], pt: 'Me dá isto, por favor.' },
   ],
+  'yo-ne': [
+    { pecas: ['この', 'おにぎり', '、', 'おいしい', 'です', 'ね'], pt: 'Este onigiri é gostoso, né?' },
+    { pecas: ['この', 'パン', 'は', '安い', 'です', 'よ'], pt: 'Este pão é barato, viu?' },
+    { pecas: ['それ', 'は', '百円', 'です', 'よ'], pt: 'Isso custa cem ienes, viu?' },
+    { pecas: ['あの', 'おべんとう', 'は', '高い', 'です', 'ね'], pt: 'Aquele bentô é caro, né?' },
+    { pecas: ['これ', 'は', 'お水', 'じゃありません', 'よ'], pt: 'Isto não é água, viu?' },
+  ],
 
   /* Unidade 5 */
   masu: [
@@ -374,6 +381,14 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['もっと', '大きい', 'かばん', 'が', 'ほしい', 'です'], pt: 'Quero uma bolsa maior.' },
   ],
 
+  'ga-contraste': [
+    { pecas: ['この', 'シャツ', 'は', '高い', 'です', 'が', '、', 'いい', 'です'], pt: 'Esta camisa é cara, mas é boa.' },
+    { pecas: ['高い', 'です', 'が', '、', 'おいしい', 'です'], pt: 'É caro, mas é gostoso.' },
+    { pecas: ['日本語', 'は', 'むずかしい', 'です', 'が', '、', 'おもしろい', 'です'], pt: 'Japonês é difícil, mas é interessante.' },
+    { pecas: ['くつ', 'は', 'ありません<あります', 'が', '、', 'ぼうし', 'は', 'あります'], pt: 'Sapatos não temos, mas chapéus temos.' },
+    { pecas: ['白い', 'シャツ', 'が', 'ほしい', 'です', 'が', '、', 'サイズ', 'が', 'ありません<あります'], pt: 'Quero uma camisa branca, mas não tem o tamanho.' },
+  ],
+
   /* Unidade 12 */
   masenka: [
     { pecas: ['いっしょに', 'えいが', 'を', '見ません=みません<見る', 'か'], pt: 'Não quer ver um filme comigo?' },
@@ -470,26 +485,11 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
   ],
   casual: [
     { pecas: ['きょう', '、', 'たのしい'], fim: '？', pt: 'Está se divertindo hoje?', nota: 'Entre amigos.' },
+    { pecas: ['あした', 'は', '休み', 'だ', 'よ'], pt: 'Amanhã é folga, viu?', nota: 'Palavra de coisa: です vira だ.' },
     { pecas: ['うん', '、', 'たのしい'], pt: 'Estou, sim.' },
     { pecas: ['あした', '、', 'ひま'], fim: '？', pt: 'Amanhã você está livre?' },
     { pecas: ['ううん', '、', 'いそがしい'], pt: 'Não, estou ocupado.' },
-    { pecas: ['きのう', 'の', 'パーティー', '、', 'たのしかった<たのしい'], pt: 'A festa de ontem foi divertida.' },
     { pecas: ['うん', '、', '行く'], pt: 'Vou, sim.' },
-  ],
-  'yo-ne': [
-    { pecas: ['この', 'パン', '、', 'おいしい', 'ね'], pt: 'Este pão é gostoso, né?' },
-    { pecas: ['あした', 'は', '休み', 'だ', 'よ'], pt: 'Amanhã é folga, viu?' },
-    { pecas: ['この', 'うた', '、', 'いい', 'ね'], pt: 'Essa música é boa, né?' },
-    { pecas: ['あした', 'は', 'テスト', 'だ', 'よ'], pt: 'Amanhã tem prova, viu?' },
-    { pecas: ['おんがく', 'が', '好き', 'です', 'ね'], pt: 'Você gosta de música, né?' },
-    { pecas: ['この', 'みせ', 'は', '安い', 'です', 'よ'], pt: 'Esta loja é barata, viu?' },
-  ],
-  'ga-contraste': [
-    { pecas: ['日本語', 'は', 'むずかしい', 'です', 'が', '、', 'おもしろい', 'です'], pt: 'Japonês é difícil, mas é interessante.' },
-    { pecas: ['高い', 'です', 'が', '、', 'おいしい', 'です'], pt: 'É caro, mas é gostoso.' },
-    { pecas: ['日本語', 'は', '好き', 'です', 'が', '、', 'かんじ', 'は', 'むずかしい', 'です'], pt: 'Gosto de japonês, mas kanji é difícil.' },
-    { pecas: ['あした', 'は', 'ひま', 'です', 'が', '、', 'あさって', 'は', 'いそがしい', 'です'], pt: 'Amanhã estou livre, mas depois de amanhã estou ocupado.' },
-    { pecas: ['行きたい=いきたい<行く', 'です', 'が', '、', '時間', 'が', 'ありません<あります'], pt: 'Quero ir, mas não tenho tempo.' },
   ],
 
   /* Unidade 17 */
