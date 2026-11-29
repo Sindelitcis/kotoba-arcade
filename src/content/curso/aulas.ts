@@ -34,7 +34,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
   'a1-02': [
     { fala: 'Unidade dois: números. Com eles você diz a idade, o telefone e, mais adiante, preços e horas.' },
     { fala: 'Os números japoneses são montados como peças. Onze é dez e um. Vinte é dois e dez. Quarenta e cinco é quatro, dez, cinco. Sabendo de um a dez, você chega a noventa e nove.', tela: 'じゅういち = 11 · にじゅう = 20 · よんじゅうご = 45', ex: 'numeros' },
-    { fala: 'Alguns números têm duas leituras. O quatro pode ser {よん}, ou então {し}. O sete, {なな}, ou então {しち}. O nove, {きゅう}, ou então {く}. Na dúvida, use a primeira de cada par, que é a que menos confunde.', tela: 'よん / し · なな / しち · きゅう / く' },
+    { fala: 'Alguns números têm duas leituras. O quatro pode ser {よん}, ou então {し}. O sete, {なな}, ou então {しち}. O nove, {きゅう}, ou então {く}. Para contar, use a primeira de cada par. Mas as horas e os meses têm forma fixa: quatro horas é {よじ}, sete horas é {しちじ}, nove horas é {くじ}; abril é {しがつ}, julho é {しちがつ} e setembro é {くがつ}.', tela: 'よん / し · なな / しち · きゅう / く · horas: よじ, しちじ, くじ · meses: しがつ, しちがつ, くがつ' },
     { fala: 'Para a idade, o número ganha {さい} no fim. Para perguntar a idade, diga {なんさいですか}, ou, com mais cuidado, {おいくつですか}.', tela: '何さいですか。 · おいくつですか。', ex: 'nansai' },
   ],
   'a1-03': [
