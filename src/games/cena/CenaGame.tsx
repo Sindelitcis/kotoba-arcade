@@ -172,8 +172,11 @@ function Cena({
 
 /** O lugar da vez: o da missão da Jornada, se houver; senão o menos jogado. */
 function lugarDaVez(save: CenaSave): Lugar {
-  return LUGARES.find((l) => l.id === foco.value?.lugar) ?? lugarSugerido(LUGARES, save);
+  return LUGARES.find((l) => l.id === foco.value?.lugar) ?? lugarSugerido(LUGARES.filter(lugarPermitido), save);
 }
+
+/** No recorte do que o curso ensinou, só os lugares com metade das palavras já ensinadas (o jogo apresenta o resto). */
+const lugarPermitido = (l: Lugar | undefined): boolean => !!l && (!foco.value?.lugares || foco.value.lugares.includes(l.id));
 
 export function CenaGame() {
   const save = cenaSave();
@@ -320,7 +323,7 @@ export function CenaGame() {
           e.preventDefault();
           comecar();
         } else if (tecla === 'Escape') go('hub');
-        else if (digito && LUGARES[digito - 1]) comecar(LUGARES[digito - 1]!);
+        else if (digito && lugarPermitido(LUGARES[digito - 1])) comecar(LUGARES[digito - 1]!);
         return;
       }
       if (m === 'resumo') {
@@ -575,7 +578,7 @@ export function CenaGame() {
         <ol class="cn-lugares" data-testid="cn-lugares">
           {LUGARES.map((l, i) => (
             <li key={l.id}>
-              <button onClick={() => comecar(l)} data-lugar={l.id}>
+              <button onClick={() => comecar(l)} data-lugar={l.id} disabled={!lugarPermitido(l)} title={lugarPermitido(l) ? undefined : 'Abre quando o curso ensinar as palavras deste lugar'}>
                 <kbd>{i + 1}</kbd>
                 <span lang="ja">
                   <Furigana texto={l.jp} />

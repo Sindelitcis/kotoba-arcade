@@ -191,7 +191,7 @@ export function KanaImagensGame() {
   );
 
 
-  const deps = () => ({ cards: app.data.cards, profile: app.data.profile, save, rng: Math.random, now: () => Date.now(), escrita: foco.value?.kana });
+  const deps = () => ({ cards: app.data.cards, profile: app.data.profile, save, rng: Math.random, now: () => Date.now(), escrita: foco.value?.kana, so: foco.value?.kanaIds });
 
   const comecar = (modo?: ModoTreino) => {
     if (modo && !disponiveis.has(modo)) return;

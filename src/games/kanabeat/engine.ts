@@ -128,13 +128,18 @@ export interface Candidate {
 }
 
 function candidates(mode: Mode): Candidate[] {
-  if (mode === 'hiragana') return KANA.map((k) => ({ card: cardKey(k.id, 'reading'), text: k.hira, kana: k.hira }));
-  if (mode === 'katakana') return KANA.map((k) => ({ card: cardKey(`ak:${k.kata}`, 'reading'), text: k.kata, kana: k.kata }));
+  // No recorte do que o curso ensinou: só os kana que o Módulo 0 já apresentou.
+  const so = foco.value?.kanaIds ? new Set(foco.value.kanaIds) : null;
+  if (mode === 'hiragana') return KANA.filter((k) => !so || so.has(k.id)).map((k) => ({ card: cardKey(k.id, 'reading'), text: k.hira, kana: k.hira }));
+  if (mode === 'katakana') return KANA.filter((k) => !so || so.has(`ak:${k.kata}`)).map((k) => ({ card: cardKey(`ak:${k.kata}`, 'reading'), text: k.kata, kana: k.kata }));
   // Missão da Jornada com palavras de um tema: só elas (de qualquer parte do conteúdo).
   const ids = foco.value?.palavras;
-  const words = ids && ids.length > 0 ? ids.flatMap((id) => acharPalavra(id) ?? palavraDoCurso(id) ?? []) : WORDS;
+  const words = ids && (ids.length > 0 || foco.value?.ensinado) ? ids.flatMap((id) => acharPalavra(id) ?? palavraDoCurso(id) ?? []) : WORDS;
   return words.map((w) => ({ card: cardKey(w.id, 'reading'), text: w.jp, kana: w.kana, pt: w.pt }));
 }
+
+/** O modo tem o que tocar (no recorte do que o curso ensinou, o katakana pode ainda não ter nada). */
+export const modoTemNotas = (mode: Mode): boolean => candidates(mode).length > 0;
 
 /** Quantas batidas uma nota ocupa: kana solto é uma; palavra cresce com o tamanho. */
 export function beatsFor(kana: string): number {

@@ -25,6 +25,7 @@ import { CursoTela } from './curso/CursoTela';
 import { FaixaTreino } from './curso/PraticarUnidade';
 import { Impresso, pedidoDoEndereco } from './curso/Impresso';
 import { Hub } from './hub/Hub';
+import { AindaNoCurso, jogoTrancado, ligarRecorteDoCurso } from './hub/AindaNoCurso';
 import { JornadaTela } from './jornada/JornadaTela';
 import { LicaoTela } from './jornada/LicaoTela';
 import { OuvirTela } from './ouvir/OuvirTela';
@@ -35,7 +36,11 @@ import './styles.css';
 // O manifesto das vozes gravadas já vem antes da primeira fala.
 void loadVoices();
 
+// Os jogos do fliperama usam só o que o curso já ensinou (src/curso/ensinado.ts).
+ligarRecorteDoCurso();
+
 function App() {
+  if (jogoTrancado()) return <AindaNoCurso />;
   switch (screen.value) {
     case 'kanjimon':
       return <KanjiMonGame />;

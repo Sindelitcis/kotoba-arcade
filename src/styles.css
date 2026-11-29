@@ -1504,3 +1504,9 @@ a.button[aria-disabled='true'] { pointer-events: none; opacity: 0.7; }
 .ap-mais { max-width: 46ch; color: var(--text-2); }
 .ap-mais summary { cursor: pointer; font-size: 0.85rem; color: var(--brand-text); width: fit-content; margin: 0 auto; }
 .ap-mais .ap-explica { margin-top: 4px; }
+
+/* Jogo que o curso ainda não alcançou (src/hub/AindaNoCurso.tsx). */
+.ainda-no-curso { max-width: 620px; margin: 0 auto; padding: 48px 16px; }
+.ainda-no-curso-caixa { gap: 14px; }
+.ainda-no-curso-caixa .hub-rotulo { justify-self: start; }
+.ainda-no-curso-caixa h2 { font-size: 1.3rem; }

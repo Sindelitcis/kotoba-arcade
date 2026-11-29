@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { foco } from '../../core/foco';
 import { useClima } from '../../core/som/climas';
 import { useAprofundar } from '../../core/aprofundar/estado';
 import { app, commit, go, pecasSave, screen } from '../../core/app';
@@ -184,6 +185,8 @@ export function PecasGame() {
       rng: Math.random,
       elementos: (k) => elementosDe(tracos.value, k),
       modo,
+      // Recorte do que o curso ensinou: k:日 vira 日.
+      ...(foco.value?.ensinado && foco.value.kanji ? { so: foco.value.kanji.map((id) => id.replace(/^k:/, '')) } : {}),
     });
     zerar();
     setResumo(null);

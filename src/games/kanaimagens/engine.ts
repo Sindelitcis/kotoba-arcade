@@ -256,6 +256,8 @@ export interface RodadaDeps {
   now: () => number;
   /** Missão da Jornada: só hiragana ou só katakana. */
   escrita?: Escrita;
+  /** Recorte do curso: só os kana que o Módulo 0 já ensinou. */
+  so?: readonly string[];
 }
 
 export type Evento =
@@ -337,9 +339,19 @@ export class Rodada {
     return this.fila[this.indice] as Pergunta;
   }
 
+  /** Os kana abertos no jogo, dentro do recorte do curso quando houver. */
+  private abertos(): string[] {
+    const ids = idsAbertos(this.deps.save, this.deps.escrita);
+    if (!this.deps.so) return ids;
+    const so = new Set(this.deps.so);
+    const dentro = ids.filter((id) => so.has(id));
+    // O jogo ainda não abriu os lotes que o curso ensinou: usa os do curso, na ordem dele.
+    return dentro.length > 0 ? dentro : [...so];
+  }
+
   private apresentarNovos(): void {
-    const { save, cards } = this.deps;
-    const novos = idsAbertos(save, this.deps.escrita)
+    const { cards } = this.deps;
+    const novos = this.abertos()
       .filter((id) => !this.vistos.has(id))
       .slice(0, NOVOS_POR_RODADA)
       .map(kanaItem);
@@ -360,7 +372,7 @@ export class Rodada {
   private completar(): void {
     const { cards, rng, now } = this.deps;
     const naFila = () => this.fila.length;
-    const pool = idsAbertos(this.deps.save, this.deps.escrita)
+    const pool = this.abertos()
       .filter((id) => this.vistos.has(id))
       .map((id) => kanaItem(id))
       .filter((k) => this.serve(k));

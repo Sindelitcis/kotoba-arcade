@@ -1,6 +1,9 @@
 import { expect, test, type Page, type Route } from './base';
 import { passarApresentacao } from './apoio';
 
+// O jogo inteiro: com o curso aprovado, o fliperama não recorta pelo que o curso ensinou.
+test.use({ cursoFeito: true });
+
 const SERVIDOR = 'http://127.0.0.1:8791';
 const SHOTS = process.env.SHOTS_DIR;
 
