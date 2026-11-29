@@ -4,6 +4,7 @@
  */
 import { useLayoutEffect, useState } from 'preact/hooks';
 import { Icone } from '../core/Icone';
+import { useSemLegenda } from '../core/LegendaVoz';
 import { shuffle } from '../core/rng';
 import { tocarSequencia } from '../core/sequencia';
 import { rodadaDeNumeros } from './numeros';
@@ -15,6 +16,8 @@ export function NumerosView({ onFim }: { onFim: (acertos: number) => void }) {
   const [acertos, setAcertos] = useState(0);
   const [vistas, setVistas] = useState(0);
   const q = fila[0];
+  // A legenda mostraria よんじゅうご enquanto a pessoa escolhe entre 45 e 54: vira leitura, não escuta.
+  useSemLegenda(escolha === null);
   const ouvir = () => {
     if (q) void tocarSequencia([{ tipo: 'jp', fala: q.fala }]);
   };

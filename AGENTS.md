@@ -81,7 +81,11 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   o diálogo da aula vira cena da Conversa) e figura para mais palavras (listas curso, curso2,
   curso-gente e curso-acoes em `scripts/imagens/`, `MESMA_FIGURA` e `SO_NO_CURSO` em `src/curso/figura.ts`): 309 das
   714 palavras do A1 têm figura. Segunda rodada do aluno (28/11/2026): 0 bloqueios, 2 altas, 8
-  médias; os itens estão em docs/curso.md, "Pendências do aluno".
+  médias, todas resolvidas em 29/11 (ver docs/curso.md, "Navegação").
+- **Navegação** (`CursoTela.tsx`): o mapa tem abas (Módulo 0, A1, A2; `abaInicial` em hoje.ts) e
+  cada unidade abre uma página com as partes (`estadoDasPartes`): a feita abre de novo em modo rever
+  (`revendoParte`: não conta de novo nem dá moeda; o fim volta à página). Depois de parte sem
+  exercício não há intervalo (`pausaDepois`). A unidade 1 avisa do kana enquanto `licaoKanaPendente`.
 
 Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 

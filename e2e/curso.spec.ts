@@ -96,9 +96,11 @@ test('quem já lê kana começa pela unidade 1: objetivo, palavras, prática, e 
   await page.getByTestId('hub-ja-sei-kana').click();
   await expect(page.getByTestId('cs-objetivo')).toContainText('me apresentar');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-objetivo.png` });
+  // A unidade 1 explica o que é kanji e furigana antes do primeiro.
+  await expect(page.getByTestId('cs-o-que-e-kanji')).toContainText('furigana');
+  // Depois do objetivo, sem exercício, a parte seguinte já abre: sem a pausa "Parte 1 feita".
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId('cs-intervalo')).toBeVisible();
-  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('cs-intervalo')).toHaveCount(0);
 
   // Bloco de palavras: a apresentação vem antes de qualquer pergunta.
   await expect(page.getByTestId('cs-parte')).toContainText('Vocabulário');
@@ -129,12 +131,17 @@ test('quem já lê kana começa pela unidade 1: objetivo, palavras, prática, e 
 
 test('a unidade 2 só libera depois da prova da 1; com ela aprovada, abre', async ({ page }) => {
   await page.keyboard.press('u');
+  // O mapa tem uma aba por parte do curso; o aluno novo cai no Módulo 0.
+  await expect(page.getByTestId('cs-aba')).toHaveCount(3);
+  await expect(page.locator('[data-testid="cs-aba"][aria-selected="true"]')).toHaveAttribute('data-aba', 'modulo0');
+  await expect(page.getByTestId('cs-modulo0')).toBeVisible();
+  await page.locator('[data-testid="cs-aba"][data-aba="A1"]').click();
   const u2 = page.locator('[data-testid="cs-unidade"][data-unidade="a1-02"]');
   await expect(u2).toBeDisabled();
   await expect(u2).toContainText('Libera depois da unidade 1');
-  // O mapa separa os níveis; a primeira do A2 espera a última do A1 e diz de qual nível é.
-  await expect(page.getByTestId('cs-nivel')).toHaveCount(2);
-  await expect(page.getByTestId('cs-nivel').nth(1)).toContainText('A2 · JLPT N4');
+  // Setas trocam de aba: a primeira do A2 espera a última do A1 e diz de qual nível é.
+  await page.locator('[data-testid="cs-aba"][data-aba="A1"]').press('ArrowRight');
+  await expect(page.getByTestId('cs-nivel')).toHaveAttribute('data-nivel', 'A2');
   await expect(page.locator('[data-testid="cs-unidade"][data-unidade="a2-02"]')).toContainText('Libera depois da unidade 1 do A2');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-mapa.png` });
 
@@ -162,7 +169,8 @@ async function comCurso(page: Page, curso: unknown): Promise<void> {
       const save = JSON.parse(localStorage.getItem(chave as string) ?? '{"v":2}');
       save.games ??= {};
       // A ordem das partes atual: sem ela, o site trata o save como antigo e recua quem está no meio.
-      save.games.curso = { partes, ...(c as object) };
+      // `pulouKana`: quem está numa unidade já disse que lê kana (o teste do Módulo 0 passa false).
+      save.games.curso = { partes, pulouKana: true, ...(c as object) };
       localStorage.setItem(chave as string, JSON.stringify(save));
     },
     [SAVE_KEY, curso, VERSAO_DAS_PARTES] as const,
@@ -309,16 +317,13 @@ test('aula, gramática com exemplo e montar frases: tudo no ritmo da pessoa', as
   await page.waitForTimeout(800);
   await expect(quadro).toHaveAttribute('data-i', '0');
   const n = Number((await quadro.locator('.gr-tag').textContent())?.match(/de (\d+)/)?.[1]);
+  // Aula e gramática não têm exercício: a parte seguinte abre direto, sem intervalo.
   for (let i = 0; i < n; i++) await page.keyboard.press('Enter');
-  await expect(page.getByTestId('cs-intervalo')).toBeVisible();
-  await page.keyboard.press('Enter');
 
   // Gramática: o cartão traz o exemplo com furigana.
   await expect(page.getByTestId('cs-parte')).toContainText('Gramática');
   await expect(page.locator('.ap-exemplo ruby').first()).toBeVisible();
   await passarApresentacao(page);
-  await expect(page.getByTestId('cs-intervalo')).toBeVisible();
-  await page.keyboard.press('Enter');
 
   // Montar frases: peça errada avisa e não entra; a certa entra; pronta, toca e espera o Enter.
   await expect(page.getByTestId('cs-parte')).toContainText('Montar frases');
@@ -437,8 +442,6 @@ test('gramática com a tabela de formas e o exercício de transformar', async ({
   await expect(tabela.locator('rt').first()).toBeAttached();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-tabela-formas.png` });
   await passarApresentacao(page);
-  await expect(page.getByTestId('cs-intervalo')).toBeVisible();
-  await page.keyboard.press('Enter');
 
   await expect(page.getByTestId('cs-parte')).toContainText('Formas');
   const formas = page.getByTestId('cs-formas');
@@ -586,11 +589,10 @@ test('Módulo 0: a lição de kana apresenta, treina e marca o lote como feito',
 test('praticar a unidade num jogo: o KanjiMon abre com a faixa do treino e a saída volta ao mapa do curso', async ({ page }) => {
   await comCurso(page, { feitos: { 'a1-01': 99 }, concluidas: { 'a1-01': 1 } });
   await page.keyboard.press('u');
-  const u1 = page.locator('li', { has: page.locator('[data-testid="cs-unidade"][data-unidade="a1-01"]') });
-  const u2 = page.locator('li', { has: page.locator('[data-testid="cs-unidade"][data-unidade="a1-02"]') });
   // Só a unidade já estudada oferece treino: nada de jogo com o que não foi ensinado.
-  await expect(u2.getByTestId('cs-praticar')).toHaveCount(0);
-  await u1.locator('[data-testid="cs-praticar-jogo"][data-jogo="kanjimon"]').click();
+  await expect(page.locator('[data-testid="cs-unidade"][data-unidade="a1-02"]')).toBeDisabled();
+  await page.locator('[data-testid="cs-unidade"][data-unidade="a1-01"]').click();
+  await page.locator('[data-testid="cs-praticar-jogo"][data-jogo="kanjimon"]').click();
   await expect(page.getByTestId('faixa-treino')).toContainText('Treino da unidade 1');
   // A primeira apresentação do KanjiMon é de um kanji da unidade 1.
   await expect(page.getByTestId('apresentacao')).toBeVisible();
@@ -609,6 +611,7 @@ test('antes da unidade 2, três perguntas das palavras vistas da unidade 1; depo
   await comCurso(page, { feitos: { 'a1-01': 99 }, concluidas: { 'a1-01': 1 }, provas: { 'a1-01': { melhor: 0.9, aprovada: true, tentativas: 1 } } });
   await page.keyboard.press('u');
   await page.locator('[data-testid="cs-unidade"][data-unidade="a1-02"]').click();
+  await page.getByTestId('cs-comecar-unidade').click();
   await expect(page.getByTestId('cs-aquecimento')).toContainText('3 perguntas da unidade 1');
   await page.keyboard.press('Enter');
   const perguntas = new Set<string>();
@@ -680,7 +683,7 @@ test('cartão do kanji: as outras leituras ficam fechadas em "Ver mais"', async 
 
 // O aluno pediu: ler palavras inteiras, um teste do Módulo 0 e uma folha de escrita de kana.
 test('Módulo 0: no fim da lição, palavras inteiras para ler; a errada volta no fim', async ({ page }) => {
-  await comCurso(page, { feitos: {}, concluidas: {}, modulo0: 2 });
+  await comCurso(page, { feitos: {}, concluidas: {}, modulo0: 2, pulouKana: false });
   await page.keyboard.press('u');
   await page.locator('[data-testid="cs-licao-kana"][data-id="m0-1"]').click();
   await passarApresentacao(page);
@@ -714,6 +717,8 @@ test('teste do Módulo 0: aparece com o módulo feito, dá a nota e guarda a mel
   test.setTimeout(60_000);
   await comCurso(page, { feitos: {}, concluidas: {}, modulo0: 99 });
   await page.keyboard.press('u');
+  // Com o módulo feito, o mapa abre no A1; o teste fica na aba do Módulo 0.
+  await page.locator('[data-testid="cs-aba"][data-aba="modulo0"]').click();
   await page.getByTestId('cs-teste-kana').click();
   await expect(page.getByTestId('m0-teste-inicio')).toContainText('80%');
   await page.keyboard.press('Enter');
@@ -762,10 +767,9 @@ test('conversar sobre a unidade: a Conversa abre com a pergunta do diálogo e o 
   await page.route(`${SERVIDOR}/leitura`, (r) => r.fulfill(json({ tokens: [{ t: (r.request().postDataJSON() as { texto: string }).texto }] })));
   await comCurso(page, { feitos: { 'a1-01': 99 }, concluidas: { 'a1-01': 1 } });
   await page.keyboard.press('u');
-  const u1 = page.locator('li', { has: page.locator('[data-testid="cs-unidade"][data-unidade="a1-01"]') });
-  const u2 = page.locator('li', { has: page.locator('[data-testid="cs-unidade"][data-unidade="a1-02"]') });
-  await expect(u2.getByTestId('cs-conversar')).toHaveCount(0);
-  await u1.getByTestId('cs-conversar').click();
+  await expect(page.locator('[data-testid="cs-unidade"][data-unidade="a1-02"]')).toBeDisabled();
+  await page.locator('[data-testid="cs-unidade"][data-unidade="a1-01"]').click();
+  await page.getByTestId('cs-conversar').click();
   await expect(page.getByTestId('faixa-treino')).toContainText('Treino da unidade 1');
   await expect(page.getByTestId('cv')).toHaveAttribute('data-phase', 'menu');
   await expect(page.getByTestId('cv-start')).toContainText('Conversa: Prazer em conhecer');
@@ -787,4 +791,54 @@ test('conversar sobre a unidade: a Conversa abre com a pergunta do diálogo e o 
   expect(sistema).toContain('Tanaka');
   await page.getByTestId('faixa-treino-voltar').click();
   await expect(page.locator('[data-testid="cs-unidade"][data-unidade="a1-01"]')).toBeVisible();
+});
+
+// O aluno pediu um jeito de rever e refazer o que já fez, sem perder onde parou.
+test('página da unidade: rever uma parte feita não muda onde parou nem dá moeda, e volta para a unidade', async ({ page }) => {
+  await comCurso(page, { feitos: { 'a1-01': 3 }, concluidas: {} });
+  await page.keyboard.press('u');
+  await page.locator('[data-testid="cs-unidade"][data-unidade="a1-01"]').click();
+  const partes = page.getByTestId('cs-parte-da-unidade');
+  await expect(page.getByTestId('cs-pagina-unidade')).toBeVisible();
+  await expect(partes.nth(0)).toHaveAttribute('data-estado', 'feita');
+  await expect(partes.nth(3)).toHaveAttribute('data-estado', 'proxima');
+  await expect(partes.nth(4)).toBeDisabled();
+  await expect(page.getByTestId('cs-comecar-unidade')).toContainText('Continuar da parte 4');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-pagina-unidade.png` });
+  const moedas = await page.evaluate((chave) => JSON.parse(localStorage.getItem(chave) ?? '{}').profile?.coins ?? 0, SAVE_KEY);
+  // Rever a parte 2 (palavras): apresentação, prática, e o intervalo de quem está revendo.
+  await partes.nth(1).click();
+  await expect(page.getByTestId('cs-parte')).toContainText('Parte 2');
+  await passarApresentacao(page);
+  await praticar(page, false);
+  await expect(page.getByTestId('cs-intervalo')).toHaveAttribute('data-revendo', '');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('cs-pagina-unidade')).toBeVisible();
+  await expect(page.getByTestId('cs-comecar-unidade')).toContainText('Continuar da parte 4');
+  const depois = await page.evaluate((chave) => JSON.parse(localStorage.getItem(chave) ?? '{}'), SAVE_KEY);
+  expect(depois.games.curso.feitos['a1-01']).toBe(3);
+  expect(depois.profile?.coins ?? 0).toBe(moedas);
+  // Esc volta ao mapa; o Enter da página segue de onde parou.
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('cs-parte')).toContainText('Parte 4');
+});
+
+// O aluno do zero, segunda rodada: abriu a unidade 1 por curiosidade, sem saber kana, e nada avisou.
+test('unidade 1 sem o Módulo 0 feito: avisa do kana, e "Já sei ler kana" tira o aviso', async ({ page }) => {
+  await comCurso(page, { feitos: {}, concluidas: {}, modulo0: 2, pulouKana: false });
+  await page.keyboard.press('u');
+  await page.locator('[data-testid="cs-aba"][data-aba="A1"]').click();
+  await page.locator('[data-testid="cs-unidade"][data-unidade="a1-01"]').click();
+  await expect(page.getByTestId('cs-aviso-kana')).toBeVisible();
+  await page.getByTestId('cs-ja-sei-kana').click();
+  await expect(page.getByTestId('cs-aviso-kana')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('hub-curso')).not.toContainText('Módulo 0');
+});
+
+test('aluno novo: a tela inicial diz "Começar o Módulo 0", e os jogos ficam como prática além do curso', async ({ page }) => {
+  await expect(page.getByTestId('hub-curso')).toContainText('Começar o Módulo 0');
+  await expect(page.locator('.secao-titulo', { hasText: 'Para praticar além do curso' })).toBeVisible();
+  await expect(page.getByTestId('hub-jornada')).not.toContainText('Do zero');
 });

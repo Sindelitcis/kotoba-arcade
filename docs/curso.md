@@ -132,7 +132,10 @@ próxima parte; a tecla U mostra o mapa das unidades.
   tradução) e, no fim, o mini-teste (8 perguntas da unidade, com quatro alternativas, como na
   prova). A unidade de revisão tem só o objetivo e uma prática com o que já foi visto. O progresso
   conta as partes feitas; quando a ordem delas muda, `VERSAO_DAS_PARTES` sobe e quem estava no meio
-  de uma unidade volta para a primeira parte que não é de palavras: pode rever, nunca pular.
+  de uma unidade volta para a primeira parte que não é de palavras: pode rever, nunca pular. Na
+  versão 7 as palavras que o primeiro ponto de gramática usa vêm primeiro (na unidade 1, a primeira
+  frase vem depois de 3 kanji, e não de 15); quem estava no meio volta para a primeira parte com
+  palavra ou kanji que ainda não viu na ordem antiga (`montarBlocos` refaz essa ordem).
 - **Cartões.** `cartoes.ts` monta a apresentação direto do currículo, no mesmo cartão dos jogos
   (`core/Apresentacao.tsx`). O do kanji mostra a leitura usada na palavra, a explicação da troca
   quando ela muda e as outras leituras do curso, separadas em já vistas, desta unidade e mais
@@ -420,29 +423,30 @@ curso (`go` em core/app.ts). A unidade de revisão não oferece jogo (`tests/cur
    voz que ganhou a comparação às cegas.
 6. **A2:** feito (ver "Conteúdo do A2", acima).
 
-## Pendências do aluno
+## Navegação
 
-A segunda rodada do aluno do zero (28/11/2026) não achou bloqueio. Ficaram estes itens, em ordem de
-gravidade:
+A segunda rodada do aluno do zero (28/11/2026) pediu um curso em que dê para rever e refazer. Desde
+29/11:
 
-- **Alta:** entrar na unidade 1 uma vez faz o Enter largar o Módulo 0 (`src/curso/hoje.ts`). Além
-  disso, a unidade 1 não avisa que o kana ainda não acabou.
-- **Alta:** nada explica o que é kanji e furigana antes do primeiro (名前, unidade 1).
-- **Média:**
-  - O Ouvir números mostra o kana na legenda.
-  - O treino de kana se resolve por eliminação: cada kana cai uma vez, e o distrator é de outra linha.
-  - A leitura de kanji tem só 2 opções, tiradas da mesma palavra.
-  - O は soa わ sem aviso na aula.
-  - 本, 名, 前, 学, 語 e 会 estão sem historinha.
-  - Ainda vêm 14 kanji antes da primeira frase.
-  - A tela inicial oferece a Jornada e o KanjiMon ao lado do curso.
-- **Baixa:**
-  - O exemplo あお vem antes do お.
-  - No "Ler palavras", o tamanho da opção entrega a resposta.
-  - A frase do 人 não fecha.
-  - O Enter repete o Ouvir.
-  - A pausa "Parte X de 25" aparece depois de toda parte.
-  - O botão diz "Continuar" para quem nunca começou.
-  - A revisão volta a lição ao começo do lote.
-  - A legenda aparece no diálogo de ouvir.
-  - Falta conferir a posição da resposta certa.
+- **Mapa em abas:** Módulo 0, A1 e A2. Abre na aba do Módulo 0 enquanto ele está no caminho, depois
+  na do nível da próxima unidade (`abaInicial` em hoje.ts). As setas trocam de aba.
+- **Página da unidade:** a unidade do mapa abre uma página com cada parte. A feita tem "Rever"; a
+  seguinte é a próxima; as outras esperam, para nada vir antes de ser ensinado (`estadoDasPartes`).
+  Unidade aprovada, até pelo nivelamento, abre todas. A prova, a apostila, os cartões, a folha de
+  escrita e o treino num jogo ficam ali.
+- **Rever:** a parte feita aberta de novo não conta de novo nem dá moeda (`revendoParte`). O fim dela
+  volta para a página, com a opção de rever a seguinte. Quem só segue em frente tem a revisão de
+  hoje, o aquecimento do objetivo e o mini-teste, como antes.
+- **Sem pausa à toa:** depois do objetivo, da aula, da gramática e das notas a parte seguinte abre
+  direto (`pausaDepois`); o intervalo fica depois das partes com exercício.
+- **Kana:** a unidade 1 avisa enquanto o Módulo 0 está no caminho (`licaoKanaPendente`), com "Ir para o
+  Módulo 0", o teste e "Já sei ler kana". Entrar na unidade 1 por curiosidade não tira mais o Módulo 0 do
+  Continuar.
+- **Tela inicial:** "Começar o Módulo 0" para quem nunca começou; a Jornada e os jogos ficam sob
+  "Para praticar além do curso".
+
+Os outros itens da rodada também foram resolvidos: o objetivo da unidade 1 explica kanji e furigana,
+a aula avisa que は soa わ, a historinha do kanji fica sem a peça ainda não ensinada (`historiaDoKanji`),
+o treino de kana cobra cada kana duas vezes com erradas do próprio grupo, a leitura do kanji tem 3
+opções, a legenda some no Ouvir números e no diálogo, o Enter depois de um clique não repete a ação
+(`focoDeTeclado`) e a posição da resposta certa é conferida (`tests/curso-posicao.test.ts`).

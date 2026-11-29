@@ -15,11 +15,26 @@ export function useTeclado(fn: Teclado): void {
       if (screen.value !== 'curso' || camadaAberta.value || e.ctrlKey || e.altKey || e.metaKey) return;
       const tecla = teclaDe(e);
       if (tecla === null) return;
-      // Botão escolhido pelo Tab: o Enter e o espaço são dele.
-      if ((tecla === 'Enter' || tecla === ' ') && e.target instanceof HTMLElement && e.target.closest('button, input')) return;
+      if ((tecla === 'Enter' || tecla === ' ') && focoDeTeclado(e.target)) return;
       if (ref.current(tecla, e)) e.preventDefault();
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
   }, []);
+}
+
+/**
+ * Botão escolhido pelo Tab: o Enter e o espaço são dele. Botão que ficou com o foco depois de um
+ * clique do mouse não: o aluno clicava em Ouvir, apertava Enter para começar e o áudio tocava de novo.
+ */
+export function focoDeTeclado(alvo: EventTarget | null): boolean {
+  if (!(alvo instanceof HTMLElement)) return false;
+  if (alvo.closest('input, textarea, select')) return true;
+  const botao = alvo.closest('button, a[href]');
+  if (!botao) return false;
+  try {
+    return botao.matches(':focus-visible');
+  } catch {
+    return true;
+  }
 }

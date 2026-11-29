@@ -23,7 +23,7 @@ export interface QuadroAula {
 const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
   'a1-01': [
     { fala: 'Primeira unidade. O objetivo é se apresentar: dizer o nome, de onde você é e o que faz. Para isso, uma frase só já resolve quase tudo.' },
-    { fala: 'A frase base do japonês é: o assunto, uma pecinha que marca o assunto, a informação e, no fim, {です}, que fecha a frase com educação. Essas pecinhas que dizem o papel de cada palavra se chamam partículas. É como dizer: quanto a mim, estudante, sou.', tela: 'A は B です。 → "Quanto a A, é B."', ex: 'desu' },
+    { fala: 'A frase base do japonês é: o assunto, uma pecinha que marca o assunto, a informação e, no fim, {です}, que fecha a frase com educação. Essas pecinhas que dizem o papel de cada palavra se chamam partículas. É como dizer: quanto a mim, estudante, sou.', tela: 'A は B です。 → "Quanto a A, é B." Aqui o は soa わ; dois quadros adiante, a aula explica por quê.', ex: 'desu' },
     { fala: 'A palavra {さん} vai depois do nome dos outros, nunca do seu. Serve para homem e mulher, e é o jeito normal de chamar alguém: {たなかさん}.', ex: 'san' },
     { fala: 'A partícula do assunto se escreve com a letra {は}, mas se fala {わ}. É uma exceção antiga da escrita, e vale sempre que ela é partícula.', tela: 'は como partícula soa わ.', ex: 'wa' },
     { fala: 'Para perguntar, a ordem das palavras não muda: só entra {か} no fim. No japonês escrito com cuidado, a pergunta termina com ponto final, e não com ponto de interrogação.', tela: '〜ですか。', ex: 'ka' },

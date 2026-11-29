@@ -9,7 +9,7 @@ import { REGRAS } from '../src/content/curso/regras';
 import { apresentar, foiApresentado } from '../src/core/ensino';
 import { seededRng } from '../src/core/rng';
 import type { CardState } from '../src/core/srs';
-import { cartaoDaPalavra, cartaoDoKanji, cartaoDoPonto, explicacaoDoKanji, falasDoCurso, significadoDoKanji } from '../src/curso/cartoes';
+import { cartaoDaPalavra, cartaoDoKanji, cartaoDoPonto, explicacaoDoKanji, falasDoCurso, mudaNoCartao, significadoDoKanji } from '../src/curso/cartoes';
 import {
   blocosDa,
   parteDasPalavras,
@@ -25,6 +25,7 @@ import {
   itensDaRevisao,
   itensDoBloco,
   kanjiDoBloco,
+  montarBlocos,
   itensDoMiniteste,
   liberada,
   PERGUNTAS_DO_MINITESTE,
@@ -61,7 +62,8 @@ describe('blocos da unidade', () => {
       expect(bs[0]?.tipo, u.id).toBe('objetivo');
       expect(new Set(bs.map((b) => b.id)).size, u.id).toBe(bs.length);
       const palavras = bs.flatMap((b) => (b.tipo === 'palavras' ? b.palavras.map((p) => p.jp) : []));
-      expect(palavras, u.id).toEqual(palavrasDa(u).map((p) => p.jp));
+      // Cada palavra uma vez; as do primeiro ponto de gramática vêm primeiro (VERSAO_DAS_PARTES 7).
+      expect([...palavras].sort(), u.id).toEqual(palavrasDa(u).map((p) => p.jp).sort());
       const kanji = bs.flatMap(kanjiDoBloco);
       expect(kanji.length, u.id).toBe(u.kanji.length);
       for (const k of u.kanji) expect(kanji, `${u.id} ${k.k}`).toContain(k);
@@ -184,12 +186,13 @@ describe('cartões', () => {
     const texto = explicacaoDoKanji(hito);
     expect(texto).toContain('さんにん');
     // A leitura da mesma unidade não é "mais adiante".
-    expect(texto).toMatch(/Nesta unidade, também: em 人 se lê ひと/);
+    // "em 人 se lê ひと" não fechava (o aluno do zero, segunda rodada).
+    expect(texto).toMatch(/Nesta unidade, também: sozinho, 人 se lê ひと\./);
     expect(texto).not.toMatch(/Mais adiante[^.]*ひと/);
   });
 
   it('kanji que muda de leitura traz a explicação da troca no cartão', () => {
-    for (const u of UNIDADES) for (const k of u.kanji) if (k.muda) expect(explicacaoDoKanji(k)).toContain(k.muda);
+    for (const u of UNIDADES) for (const k of u.kanji) if (k.muda) expect(explicacaoDoKanji(k)).toContain(mudaNoCartao(k));
   });
 
   it('as chaves dos cartões são únicas dentro da unidade (人 entra duas vezes no A1-01)', () => {
@@ -351,7 +354,7 @@ describe('prática: só cobra o que já foi apresentado', () => {
 
   it('na leitura de kanji, a errada parecida vem antes da sorteada (にち contra にん, não contra やま)', () => {
     const item = { id: 'k:x', tipo: 'kanji', carta: 'x', jp: '日', kana: 'にち', destaque: '日', certa: 'にち', evitar: [] } as ItemPratica;
-    const o = (certa: string): ItemPratica => ({ ...item, id: `k:${certa}`, carta: `c:${certa}`, certa, destaque: certa });
+    const o = (certa: string): ItemPratica => ({ ...item, id: `k:${certa}`, carta: `c:${certa}`, certa, destaque: certa, jp: certa });
     const cards: Record<string, CardState> = {};
     const outros = [o('やま'), o('にん'), o('かわ'), o('みず')];
     apresentar(cards, outros.map((x) => x.carta), 0);
@@ -506,7 +509,31 @@ describe('progresso e liberação', () => {
     ).join('|');
     let h = 0x811c9dc5;
     for (const c of texto) h = Math.imul(h ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
-    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 6, impressao: '31d549c2' });
+    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 7, impressao: '51f75584' });
+  });
+
+  // O aluno do zero, segunda rodada: 15 kanji antes da primeira frase da unidade 1.
+  it('a primeira frase da unidade 1 vem depois de um lote de palavras e de no máximo 3 kanji (eram 15)', () => {
+    const bs = blocosDa(UNIDADES[0]!);
+    const primeira = bs.findIndex((b) => b.tipo === 'gramatica');
+    expect(bs.slice(0, primeira).filter((b) => b.tipo === 'palavras').length).toBe(1);
+    expect(bs.slice(0, primeira).flatMap(kanjiDoBloco).length).toBeLessThanOrEqual(3);
+  });
+
+  it('save da versão 6: quem estava no meio volta para a primeira parte com palavra ou kanji que ainda não viu', () => {
+    const u = UNIDADES[0]!;
+    const antigos = montarBlocos(u, palavrasDa(u));
+    const bs = blocosDa(u);
+    for (let f = 1; f < antigos.length; f++) {
+      const vistas = new Set(antigos.slice(0, f).flatMap((b) => [...(b.tipo === 'palavras' ? b.palavras.map((p) => p.jp) : []), ...kanjiDoBloco(b).map((k) => k.k + k.leitura)]));
+      const migrado = ensureCursoSave({ curso: { feitos: { [u.id]: f }, partes: 6 } }).feitos[u.id] ?? 0;
+      // Tudo o que vem antes de onde a pessoa volta ela já viu.
+      for (const b of bs.slice(1, migrado)) {
+        for (const p of b.tipo === 'palavras' ? b.palavras : []) expect(vistas.has(p.jp), `f=${f} ${p.jp}`).toBe(true);
+        for (const k of kanjiDoBloco(b)) expect(vistas.has(k.k + k.leitura), `f=${f} ${k.k}`).toBe(true);
+      }
+      expect(migrado).toBeLessThanOrEqual(f);
+    }
   });
 
   // A gramática mudou de lugar: com `feitos` contado na ordem antiga, quem estava no meio pulava

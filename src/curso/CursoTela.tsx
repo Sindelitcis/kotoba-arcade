@@ -11,6 +11,7 @@
  *   R               ouvir de novo
  *   Esc             parar aqui (no mapa: voltar ao fliperama)
  */
+import { signal } from '@preact/signals';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { NIVEIS, NomeDaUnidade, nomeDaUnidade, oQueAbre, palavrasDa, seguinteDe, UNIDADES, type Palavra, type Unidade } from '../content/curso';
 import { app, commit, cursoAberto, cursoSave, go } from '../core/app';
@@ -21,6 +22,7 @@ import { acertou, errou } from '../core/cor';
 import { apresentar } from '../core/ensino';
 import { Furigana, Misto } from '../core/Furigana';
 import { Icone } from '../core/Icone';
+import { useSemLegenda } from '../core/LegendaVoz';
 import { useAprofundar } from '../core/aprofundar/estado';
 import { tocarSequencia, type Trecho } from '../core/sequencia';
 import { shuffle } from '../core/rng';
@@ -29,7 +31,7 @@ import { MOEDAS_LICAO, XP_ACERTO, XP_LICAO } from '../jornada/andamento';
 import { cartaoDaPalavra, cartaoDaPalavraComKanji, cartaoDoKanji, cartaoDoPonto, falaDaPalavra } from './cartoes';
 import { imagemDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
-import { aquecimentoDa, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, proximaLicao, registrarBloco, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
+import { aquecimentoDa, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, estadoDasPartes, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, pausaDepois, proximaLicao, registrarBloco, revendoParte, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
 import { abrirImpresso } from './Impresso';
 import { lerCodigo, OPCOES_PROVA } from './prova';
 import { falaDoExemplo, type Dialogo, type Exemplo } from './exemplos';
@@ -37,9 +39,9 @@ import { NivelamentoTela, ProvaTela } from './ProvaTela';
 import { useTeclado } from './teclado';
 import { BotoesPraticar } from './PraticarUnidade';
 import { NumerosView } from './NumerosView';
-import { kanaFeitos, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana, posicaoDoLote } from './modulo0';
+import { kanaFeitos, licaoKanaPendente, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana, posicaoDoLote } from './modulo0';
 import { ModuloZeroTela, TesteDoModulo, TreinoKana } from './ModuloZero';
-import { ateOndeFoi, lacunasDaRevisao, proximoPasso, revisaoDeHoje } from './hoje';
+import { abaInicial, ateOndeFoi, lacunasDaRevisao, proximoPasso, revisaoDeHoje, type AbaDoMapa } from './hoje';
 import { AulaView, CompletarView, DitadoView, FormasView, LeituraView, MontarView } from './BlocosAula';
 import { Pratica } from './pratica';
 import './curso.css';
@@ -52,6 +54,11 @@ const voltarAoHub = () => {
 /** Abre a unidade no bloco pedido (ou onde ela parou). */
 export function abrirUnidade(u: Unidade, bloco = ondeContinuar(cursoSave(), u)): void {
   cursoAberto.value = { unidade: u.id, bloco };
+}
+
+/** Abre a página da unidade: as partes, para continuar, rever ou refazer. */
+export function abrirPaginaDaUnidade(u: Unidade): void {
+  cursoAberto.value = { unidade: u.id, bloco: 0, modo: 'unidade' };
 }
 
 /** Abre a prova da unidade. */
@@ -72,6 +79,8 @@ export function continuarCurso(): void {
 
 /** Começa pela unidade 1, para quem já lê kana (o Módulo 0 sai do caminho). */
 export function comecarPeloA1(): void {
+  cursoSave().pulouKana = true;
+  commit();
   abrirUnidade(UNIDADES[0]!, 0);
   go('curso');
 }
@@ -152,6 +161,7 @@ export function CursoTela() {
         <ProvaTela key={u.id} unidade={u} onSair={sair} />
       </main>
     );
+  if (aberto?.modo === 'unidade' && u && liberada(cursoSave(), u.id)) return <UnidadePagina key={u.id} unidade={u} />;
   if (aberto && u && liberada(cursoSave(), u.id)) return <Tocador key={`${u.id}:${aberto.bloco}`} unidade={u} bloco={aberto.bloco} />;
   return <Mapa />;
 }
@@ -164,7 +174,7 @@ function ModuloZeroNoMapa({ feitos }: { feitos: number }) {
   return (
     <section class="cs-modulo0" data-testid="cs-modulo0">
       <h2>Módulo 0 · kana e sons</h2>
-      <p class="muted">Para quem ainda não lê hiragana e katakana. Já lê? Pode ir direto para a unidade 1.</p>
+      <p class="muted">Para quem ainda não lê hiragana e katakana. Qualquer lição feita pode ser refeita. Já lê kana? O teste do módulo, ou a aba A1, leva direto à unidade 1.</p>
       <ol class="cs-licoes-kana">
         {LICOES_KANA.map((l) => {
           const posicoes = l.lotes.map(posicaoDoLote);
@@ -177,7 +187,7 @@ function ModuloZeroNoMapa({ feitos }: { feitos: number }) {
                 {l.titulo}
                 <small class="muted">
                   {' '}
-                  · {feitosAqui} de {posicoes.length}
+                  · {feita ? 'feita, rever' : `${feitosAqui} de ${posicoes.length}`}
                 </small>
               </button>
             </li>
@@ -201,12 +211,19 @@ function ModuloZeroNoMapa({ feitos }: { feitos: number }) {
   );
 }
 
+/** A aba que a pessoa escolheu no mapa. Sem escolha, vale `abaInicial`. */
+const abaEscolhida = signal<AbaDoMapa | null>(null);
+
+const ABAS: readonly { id: AbaDoMapa; nome: string }[] = [{ id: 'modulo0', nome: 'Módulo 0 · kana' }, ...NIVEIS.map((n) => ({ id: n.nivel, nome: `${n.nivel} · JLPT ${n.jlpt}` }))];
+
 function Mapa() {
   const save = cursoSave();
   const prox = proximaLicao(save);
   // O Continuar do mapa segue o mesmo caminho do da tela inicial: revisão de hoje, Módulo 0, unidade.
   const passo = proximoPasso(save, app.data.cards, Date.now());
   const comecou = UNIDADES.some((x) => (save.feitos[x.id] ?? 0) > 0 || save.provas[x.id]);
+  const nada = !comecou && (save.modulo0 ?? 0) === 0;
+  const aba = abaEscolhida.value ?? abaInicial(save);
   const ir = () => {
     if (passo) continuarCurso();
   };
@@ -223,6 +240,16 @@ function Mapa() {
     return false;
   });
 
+  // Setas trocam de aba, como em qualquer lista de abas.
+  const setas = (e: KeyboardEvent) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const i = ABAS.findIndex((a) => a.id === aba);
+    const outra = ABAS[(i + (e.key === 'ArrowRight' ? 1 : ABAS.length - 1)) % ABAS.length]!;
+    abaEscolhida.value = outra.id;
+    document.getElementById(`cs-aba-${outra.id}`)?.focus();
+  };
+
   return (
     <main class="lc cs">
       <header class="lc-topo">
@@ -230,19 +257,19 @@ function Mapa() {
           ← Fliperama <kbd>Esc</kbd>
         </button>
         <div>
-          <h1>Curso · {prox ? prox.unidade.nivel : NIVEIS.map((n) => n.nivel).join(' e ')}</h1>
-          <small class="muted">Uma unidade depois da outra. Cada uma libera a seguinte.</small>
+          <h1>Curso · do kana ao {NIVEIS[NIVEIS.length - 1]!.nivel}</h1>
+          <small class="muted">Uma unidade depois da outra. O que já foi feito dá para rever quando quiser.</small>
         </div>
       </header>
 
       {passo && passo.tipo !== 'unidade' ? (
         <button class="koma jornada-faixa cs-continuar" style={cenaStyle('aventura-narita')} onClick={ir} data-testid="cs-continuar" data-passo={passo.tipo}>
           <span class="hub-rotulo">
-            <Icone nome="play" /> Continuar <kbd>Enter</kbd>
+            <Icone nome="play" /> {nada ? 'Começar' : 'Continuar'} <kbd>Enter</kbd>
           </span>
           <span class="jornada-faixa-txt">
             <b>{passo.tipo === 'revisao' ? 'Revisão de hoje' : `Módulo 0 · ${passo.licao.titulo}`}</b>
-            <span>{passo.tipo === 'revisao' ? 'Primeiro, o que está na hora de rever.' : 'Os kana vêm antes da unidade 1.'}</span>
+            <span>{passo.tipo === 'revisao' ? 'Primeiro, o que está na hora de rever.' : nada ? 'O curso começa pelo kana, as letras do japonês.' : 'Os kana vêm antes da unidade 1.'}</span>
           </span>
         </button>
       ) : prox ? (
@@ -272,81 +299,192 @@ function Mapa() {
         </p>
       )}
 
-      <ModuloZeroNoMapa feitos={save.modulo0 ?? 0} />
+      <div class="cs-abas" role="tablist" aria-label="Partes do curso" onKeyDown={setas}>
+        {ABAS.map((a) => (
+          <button
+            key={a.id}
+            role="tab"
+            id={`cs-aba-${a.id}`}
+            aria-selected={a.id === aba}
+            aria-controls="cs-painel"
+            tabIndex={a.id === aba ? 0 : -1}
+            class={a.id === aba ? 'ghost cs-aba escolhida' : 'ghost cs-aba'}
+            onClick={() => (abaEscolhida.value = a.id)}
+            data-testid="cs-aba"
+            data-aba={a.id}
+          >
+            {a.nome}
+          </button>
+        ))}
+      </div>
 
-      {NIVEIS.map((n) => (
-      <section key={n.nivel} class="cs-nivel" data-testid="cs-nivel" data-nivel={n.nivel}>
-      <h2>
-        {n.nivel} · JLPT {n.jlpt}
-      </h2>
-      <ol class="cs-unidades">
-        {UNIDADES.filter((x) => x.nivel === n.nivel).map((x) => {
-          const livre = liberada(save, x.id);
-          const feita = venceu(save, x.id);
-          const total = blocosDa(x).length;
-          const feitos = Math.min(save.feitos[x.id] ?? 0, total);
-          const faltaProva = !feita && concluiuBlocos(save, x.id);
-          const prova = save.provas[x.id];
+      <div id="cs-painel" role="tabpanel" aria-labelledby={`cs-aba-${aba}`}>
+        {aba === 'modulo0' ? (
+          <ModuloZeroNoMapa feitos={save.modulo0 ?? 0} />
+        ) : (
+          <section class="cs-nivel" data-testid="cs-nivel" data-nivel={aba}>
+            <ol class="cs-unidades">
+              {UNIDADES.filter((x) => x.nivel === aba).map((x) => {
+                const livre = liberada(save, x.id);
+                const feita = venceu(save, x.id);
+                const total = blocosDa(x).length;
+                const feitos = Math.min(save.feitos[x.id] ?? 0, total);
+                const faltaProva = !feita && concluiuBlocos(save, x.id);
+                const prova = save.provas[x.id];
+                return (
+                  <li key={x.id}>
+                    <button class={`cs-unidade${feita ? ' feita' : ''}${livre ? '' : ' trancada'}`} disabled={!livre} onClick={() => abrirPaginaDaUnidade(x)} data-testid="cs-unidade" data-unidade={x.id}>
+                      <span class="cs-num">{x.numero}</span>
+                      <span class="cs-unidade-txt">
+                        <b>{x.titulo}</b>
+                        <span>Consigo {x.consigo}.</span>
+                        {livre ? (
+                          <span class="cs-estado">
+                            {feita
+                              ? prova?.nivelamento
+                                ? 'Feita pelo nivelamento. Pode rever.'
+                                : `Feita · prova ${Math.round((prova?.melhor ?? 0) * 100)}%. Pode rever.`
+                              : faltaProva
+                                ? 'Partes feitas. Falta a prova.'
+                                : feitos > 0
+                                  ? `${feitos} de ${total} partes`
+                                  : `${total} partes`}
+                          </span>
+                        ) : (
+                          <span class="cs-estado">
+                            <Icone nome="lock" /> Libera depois da {nomeDaUnidade(UNIDADES[x.ordem - 2] ?? x)}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        )}
+      </div>
+
+      <Gabarito />
+    </main>
+  );
+}
+
+/* ───────── Página da unidade ───────── */
+
+/** A unidade por dentro: cada parte, para continuar, rever ou refazer, e o material de apoio. */
+function UnidadePagina({ unidade }: { unidade: Unidade }) {
+  const save = cursoSave();
+  const blocos = blocosDa(unidade);
+  const estados = estadoDasPartes(save, unidade);
+  const feita = venceu(save, unidade.id);
+  const faltaProva = !feita && concluiuBlocos(save, unidade.id);
+  const proxima = estados.indexOf('proxima');
+  const kana = unidade.ordem === 1 ? licaoKanaPendente(save) : undefined;
+  const voltar = () => {
+    cursoAberto.value = null;
+  };
+  const seguir = () => {
+    if (faltaProva) abrirProva(unidade);
+    else abrirUnidade(unidade, proxima >= 0 ? proxima : 0);
+  };
+  useTeclado((tecla) => {
+    if (tecla === 'Escape') {
+      voltar();
+      return true;
+    }
+    if (tecla === 'Enter' || tecla === ' ') {
+      seguir();
+      return true;
+    }
+    return false;
+  });
+  const jaSei = () => {
+    cursoSave().pulouKana = true;
+    commit();
+    // Abre de novo para a página se redesenhar sem o aviso.
+    abrirPaginaDaUnidade(unidade);
+  };
+
+  return (
+    <main class="lc cs" data-testid="cs-pagina-unidade" data-unidade={unidade.id}>
+      <header class="lc-topo">
+        <button class="ghost" onClick={voltar} data-testid="cs-voltar-mapa">
+          ← Todas as unidades <kbd>Esc</kbd>
+        </button>
+        <div>
+          <h1>
+            {NomeDaUnidade(unidade)} · {unidade.titulo}
+          </h1>
+          <small class="muted">Consigo {unidade.consigo}.</small>
+        </div>
+      </header>
+
+      {kana && (
+        <div class="notice cs-aviso-kana" data-testid="cs-aviso-kana">
+          <p>Esta unidade já usa hiragana e katakana. Se você ainda não lê kana, comece pelo Módulo 0: a próxima lição é “{kana.titulo}”.</p>
+          <div class="cs-material">
+            <button class="primary" onClick={() => (cursoAberto.value = { unidade: kana.id, bloco: 0, modo: 'modulo0' })} data-testid="cs-ir-modulo0">
+              Ir para o Módulo 0
+            </button>
+            <button class="ghost" onClick={() => (cursoAberto.value = { unidade: 'modulo0', bloco: 0, modo: 'teste-kana' })}>
+              Fazer o teste do kana
+            </button>
+            <button class="ghost" onClick={jaSei} data-testid="cs-ja-sei-kana">
+              Já sei ler kana
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div class="actions">
+        <button class={kana ? 'ghost' : 'primary'} onClick={seguir} data-testid="cs-comecar-unidade">
+          {faltaProva ? 'Fazer a prova' : proxima > 0 ? `Continuar da parte ${proxima + 1}` : proxima === 0 ? 'Começar a unidade' : 'Refazer do começo'} <kbd>Enter</kbd>
+        </button>
+      </div>
+
+      <ol class="cs-partes" data-testid="cs-partes">
+        {blocos.map((b, i) => {
+          const e = estados[i]!;
           return (
-            <li key={x.id}>
-              <button class={`cs-unidade${feita ? ' feita' : ''}${livre ? '' : ' trancada'}`} disabled={!livre} onClick={() => abrirUnidade(x, feita ? 0 : undefined)} data-testid="cs-unidade" data-unidade={x.id}>
-                <span class="cs-num">{x.numero}</span>
-                <span class="cs-unidade-txt">
-                  <b>{x.titulo}</b>
-                  <span>Consigo {x.consigo}.</span>
-                  {livre ? (
-                    <span class="cs-estado">
-                      {feita
-                        ? prova?.nivelamento
-                          ? 'Feita pelo nivelamento.'
-                          : `Feita · prova ${Math.round((prova?.melhor ?? 0) * 100)}%. Pode refazer.`
-                        : faltaProva
-                          ? 'Partes feitas. Falta a prova.'
-                          : feitos > 0
-                            ? `${feitos} de ${total} partes`
-                            : `${total} partes`}
-                    </span>
-                  ) : (
-                    <span class="cs-estado">
-                      <Icone nome="lock" /> Libera depois da {nomeDaUnidade(UNIDADES[x.ordem - 2] ?? x)}
-                    </span>
-                  )}
-                </span>
+            <li key={b.id}>
+              <button class={`ghost cs-parte ${e}`} disabled={e === 'trancada'} onClick={() => abrirUnidade(unidade, i)} data-testid="cs-parte-da-unidade" data-estado={e}>
+                <span class="cs-parte-num">{e === 'feita' ? '✓' : i + 1}</span>
+                <span>{NOME_BLOCO[b.tipo]}</span>
+                <small class="muted">{e === 'feita' ? 'Rever' : e === 'proxima' ? 'A próxima' : <Icone nome="lock" />}</small>
               </button>
-              {livre && (
-                <div class="cs-material">
-                  {(feita || faltaProva) && (
-                    <button class="ghost" onClick={() => abrirProva(x)} data-testid="cs-prova">
-                      {feita ? 'Refazer a prova' : 'Fazer a prova'}
-                    </button>
-                  )}
-                  <button class="ghost" onClick={() => abrirImpresso({ tipo: 'apostila', unidade: x.id })} data-testid="cs-apostila">
-                    Apostila
-                  </button>
-                  {x.kanji.length > 0 && (
-                    <button class="ghost" onClick={() => abrirImpresso({ tipo: 'escrita', unidade: x.id })}>
-                      Folha de escrita
-                    </button>
-                  )}
-                  <button class="ghost" onClick={() => abrirImpresso({ tipo: 'cartoes', unidade: x.id })}>
-                    Cartões
-                  </button>
-                  {x.revisao && feita && (
-                    <button class="ghost" onClick={() => abrirImpresso({ tipo: 'certificado', unidade: x.id })} data-testid="cs-certificado">
-                      Certificado
-                    </button>
-                  )}
-                  {(feita || faltaProva) && <BotoesPraticar unidade={x} compacto />}
-                </div>
-              )}
             </li>
           );
         })}
       </ol>
-      </section>
-      ))}
 
-      <Gabarito />
+      <section class="cs-material-unidade">
+        <h2>Prova e material</h2>
+        <div class="cs-material">
+          {(feita || faltaProva) && (
+            <button class="ghost" onClick={() => abrirProva(unidade)} data-testid="cs-prova">
+              {feita ? 'Refazer a prova' : 'Fazer a prova'}
+            </button>
+          )}
+          <button class="ghost" onClick={() => abrirImpresso({ tipo: 'apostila', unidade: unidade.id })} data-testid="cs-apostila">
+            Apostila
+          </button>
+          {unidade.kanji.length > 0 && (
+            <button class="ghost" onClick={() => abrirImpresso({ tipo: 'escrita', unidade: unidade.id })}>
+              Folha de escrita
+            </button>
+          )}
+          <button class="ghost" onClick={() => abrirImpresso({ tipo: 'cartoes', unidade: unidade.id })}>
+            Cartões
+          </button>
+          {unidade.revisao && feita && (
+            <button class="ghost" onClick={() => abrirImpresso({ tipo: 'certificado', unidade: unidade.id })} data-testid="cs-certificado">
+              Certificado
+            </button>
+          )}
+        </div>
+        {(feita || faltaProva) && <BotoesPraticar unidade={unidade} />}
+      </section>
     </main>
   );
 }
@@ -383,9 +521,12 @@ function Tocador({ unidade, bloco }: { unidade: Unidade; bloco: number }) {
   const blocos = useMemo(() => blocosDa(unidade), [unidade]);
   const b = blocos[bloco];
   const [feito, setFeito] = useState<{ acertos: number; concluiu: boolean } | null>(null);
+  // Parte já feita, aberta de novo pela página da unidade: não conta de novo, e o fim volta para lá.
+  const [revendo] = useState(() => revendoParte(cursoSave(), unidade, bloco));
 
   const parar = () => {
-    cursoAberto.value = null;
+    if (revendo) abrirPaginaDaUnidade(unidade);
+    else cursoAberto.value = null;
     commit();
   };
 
@@ -397,12 +538,17 @@ function Tocador({ unidade, bloco }: { unidade: Unidade; bloco: number }) {
   });
 
   const terminar = (acertos = 0) => {
-    const concluiu = registrarBloco(cursoSave(), unidade, bloco);
-    app.data.profile.xp += XP_LICAO + acertos * XP_ACERTO;
+    const concluiu = !revendo && registrarBloco(cursoSave(), unidade, bloco);
+    app.data.profile.xp += (revendo ? 0 : XP_LICAO) + acertos * XP_ACERTO;
     if (concluiu) app.data.profile.coins += MOEDAS_LICAO;
     commit();
-    // No intervalo, a voz da parte que acabou para, e a legenda dela some.
+    // A voz da parte que acabou para, e a legenda dela some.
     calar();
+    // Parte sem exercício (objetivo, aula, gramática, notas): a seguinte já abre, sem intervalo.
+    if (!concluiu && b && !pausaDepois(b, revendo) && blocos[bloco + 1]) {
+      abrirUnidade(unidade, bloco + 1);
+      return;
+    }
     setFeito({ acertos, concluiu });
   };
 
@@ -430,7 +576,7 @@ function Tocador({ unidade, bloco }: { unidade: Unidade; bloco: number }) {
         <i style={{ width: `${((bloco + (feito ? 1 : 0)) / blocos.length) * 100}%` }} />
       </div>
 
-      {feito ? <Intervalo unidade={unidade} bloco={bloco} total={blocos.length} acertos={feito.acertos} concluiu={feito.concluiu} onParar={parar} /> : <BlocoView unidade={unidade} bloco={b} onFim={terminar} />}
+      {feito ? <Intervalo unidade={unidade} bloco={bloco} total={blocos.length} acertos={feito.acertos} concluiu={feito.concluiu} revendo={revendo} onParar={parar} /> : <BlocoView unidade={unidade} bloco={b} onFim={terminar} />}
     </main>
   );
 }
@@ -482,7 +628,38 @@ function BlocoView({ unidade, bloco, onFim }: { unidade: Unidade; bloco: Bloco; 
 }
 
 /** Entre um bloco e outro: o que foi feito e o que vem. Enter segue, Esc para. */
-function Intervalo({ unidade, bloco, total, acertos, concluiu, onParar }: { unidade: Unidade; bloco: number; total: number; acertos: number; concluiu: boolean; onParar: () => void }) {
+function Intervalo({ unidade, bloco, total, acertos, concluiu, revendo, onParar }: { unidade: Unidade; bloco: number; total: number; acertos: number; concluiu: boolean; revendo: boolean; onParar: () => void }) {
+  const prox = blocosDa(unidade)[bloco + 1];
+  useTeclado((tecla) => {
+    if (!revendo || (tecla !== 'Enter' && tecla !== ' ')) return false;
+    onParar();
+    return true;
+  });
+  if (revendo)
+    return (
+      <div class="koma lc-quadro" data-testid="cs-intervalo" data-revendo="">
+        <div class="lc-conteudo lc-fim">
+          <h2 class="cs-titulo">Parte {bloco + 1} revista</h2>
+          {acertos > 0 && <p class="lc-linha">{acertos === 1 ? '1 acerto de primeira.' : `${acertos} acertos de primeira.`}</p>}
+          <p class="lc-linha">Rever não muda onde você parou no curso.</p>
+        </div>
+        <div class="actions center">
+          {prox && (
+            <button class="ghost" onClick={() => abrirUnidade(unidade, bloco + 1)} data-testid="cs-rever-proxima">
+              Rever a parte {bloco + 2}
+            </button>
+          )}
+          <button class="primary" onClick={onParar} data-testid="cs-voltar-unidade">
+            Voltar à unidade <kbd>Enter</kbd>
+          </button>
+        </div>
+      </div>
+    );
+  return <IntervaloDoCaminho unidade={unidade} bloco={bloco} total={total} acertos={acertos} concluiu={concluiu} onParar={onParar} />;
+}
+
+/** O intervalo de quem segue o curso em ordem. */
+function IntervaloDoCaminho({ unidade, bloco, total, acertos, concluiu, onParar }: { unidade: Unidade; bloco: number; total: number; acertos: number; concluiu: boolean; onParar: () => void }) {
   const seguinte = seguinteDe(unidade);
   const prox = blocosDa(unidade)[bloco + 1];
   const jaVenceu = venceu(cursoSave(), unidade.id);
@@ -541,6 +718,9 @@ function Intervalo({ unidade, bloco, total, acertos, concluiu, onParar }: { unid
 
 /* ───────── Objetivo ───────── */
 
+/** A unidade onde aparece o primeiro kanji: o objetivo dela explica o que é kanji e furigana. */
+const PRIMEIRA_COM_KANJI = UNIDADES.find((u) => u.kanji.length > 0);
+
 function Objetivo({ unidade, onFim }: { unidade: Unidade; onFim: () => void }) {
   const anterior = UNIDADES[unidade.ordem - 2];
   // Aquecimento: perguntas das palavras e kanji mais fracos da unidade anterior, antes de começar.
@@ -566,6 +746,19 @@ function Objetivo({ unidade, onFim }: { unidade: Unidade; onFim: () => void }) {
           <p class="lc-linha">
             {unidade.palavras.length} palavras, {new Set(unidade.kanji.map((k) => k.k)).size} kanji e {unidade.gramatica.length} {unidade.gramatica.length === 1 ? 'ponto' : 'pontos'} de gramática, em partes curtas.
           </p>
+        )}
+        {unidade === PRIMEIRA_COM_KANJI && (
+          <div class="cs-kanji-aviso" data-testid="cs-o-que-e-kanji">
+            <b>Kanji e furigana</b>
+            <p class="lc-linha">
+              Nesta unidade entram os primeiros kanji, os caracteres que o japonês trouxe da China. Cada um tem um sentido e pode ter mais de uma leitura. Em cima de todo kanji vem a
+              furigana, a leitura em hiragana pequeno:{' '}
+              <span lang="ja" class="cs-kanji-ex">
+                <Furigana texto="名前" leitura="なまえ" />
+              </span>{' '}
+              é なまえ, “nome”. Não precisa decorar tudo de uma vez: cada kanji volta muitas vezes, e a furigana fica ali até você não precisar mais dela.
+            </p>
+          </div>
         )}
         {lembrar.length > 0 && (
           <p class="lc-linha" data-testid="cs-aquecimento">
@@ -1017,6 +1210,10 @@ function DialogoView({ dialogo: s, onFim }: { dialogo: Dialogo; onFim: () => voi
   const [fase, setFase] = useState<'ouvir' | 'pergunta' | 'repetir'>('ouvir');
   const [i, setI] = useState(0);
   const [escolha, setEscolha] = useState<string | null>(null);
+  // Ouvir é ouvir: o texto e a legenda ficam escondidos até a resposta, com o texto a um clique
+  // para quem travar. Antes o diálogo inteiro aparecia escrito, e dava para ler em vez de ouvir.
+  const [verTexto, setVerTexto] = useState(false);
+  useSemLegenda((fase === 'ouvir' || (fase === 'pergunta' && escolha === null)) && !verTexto);
   const falas = s.falas;
   const q = s.pergunta;
   const opcoes = useMemo(() => shuffle(Math.random, [q.certa, ...q.erradas]), [q]);
@@ -1087,8 +1284,24 @@ function DialogoView({ dialogo: s, onFim }: { dialogo: Dialogo; onFim: () => voi
         <p class="lc-linha">{s.contexto}</p>
         {fase === 'ouvir' && (
           <>
-            <p class="muted">Ouça a conversa inteira. A tradução vem depois: tente entender só com o que você já sabe.</p>
-            <ol class="cs-falas">{falas.map((f, n) => linha(f, n, false))}</ol>
+            <p class="muted">Ouça a conversa inteira, sem ler. O texto e a tradução vêm depois: tente entender só com o que você já sabe.</p>
+            {verTexto ? (
+              <ol class="cs-falas">{falas.map((f, n) => linha(f, n, false))}</ol>
+            ) : (
+              <ol class="cs-falas cs-falas-ocultas" data-testid="cs-dialogo-oculto">
+                {falas.map((f, n) => (
+                  <li key={n}>
+                    <span class="lc-quem">{f.quem}</span>
+                    <span class="lc-fala muted">……</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {!verTexto && (
+              <button class="ghost" onClick={() => setVerTexto(true)} data-testid="cs-dialogo-ver-texto">
+                Travou? Ver o texto
+              </button>
+            )}
           </>
         )}
         {fase === 'pergunta' && (

@@ -98,11 +98,21 @@ describe('cartão do kanji em duas camadas', () => {
       }
   });
 
+  // O aluno do zero, segunda rodada: a historinha inteira sumia porque citava uma peça ainda não vista.
+  it('peça ainda não ensinada sai do parêntese, e a historinha fica', () => {
+    for (const k of ['本', '名', '前', '学', '語', '会']) {
+      const h = historiaDoKanji(doKanji('a1-01', k));
+      expect(h, k).toBeTruthy();
+      expect(h, k).not.toMatch(/\(\s*\)|\s{2}/);
+    }
+    expect(historiaDoKanji(doKanji('a1-01', '本'))).toMatch(/^Uma árvore com uma marca/);
+  });
+
   it('a palavra citada não leva a leitura entre parênteses: a furigana já mostra', () => {
     for (const u of UNIDADES)
       for (const k of u.kanji) {
         const { explicacao, mais } = textoDoKanji(k);
-        for (const t of [explicacao.replace(k.muda ?? '', ''), mais ?? '']) for (const p of palavrasDa(u)) if (p.jp !== p.kana) expect(t, `${u.id} ${k.k}`).not.toContain(`${p.jp} (${p.kana})`);
+        for (const t of [explicacao, mais ?? '']) for (const p of palavrasDa(u)) if (p.jp !== p.kana) expect(t, `${u.id} ${k.k}`).not.toContain(`${p.jp} (${p.kana})`);
       }
   });
 });

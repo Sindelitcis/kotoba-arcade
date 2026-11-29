@@ -76,3 +76,19 @@
 .faixa-treino span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .faixa-treino button { font-size: 0.8rem; padding: 4px 10px; white-space: nowrap; }
 @media (max-width: 760px) { .faixa-treino { bottom: 70px; } }
+
+/* Abas do mapa e página da unidade */
+.cs-abas { display: flex; flex-wrap: wrap; gap: 4px; margin: 16px 0 12px; border-bottom: 1px solid var(--line); }
+.cs-aba { border-radius: var(--r-m) var(--r-m) 0 0; margin-bottom: -1px; }
+.cs-aba.escolhida { font-weight: 700; border-bottom: 3px solid var(--brand); }
+.cs-partes { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+.cs-parte { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; }
+.cs-parte > small { margin-left: auto; }
+.cs-parte-num { min-width: 1.6em; text-align: center; font-weight: 700; }
+.cs-parte.feita .cs-parte-num { color: var(--ok-text); }
+.cs-parte.proxima { outline: 2px solid var(--brand); }
+.cs-parte.trancada { opacity: 0.55; }
+.cs-aviso-kana p { margin: 0 0 8px; }
+.cs-material-unidade h2 { font-size: 1.05rem; margin: 16px 0 6px; }
+.cs-kanji-aviso { margin: 12px 0; padding: 10px 14px; border-left: 3px solid var(--brand); background: var(--brand-soft); border-radius: var(--r-m); }
+.cs-kanji-aviso .cs-kanji-ex { font-size: 1.3rem; }

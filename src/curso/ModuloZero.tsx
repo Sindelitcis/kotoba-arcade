@@ -18,7 +18,20 @@ import '../games/kanaimagens/kanaimagens.css';
 import { inicioDaLicao, itensDoLote, LOTES_DO_MODULO, palavrasDaLicao, perguntasDoLote, posicaoDoLote, retornoDoKana, TESTE_KANA, testeDoModulo, type LicaoKana, type PerguntaKana, type QuestaoDoTeste } from './modulo0';
 import { useTeclado } from './teclado';
 import { tocarSequencia, type Tocador } from '../core/sequencia';
+import { shuffle } from '../core/rng';
 import { trechosDoTextoMisto } from '../content/falaMista';
+
+/**
+ * As mesmas opções em outra ordem sorteada, para a pergunta que volta. Antes ela voltava com a ordem
+ * só invertida, e o aluno podia lembrar a posição em vez do kana.
+ */
+export function outraOrdem<T>(opcoes: readonly T[], rng: () => number = Math.random): T[] {
+  if (opcoes.length < 2) return [...opcoes];
+  for (;;) {
+    const nova = shuffle(rng, opcoes);
+    if (nova.some((o, i) => o !== opcoes[i]) && nova.findIndex((o) => o === opcoes[0]) !== 0) return nova;
+  }
+}
 
 const desenho = (item: ItemNovo) => (item.alvo.t === 'kana' ? <Imagem item={kanaItem(item.alvo.id)} letra={false} class="ki-grande" /> : null);
 
@@ -67,7 +80,7 @@ export function TreinoKana({
     if (!acertou && primeira) {
       setErrados((e) => [...e, q.tipo === 'kana' ? q.p.kana.char : q.p.kana]);
       setVoltaram(new Set([...voltaram, id]));
-      if (!teste) setPerguntas([...perguntas, { ...q, p: { ...q.p, opcoes: [...q.p.opcoes].reverse() } } as QuestaoDoTeste]);
+      if (!teste) setPerguntas([...perguntas, { ...q, p: { ...q.p, opcoes: outraOrdem(q.p.opcoes) } } as QuestaoDoTeste]);
     }
     if (q.tipo === 'kana') {
       const cards = app.data.cards;

@@ -126,19 +126,19 @@ const KANJI_RE = /[一-鿿々]/gu;
  * Depois de quantos lotes de palavras o ponto pode entrar: todas as palavras e todos os kanji da
  * unidade que os exemplos, a tabela e a aula dele usam já foram apresentados. No mínimo um lote.
  */
-function lotesAntesDoPonto(u: Unidade, ponto: string, loteDe: ReadonlyMap<string, number>, quadros: readonly QuadroAula[]): number {
-  const loteDoKanji = new Map(u.kanji.map((k) => [k.k, loteDe.get(k.em)]));
-  let m = 0;
+/** As palavras da unidade que o ponto usa: nos exemplos, na tabela e na aula (o kanji conta pela palavra dele). */
+function palavrasDoPonto(u: Unidade, ponto: string, quadros: readonly QuadroAula[]): Set<string> {
+  const daUnidade = new Set(palavrasDa(u).map((p) => p.jp));
+  // O kanji entra pela primeira leitura dele na unidade (人 = じん, de 日本人, antes de 人 = ひと).
+  const doKanji = new Map<string, string>();
+  for (const k of u.kanji) if (!doKanji.has(k.k)) doKanji.set(k.k, k.em);
+  const out = new Set<string>();
   const conta = (palavra: string | undefined) => {
-    const l = palavra === undefined ? undefined : loteDe.get(palavra);
-    if (l !== undefined) m = Math.max(m, l + 1);
+    if (palavra !== undefined && daUnidade.has(palavra)) out.add(palavra);
   };
   const contaTexto = (t: string) => {
     conta(t);
-    for (const c of t.match(KANJI_RE) ?? []) {
-      const l = loteDoKanji.get(c);
-      if (l !== undefined) m = Math.max(m, l + 1);
-    }
+    for (const c of t.match(KANJI_RE) ?? []) conta(doKanji.get(c));
   };
   for (const e of exemplosDoPonto(ponto))
     for (const p of e.pecas) {
@@ -150,17 +150,42 @@ function lotesAntesDoPonto(u: Unidade, ponto: string, loteDe: ReadonlyMap<string
     for (const f of l.formas) contaTexto(f.jp);
   }
   for (const q of quadros) for (const p of partesDaFala(q.fala)) if ('jp' in p) contaTexto(p.jp);
+  return out;
+}
+
+/** Depois de quantos lotes de palavras o ponto pode entrar. */
+function lotesAntesDoPonto(u: Unidade, ponto: string, loteDe: ReadonlyMap<string, number>, quadros: readonly QuadroAula[]): number {
+  let m = 0;
+  for (const p of palavrasDoPonto(u, ponto, quadros)) m = Math.max(m, (loteDe.get(p) ?? -1) + 1);
   return Math.max(1, m);
+}
+
+/**
+ * As palavras na ordem em que entram: primeiro as que o primeiro ponto de gramática usa, para a
+ * primeira frase vir logo. Antes vinham três lotes (e 15 kanji) antes da primeira frase da unidade 1.
+ */
+function palavrasEmOrdem(u: Unidade): Palavra[] {
+  const todas = palavrasDa(u);
+  const g = u.gramatica[0];
+  if (!g) return todas;
+  const { abertura, porPonto } = quadrosPorPonto(u);
+  const usa = palavrasDoPonto(u, g, [...abertura, ...(porPonto.get(g) ?? [])]);
+  return [...todas.filter((p) => usa.has(p.jp)), ...todas.filter((p) => !usa.has(p.jp))];
 }
 
 /** Os blocos da unidade, na ordem. O kanji entra logo depois do lote em que a palavra dele apareceu. */
 export function blocosDa(u: Unidade): Bloco[] {
+  return montarBlocos(u, palavrasEmOrdem(u));
+}
+
+/** Os blocos com as palavras numa ordem dada (a da versão 6 das partes era a da lista da unidade). */
+export function montarBlocos(u: Unidade, palavras: readonly Palavra[]): Bloco[] {
   const out: Bloco[] = [{ tipo: 'objetivo', id: `${u.id}:objetivo` }];
   if (u.revisao) {
     out.push({ tipo: 'revisao', id: `${u.id}:revisao` });
     return out;
   }
-  const lotes = emLotes(palavrasDa(u));
+  const lotes = emLotes(palavras);
   const loteDe = new Map<string, number>();
   lotes.forEach((l, i) => l.forEach((p) => loteDe.set(p.jp, i)));
   const { abertura, porPonto: quadros } = quadrosPorPonto(u);
@@ -365,6 +390,8 @@ export interface CursoSave {
   modulo0?: number;
   /** Melhor nota no teste do Módulo 0, de 0 a 1. */
   testeKana?: number;
+  /** A pessoa disse que já lê kana ("Já sei ler kana"): o Módulo 0 sai do Continuar. */
+  pulouKana?: true;
   /** A ordem das partes com que `feitos` foi contado (VERSAO_DAS_PARTES). */
   partes?: number;
   /** A ordem dos lotes com que `modulo0` foi contado (VERSAO_DO_MODULO0). */
@@ -383,8 +410,9 @@ export interface CursoSave {
  * 5: a segunda leitura de um kanji espera a primeira (日 = び depois de 日 = にち).
  * 6: o kanji que é a própria palavra (一, いち) entra no cartão dela, sem parte de kanji repetida;
  *    a unidade dos números ganha a parte Ouvir números.
+ * 7: as palavras que o primeiro ponto de gramática usa vêm primeiro, e a primeira frase vem logo.
  */
-export const VERSAO_DAS_PARTES = 6;
+export const VERSAO_DAS_PARTES = 7;
 
 /**
  * Na versão 3, palavras do A2 que não cabiam na unidade delas foram para uma unidade anterior.
@@ -418,7 +446,14 @@ function migrarVindasDeDepois(feitos: Record<string, number>, concluidas: Record
   }
 }
 
-function migrarPartes(feitos: Record<string, number>, concluidas: Record<string, number>): void {
+/** O que um bloco de palavras ou kanji apresenta, como chaves comparáveis. */
+function apresentaDo(b: Bloco): string[] {
+  if (b.tipo === 'palavras') return [...b.palavras.map((p) => `p:${p.jp}`), ...(b.kanji ?? []).map((k) => `k:${k.k}${k.leitura}`)];
+  if (b.tipo === 'kanji') return b.kanji.map((k) => `k:${k.k}${k.leitura}`);
+  return [];
+}
+
+function migrarPartes(feitos: Record<string, number>, concluidas: Record<string, number>, versao: number | undefined): void {
   for (const [id, f] of Object.entries(feitos)) {
     const u = unidadePorId(id);
     if (!u) continue;
@@ -430,7 +465,15 @@ function migrarPartes(feitos: Record<string, number>, concluidas: Record<string,
       continue;
     }
     const primeira = bs.findIndex((b) => b.tipo !== 'objetivo' && b.tipo !== 'palavras' && b.tipo !== 'kanji');
-    if (primeira >= 0) feitos[id] = Math.min(f, primeira);
+    let ate = primeira >= 0 ? Math.min(f, primeira) : f;
+    // Da 6 para a 7 as palavras do primeiro ponto passaram para a frente: a pessoa volta para a
+    // primeira parte com palavra ou kanji que ela ainda não viu na ordem antiga.
+    if (versao === 6) {
+      const vistas = new Set(montarBlocos(u, palavrasDa(u)).slice(0, f).flatMap(apresentaDo));
+      const nova = bs.findIndex((b, i) => i > 0 && apresentaDo(b).some((x) => !vistas.has(x)));
+      if (nova >= 0) ate = Math.min(ate, nova);
+    }
+    feitos[id] = ate;
   }
 }
 
@@ -457,10 +500,10 @@ export function ensureCursoSave(games: Record<string, unknown>): CursoSave {
   const m0 = m0lido > 0 && raw?.modulo0Ordem !== VERSAO_DO_MODULO0 ? migrarModulo0(m0lido) : m0lido;
   const feitos = limpar(raw?.feitos);
   const concluidas = limpar(raw?.concluidas);
-  if (raw && raw.partes !== VERSAO_DAS_PARTES) migrarPartes(feitos, concluidas);
+  if (raw && raw.partes !== VERSAO_DAS_PARTES) migrarPartes(feitos, concluidas, raw.partes);
   if (raw && (raw.partes ?? 0) < 3) migrarVindasDeDepois(feitos, concluidas);
   const teste = typeof raw?.testeKana === 'number' && raw.testeKana > 0 ? Math.min(1, raw.testeKana) : 0;
-  const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), ...(teste ? { testeKana: teste } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
+  const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), ...(teste ? { testeKana: teste } : {}), ...(raw?.pulouKana === true ? { pulouKana: true as const } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
   games.curso = save;
   return save;
 }
@@ -531,6 +574,38 @@ export function registrarBloco(save: CursoSave, u: Unidade, bloco: number): bool
   if (bloco + 1 < total) return false;
   save.concluidas[u.id] = (save.concluidas[u.id] ?? 0) + 1;
   return true;
+}
+
+/** Como cada parte aparece na página da unidade: feita (dá para rever), a próxima, ou trancada. */
+export type EstadoDaParte = 'feita' | 'proxima' | 'trancada';
+
+/**
+ * O estado de cada parte da unidade. As feitas abrem de novo quando a pessoa quiser; a seguinte é
+ * a próxima; as outras esperam, para nada aparecer antes de ser ensinado. Unidade aprovada (até
+ * pelo nivelamento) abre todas.
+ */
+export function estadoDasPartes(save: CursoSave, u: Unidade): EstadoDaParte[] {
+  const blocos = blocosDa(u);
+  const feitos = venceu(save, u.id) ? blocos.length : Math.min(save.feitos[u.id] ?? 0, blocos.length);
+  return blocos.map((_, i) => (i < feitos ? 'feita' : i === feitos ? 'proxima' : 'trancada'));
+}
+
+/**
+ * A parte já foi feita e está sendo revista: não conta de novo, nem dá moeda. A última só conta
+ * como revista se a unidade já foi concluída (senão é ela que conclui).
+ */
+export function revendoParte(save: CursoSave, u: Unidade, bloco: number): boolean {
+  const feitos = save.feitos[u.id] ?? 0;
+  if (bloco >= feitos) return false;
+  return bloco + 1 < blocosDa(u).length || concluiuBlocos(save, u.id);
+}
+
+/** Partes sem exercício: no caminho normal, a seguinte já abre, sem a tela de intervalo no meio. */
+const SEM_EXERCICIO: ReadonlySet<TipoBloco> = new Set(['objetivo', 'aula', 'gramatica', 'notas']);
+
+/** Depois desta parte vem a tela de intervalo? Revendo, sempre: é dela que se volta à unidade. */
+export function pausaDepois(b: Bloco, revendo: boolean): boolean {
+  return revendo || !SEM_EXERCICIO.has(b.tipo);
 }
 
 /* ───────── Prática ───────── */
@@ -746,6 +821,9 @@ export function montarPergunta(
     if (vistos.has(o.id)) continue;
     vistos.add(o.id);
     if (o.tipo !== item.tipo || o.id === item.id || proibidas.has(o.certa)) continue;
+    // Leitura de kanji: a errada nunca é de outro kanji da mesma palavra. Em 会社員, かい contra
+    // いん e しゃ se resolvia por eliminação, olhando a leitura da palavra inteira.
+    if (item.tipo === 'kanji' && o.jp === item.jp) continue;
     let peso = medir(o) + rng() * 2;
     if (noBloco.has(o.id)) peso += 1.5;
     if (confundidas.has(o.id)) peso += 10;
@@ -759,7 +837,9 @@ export function montarPergunta(
   let apresentados: Set<string> | null = null;
   const foiVisto = (carta: string) => !!cards[carta] || (apresentados ??= itensApresentados(cards)).has(itemDe(carta));
   // Tira sempre o de maior peso (são poucas as erradas: mais barato que ordenar tudo).
-  while (erradas.length < n - 1 && candidatos.length > 0) {
+  // Leitura de kanji com duas opções era cara ou coroa: no mínimo três.
+  const total = item.tipo === 'kanji' ? Math.max(3, n) : n;
+  while (erradas.length < total - 1 && candidatos.length > 0) {
     let m = 0;
     for (let i = 1; i < candidatos.length; i++) if (candidatos[i]!.peso > candidatos[m]!.peso) m = i;
     const { o } = candidatos[m]!;

@@ -34,7 +34,7 @@ test('os cartões do fliperama mostram a ilustração colorida de cada jogo, com
 
 test('jogo já jogado ganha o sinal no cartão e a contagem sobe', async ({ page }) => {
   await expect(page.locator('.tiles .tile.jogado')).toHaveCount(0);
-  await expect(page.locator('.secao-titulo')).toContainText('0 de 10 já jogados');
+  await expect(page.locator('.secao-titulo', { hasText: 'Jogos' })).toContainText('0 de 10 já jogados');
   // Captura uma carta no KanjiMon e volta.
   await page.getByTestId('play-now').click();
   for (let i = 0; i < 200 && !(await page.locator('.overlay h2').isVisible()); i++) {
@@ -50,7 +50,7 @@ test('jogo já jogado ganha o sinal no cartão e a contagem sobe', async ({ page
   await expect(page.getByRole('heading', { name: 'Kotoba Arcade' })).toBeVisible();
   await expect(page.locator('.tiles .tile.jogado')).toHaveCount(1);
   await expect(page.getByTestId('tile-kanjimon')).toHaveClass(/jogado/);
-  await expect(page.locator('.secao-titulo')).toContainText('1 de 10 já jogados');
+  await expect(page.locator('.secao-titulo', { hasText: 'Jogos' })).toContainText('1 de 10 já jogados');
 });
 
 /** Valor de `--cor` (brilho do combo, 0 a 1) que a tela pôs no cartão. */

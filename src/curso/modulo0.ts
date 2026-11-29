@@ -194,11 +194,14 @@ export function cartaoDaVogalLonga(): ItemNovo {
 export function itensDoLote(posicao: number): ItemNovo[] {
   const lote = LOTES_DO_MODULO[posicao];
   if (!lote) return [];
-  const vistos = kanaAte(posicao);
-  const kana = kanaDoLote(lote).flatMap((k: KanaItem): ItemNovo[] => {
+  // O exemplo de cada kana só usa os de lotes anteriores e os que vieram antes dele no lote: o あ não
+  // pode ter あお de exemplo, porque o お só aparece quatro cartões depois.
+  const antes = posicao > 0 ? kanaAte(posicao - 1) : [];
+  const doLote = kanaDoLote(lote);
+  const kana = doLote.flatMap((k: KanaItem, i): ItemNovo[] => {
     const item = itemNovoDe(k.carta);
     if (!item) return [];
-    const ex = exemploDoKana(k, vistos);
+    const ex = exemploDoKana(k, [...antes, ...doLote.slice(0, i + 1)]);
     const n = item.falas.findIndex((t) => t.tipo === 'pt' && t.texto === FRASES_FIXAS.exemplo);
     const falas = n >= 0 ? item.falas.slice(0, n) : item.falas;
     return [
@@ -243,13 +246,15 @@ export interface PerguntaKana {
 }
 
 /**
- * O treino do lote: cada kana dele uma vez, ouvindo (escolhe o kana) ou lendo (escolhe o
- * romaji). As opções erradas só vêm de kana já apresentados no módulo, e nunca têm o mesmo som.
+ * O treino do lote: cada kana dele duas vezes, uma ouvindo (escolhe o kana) e outra lendo (escolhe o
+ * romaji). As opções erradas só vêm de kana já apresentados no módulo, de preferência do próprio lote,
+ * e nunca têm o mesmo som. O aluno do zero acertava por eliminação: cada kana caía uma vez só (no fim
+ * sobrava o que ainda não tinha caído) e as erradas eram de outra linha, fáceis de descartar.
  */
 export function perguntasDoLote(posicao: number, rng: Rng): PerguntaKana[] {
   const lote = LOTES_DO_MODULO[posicao];
   if (lote === undefined) return [];
-  return perguntasDosKana(kanaDoLote(lote), kanaAte(posicao), rng);
+  return perguntasDosKana(kanaDoLote(lote), kanaAte(posicao), rng, 2);
 }
 
 /** "(pausa)", "(ya pequeno)": romaji que é descrição; entre as opções, só junto de outros iguais. */
@@ -265,19 +270,45 @@ export function retornoDoKana(k: KanaItem, certa: boolean): string {
   return `${inicio} ${descrito(k) ? 'Como funciona' : 'Soa'}: ${k.soa}.`;
 }
 
-/** Uma pergunta para cada kana de `kanas`, com as opções erradas tiradas de `vistos`. */
-export function perguntasDosKana(kanas: readonly KanaItem[], vistos: readonly KanaItem[], rng: Rng): PerguntaKana[] {
-  return shuffle(rng, kanas).flatMap((k, i): PerguntaKana[] => {
-    const modo = soaSozinho(k) && i % 2 === 0 ? 'ouvir' : 'ler';
-    const outros = shuffle(
-      rng,
-      vistos.filter((x) => x.id !== k.id && x.romaji !== k.romaji && (modo === 'ler' ? descrito(x) === descrito(k) : soaSozinho(x))),
-    );
+/**
+ * Perguntas para cada kana de `kanas` (`vezes` = 2: uma ouvindo, outra lendo), com as opções
+ * erradas tiradas de `vistos`, primeiro as de `kanas`. A mesma letra nunca cai duas vezes seguidas.
+ */
+export function perguntasDosKana(kanas: readonly KanaItem[], vistos: readonly KanaItem[], rng: Rng, vezes: 1 | 2 = 1): PerguntaKana[] {
+  const pedidos: { k: KanaItem; modo: PerguntaKana['modo'] }[] = [];
+  shuffle(rng, kanas).forEach((k, i) => {
+    if (vezes === 2) {
+      if (soaSozinho(k)) pedidos.push({ k, modo: 'ouvir' });
+      pedidos.push({ k, modo: 'ler' });
+    } else pedidos.push({ k, modo: soaSozinho(k) && i % 2 === 0 ? 'ouvir' : 'ler' });
+  });
+  const doGrupo = new Set(kanas.map((k) => k.id));
+  const perguntas = pedidos.flatMap(({ k, modo }): PerguntaKana[] => {
+    const serve = (x: KanaItem) => x.id !== k.id && x.romaji !== k.romaji && (modo === 'ler' ? descrito(x) === descrito(k) : soaSozinho(x));
+    const outros = [...shuffle(rng, vistos.filter((x) => serve(x) && doGrupo.has(x.id))), ...shuffle(rng, vistos.filter((x) => serve(x) && !doGrupo.has(x.id)))];
     const vale = (x: KanaItem) => (modo === 'ouvir' ? x.char : x.romaji);
     const erradas = [...new Set(outros.map(vale))].slice(0, 3);
     if (erradas.length < 2) return [];
     return [{ modo, kana: k, opcoes: shuffle(rng, [vale(k), ...erradas]), certa: vale(k) }];
   });
+  return semRepetirSeguido(shuffle(rng, perguntas));
+}
+
+/**
+ * Reordena para a mesma letra não cair duas vezes seguidas (quando dá): a cada passo, entre as letras
+ * diferentes da anterior, vai a que mais tem pergunta sobrando (senão o fim ficava com のの).
+ */
+function semRepetirSeguido(ps: PerguntaKana[]): PerguntaKana[] {
+  const out: PerguntaKana[] = [];
+  const resto = [...ps];
+  const sobram = (id: string) => resto.filter((p) => p.kana.id === id).length;
+  while (resto.length > 0) {
+    const anterior = out[out.length - 1]?.kana.id;
+    let m = -1;
+    for (let i = 0; i < resto.length; i++) if (resto[i]!.kana.id !== anterior && (m < 0 || sobram(resto[i]!.kana.id) > sobram(resto[m]!.kana.id))) m = i;
+    out.push(...resto.splice(m < 0 ? 0 : m, 1));
+  }
+  return out;
 }
 
 /** Os kana que a pessoa já viu no módulo (os lotes feitos). */
@@ -286,13 +317,27 @@ export function kanaFeitos(feitos: number): KanaItem[] {
 }
 
 /**
- * A lição de kana que o "Continuar" abre: a do próximo lote, enquanto o módulo não acabou e a
- * pessoa ainda não começou o A1 (quem já lê kana começa a unidade 1 e o módulo sai do caminho).
+ * A lição de kana que o "Continuar" abre: a do próximo lote, enquanto o módulo não acabou. Sai do
+ * caminho só quando a pessoa diz que já lê kana (`pulouKana`), passa no teste do módulo ou já
+ * passou numa prova de unidade. Antes bastava abrir a unidade 1 uma vez, por curiosidade, para o
+ * Enter largar o módulo com 1 de 11 lições feitas (o aluno do zero caiu nisso).
  */
-export function licaoKanaPendente(save: { modulo0?: number; feitos: Readonly<Record<string, number>> }): LicaoKana | undefined {
+export function licaoKanaPendente(save: {
+  modulo0?: number;
+  pulouKana?: true;
+  testeKana?: number;
+  provas?: Readonly<Record<string, { aprovada: boolean }>>;
+}): LicaoKana | undefined {
   const feitos = save.modulo0 ?? 0;
-  if (feitos >= LOTES_DO_MODULO.length || Object.keys(save.feitos).length > 0) return undefined;
+  if (feitos >= LOTES_DO_MODULO.length || save.pulouKana || (save.testeKana ?? 0) >= TESTE_KANA.passa) return undefined;
+  if (Object.values(save.provas ?? {}).some((p) => p.aprovada)) return undefined;
   return licaoDaPosicao(feitos);
+}
+
+/** A lição está pela metade: algum lote dela feito, mas não todos. */
+export function licaoPelaMetade(licao: LicaoKana, feitos: number): boolean {
+  const posicoes = licao.lotes.map(posicaoDoLote);
+  return posicoes.some((p) => p < feitos) && posicoes.some((p) => p >= feitos);
 }
 
 /** Em que lição está um lote do módulo. */
@@ -347,8 +392,11 @@ export function perguntasDePalavras(vistos: readonly KanaItem[], novos: readonly
     .slice(0, n)
     .flatMap((p): PerguntaPalavra[] => {
       const certa = romaji(p.kana);
-      // As erradas: palavras de tamanho parecido, com outro som.
+      // As erradas: palavras de tamanho parecido, com outro som. Primeiro as do mesmo número de letras
+      // no romaji: com いい entre "asa" e "kaesu", dava para acertar contando as letras.
       const perto = shuffle(rng, palavrasParaLer(vistos).filter((x) => Math.abs([...x.kana].length - [...p.kana].length) <= 1 && romaji(x.kana) !== certa));
+      const dif = (x: { kana: string }) => Math.abs(romaji(x.kana).length - certa.length);
+      perto.sort((a, b) => Math.min(dif(a), 2) - Math.min(dif(b), 2));
       const erradas = [...new Set(perto.map((x) => romaji(x.kana)))].slice(0, 2);
       if (erradas.length < 2) return [];
       return [{ kana: p.kana, pt: p.pt, certa, opcoes: shuffle(rng, [certa, ...erradas]) }];

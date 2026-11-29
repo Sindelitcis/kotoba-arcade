@@ -16,6 +16,7 @@ import { teclaDe } from '../core/teclas';
 import { BOOSTER_COST, canOpenBooster } from '../games/kanjimon/engine';
 import { etapaDa, proximaMissao } from '../jornada/etapas';
 import { comecarPeloA1, continuarCurso } from '../curso/CursoTela';
+import { focoDeTeclado } from '../curso/teclado';
 import { proximoPasso } from '../curso/hoje';
 import { blocosDa, NOME_BLOCO } from '../curso/motor';
 import { NomeDaUnidade } from '../content/curso';
@@ -89,6 +90,7 @@ export function Hub() {
   // Curso: a próxima lição, o caminho principal.
   const passo = proximoPasso(cursoSave(), app.data.cards, Date.now());
   const licao = passo?.tipo === 'unidade' ? passo.lugar : null;
+  const cursoNovo = (cursoSave().modulo0 ?? 0) === 0 && Object.keys(cursoSave().feitos).length === 0 && Object.keys(cursoSave().provas).length === 0;
   const parteLicao = licao ? blocosDa(licao.unidade)[licao.bloco] : undefined;
 
   // Ligado junto com o desenho da tela: tecla apertada logo que a tela aparece não se perde.
@@ -103,8 +105,9 @@ export function Hub() {
         return;
       }
       if (tecla === 'Enter' || tecla === ' ') {
-        // Botão escolhido pelo Tab: o Enter e o espaço são dele.
-        if (e.target instanceof HTMLElement && e.target.closest('button, a, input, select, textarea')) return;
+        // Botão escolhido pelo Tab: o Enter e o espaço são dele. Um botão só clicado com o mouse não
+        // segura o foco do Enter (antes, o Enter depois de um clique abria o que tinha sido clicado).
+        if (focoDeTeclado(e.target)) return;
         e.preventDefault();
         continuarCurso();
       } else if (tecla.toLowerCase() === 'u') go('curso');
@@ -233,7 +236,7 @@ export function Hub() {
               <b>Módulo 0 · {passo.licao.titulo}</b>
               <span>Primeiro o kana: a escrita que o curso inteiro usa.</span>
               <span class="jornada-faixa-prox">
-                <Icone nome="play" /> Continuar o Módulo 0
+                <Icone nome="play" /> {cursoNovo ? 'Começar o Módulo 0' : 'Continuar o Módulo 0'}
               </span>
             </>
           ) : licao ? (
@@ -260,14 +263,19 @@ export function Hub() {
         </button>
       )}
 
+      <div class="secao-titulo">
+        <h2>Para praticar além do curso</h2>
+        <span>Usam o que o curso já ensinou</span>
+      </div>
+
       <section class="hub-hero">
         <button class="koma jornada-faixa" style={cenaStyle(etapaProx?.cena ?? 'hub-shibuya')} onClick={() => go('jornada')} data-testid="hub-jornada">
           <span class="hub-rotulo">
             <Icone nome="map" /> Jornada <kbd>J</kbd>
           </span>
           <span class="jornada-faixa-txt">
-            <b>Do zero até trabalhar no Japão</b>
-            <span>Missões de 3 a 10 minutos. Nada fica trancado.</span>
+            <b>Missões no Japão</b>
+            <span>Situações de 3 a 10 minutos para pôr em uso o que o curso ensina. Não substituem as unidades.</span>
             {proxima && (
               <span class="jornada-faixa-prox">
                 <Icone nome="play" /> {proxima.titulo} · {proxima.minutos} min

@@ -34,10 +34,37 @@ describe('o que o Continuar abre hoje', () => {
     expect(proximoPasso(save, {}, T0)).toMatchObject({ tipo: 'unidade', lugar: { unidade: { id: 'a1-01' } } });
   });
 
-  it('quem já lê kana e começou a unidade 1 não volta ao Módulo 0', () => {
+  it('quem disse que já lê kana e começou a unidade 1 não volta ao Módulo 0', () => {
     const save = ensureCursoSave({});
     save.feitos['a1-01'] = 2;
+    save.pulouKana = true;
     expect(proximoPasso(save, {}, T0)).toMatchObject({ tipo: 'unidade', lugar: { unidade: { id: 'a1-01' }, bloco: 2 } });
+  });
+
+  // O aluno do zero, segunda rodada: com 1 de 11 lições feitas, abriu a unidade 1 por curiosidade e o
+  // Enter largou o Módulo 0 para sempre.
+  it('espiar a unidade 1 não tira o Módulo 0 do caminho; o teste do módulo e o "já sei" tiram', () => {
+    const save = ensureCursoSave({});
+    save.modulo0 = 2;
+    save.feitos['a1-01'] = 11;
+    expect(proximoPasso(save, {}, T0)?.tipo).toBe('kana');
+    expect(ensureCursoSave({ curso: { ...save, pulouKana: true } }).pulouKana).toBe(true);
+    expect(proximoPasso({ ...save, testeKana: 0.85 }, {}, T0)?.tipo).toBe('unidade');
+    expect(proximoPasso({ ...save, testeKana: 0.5 }, {}, T0)?.tipo).toBe('kana');
+    expect(proximoPasso({ ...save, provas: { 'a1-01': { melhor: 1, aprovada: true, tentativas: 1 } } }, {}, T0)?.tipo).toBe('unidade');
+  });
+
+  // A revisão cortava a lição de kana no meio, e com 2 itens vencidos já interrompia.
+  it('a lição de kana pela metade vem antes da revisão, e a revisão espera juntar pelo menos 3', () => {
+    const save = ensureCursoSave({});
+    save.modulo0 = LICOES_KANA[0]!.lotes.length - 1;
+    const kana = kanaFeitos(LICOES_KANA[0]!.lotes.length).map((k) => k.carta);
+    const cards = vistas(kana);
+    expect(proximoPasso(save, cards, T0 + 30 * DIA)?.tipo).toBe('kana');
+    save.modulo0 = LICOES_KANA[0]!.lotes.length;
+    expect(proximoPasso(save, cards, T0 + 30 * DIA)?.tipo).toBe('revisao');
+    const poucos = vistas(kana.slice(0, 2));
+    expect(proximoPasso(save, poucos, T0 + 30 * DIA)?.tipo).toBe('kana');
   });
 
   it('com coisa vencida, a revisão vem antes, curta e sem pilha', () => {

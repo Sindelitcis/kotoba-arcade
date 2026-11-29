@@ -62,6 +62,23 @@ export function leiturasCitadas(texto: string): Record<string, string> {
   return out;
 }
 
+/** Tira o "(にほんじん)" depois de 日本人: a palavra do curso já ganha a leitura em furigana no cartão. */
+export function semLeituraRepetida(texto: string): string {
+  let out = texto;
+  for (const [jp, kana] of Object.entries(leiturasCitadas(texto))) out = out.split(`${jp} (${kana})`).join(jp);
+  return out;
+}
+
+/** O texto da troca de leitura, sem leitura repetida, mas nunca sem a leitura do próprio cartão (おお em 大きい). */
+export function mudaNoCartao(k: KanjiDaUnidade): string {
+  let out = k.muda ?? '';
+  for (const [jp, kana] of Object.entries(leiturasCitadas(out))) {
+    const sem = out.split(`${jp} (${kana})`).join(jp);
+    if (sem.includes(k.leitura)) out = sem;
+  }
+  return out;
+}
+
 /** A palavra como a pessoa consegue ler até a unidade de ordem `ordem`: com kanji, se todos já foram ensinados; senão, em kana. */
 export function palavraAte(jp: string, ordem: number): string {
   const ensinados = kanjiAte(ordem);
@@ -76,7 +93,9 @@ function ehCjk(c: string): boolean {
 
 /**
  * A historinha do Kanji em peças (o desenho que virou o kanji), na primeira vez que o kanji
- * aparece no curso. Só quando ela não cita kanji nem peça que a pessoa ainda não aprendeu.
+ * aparece no curso. A peça que a pessoa ainda não aprendeu sai do parêntese e fica só o nome dela
+ * ("uma árvore (木)" vira "uma árvore"). Se mesmo assim sobrar kanji não ensinado, nada de historinha.
+ * Antes a historinha inteira sumia, e 本, 名, 前, 学, 語 e 会 ficavam sem nenhuma.
  */
 export function historiaDoKanji(k: KanjiDaUnidade): string | undefined {
   const primeira = UNIDADES.flatMap((u) => u.kanji).find((x) => x.k === k.k);
@@ -84,7 +103,9 @@ export function historiaDoKanji(k: KanjiDaUnidade): string | undefined {
   const h = kanjiPeca(k.k)?.historia;
   if (!h) return undefined;
   const ensinados = kanjiAte((unidadeDoKanji(k)?.ordem ?? 0) - 1);
-  return [...h].some((c) => ehCjk(c) && c !== k.k && !ensinados.has(c)) ? undefined : h;
+  const novo = (c: string) => ehCjk(c) && c !== k.k && !ensinados.has(c);
+  const limpa = h.replace(/\s*\(([^)]*)\)/g, (todo, dentro: string) => ([...dentro].some(novo) ? '' : todo));
+  return [...limpa].some(novo) ? undefined : limpa;
 }
 
 /**
@@ -98,14 +119,17 @@ export function textoDoKanji(k: KanjiDaUnidade): { explicacao: string; mais?: st
   // A palavra citada ganha furigana pela lista de leituras do cartão (`leiturasCitadas`); a leitura
   // entre parênteses repetia o que a furigana já mostra.
   const comLeitura = (jp: string) => jp;
-  if (k.muda) partes.push(k.muda);
+  if (k.muda) partes.push(mudaNoCartao(k));
+  // A leitura fica escrita mesmo com a furigana em cima: ela pode estar desligada nos Ajustes.
   else partes.push(k.em === k.k ? `Sozinho, ${k.k} se lê ${k.leitura}.` : `Em ${comLeitura(k.em)}, ${k.k} se lê ${k.leitura}.`);
   // Separa o que a pessoa já viu do que vem depois. Do que vem depois, a palavra só vai com kanji se
   // todos os kanji dela já foram ensinados; senão, vai em kana (三人 na unidade 1 é さんにん).
   const ordem = unidadeDoKanji(k)?.ordem ?? Number.MAX_SAFE_INTEGER;
   const todas = outrasLeituras(k);
-  const vistas = todas.filter((o) => o.ordem < ordem).map((o) => `em ${comLeitura(o.em)} se lê ${o.leitura}`);
-  const agora = todas.filter((o) => o.ordem === ordem).map((o) => `em ${comLeitura(o.em)} se lê ${o.leitura}`);
+  // "em 人 se lê ひと" não fechava: o kanji sozinho vira "sozinho, 人 se lê ひと".
+  const onde = (o: { em: string; leitura: string }) => (o.em === k.k ? `sozinho, ${k.k} se lê ${o.leitura}` : `em ${comLeitura(o.em)} se lê ${o.leitura}`);
+  const vistas = todas.filter((o) => o.ordem < ordem).map(onde);
+  const agora = todas.filter((o) => o.ordem === ordem).map(onde);
   // Palavra da mesma unidade com o kanji em outra leitura que não tem cartão próprio (一つ, ひとつ,
   // junto do 一 = いち): avisa, senão "sozinho se lê いち" parece a regra toda.
   const citadas = new Set([k.em, ...todas.map((o) => o.em)]);

@@ -5,17 +5,18 @@
  *    unidades já começadas e os pontos de gramática (numa frase para completar) que venceram na memória. É curta (um teto de kana e de itens) e não
  *    mostra contador de atrasadas: quem volta depois de dias recebe o que mais vale rever, não uma
  *    pilha (a mesma regra do core/picker.ts);
- * 2. a próxima lição do Módulo 0, enquanto ele não acabou e o A1 não começou;
+ * 2. a próxima lição do Módulo 0, enquanto ele não acabou e a pessoa não disse que já lê kana
+ *    (a lição pela metade vem antes da revisão);
  * 3. a próxima parte do curso (motor.ts, proximaLicao).
  *
  * Sem isso, o Enter levava o aluno do zero direto à unidade 1, sem kana, e a repetição espaçada
  * só acontecia se ele fosse a um jogo por conta própria.
  */
 import type { KanaItem } from '../content/kana';
-import { UNIDADES } from '../content/curso';
+import { NIVEIS, UNIDADES, type Nivel } from '../content/curso';
 import { foiApresentado } from '../core/ensino';
 import { isDue, retrievability, type CardState } from '../core/srs';
-import { kanaFeitos, licaoKanaPendente, type LicaoKana } from './modulo0';
+import { kanaFeitos, licaoKanaPendente, licaoPelaMetade, type LicaoKana } from './modulo0';
 import { cartaDoPonto, itensAte, proximaLicao, type CursoSave, type ItemPratica, type Lugar } from './motor';
 import { exemplosDoPonto } from './exemplos';
 import { lacunaDo, type Lacuna } from './exercicios';
@@ -74,10 +75,18 @@ export function revisaoDeHoje(save: CursoSave, cards: Cards, now: number): Revis
 
 export type Passo = { tipo: 'revisao'; revisao: RevisaoDeHoje } | { tipo: 'kana'; licao: LicaoKana } | { tipo: 'unidade'; lugar: Lugar } | null;
 
+/**
+ * A revisão só interrompe com pelo menos isto vencido. Com 1 ou 2, o aluno do zero via três revisões
+ * em 15 minutos (a última só com os 2 kana que tinha acabado de errar); o que venceu espera juntar.
+ */
+export const MINIMO_DA_REVISAO = 3;
+
 export function proximoPasso(save: CursoSave, cards: Cards, now: number): Passo {
-  const revisao = revisaoDeHoje(save, cards, now);
-  if (revisao.kana.length > 0 || revisao.itens.length > 0 || revisao.pontos.length > 0) return { tipo: 'revisao', revisao };
   const licao = licaoKanaPendente(save);
+  // A lição de kana pela metade termina antes da revisão: senão a revisão cortava a lição no meio.
+  if (licao && licaoPelaMetade(licao, save.modulo0 ?? 0)) return { tipo: 'kana', licao };
+  const revisao = revisaoDeHoje(save, cards, now);
+  if (revisao.kana.length + revisao.itens.length + revisao.pontos.length >= MINIMO_DA_REVISAO) return { tipo: 'revisao', revisao };
   if (licao) return { tipo: 'kana', licao };
   const lugar = proximaLicao(save);
   return lugar ? { tipo: 'unidade', lugar } : null;
@@ -95,4 +104,13 @@ export function lacunasDaRevisao(pontos: readonly string[], rng: Rng): Lacuna[] 
       }
     }
   return out;
+}
+
+/** As abas do mapa: o Módulo 0 e um nível por aba. */
+export type AbaDoMapa = 'modulo0' | Nivel;
+
+/** A aba que o mapa abre: o Módulo 0 enquanto ele está no caminho, senão o nível da próxima unidade. */
+export function abaInicial(save: CursoSave): AbaDoMapa {
+  if (licaoKanaPendente(save)) return 'modulo0';
+  return proximaLicao(save)?.unidade.nivel ?? NIVEIS[NIVEIS.length - 1]!.nivel;
 }

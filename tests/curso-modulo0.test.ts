@@ -105,10 +105,32 @@ describe('Módulo 0: kana e sons', () => {
       }
   });
 
-  it('o primeiro lote já tem treino, e cada kana do lote cai no máximo uma vez', () => {
-    const ps = perguntasDoLote(0, seededRng(1));
-    expect(ps.length).toBe(kanaDoLote(LOTES_DO_MODULO[0]!).length);
-    expect(new Set(ps.map((p) => p.kana.id)).size).toBe(ps.length);
+  // O aluno do zero acertava por eliminação: cada kana caía uma vez, e no fim sobrava o que faltava.
+  it('cada kana do lote cai duas vezes (ouvindo e lendo), nunca seguido, com erradas do próprio lote', () => {
+    for (let pos = 0; pos < LOTES_DO_MODULO.length; pos++)
+      for (const s of [1, 2, 3]) {
+        const ps = perguntasDoLote(pos, seededRng(s));
+        const lote = kanaDoLote(LOTES_DO_MODULO[pos]!);
+        const ids = new Set(lote.map((k) => k.id));
+        for (const k of lote) if (k.fala === k.char) expect(ps.filter((p) => p.kana.id === k.id).map((p) => p.modo).sort(), `${pos} ${k.char}`).toEqual(['ler', 'ouvir']);
+        if (lote.length > 1) for (let i = 1; i < ps.length; i++) expect(ps[i]!.kana.id, `${pos}`).not.toBe(ps[i - 1]!.kana.id);
+        // Com 4 ou mais kana no lote, as erradas são todas da linha nova.
+        if (lote.length >= 4)
+          for (const p of ps.filter((x) => x.modo === 'ouvir')) for (const o of p.opcoes) expect(ids.has(lote.find((k) => k.char === o)?.id ?? ''), `${pos} ${o}`).toBe(true);
+      }
+  });
+
+  it('o exemplo do kana só usa kana que vieram antes dele (あ não tem あお: o お vem depois)', () => {
+    for (let pos = 0; pos < LOTES_DO_MODULO.length; pos++) {
+      const antes = new Set(pos > 0 ? kanaAte(pos - 1).flatMap((k) => [...k.char]) : []);
+      for (const item of itensDoLote(pos)) {
+        if (item.alvo.t !== 'kana' || !item.exemplo) continue;
+        const ate = kanaDoLote(LOTES_DO_MODULO[pos]!);
+        const i = ate.findIndex((k) => k.carta === item.chaves[0]);
+        const ok = new Set([...antes, ...ate.slice(0, i + 1).flatMap((k) => [...k.char])]);
+        for (const c of item.exemplo.kana ?? '') expect(ok.has(c), `${item.grande}: ${item.exemplo.kana}`).toBe(true);
+      }
+    }
   });
 
   it('っ e ー (que não soam sozinhos) nunca caem na pergunta de ouvir', () => {
