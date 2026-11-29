@@ -7,7 +7,11 @@
 .cs-unidade-txt > span { color: var(--text-2); font-size: 0.88rem; }
 .cs-estado { font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
 .cs-unidade.feita .cs-num { background: var(--ok-soft); color: var(--ok-text); }
-.cs-unidade.trancada { opacity: 0.6; }
+.cs-unidade.trancada { opacity: 1; }
+/* Trancada sem opacidade (dava 2,9:1): a cor do texto secundário passa de 4,5:1 nos dois temas, e o cadeado diz o resto. */
+.cs-unidade.trancada, .cs-unidade.trancada b, .cs-unidade.trancada .cs-unidade-txt > span { color: var(--text-2); }
+.cs-unidade.trancada .cs-num { background: var(--surface-3); color: var(--text-2); }
+.cs-barra { display: block; width: 100%; height: 6px; margin: 4px 0 0; }
 .cs-pergunta-jp { font-size: 4rem; }
 .cs-falas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .cs-falas li { display: grid; gap: 6px; justify-items: start; opacity: 0.6; }
@@ -61,9 +65,7 @@
 .pv-certificado input { padding: 6px 10px; }
 .cs-modulo0 { margin: 16px 0; }
 .cs-modulo0 h2 { font-size: 1.1rem; margin: 0 0 4px; }
-.cs-licoes-kana { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; }
-.cs-licoes-kana button { width: 100%; text-align: left; }
-.cs-licoes-kana button.feita { opacity: 0.75; }
+.cs-licoes-kana { margin-top: 10px; }
 
 /* Praticar esta unidade num jogo (PraticarUnidade.tsx). */
 .cs-praticar { display: grid; gap: 8px; justify-items: center; margin-top: 8px; }
@@ -82,13 +84,21 @@
 .cs-abas { display: flex; flex-wrap: wrap; gap: 4px; margin: 16px 0 12px; border-bottom: 1px solid var(--line); }
 .cs-aba { border-radius: var(--r-m) var(--r-m) 0 0; margin-bottom: -1px; }
 .cs-aba.escolhida { font-weight: 700; border-bottom: 3px solid var(--brand); }
-.cs-partes { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+.cs-partes { display: grid; gap: 14px; margin: 12px 0; }
+.cs-grupo { display: grid; gap: 8px; }
+.cs-grupo-topo { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 12px; }
+.cs-grupo-topo h3 { margin: 0; font-size: 0.95rem; }
+.cs-grupo-topo .cs-barra { grid-column: 1 / -1; }
+.cs-grupo-partes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 6px; }
 .cs-parte { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; }
+/* O resumo e a prévia numa linha só, cortados com reticências. */
+.cs-parte-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-parte-previa { color: var(--text-2); font-weight: 500; }
 .cs-parte > small { margin-left: auto; }
 .cs-parte-num { min-width: 1.6em; text-align: center; font-weight: 700; }
 .cs-parte.feita .cs-parte-num { color: var(--ok-text); }
 .cs-parte.proxima { outline: 2px solid var(--brand); }
-.cs-parte.trancada { opacity: 0.55; }
+.cs-parte.trancada { opacity: 1; color: var(--text-2); }
 .cs-aviso-kana p { margin: 0 0 8px; }
 .cs-material-unidade h2 { font-size: 1.05rem; margin: 16px 0 6px; }
 .cs-kanji-aviso { margin: 12px 0; padding: 10px 14px; border-left: 3px solid var(--brand); background: var(--brand-soft); border-radius: var(--r-m); }

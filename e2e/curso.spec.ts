@@ -982,7 +982,9 @@ test('nivelamento à mão até a primeira unidade; a pulada leva a gramática e 
   await page.keyboard.press('u');
   await page.locator('[data-testid="cs-aba"][data-aba="A1"]').click();
   await page.locator('[data-testid="cs-unidade"][data-unidade="a1-01"]').click();
-  await expect(page.getByTestId('cs-ja-sabe')).toContainText('prova direto');
+  // Depois da primeira parte a caixa do "já sabe?" sai do caminho; os botões ficam no material.
+  await expect(page.getByTestId('cs-ja-sabe')).toHaveCount(0);
+  await expect(page.getByTestId('cs-prova-direta')).toBeVisible();
   await page.getByTestId('cs-nivelamento-unidade').click();
   await page.getByTestId('nv-comecar').click();
   // Unidade 1: acerta tudo menos o kanji. Unidade 2: não sabe.
