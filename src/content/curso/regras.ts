@@ -147,12 +147,21 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   },
 
   /* Unidade 9 */
+  'contraste-ni-de': {
+    pt: 'に ou で?',
+    regra: 'に diz onde algo está (com あります e います) e para onde se vai (com いく, くる, かえる). で diz onde uma ação acontece: comer, estudar, comprar, trabalhar. うちに います (estou em casa) × うちで たべます (como em casa). Pergunte ao verbo: é de estar ou de ir? Vai に. É uma coisa que se faz ali? Vai で.',
+  },
   'contador-nin': {
     regra: 'Para contar pessoas: ひとり (uma), ふたり (duas) e, do três em diante, o número com にん: さんにん, よにん (aqui o 4 é よ, nem し nem よん), ごにん, ななにん. Para perguntar: なんにんですか.',
   },
   'uchi-soto': {
     pt: 'a minha família e a dos outros',
     regra: 'Para falar da sua família com alguém de fora, use a palavra simples: はは (minha mãe), ちち (meu pai). Para a família dos outros, ou para chamar a sua, use a palavra com お e さん: おかあさん, おとうさん.',
+  },
+
+  'wa-ga': {
+    pt: 'は ou が?',
+    regra: 'は apresenta o assunto, e o que importa vem depois dele: ちちは がくせいじゃありません (meu pai não é estudante). が põe o foco na própria palavra: é a resposta de quem? ou de o quê?. だれが たなかさんですか (quem é o Tanaka?) → わたしが たなかです (o Tanaka sou eu). A palavra de pergunta (だれ, なに, どれ) nunca vem com は: vem com が, e a resposta também.',
   },
 
   /* Unidade 10 */

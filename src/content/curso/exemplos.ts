@@ -289,6 +289,14 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['かぎ', 'は', 'ここ', 'です'], pt: 'A chave está aqui.' },
     { pecas: ['すみません', '、', '出口', 'は', 'どちら', 'です', 'か'], pt: 'Com licença, onde fica a saída?', nota: 'どちら é o どこ educado.' },
   ],
+  'contraste-ni-de': [
+    { pecas: ['うち', 'に', 'います'], pt: 'Estou em casa.', nota: 'います é estar: o lugar vai com に.' },
+    { pecas: ['うち', 'で', '食べます=たべます<食べる'], pt: 'Como em casa.', nota: 'Comer é uma ação: o lugar dela vai com で.' },
+    { pecas: ['へや', 'で', 'べんきょうします<べんきょうする'], pt: 'Estudo no quarto.' },
+    { pecas: ['駅', 'で', '電車', 'に', 'のります<のる'], pt: 'Pego o trem na estação.', nota: 'で é onde a ação acontece; に é onde se entra (o trem).' },
+    { pecas: ['へや', 'に', 'ねこ', 'が', 'います'], pt: 'Tem um gato no quarto.' },
+    { pecas: ['コンビニ', 'で', 'パン', 'を', 'かいます<かう'], pt: 'Compro pão na konbini.' },
+  ],
 
   /* Unidade 9 */
   'contador-nin': [
@@ -306,6 +314,14 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['たなか', 'さん', 'の', 'おにいさん', 'は', '学生', 'です', 'か'], pt: 'O irmão mais velho do Tanaka é estudante?' },
     { pecas: ['あに', 'は', '日本', 'に', 'います'], pt: 'Meu irmão mais velho está no Japão.' },
     { pecas: ['おくさん', 'は', '日本人', 'です', 'か'], pt: 'Sua esposa é japonesa?' },
+  ],
+  'wa-ga': [
+    { pecas: ['だれ', 'が', 'たなか', 'さん', 'です', 'か'], pt: 'Quem é o Tanaka?', nota: 'Palavra de pergunta, como だれ, vem com が.' },
+    { pecas: ['わたし', 'が', 'たなか', 'です'], pt: 'O Tanaka sou eu.', nota: 'A resposta a "quem?" também vem com が.' },
+    { pecas: ['父', 'は', '学生', 'じゃありません'], pt: 'Meu pai não é estudante.', nota: 'Aqui o pai é o assunto: は, e a informação vem depois.' },
+    { pecas: ['どの', '人', 'が', 'お母さん', 'です', 'か'], pt: 'Qual pessoa é a sua mãe?' },
+    { pecas: ['あの', '人', 'が', '母', 'です'], pt: 'A minha mãe é aquela pessoa.' },
+    { pecas: ['母', 'は', 'うち', 'に', 'います'], pt: 'Minha mãe está em casa.' },
   ],
 
   /* Unidade 10 */

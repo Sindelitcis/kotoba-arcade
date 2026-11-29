@@ -546,7 +546,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 8,
     titulo: 'Onde fica?',
     consigo: 'perguntar e dizer onde as coisas e as pessoas estão',
-    gramatica: ['aru-iru', 'ga-sujeito', 'posicao-no', 'doko'],
+    gramatica: ['aru-iru', 'ga-sujeito', 'posicao-no', 'doko', 'contraste-ni-de'],
     kanji: [
       { k: '上', leitura: 'うえ', em: '上' },
       { k: '下', leitura: 'した', em: '下' },
@@ -621,7 +621,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 9,
     titulo: 'Família',
     consigo: 'falar da minha família e perguntar da família dos outros',
-    gramatica: ['contador-nin', 'uchi-soto'],
+    gramatica: ['contador-nin', 'uchi-soto', 'wa-ga'],
     kanji: [
       { k: '父', leitura: 'ちち', em: '父' },
       { k: '母', leitura: 'はは', em: '母' },

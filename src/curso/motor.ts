@@ -13,7 +13,10 @@
  *   frases      montar frases com os outros exemplos desses pontos (até 3 na parte)
  *   uso         palavras em uso: frases com as palavras que acabaram de entrar, logo depois do lote
  *   notas       notas culturais já conferidas contra a fonte (as outras ficam de fora)
+ *   contraste   a mesma frase com duas partículas para escolher (に × で, は × が), com o porquê
+ *   aplicada    leitura aplicada do A2: um aviso, um e-mail ou um folheto, com perguntas
  *   dialogo     a situação da unidade: escuta sem tradução, pergunta de compreensão e repetição
+ *   escuta      escuta de tarefa (o que a pessoa vai fazer primeiro?) e resposta imediata
  *   miniteste   小テスト: perguntas da unidade com todas as alternativas, sem perder nada
  *   revisao     unidade de revisão: prática com o que já foi visto no nível
  *
@@ -34,6 +37,7 @@ import { perguntasDeForma, tabelaDoPonto } from './formas';
 import { dialogoDa, exemplosDaUnidade, exemplosDoPonto, leituraDa, partesDaFala, usoDa, type Dialogo, type Exemplo, type Leitura } from './exemplos';
 import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
 import { ditadoDa, gramaticaAte, lacunasDa } from './exercicios';
+import { contrasteDa, escutaDa, leituraAplicadaDa, type Contraste, type Escuta, type LeituraAplicada } from './partes-novas';
 import { avaliar, emPratica, foiApresentado, itemDe, itensApresentados, notaDaPratica } from '../core/ensino';
 import { shuffle, type Rng } from '../core/rng';
 import type { CardState } from '../core/srs';
@@ -62,6 +66,9 @@ export type Bloco =
   | { tipo: 'leitura'; id: string; leitura: Leitura }
   | { tipo: 'notas'; id: string; notas: readonly Nota[] }
   | { tipo: 'dialogo'; id: string; dialogo: Dialogo }
+  | { tipo: 'contraste'; id: string; contraste: Contraste }
+  | { tipo: 'aplicada'; id: string; leitura: LeituraAplicada }
+  | { tipo: 'escuta'; id: string; escuta: Escuta }
   | { tipo: 'miniteste'; id: string }
   | { tipo: 'revisao'; id: string };
 
@@ -82,6 +89,9 @@ export const NOME_BLOCO: Readonly<Record<TipoBloco, string>> = {
   leitura: 'Leitura',
   notas: 'Cultura',
   dialogo: 'Diálogo',
+  contraste: 'Contraste',
+  aplicada: 'Leitura aplicada',
+  escuta: 'Escuta',
   miniteste: 'Mini-teste',
   revisao: 'Revisão',
 };
@@ -351,16 +361,25 @@ export function montarBlocos(u: Unidade, palavras: readonly Palavra[], tamanho: 
   // As frases que precisam do último lote (e, sem palavras, todas).
   uso(Math.max(1, lotes.length));
   if (u.gramatica.includes('numeros')) out.push({ tipo: 'numeros', id: `${u.id}:numeros` });
+  // O contraste vem antes do completar: escolher entre duas partículas, com o porquê, antes de achar
+  // a partícula entre quatro.
+  const contraste = contrasteDa(u);
+  if (contraste) out.push({ tipo: 'contraste', id: `${u.id}:contraste`, contraste });
   // Completar e ditado usam todos os exemplos (os do cartão também): ali a frase já foi vista.
   if (lacunasDa(u, () => 0.5).length > 0) out.push({ tipo: 'completar', id: `${u.id}:completar` });
   const ditado = ditadoDa(u);
   if (ditado.length > 0) out.push({ tipo: 'ditado', id: `${u.id}:ditado`, exemplos: ditado });
   const leitura = leituraDa(u);
   if (leitura) out.push({ tipo: 'leitura', id: `${u.id}:leitura`, leitura });
+  const aplicada = leituraAplicadaDa(u);
+  if (aplicada) out.push({ tipo: 'aplicada', id: `${u.id}:aplicada`, leitura: aplicada });
   const notas = u.notas.filter((n) => n.conferida);
   if (notas.length > 0) out.push({ tipo: 'notas', id: `${u.id}:notas`, notas });
   const dialogo = dialogoDa(u);
   if (dialogo) out.push({ tipo: 'dialogo', id: `${u.id}:dialogo`, dialogo });
+  // A escuta de tarefa depois do diálogo: a mesma situação, agora sem texto nenhum até a resposta.
+  const escuta = escutaDa(u);
+  if (escuta) out.push({ tipo: 'escuta', id: `${u.id}:escuta`, escuta });
   out.push({ tipo: 'miniteste', id: `${u.id}:miniteste` });
   return numerarUso(u, juntarUsoSozinho(out, tamanho.uso));
 }

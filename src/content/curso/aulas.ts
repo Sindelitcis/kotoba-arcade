@@ -75,14 +75,16 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
   'a1-08': [
     { fala: 'Unidade oito: onde fica. Você vai perguntar por lugares e coisas, e entender a resposta.' },
     { fala: 'Para dizer que algo existe ou está em algum lugar, o japonês tem dois verbos. {あります} é para coisas e plantas. {います} é para pessoas e animais, tudo o que se mexe sozinho.', tela: '本が あります · ねこが います', ex: 'aru-iru' },
-    { fala: 'Nessas frases, o que existe ganha {が}, e não a partícula do assunto. Ela aponta algo novo, que você acabou de notar.', ex: 'ga-sujeito' },
+    { fala: 'Nessas frases, o que existe e é novo na conversa ganha {が}: ela aponta algo que você acabou de notar. Se a coisa já é o assunto, como a chave que você está procurando, ela vem com a partícula do assunto, e o lugar vem depois.', tela: 'あそこに いぬが います (o que tem ali?) · かぎは かばんの 中に あります (onde está a chave?)', ex: 'ga-sujeito' },
     { fala: 'A posição se diz com {の}: em cima da mesa vira {つくえのうえ}. Depois vem {に}, para marcar o lugar onde a coisa está.', tela: 'つくえ の 上 に…', ex: 'posicao-no' },
     { fala: 'Aqui é {ここ}, aí é {そこ}, lá é {あそこ} e onde é {どこ}. É a mesma família do isto e do isso, agora para lugares.', ex: 'doko' },
+    { fala: 'Agora o par que mais confunde: {に} e {で}. {に} diz onde a coisa ou a pessoa está, e para onde se vai. {で} diz onde uma ação acontece. Estou em casa é {うちにいます}. Como em casa é {うちでたべます}. Pergunte ao verbo: é de estar ou de ir? Vai {に}. É uma coisa que se faz ali? Vai {で}.', tela: 'うちに います (estar) × うちで 食べます (fazer)', ex: 'contraste-ni-de' },
   ],
   'a1-09': [
     { fala: 'Unidade nove: a família. Aqui o japonês faz uma coisa que o português não faz: tem palavras diferentes para a sua família e para a família dos outros.' },
     { fala: 'Para contar pessoas, um e dois são especiais: {ひとり} e {ふたり}. Do três em diante é o número com {にん}.', tela: '一人 ひとり · 二人 ふたり · 三人 さんにん', ex: 'contador-nin' },
     { fala: 'Falando da sua mãe para alguém de fora, você diz {はは}. Falando da mãe de outra pessoa, ou chamando a sua, diz {おかあさん}. Com o pai é igual: {ちち} e {おとうさん}.', tela: '母 (a minha) · お母さん (a dos outros)', ex: 'uchi-soto' },
+    { fala: 'E o outro par difícil: {は} e {が}. A primeira apresenta o assunto, e o que importa vem depois: meu pai não é estudante. A segunda põe o foco na própria palavra: é a resposta de quem, ou de o quê. Quem é o Tanaka? {だれがたなかさんですか}. Sou eu: {わたしがたなかです}. A palavra de pergunta, como {だれ}, vem sempre com {が}, e a resposta também.', tela: '父は 学生じゃありません (assunto) × わたしが たなかです (foco: quem?)', ex: 'wa-ga' },
   ],
   'a1-10': [
     { fala: 'Unidade dez: descrever as coisas. Os adjetivos japoneses são de dois tipos, e cada um muda de um jeito.' },

@@ -44,6 +44,7 @@ import { ModuloZeroTela, TesteDoModulo, TreinoKana } from './ModuloZero';
 import { abaInicial, ateOndeFoi, kanaDaRevisao, lacunasDaRevisao, podeNivelar, proximoPasso, revisaoDeHoje, revisouHaPouco, type AbaDoMapa } from './hoje';
 import { AulaView, CompletarView, DitadoView, FormasView, LeituraView, MontarView } from './BlocosAula';
 import { Pratica } from './pratica';
+import { BlocoNovo } from './PartesNovas';
 import './curso.css';
 
 const voltarAoHub = () => {
@@ -695,6 +696,9 @@ function BlocoView({ unidade, bloco, revendo = false, onFim }: { unidade: Unidad
       return <DitadoView exemplos={bloco.exemplos} onFim={onFim} />;
     case 'leitura':
       return <LeituraView leitura={bloco.leitura} onFim={() => onFim()} />;
+    default:
+      // Contraste, escuta e leitura aplicada (PartesNovas.tsx).
+      return <BlocoNovo unidade={unidade} bloco={bloco} onFim={onFim} />;
   }
 }
 
