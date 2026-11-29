@@ -14,6 +14,7 @@ import { KUMITATE } from './kumitate';
 import { PECAS } from './pecas';
 import { MEMORIA } from './memoria';
 import { OUVIR } from './ouvir';
+import { PROFESSOR } from './professor';
 import type { Ajuda } from './tipos';
 
 export type { Ajuda, Item, LinhaTecla, Pergunta } from './tipos';
@@ -38,6 +39,7 @@ export const AJUDA: Record<TelaAjuda, Ajuda> = {
   cena: CENA,
   ouvir: OUVIR,
   curso: CURSO,
+  professor: PROFESSOR,
 };
 
 /** A tela usa a F1 para outra coisa (a Conversa traduz com ela). Ali a F1 não abre a ajuda. */

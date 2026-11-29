@@ -1,7 +1,7 @@
 import './core/mudanca';
 import { effect } from '@preact/signals';
 import { render } from 'preact';
-import { screen } from './core/app';
+import { app, depoisDeGravar, screen } from './core/app';
 import { loadVoices } from './core/audio';
 import { zerar } from './core/cor';
 import { HelpButton } from './core/help/HelpButton';
@@ -28,6 +28,8 @@ import { Hub } from './hub/Hub';
 import { JornadaTela } from './jornada/JornadaTela';
 import { LicaoTela } from './jornada/LicaoTela';
 import { OuvirTela } from './ouvir/OuvirTela';
+import { ProfessorTela } from './professor/ProfessorTela';
+import { aoGravar, conferirCopia, enviarPendente } from './professor/nuvem';
 import './styles.css';
 
 // O manifesto das vozes gravadas já vem antes da primeira fala.
@@ -67,6 +69,8 @@ function App() {
       return <OuvirTela />;
     case 'curso':
       return <CursoTela />;
+    case 'professor':
+      return <ProfessorTela />;
     default:
       return <Hub />;
   }
@@ -76,6 +80,13 @@ function App() {
 effect(() => {
   void screen.value;
   zerar();
+});
+
+// A cópia do progresso na nuvem: confere ao abrir, depois acompanha as gravações (src/professor/nuvem.ts).
+depoisDeGravar.add(aoGravar);
+void conferirCopia(app.data);
+addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') enviarPendente();
 });
 
 // Trilha de cada tela, som de troca de tela e de menu (src/core/som/climas.ts).

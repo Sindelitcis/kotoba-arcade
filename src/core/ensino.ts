@@ -79,8 +79,13 @@ export function avaliar(cards: Record<string, CardState>, chave: string, outcome
   if (!foiApresentado(cards, chave)) throw new ItemNaoApresentado(chave);
   const depois = review(cards[chave] ?? newCard(now), outcome, now);
   cards[chave] = depois;
+  for (const fn of ouvintesDeAvaliacao) fn(chave, outcome.correct, now);
   return depois;
 }
+
+/** Quem quer saber de cada resposta com a chave dela (o diário do professor, `src/professor/diario.ts`). */
+export type OuvinteAvaliacao = (chave: string, certa: boolean, now: number) => void;
+export const ouvintesDeAvaliacao = new Set<OuvinteAvaliacao>();
 
 /** Nota de uma resposta na prática: a dica já faz parte da pergunta, então acerto conta como bom. */
 export function notaDaPratica(correct: boolean, ms?: number): Outcome {

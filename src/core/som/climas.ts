@@ -19,6 +19,7 @@ export const CLIMA_DA_TELA: Record<Screen, Clima | null> = {
   jornada: 'hub',
   licao: 'calmo',
   curso: 'calmo',
+  professor: 'calmo',
   ouvir: 'calmo',
   gramatica: 'calmo',
   memoria: 'calmo',

@@ -143,6 +143,12 @@ Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
     senha guardada só como segredo da Cloudflare (`SENHA`).
   - Também pode usar a IA do PC do Rafael (Ollama, Whisper, MeCab, AivisSpeech), chamada pelo site.
   - Detalhes em [docs/nuvem.md](docs/nuvem.md) e [docs/ia-do-pc.md](docs/ia-do-pc.md).
+- **Professor particular (Fuku-sensei)** (29/11): tela `src/professor/` (tecla F), chat em
+  português pela DeepSeek (`deepseek-flash`, raciocínio `low` no chat e `high` para revisar o curso)
+  pela rota `/api/professor`. Ele lê o curso inteiro e o retrato do aluno: o diário de respostas por dia
+  e por item (`games.diario`, alimentado por `avaliar()`), o ritmo e a previsão (`ritmo.ts`).
+  O progresso tem cópia na nuvem (KV `PROGRESSO`, atrás da senha). A chave só existe como segredo
+  `DEEPSEEK_CHAVE` da Cloudflare. Detalhes em [docs/professor.md](docs/professor.md).
 - **Imagens:** Anima Turbo v1.1 rodando no PC (`scripts/estudio.py`), com o estilo descrito em
   [docs/imagens.md](docs/imagens.md) e [docs/estilo.md](docs/estilo.md). O visual é pintado, com
   efeitos de borda e de pincel, e lembra um pouco o jogo Metaphor. Nada genérico e nada retrô.
@@ -168,6 +174,8 @@ Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
   `scripts/placa.py`, e nunca deixar a VRAM vazar para a memória compartilhada.
 - **Segredos e arquivos protegidos:**
   - A senha da Conversa nunca entra no repositório, no build ou em logs (`tests/senha-fora.test.ts`).
+  - A chave da DeepSeek só existe como segredo `DEEPSEEK_CHAVE` da Cloudflare; nunca no código, no
+    navegador ou em arquivo (`tests/chave-deepseek-fora.test.ts`).
   - `amigo.wav`, `amigo.txt` e os pesos dos modelos nunca entram no repositório. Os áudios gerados
     com a voz do amigo podem ser publicados.
   - `D:\Estudio\audiobooks` é só leitura, e `D:\Estudio\audiobooks\chave_deepseek.txt` não deve ser

@@ -7,11 +7,16 @@
  *   POST /api/conversa  { mensagens, esquema } -> { texto }   (Workers AI)
  *   POST /api/ouvir     { audio: base64, dica } -> { texto }  (Workers AI)
  *   POST /api/leitura   { texto } -> { tokens }               (Workers AI, para o furigana)
+ *   POST /api/professor { estrutura, retrato, mensagens } -> { texto, uso }  (DeepSeek, nuvem/professor.ts)
+ *   GET  /api/progresso  -> { save, em } | { save: null }      (cópia do progresso no KV)
+ *   PUT  /api/progresso  { save } -> { ok, em }
  *
  * A voz dos personagens também não: as falas fixas tocam os mp3 gravados e o resto
  * usa a voz do navegador, porque o Workers AI não tem mais voz em japonês.
  */
 import { conversar, leitura, LimiteDoDia, MODELO_CONVERSA, ouvir, pedidoInvalido, type Ai, type Mensagem } from './ia';
+import { FalhaProfessor, lerPedido, perguntar } from './professor';
+import { lerProgresso, MAX_PROGRESSO, salvarProgresso } from './progresso';
 import { contarErro, esperaPara, zerar, type KV } from './tentativas';
 import { cookieDaSessao, criarToken, DURACAO_S, lerCookie, senhaConfere, tokenValido } from './sessao';
 
@@ -24,10 +29,16 @@ export interface Env {
   ORIGENS?: string;
   AI?: Ai;
   TENTATIVAS?: KV;
+  /** Segredo: a chave da API da DeepSeek, só para o professor. Nunca vai para o navegador. */
+  DEEPSEEK_CHAVE?: string;
+  /** A cópia do progresso (um save só, o do Rafael). */
+  PROGRESSO?: KV;
 }
 
 export interface Opcoes {
   agora?: () => number;
+  /** Para os testes: quem faz o pedido à DeepSeek. */
+  fetch?: typeof fetch;
 }
 
 const MAX_AUDIO_B64 = 3_000_000; // ~2 MB de áudio: bem mais que uma fala de 30 s
@@ -81,15 +92,15 @@ export async function tratar(req: Request, env: Env, op: Opcoes = {}): Promise<R
     return comCors(
       new Response(null, {
         status: 204,
-        headers: { 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '600' },
+        headers: { 'Access-Control-Allow-Methods': 'GET, POST, PUT', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '600' },
       }),
       origem,
     );
   }
-  return comCors(await rotear(req, env, rota, agora), origem);
+  return comCors(await rotear(req, env, rota, agora, op.fetch), origem);
 }
 
-async function rotear(req: Request, env: Env, rota: string, agora: () => number): Promise<Response> {
+async function rotear(req: Request, env: Env, rota: string, agora: () => number, f?: typeof fetch): Promise<Response> {
   const chave = env.SESSAO_CHAVE ?? '';
   if (!env.SENHA || !chave) return json({ erro: 'configuracao' }, 503);
 
@@ -115,6 +126,32 @@ async function rotear(req: Request, env: Env, rota: string, agora: () => number)
 
   // Daqui para baixo, toda rota é de IA: sem sessão válida, nada.
   if (!(await tokenValido(chave, lerCookie(req), agora()))) return json({ erro: 'sessao' }, 401);
+
+  if (rota === 'professor') {
+    if (req.method !== 'POST') return json({ erro: 'metodo' }, 405);
+    const pedido = lerPedido(await lerJson(req, 400_000));
+    if (typeof pedido === 'string') return json({ erro: pedido }, 400);
+    try {
+      const t = agora();
+      const r = await perguntar(env.DEEPSEEK_CHAVE, pedido, f);
+      return json({ ...r, ms: agora() - t });
+    } catch (e) {
+      const motivo = e instanceof FalhaProfessor ? e.motivo : 'ia';
+      return json({ erro: motivo }, motivo === 'configuracao' ? 503 : motivo === 'limite' ? 429 : 502);
+    }
+  }
+
+  if (rota === 'progresso') {
+    if (!env.PROGRESSO) return json({ erro: 'configuracao' }, 503);
+    if (req.method === 'GET') return json(await lerProgresso(env.PROGRESSO));
+    if (req.method === 'PUT') {
+      const corpo = await lerJson(req, MAX_PROGRESSO);
+      if (!corpo || !corpo.save || typeof corpo.save !== 'object') return json({ erro: 'save' }, 400);
+      return json(await salvarProgresso(env.PROGRESSO, corpo.save, agora()));
+    }
+    return json({ erro: 'metodo' }, 405);
+  }
+
   if (!env.AI) return json({ erro: 'configuracao' }, 503);
 
   try {

@@ -1,0 +1,281 @@
+/**
+ * A tela do professor particular: o painel do ritmo (local, sem IA), a conversa com a Fuku-sensei
+ * (DeepSeek, pela nuvem) e os recados para o diretor do curso.
+ */
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { app, commit, cursoSave, diarioSave, go, replaceSave, screen, tick } from '../core/app';
+import { teclaDe } from '../core/teclas';
+import { entrar, procurarNuvem } from '../games/conversa/cliente';
+import { exportSave } from '../core/save';
+import { dominio } from './contexto';
+import { calcularRitmo } from './ritmo';
+import { AVISO_DA_FALHA, anotarResposta, ensureProfessorSave, ErroProfessor, PEDIDO_AO_ABRIR, pedeRevisaoDoCurso, perguntarAoProfessor, precisaCumprimentar, separarDiretor, type MensagemProf } from './cliente';
+import { copiaMelhor, religar, ultimaCopia } from './nuvem';
+import './professor.css';
+
+type Fase = 'procurando' | 'senha' | 'fora' | 'pronto';
+
+const ATALHOS = ['O que eu estudo hoje?', 'Como está meu ritmo? Quando termino?', 'Quais palavras eu preciso reforçar?', 'Você viu alguma falha no curso?'];
+
+const dataBr = (iso: string) => iso.split('-').reverse().join('/');
+
+/** Negrito com ** e quebras de linha, sem HTML vindo de fora. */
+function Texto({ texto }: { texto: string }) {
+  return (
+    <>
+      {texto.split('\n').map((linha, i) => (
+        <p key={i}>{linha.split(/(\*\*[^*]+\*\*)/g).map((p, j) => (p.startsWith('**') && p.endsWith('**') && p.length > 4 ? <b key={j}>{p.slice(2, -2)}</b> : p))}</p>
+      ))}
+    </>
+  );
+}
+
+export function ProfessorTela() {
+  void tick.value;
+  const [fase, setFase] = useState<Fase>('procurando');
+  const [senha, setSenha] = useState('');
+  const [aviso, setAviso] = useState('');
+  const [texto, setTexto] = useState('');
+  const [pensando, setPensando] = useState(false);
+  const [falha, setFalha] = useState('');
+  const fimRef = useRef<HTMLDivElement>(null);
+  const prof = ensureProfessorSave(app.data.games);
+  const agora = Date.now();
+  const ritmo = calcularRitmo(cursoSave(), diarioSave(), app.data.profile.daysPlayed, agora);
+  const dom = dominio(app.data.cards, diarioSave(), agora);
+
+  const procurar = async () => {
+    setFase('procurando');
+    const n = await procurarNuvem();
+    setFase(n.tipo === 'pronto' ? 'pronto' : n.tipo === 'senha' ? 'senha' : 'fora');
+  };
+  useEffect(() => void procurar(), []);
+
+  const mandar = async (conteudo: string, oculta = false) => {
+    if (pensando || !conteudo.trim()) return;
+    const m: MensagemProf = { role: 'user', content: conteudo.trim(), em: Date.now(), ...(oculta ? { oculta: true as const } : {}) };
+    prof.mensagens.push(m);
+    commit();
+    setTexto('');
+    setFalha('');
+    setPensando(true);
+    try {
+      const r = await perguntarAoProfessor(app.data, cursoSave(), prof, Date.now());
+      anotarResposta(prof, r, Date.now());
+      commit();
+    } catch (e) {
+      const motivo = e instanceof ErroProfessor ? e.motivo : 'ia';
+      // A pergunta que falhou sai: senão a próxima iria com duas perguntas seguidas.
+      prof.mensagens = prof.mensagens.filter((x) => x !== m);
+      commit();
+      if (!oculta) setTexto(m.content);
+      setFalha(AVISO_DA_FALHA[motivo]);
+      if (motivo === 'sessao') setFase('senha');
+    } finally {
+      setPensando(false);
+    }
+  };
+
+  // Primeira vez no dia: a coruja começa a conversa.
+  useEffect(() => {
+    if (fase === 'pronto' && precisaCumprimentar(prof, Date.now())) void mandar(PEDIDO_AO_ABRIR, true);
+    if (fase === 'pronto') void religar(app.data);
+  }, [fase]);
+
+  useEffect(() => fimRef.current?.scrollIntoView?.({ block: 'end' }), [prof.mensagens.length, pensando]);
+
+  useLayoutEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (screen.value !== 'professor' || teclaDe(e) !== 'Escape') return;
+      go('hub');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const mandarSenha = async () => {
+    if (!senha) return;
+    const r = await entrar(senha);
+    if (r.ok) {
+      setSenha('');
+      setAviso('');
+      setFase('pronto');
+      return;
+    }
+    setAviso(r.erro === 'senha' ? `Senha errada.${r.restam > 0 ? ` Mais ${r.restam} tentativa(s) antes de uma pausa.` : ''}` : r.erro === 'tentativas' ? `Muitas tentativas. Espere ${Math.ceil(r.esperar / 60)} min.` : 'A nuvem não respondeu.');
+  };
+
+  const trazerCopia = () => {
+    const c = copiaMelhor.value;
+    if (!c) return;
+    replaceSave(exportSave(c.save));
+    copiaMelhor.value = null;
+    void religar(app.data);
+  };
+
+  const visiveis = prof.mensagens.filter((m) => !m.oculta);
+  const voltar = (
+    <button class="ghost" onClick={() => go('hub')}>
+      ← Fliperama <kbd>Esc</kbd>
+    </button>
+  );
+
+  return (
+    <main class="prof" data-testid="professor" data-phase={fase}>
+      <header class="km-top">{voltar}</header>
+
+      <section class="prof-painel" data-testid="prof-painel">
+        <div class="prof-coruja" lang="ja" aria-hidden="true">
+          先
+        </div>
+        <div class="prof-numeros">
+          <h2>Fuku-sensei</h2>
+          <div class="prof-stats">
+            <span>
+              <b data-testid="prof-feitos">{Math.round((ritmo.feitos / ritmo.total) * 100)}%</b> do curso ({ritmo.feitos}/{ritmo.total} passos)
+            </span>
+            <span>
+              <b>{ritmo.diasEstudados}</b> de 14 dias estudados
+            </span>
+            <span>
+              <b>{ritmo.sequencia}</b> {ritmo.sequencia === 1 ? 'dia seguido' : 'dias seguidos'}
+            </span>
+            <span data-testid="prof-previsao">
+              Nesse ritmo, termina em <b>{ritmo.previsao ? dataBr(ritmo.previsao) : '—'}</b>
+            </span>
+            <span>
+              <b>{dom.firmes.length}</b> itens firmes · <b>{dom.fracos.length}</b> para reforçar
+            </span>
+          </div>
+          {dom.fracos.length > 0 && (
+            <p class="prof-fracos" lang="ja">
+              Reforçar: {dom.fracos.slice(0, 6).map((f) => f.nome.replace(/^kanji /, '')).join(' · ')}
+            </p>
+          )}
+        </div>
+      </section>
+
+      {copiaMelhor.value && (
+        <p class="notice" role="alert" data-testid="prof-copia">
+          A cópia na nuvem tem mais progresso que este navegador ({Object.keys(copiaMelhor.value.save.cards).length} cartas, de {new Date(copiaMelhor.value.em).toLocaleString('pt-BR')}).{' '}
+          <button class="primary small" onClick={trazerCopia} data-testid="prof-trazer">
+            Trazer o progresso da nuvem
+          </button>
+        </p>
+      )}
+
+      {fase === 'procurando' && <p class="muted">Procurando a nuvem…</p>}
+      {fase === 'fora' && (
+        <section class="av-panel">
+          <p>A nuvem não respondeu. O professor só funciona no site publicado, com internet.</p>
+          <button class="primary" onClick={() => void procurar()}>
+            Tentar de novo
+          </button>
+        </section>
+      )}
+      {fase === 'senha' && (
+        <section class="av-panel" data-testid="prof-senha">
+          <p>O professor usa a mesma senha da Conversa. Este navegador lembra por 30 dias.</p>
+          <form
+            class="cv-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void mandarSenha();
+            }}
+          >
+            <input type="password" value={senha} onInput={(e) => setSenha((e.target as HTMLInputElement).value)} placeholder="Senha" autocomplete="current-password" aria-label="Senha" />
+            <button type="submit" class="primary" disabled={!senha}>
+              Entrar
+            </button>
+          </form>
+          {aviso && (
+            <p class="notice" role="alert">
+              {aviso}
+            </p>
+          )}
+        </section>
+      )}
+
+      {fase === 'pronto' && (
+        <section class="prof-chat" data-testid="prof-chat">
+          <div class="prof-msgs" aria-live="polite">
+            {visiveis.length === 0 && !pensando && <p class="muted">Pergunte o que quiser sobre o seu estudo.</p>}
+            {visiveis.map((m, i) => {
+              const { texto: corpo, diretor } = m.role === 'assistant' ? separarDiretor(m.content) : { texto: m.content, diretor: null };
+              return (
+                <div key={`${m.em}-${i}`} class={`prof-msg ${m.role === 'user' ? 'eu' : 'ela'}`} data-testid={m.role === 'user' ? 'prof-msg-eu' : 'prof-msg-ela'}>
+                  <Texto texto={corpo} />
+                  {diretor && (
+                    <div class="prof-diretor" data-testid="prof-diretor">
+                      <b>Para levar ao diretor:</b> {diretor}{' '}
+                      <button class="ghost small" onClick={() => void navigator.clipboard?.writeText(diretor)}>
+                        Copiar
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+            {pensando && (
+              <div class="prof-msg ela pensando" data-testid="prof-pensando">
+                <p>{pedeRevisaoDoCurso(prof.mensagens[prof.mensagens.length - 1]?.content ?? '') ? 'A coruja está lendo o curso inteiro… (uns 20 segundos)' : 'A coruja está pensando…'}</p>
+              </div>
+            )}
+            <div ref={fimRef} />
+          </div>
+          {falha && (
+            <p class="notice" role="alert" data-testid="prof-falha">
+              {falha}
+            </p>
+          )}
+          <div class="prof-atalhos">
+            {ATALHOS.map((a) => (
+              <button key={a} class="ghost small" disabled={pensando} onClick={() => void mandar(a)}>
+                {a}
+              </button>
+            ))}
+          </div>
+          <form
+            class="prof-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void mandar(texto);
+            }}
+          >
+            <textarea
+              value={texto}
+              rows={2}
+              maxLength={2000}
+              placeholder="Escreva para a Fuku-sensei…"
+              aria-label="Mensagem para o professor"
+              data-testid="prof-campo"
+              onInput={(e) => setTexto((e.target as HTMLTextAreaElement).value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  void mandar(texto);
+                }
+              }}
+            />
+            <button type="submit" class="primary" disabled={pensando || !texto.trim()} data-testid="prof-mandar">
+              Mandar
+            </button>
+          </form>
+          {prof.diretor.length > 0 && (
+            <details class="prof-lista-diretor">
+              <summary>Recados para o diretor ({prof.diretor.length})</summary>
+              <ul>
+                {prof.diretor.map((d) => (
+                  <li key={d.em}>
+                    {new Date(d.em).toLocaleDateString('pt-BR')}: {d.texto}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          <p class="muted prof-rodape">{ultimaCopia.value ? `Progresso salvo na nuvem em ${new Date(ultimaCopia.value).toLocaleString('pt-BR')}.` : 'O progresso vai para a nuvem enquanto você estuda.'}</p>
+        </section>
+      )}
+    </main>
+  );
+}

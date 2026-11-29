@@ -12,7 +12,7 @@ O site e a Conversa por voz rodam na Cloudflare, no plano gratuito, sem depender
 | Pages Functions (`functions/api/[[rota]].ts` → `nuvem/app.ts`) | As rotas `/api` da Conversa: senha, sessão e IA. |
 | Workers AI | Ouvir (Whisper), conversar (Gemma) e leitura para o furigana (Qwen). |
 | Workers KV (`kotoba-tentativas`) | Conta as senhas erradas, para o limite de tentativas. |
-| Segredos do Pages | `SENHA` (a senha da Conversa) e `SESSAO_CHAVE` (assina as sessões). |
+| Segredos do Pages | `SENHA` (a senha da Conversa e do Professor), `SESSAO_CHAVE` (assina as sessões) e `DEEPSEEK_CHAVE` (a chave da DeepSeek do professor, docs/professor.md). |
 | GitHub Actions | Testa tudo e publica na Cloudflare com `wrangler pages deploy`. Segredos do repositório: `CLOUDFLARE_API_TOKEN` (só "Cloudflare Pages: Editar"), `CLOUDFLARE_ACCOUNT_ID` e `KOTOBA_SENHA` (para o teste que procura a senha nos arquivos). |
 | GitHub Pages | O endereço antigo virou um redirecionamento (`scripts/github-pages/`). Ele lê o progresso salvo no endereço antigo e manda junto, no fim do link (`#migrar=...`), para o site novo importar. O navegador guarda o save por endereço; sem isso, quem jogava lá começaria do zero. |
 

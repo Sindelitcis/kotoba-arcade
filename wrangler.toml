@@ -1,5 +1,5 @@
 # Kotoba Arcade na Cloudflare Pages: o site estático (dist/) e as rotas /api da Conversa (functions/).
-# Os segredos SENHA e SESSAO_CHAVE não ficam aqui: `wrangler pages secret put ... --project-name kotoba-arcade`.
+# Os segredos SENHA, SESSAO_CHAVE e DEEPSEEK_CHAVE não ficam aqui: `wrangler pages secret put ... --project-name kotoba-arcade`.
 name = "kotoba-arcade"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-11-01"
@@ -11,3 +11,8 @@ binding = "AI"
 [[kv_namespaces]]
 binding = "TENTATIVAS"
 id = "fcd51bdb49b2424388902bfc231bba49"
+
+# Cópia do progresso (nuvem/progresso.ts), atrás da mesma senha.
+[[kv_namespaces]]
+binding = "PROGRESSO"
+id = "540cf58f8cdf4afb8e54cabbf4281c7a"

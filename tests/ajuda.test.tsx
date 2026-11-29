@@ -38,6 +38,7 @@ const FONTE: Record<TelaAjuda, string> = {
   cena: 'games/cena/CenaGame.tsx',
   ouvir: 'ouvir/OuvirTela.tsx',
   curso: 'curso/CursoTela.tsx',
+  professor: 'professor/ProfessorTela.tsx',
 };
 
 const NOMES: Record<string, string> = { Esc: 'Escape', Espaço: ' ', '↑': 'ArrowUp', '↓': 'ArrowDown', '←': 'ArrowLeft', '→': 'ArrowRight' };

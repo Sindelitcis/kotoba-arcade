@@ -13,11 +13,14 @@ import { ensureRoguelikeSave, type RoguelikeSave } from '../games/roguelike/engi
 import { ensureOuvirSave, type OuvirSave } from '../ouvir/save';
 import { ensureJornadaSave, registrarMissao, type JornadaSave } from '../jornada/etapas';
 import { ensureCursoSave, type CursoSave } from '../curso/motor';
+import { anotarPassos, anotarResposta, ensureDiarioSave, type DiarioSave } from '../professor/diario';
+import { passosFeitos } from '../professor/ritmo';
+import { ouvintesDeAvaliacao } from './ensino';
 import { foco } from './foco';
 import { markPlayed } from './progress';
 import { importSave, loadSave, writeSave, type SaveData } from './save';
 
-export type Screen = 'hub' | 'kanjimon' | 'kanjidex' | 'booster' | 'kanabeat' | 'roguelike' | 'aventura' | 'conversa' | 'gramatica' | 'jornada' | 'licao' | 'pecas' | 'kanaimagens' | 'memoria' | 'cena' | 'ouvir' | 'curso';
+export type Screen = 'professor' | 'hub' | 'kanjimon' | 'kanjidex' | 'booster' | 'kanabeat' | 'roguelike' | 'aventura' | 'conversa' | 'gramatica' | 'jornada' | 'licao' | 'pecas' | 'kanaimagens' | 'memoria' | 'cena' | 'ouvir' | 'curso';
 
 export const app: { data: SaveData } = { data: loadSave(localStorage, Date.now()) };
 
@@ -29,8 +32,21 @@ export const screen = signal<Screen>('hub');
 export const saved = signal(true);
 
 export function commit(): void {
-  saved.value = writeSave(localStorage, app.data, Date.now());
+  const agora = Date.now();
+  anotarPassos(ensureDiarioSave(app.data.games, agora), passosFeitos(cursoSave()), agora);
+  saved.value = writeSave(localStorage, app.data, agora);
   tick.value++;
+  for (const fn of depoisDeGravar) fn(app.data, agora);
+}
+
+/** Quem quer saber de cada gravação (a cópia na nuvem, `src/professor/nuvem.ts`). */
+export const depoisDeGravar = new Set<(data: SaveData, agora: number) => void>();
+
+// Toda resposta de qualquer parte do site entra no diário do professor.
+ouvintesDeAvaliacao.add((chave, certa, agora) => anotarResposta(ensureDiarioSave(app.data.games, agora), chave, certa, agora));
+
+export function diarioSave(): DiarioSave {
+  return ensureDiarioSave(app.data.games);
 }
 
 /** Unidade do curso aberta no tocador e o bloco em que ela está. `null`: o mapa das unidades. */
@@ -50,7 +66,9 @@ export function go(next: Screen): void {
       next = 'jornada';
     } else if (f.unidade) next = 'curso';
   }
-  if (next !== 'hub' && next !== 'jornada') {
+  // Conversar com o professor não é estudar: não marca o dia nem vira o "último jogo".
+  if (next === 'professor') commit();
+  else if (next !== 'hub' && next !== 'jornada') {
     if (next !== 'licao' && next !== 'ouvir' && next !== 'curso') app.data.profile.lastGame = next === 'kanjidex' || next === 'booster' ? 'kanjimon' : next;
     markPlayed(app.data, Date.now());
     commit();

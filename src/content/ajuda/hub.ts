@@ -19,6 +19,7 @@ export const HUB: Ajuda = {
     { teclas: ['U'], faz: 'Curso: as unidades, feitas e por fazer' },
     { teclas: ['J'], faz: 'Jornada: o mapa do zero ao trabalho no Japão' },
     { teclas: ['O'], faz: 'Ouvir: aulas para aprender sem olhar a tela' },
+    { teclas: ['F'], faz: 'Fuku-sensei: a professora, com o seu ritmo e o que reforçar' },
     { teclas: ['C'], faz: 'KanjiMon (caçada)' },
     { teclas: ['K'], faz: 'Kana Beat' },
     { teclas: ['R'], faz: 'Kotodama' },

@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { KANJI, type Sentence } from '../content';
-import { app, aventuraSave, cenaSave, commit, conversaSave, cursoSave, go, gramaticaSave, jornadaSave, pecasSave, kanaBeatSave, kanaImagensSave, kanjimonSave, memoriaSave, replaceSave, roguelikeSave, saved, screen, tick, type Screen } from '../core/app';
+import { app, aventuraSave, cenaSave, commit, conversaSave, cursoSave, diarioSave, go, gramaticaSave, jornadaSave, pecasSave, kanaBeatSave, kanaImagensSave, kanjimonSave, memoriaSave, replaceSave, roguelikeSave, saved, screen, tick, type Screen } from '../core/app';
+import '../professor/professor.css';
+import { recadoDaCoruja } from '../professor/coruja';
+import { calcularRitmo } from '../professor/ritmo';
 import { cenaStyle, type Cena } from '../core/arte';
 import { figuraUrl } from '../core/figuras';
 import { sfx, speak } from '../core/audio';
@@ -125,6 +128,7 @@ export function Hub() {
       else if (tecla.toLowerCase() === 'o') go('ouvir');
       else if (tecla.toLowerCase() === 'p') go('pecas');
       else if (tecla.toLowerCase() === 'i') go('kanaimagens');
+      else if (tecla.toLowerCase() === 'f') go('professor');
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
@@ -260,6 +264,17 @@ export function Hub() {
           ) : (
             <b>O curso está feito, do A1 ao A2. Abra o curso para refazer uma unidade.</b>
           )}
+        </span>
+      </button>
+      <button class="koma hub-coruja" onClick={() => go('professor')} data-testid="hub-professor">
+        <span class="prof-coruja" lang="ja" aria-hidden="true">
+          先
+        </span>
+        <span class="jornada-faixa-txt">
+          <b>
+            Fuku-sensei, sua professora <kbd>F</kbd>
+          </b>
+          <span data-testid="hub-recado">{recadoDaCoruja(calcularRitmo(cursoSave(), diarioSave(), profile.daysPlayed, Date.now()))}</span>
         </span>
       </button>
       <button class="ghost hub-curso-mapa" onClick={() => go('curso')} data-testid="hub-curso-mapa">
