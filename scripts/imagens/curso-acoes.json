@@ -1,0 +1,183 @@
+{
+  "largura": 832,
+  "altura": 1216,
+  "saida": 512,
+  "recorte": true,
+  "estilo": "solo, full body, white background, simple background, black outline, clean lineart, flat color, anime coloring, cel shading, bright colors, casual clothes",
+  "negativo": "multiple people, crowd, frame, border, photo, realistic, 3d, scenery, gradient background, drop shadow, cropped feet, text, letters, logo",
+  "lote": "curso-acoes",
+  "destino": "src/assets/acoes",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "desde_seed": 10000,
+  "distratores": [
+    "a person posing",
+    "a group of people",
+    "an object"
+  ],
+  "itens": [
+    {
+      "id": "kaeru",
+      "rotulo": "a person arriving home",
+      "prompt": "1boy, opening the front door of a house, coming home, waving, holding a bag"
+    },
+    {
+      "id": "oriru",
+      "rotulo": "a person getting off a bus",
+      "prompt": "1girl, stepping down off a bus, one foot on the bus step"
+    },
+    {
+      "id": "matsu",
+      "rotulo": "a person waiting",
+      "prompt": "1man, standing at a bus stop sign, looking at wristwatch, waiting"
+    },
+    {
+      "id": "hanasu",
+      "rotulo": "a person talking",
+      "prompt": "1girl, talking, mouth open, hand gesturing, speech bubble with no text"
+    },
+    {
+      "id": "shimeru",
+      "rotulo": "a person closing a door",
+      "prompt": "1boy, closing a door, pushing it shut with one hand"
+    },
+    {
+      "id": "tsukeru",
+      "rotulo": "a person turning on the light",
+      "prompt": "1girl, pressing a light switch on the wall, ceiling lamp turning on and glowing"
+    },
+    {
+      "id": "abiru",
+      "rotulo": "a person taking a shower",
+      "prompt": "1boy, taking a shower, water falling from shower head, towel around waist, shampoo foam on hair"
+    },
+    {
+      "id": "kau-mono",
+      "rotulo": "a person buying something",
+      "prompt": "1girl, at a shop counter, handing money to buy a box, shopping"
+    },
+    {
+      "id": "kaimono",
+      "rotulo": "a person shopping with bags",
+      "prompt": "1woman, walking carrying many shopping bags in both hands, happy"
+    },
+    {
+      "id": "au",
+      "rotulo": "a person meeting someone",
+      "prompt": "1boy, waving hello happily, as if meeting a friend, one hand raised"
+    },
+    {
+      "id": "miseru",
+      "rotulo": "a person showing a photo",
+      "prompt": "1girl, holding up a photo toward the viewer, showing it, smiling"
+    },
+    {
+      "id": "motsu",
+      "rotulo": "a person holding a bag",
+      "prompt": "1man, standing, holding a big bag in one hand"
+    },
+    {
+      "id": "ireru",
+      "rotulo": "a person putting a book in a box",
+      "prompt": "1girl, putting a book into an open cardboard box"
+    },
+    {
+      "id": "oku",
+      "rotulo": "a person placing a vase on a table",
+      "prompt": "1boy, placing a flower vase on a small table"
+    },
+    {
+      "id": "hiku-ropu",
+      "rotulo": "a person pulling a rope",
+      "prompt": "1boy, pulling a thick rope with both hands, leaning back"
+    },
+    {
+      "id": "watasu",
+      "rotulo": "a person handing over a package",
+      "prompt": "1girl, handing a package forward with both hands, polite"
+    },
+    {
+      "id": "ageru",
+      "rotulo": "a person giving a present",
+      "prompt": "1boy, holding out a wrapped present box with a ribbon, giving it"
+    },
+    {
+      "id": "naraberu",
+      "rotulo": "a person arranging cups in a row",
+      "prompt": "1woman, arranging cups in a straight row on a long table"
+    },
+    {
+      "id": "oshieru",
+      "rotulo": "a teacher teaching",
+      "prompt": "1woman, teacher pointing at a whiteboard with a pointer, teaching, no text on board"
+    },
+    {
+      "id": "hairu",
+      "rotulo": "a person entering a room",
+      "prompt": "1boy, walking in through an open door, entering a room"
+    },
+    {
+      "id": "dasu",
+      "rotulo": "a person taking out the garbage",
+      "prompt": "1man, carrying a garbage bag out to put it out, morning"
+    },
+    {
+      "id": "suu",
+      "rotulo": "a person smoking",
+      "prompt": "1man, smoking a cigarette, smoke rising"
+    },
+    {
+      "id": "wataru",
+      "rotulo": "a person crossing the street",
+      "prompt": "1boy, crossing the street on a zebra crossing, walking"
+    },
+    {
+      "id": "sasu",
+      "rotulo": "a person opening an umbrella",
+      "prompt": "1girl, opening an umbrella in the rain, holding it up"
+    },
+    {
+      "id": "haku",
+      "rotulo": "a person putting on pants",
+      "prompt": "1boy, putting on pants, one leg in, standing"
+    },
+    {
+      "id": "kaburu",
+      "rotulo": "a person putting on a hat",
+      "prompt": "1girl, putting a hat on her head with both hands"
+    },
+    {
+      "id": "sanpo",
+      "rotulo": "a person walking a dog",
+      "prompt": "1man, walking a dog on a leash, relaxed stroll"
+    },
+    {
+      "id": "dekakeru",
+      "rotulo": "a person going out",
+      "prompt": "1woman, stepping out of the house door with a handbag, waving goodbye"
+    },
+    {
+      "id": "kopii",
+      "rotulo": "a person using a copy machine",
+      "prompt": "1man, office worker pressing the button of a copy machine, papers coming out"
+    },
+    {
+      "id": "shitsumon",
+      "rotulo": "a student raising a hand",
+      "prompt": "1girl, student sitting at a desk, raising one hand high to ask, question mark above"
+    }
+  ],
+  "escolha": {
+    "matsu": 10003,
+    "hanasu": 12001,
+    "tsukeru": 11001,
+    "au": 11002,
+    "sasu": 10003,
+    "kaburu": 11002,
+    "miseru": 10002,
+    "hiku-ropu": 10003
+  }
+}

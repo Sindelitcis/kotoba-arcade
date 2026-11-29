@@ -1,0 +1,330 @@
+{
+  "largura": 896,
+  "altura": 896,
+  "saida": 384,
+  "recorte": true,
+  "estilo": "no humans, object focus, still life, single object, centered, white background, simple background, black outline, clean lineart, flat color, anime coloring, cel shading, bright colors",
+  "negativo": "multiple objects, duplicate, frame, border, photo, realistic, 3d, scenery, person, hands, gradient background, drop shadow, cast shadow, glossy, rainbow, iridescent, holographic, sticker, price tag, text, letters, english text, japanese text, kanji, numbers, logo, label, brand name, watermark, signature",
+  "lote": "curso2",
+  "destino": "src/assets/imagens",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "desde_seed": 10000,
+  "distratores": [
+    "a person",
+    "a room",
+    "a book",
+    "a box"
+  ],
+  "itens": [
+    {
+      "id": "nihon",
+      "rotulo": "the flag of Japan",
+      "prompt": "the flag of Japan, white rectangle flag with one red circle in the center, on a short pole"
+    },
+    {
+      "id": "burajiru",
+      "rotulo": "the flag of Brazil",
+      "prompt": "the flag of Brazil, green flag with a yellow diamond and a blue circle in the middle, on a short pole, no text"
+    },
+    {
+      "id": "daigaku",
+      "rotulo": "a university building",
+      "prompt": "big university building with a clock tower and wide stone stairs, isolated, no text"
+    },
+    {
+      "id": "hyakuen",
+      "rotulo": "a silver coin",
+      "prompt": "one silver japanese coin with a cherry blossom engraving, front view"
+    },
+    {
+      "id": "reshiito",
+      "rotulo": "a paper receipt",
+      "prompt": "one long thin white paper store receipt, curled at the end, grey lines instead of text, no readable letters"
+    },
+    {
+      "id": "hagaki",
+      "rotulo": "a picture postcard",
+      "prompt": "one picture postcard showing a small drawing of a mountain, small stamp in the corner, no text"
+    },
+    {
+      "id": "asagohan",
+      "rotulo": "breakfast",
+      "prompt": "breakfast on a tray, toast, fried egg, a cup of coffee, a small rising sun behind it"
+    },
+    {
+      "id": "hirugohan",
+      "rotulo": "lunch",
+      "prompt": "lunch box meal and a bowl of noodles on a table, a bright sun high above"
+    },
+    {
+      "id": "bangohan",
+      "rotulo": "dinner",
+      "prompt": "dinner on a table, rice, fish and soup, a crescent moon and stars above"
+    },
+    {
+      "id": "tabemono",
+      "rotulo": "many kinds of food",
+      "prompt": "a group of different foods together, rice ball, bread, apple, fried egg, fish"
+    },
+    {
+      "id": "nomimono",
+      "rotulo": "many kinds of drinks",
+      "prompt": "a group of different drinks together, a juice bottle, a milk carton, a cup of tea, a glass of water"
+    },
+    {
+      "id": "gyuuniku",
+      "rotulo": "a beef steak",
+      "prompt": "one raw red beef steak on a small plate, a small cow icon beside it"
+    },
+    {
+      "id": "butaniku",
+      "rotulo": "pork meat",
+      "prompt": "raw pink pork slices with white fat on a small plate, a small pink pig icon beside it"
+    },
+    {
+      "id": "toriniku",
+      "rotulo": "chicken meat",
+      "prompt": "one raw chicken drumstick on a small plate, a small chicken icon beside it"
+    },
+    {
+      "id": "ofuro",
+      "rotulo": "a bathtub",
+      "prompt": "one japanese wooden bathtub full of hot water with steam rising"
+    },
+    {
+      "id": "shinbun",
+      "rotulo": "a newspaper",
+      "prompt": "one folded newspaper lying flat, columns made of grey lines, one small photo, no readable letters"
+    },
+    {
+      "id": "nyuusu",
+      "rotulo": "a news program on TV",
+      "prompt": "a television showing a news anchor at a desk, a world map behind her, no text"
+    },
+    {
+      "id": "kippu",
+      "rotulo": "a train ticket",
+      "prompt": "one small paper train ticket, pale orange, a tiny train drawing on it, no letters"
+    },
+    {
+      "id": "chikatetsu",
+      "rotulo": "a subway train",
+      "prompt": "a subway train coming out of a dark round tunnel, front view"
+    },
+    {
+      "id": "ue",
+      "rotulo": "a ball on top of a box",
+      "prompt": "a red ball sitting on top of a cardboard box"
+    },
+    {
+      "id": "shita",
+      "rotulo": "a ball under a table",
+      "prompt": "a red ball on the floor under a small wooden table"
+    },
+    {
+      "id": "naka",
+      "rotulo": "a ball inside a box",
+      "prompt": "a red ball inside an open cardboard box, seen from above at an angle"
+    },
+    {
+      "id": "machi",
+      "rotulo": "a small town",
+      "prompt": "a small japanese town street with houses and shops, isolated, no text"
+    },
+    {
+      "id": "kousaten",
+      "rotulo": "a crossroads",
+      "prompt": "a crossroads seen from above, two roads crossing with zebra crossings, traffic lights"
+    },
+    {
+      "id": "kyoushitsu",
+      "rotulo": "a classroom",
+      "prompt": "a school classroom with a blackboard, desks and chairs in rows, isolated, no text"
+    },
+    {
+      "id": "doubutsu",
+      "rotulo": "a group of animals",
+      "prompt": "a group of animals together, a dog, a cat, an elephant and a rabbit"
+    },
+    {
+      "id": "karai",
+      "rotulo": "a red chili pepper",
+      "prompt": "one red chili pepper with small fire flames around it"
+    },
+    {
+      "id": "fuku",
+      "rotulo": "a pile of clothes",
+      "prompt": "a neat pile of folded clothes, t-shirt, pants and a sweater"
+    },
+    {
+      "id": "eigakan",
+      "rotulo": "a movie theater",
+      "prompt": "a movie theater, a big screen with red seats in front of it"
+    },
+    {
+      "id": "toshokan",
+      "rotulo": "a library",
+      "prompt": "a library, tall bookshelves full of books and a reading table, isolated"
+    },
+    {
+      "id": "hoteru",
+      "rotulo": "a hotel",
+      "prompt": "tall hotel building with many windows and a doorman at the entrance, isolated, no text"
+    },
+    {
+      "id": "kissaten",
+      "rotulo": "a small coffee shop",
+      "prompt": "small cozy coffee shop front with a coffee cup sign and a window, isolated, no text"
+    },
+    {
+      "id": "shokudou",
+      "rotulo": "a simple restaurant",
+      "prompt": "simple japanese diner with a noren curtain at the door and a bowl of noodles sign, isolated, no text"
+    },
+    {
+      "id": "taishikan",
+      "rotulo": "an embassy",
+      "prompt": "embassy building with a gate and two flags on poles, isolated, no text"
+    },
+    {
+      "id": "mise",
+      "rotulo": "a small shop",
+      "prompt": "small shop front with an awning and goods on display, isolated, no text"
+    },
+    {
+      "id": "genkan",
+      "rotulo": "a house entrance with shoes",
+      "prompt": "japanese house entrance, shoes lined up on the floor, a step up, open door"
+    },
+    {
+      "id": "rouka",
+      "rotulo": "a hallway",
+      "prompt": "long hallway inside a building with doors on both sides, wooden floor"
+    },
+    {
+      "id": "gomi",
+      "rotulo": "a bag of garbage",
+      "prompt": "one tied white garbage bag full of trash, a crumpled can beside it"
+    },
+    {
+      "id": "ongaku",
+      "rotulo": "musical notes",
+      "prompt": "colorful musical notes floating in the air"
+    },
+    {
+      "id": "supootsu",
+      "rotulo": "sports equipment",
+      "prompt": "a soccer ball, a baseball bat and a tennis racket together"
+    },
+    {
+      "id": "paatii",
+      "rotulo": "a party",
+      "prompt": "party table with balloons, a cake, cups and confetti"
+    },
+    {
+      "id": "tanjoubi",
+      "rotulo": "a birthday cake with candles",
+      "prompt": "one birthday cake with lit candles, a small present box beside it"
+    },
+    {
+      "id": "sora",
+      "rotulo": "the blue sky",
+      "prompt": "a wide blue sky with a few small white clouds"
+    },
+    {
+      "id": "ike",
+      "rotulo": "a small pond",
+      "prompt": "a small round pond with lily pads and a few stones around it, isolated"
+    },
+    {
+      "id": "mura",
+      "rotulo": "a small village",
+      "prompt": "a small countryside village, a few houses with thatched roofs between rice fields and hills, isolated"
+    },
+    {
+      "id": "hiru",
+      "rotulo": "noon",
+      "prompt": "bright sun high in a blue sky over small houses"
+    },
+    {
+      "id": "yoru",
+      "rotulo": "the night",
+      "prompt": "night over small houses with lit windows, a crescent moon and stars, dark blue sky"
+    },
+    {
+      "id": "yuugata",
+      "rotulo": "the sunset",
+      "prompt": "sunset over small houses, the sun going down, red and orange sky"
+    },
+    {
+      "id": "saku",
+      "rotulo": "a flower blooming",
+      "prompt": "a flower bud opening into a bloom, three stages from bud to open flower"
+    },
+    {
+      "id": "tobu",
+      "rotulo": "a bird flying",
+      "prompt": "one bird flying with wings spread wide in the sky"
+    },
+    {
+      "id": "naku-inu",
+      "rotulo": "a barking dog",
+      "prompt": "one dog barking with its mouth open, small sound lines near the mouth"
+    },
+    {
+      "id": "iro-aka",
+      "rotulo": "red paint",
+      "prompt": "one open paint can full of bright red paint, red paint dripping down the side"
+    },
+    {
+      "id": "iro-ao",
+      "rotulo": "blue paint",
+      "prompt": "one open paint can full of bright blue paint, blue paint dripping down the side"
+    },
+    {
+      "id": "iro-kuro",
+      "rotulo": "black paint",
+      "prompt": "one open paint can full of black paint, black paint dripping down the side"
+    },
+    {
+      "id": "iro-shiro",
+      "rotulo": "white paint",
+      "prompt": "one open grey metal paint can full of pure white paint, white paint dripping down the grey side"
+    },
+    {
+      "id": "iro-kiiro",
+      "rotulo": "yellow paint",
+      "prompt": "one open paint can full of bright yellow paint, yellow paint dripping down the side"
+    },
+    {
+      "id": "iro-midori",
+      "rotulo": "green paint",
+      "prompt": "one open paint can full of bright green paint, green paint dripping down the side"
+    },
+    {
+      "id": "iro-chairo",
+      "rotulo": "brown paint",
+      "prompt": "one open paint can full of brown paint, brown paint dripping down the side"
+    },
+    {
+      "id": "iro",
+      "rotulo": "many colors of paint",
+      "prompt": "a painter palette with many colors of paint and a brush"
+    }
+  ],
+  "escolha": {
+    "hirugohan": 11001,
+    "mise": 11002,
+    "kissaten": 10002,
+    "yuugata": 10001,
+    "hiru": 12003,
+    "shokudou": 10001,
+    "paatii": 10003,
+    "tabemono": 10002,
+    "toriniku": 11003
+  }
+}

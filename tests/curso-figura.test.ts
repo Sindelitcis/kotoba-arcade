@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { palavrasDa, UNIDADES } from '../src/content/curso';
-import { figuraDoCurso, imagemDoCurso, MESMA_FIGURA, primeiroSentido } from '../src/curso/figura';
+import { FIGURAS } from '../src/content/imagens';
+import { figuraDoCurso, imagemDoCurso, MESMA_FIGURA, primeiroSentido, SO_NO_CURSO } from '../src/curso/figura';
 import { temFigura } from '../src/core/figuras';
 
 const palavra = (jp: string) => UNIDADES.flatMap(palavrasDa).find((p) => p.jp === jp)!;
@@ -34,6 +35,20 @@ describe('figura no cartão de vocabulário', () => {
     expect(imagemDoCurso(palavra('駅'), temFigura)).toBe('eki');
   });
 
+  // O aluno do zero, de novo: 父, 上, あさ, 赤 e たつ ficavam sem figura (tatsu existia, com outro sentido escrito).
+  it('as figuras feitas só para o curso existem, são de palavras do curso e ficam fora dos jogos', () => {
+    const doCurso = new Set(UNIDADES.flatMap(palavrasDa).map((p) => p.jp));
+    const dosJogos = new Set(FIGURAS.map((f) => f.img));
+    for (const [jp, img] of Object.entries(SO_NO_CURSO)) {
+      expect(doCurso.has(jp), jp).toBe(true);
+      expect(temFigura(img), img).toBe(true);
+      expect(dosJogos.has(img), img).toBe(false);
+      expect(MESMA_FIGURA[jp], jp).toBeUndefined();
+    }
+    expect(imagemDoCurso(palavra('たつ'), temFigura)).toBe('tatsu');
+    expect(imagemDoCurso(palavra('お父さん'), temFigura)).toBe(imagemDoCurso(palavra('父'), temFigura));
+  });
+
   it('o primeiro sentido tira o detalhe', () => {
     expect(primeiroSentido('chá (verde)')).toBe('chá');
     expect(primeiroSentido('ouvir; perguntar')).toBe('ouvir');
@@ -44,5 +59,11 @@ describe('figura no cartão de vocabulário', () => {
     const achadas = UNIDADES.flatMap(palavrasDa).map((p) => figuraDoCurso(p, temFigura)).filter(Boolean);
     expect(achadas.length).toBeGreaterThanOrEqual(230);
     for (const f of achadas) expect(temFigura(f!.img), f!.img).toBe(true);
+  });
+
+  it('no cartão, uns 40% das palavras do A1 têm figura (eram 24%)', () => {
+    const a1 = new Map(UNIDADES.filter((u) => u.id.startsWith('a1')).flatMap(palavrasDa).map((p) => [p.jp, p]));
+    const com = [...a1.values()].filter((p) => imagemDoCurso(p, temFigura));
+    expect(com.length).toBeGreaterThanOrEqual(300);
   });
 });

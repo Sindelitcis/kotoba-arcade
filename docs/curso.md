@@ -209,8 +209,13 @@ Feito na fase 4, em `src/content/curso/`:
   → policial, 駅 → o cenário da estação). As 31 palavras concretas do A1 que ainda não tinham figura
   ganharam uma no lote `scripts/imagens/curso.json` (objetos, lugares, estações do ano, chuva e sol).
   Ficaram de fora as que o modelo desenhou com letra falsa (jornal, prova, claquete), o こうばん (saiu
-  uma cabine inglesa) e as cores (as manchas pareciam bolas). Na tela e no verso dos cartões
-  impressos; umas 240 palavras do curso têm figura.
+  uma cabine inglesa) e as cores (as manchas pareciam bolas). Depois vieram mais 105 desenhadas só
+  para o cartão do curso, em `SO_NO_CURSO` (listas `curso2`, `curso-gente` e `curso-acoes`): lugar,
+  posição (上・下・中), hora do dia, cor (lata de tinta), parente, estado (doente, com frio) e ação
+  que os jogos não usam. Elas não entram em `FIGURAS`, para o jogo não perguntar "qual é 上?" com
+  uma bola. `MESMA_FIGURA` também liga a ação já desenhada que o curso escreve de outro jeito
+  (たつ, のる, せんたく, うち). Na tela e no verso dos cartões impressos: 309 das 714 palavras do
+  A1 têm figura (392 no curso todo); o resto é número, data, partícula, pronome e adjetivo abstrato.
 - **Tarefa de uso** (`tarefas.ts`): aparece depois da prova aprovada e na apostila.
 - **Notas culturais:** as 16 do A1 conferidas contra a fonte em 23/11/2026 (com três correções) e
   liberadas.
@@ -414,3 +419,30 @@ curso (`go` em core/app.ts). A unidade de revisão não oferece jogo (`tests/cur
 5. **Áudio de kana e legendas:** feita: legendas, Módulo 0 e kana solto gravado com a
    voz que ganhou a comparação às cegas.
 6. **A2:** feito (ver "Conteúdo do A2", acima).
+
+## Pendências do aluno
+
+A segunda rodada do aluno do zero (28/11/2026) não achou bloqueio. Ficaram estes itens, em ordem de
+gravidade:
+
+- **Alta:** entrar na unidade 1 uma vez faz o Enter largar o Módulo 0 (`src/curso/hoje.ts`). Além
+  disso, a unidade 1 não avisa que o kana ainda não acabou.
+- **Alta:** nada explica o que é kanji e furigana antes do primeiro (名前, unidade 1).
+- **Média:**
+  - O Ouvir números mostra o kana na legenda.
+  - O treino de kana se resolve por eliminação: cada kana cai uma vez, e o distrator é de outra linha.
+  - A leitura de kanji tem só 2 opções, tiradas da mesma palavra.
+  - O は soa わ sem aviso na aula.
+  - 本, 名, 前, 学, 語 e 会 estão sem historinha.
+  - Ainda vêm 14 kanji antes da primeira frase.
+  - A tela inicial oferece a Jornada e o KanjiMon ao lado do curso.
+- **Baixa:**
+  - O exemplo あお vem antes do お.
+  - No "Ler palavras", o tamanho da opção entrega a resposta.
+  - A frase do 人 não fecha.
+  - O Enter repete o Ouvir.
+  - A pausa "Parte X de 25" aparece depois de toda parte.
+  - O botão diz "Continuar" para quem nunca começou.
+  - A revisão volta a lição ao começo do lote.
+  - A legenda aparece no diálogo de ouvir.
+  - Falta conferir a posição da resposta certa.

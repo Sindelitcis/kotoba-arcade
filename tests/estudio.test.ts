@@ -3,7 +3,7 @@
  * O módulo só importa a biblioteca padrão no topo; torch, PIL e o resto entram dentro de cada passo.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -279,5 +279,20 @@ print(json.dumps(com.getpixel((40, 40))[3] > 128))`);
   it('a lista de objetos pede "furos" para a cadeira', () => {
     const r = py(`print(json.dumps("isu" in estudio.ler_lista(${JSON.stringify(join(RAIZ, 'scripts', 'imagens', 'objetos.json'))}).get("furos", [])))`);
     expect(r).toBe(true);
+  });
+});
+
+// As listas do curso2 saíram com desde_seed 20000: o Anima começa em 10000, e o estúdio
+// recusou todas as 354 candidatas boas ("sem imagem aprovada" para o lote inteiro).
+describe('listas do estúdio', () => {
+  it('desde_seed nunca deixa de fora as seeds que o próprio motor da lista gera', () => {
+    const dir = join(RAIZ, 'scripts', 'imagens');
+    const motores = JSON.parse(readFileSync(join(dir, 'motores.json'), 'utf8'));
+    for (const f of readdirSync(dir).filter((a) => a.endsWith('.json') && a !== 'motores.json')) {
+      const l = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+      if (!l.itens || l.desde_seed === undefined) continue;
+      const base = motores.motores[l.motor ?? motores.padrao].seed as number;
+      expect(l.desde_seed, f).toBeLessThanOrEqual(base + Math.min(...(l.seeds as number[])));
+    }
   });
 });

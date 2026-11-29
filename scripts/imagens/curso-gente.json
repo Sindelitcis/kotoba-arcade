@@ -1,0 +1,110 @@
+{
+  "largura": 832,
+  "altura": 1216,
+  "saida": 512,
+  "recorte": true,
+  "estilo": "full body, standing, white background, simple background, black outline, clean lineart, flat color, anime coloring, cel shading, bright colors",
+  "negativo": "crowd, frame, border, photo, realistic, 3d, scenery, gradient background, drop shadow, cropped feet, text, letters, logo, name tag",
+  "lote": "curso-gente",
+  "destino": "src/assets/gente",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "desde_seed": 10000,
+  "distratores": [
+    "an object",
+    "a room",
+    "an animal"
+  ],
+  "itens": [
+    {
+      "id": "chichi",
+      "rotulo": "a father",
+      "prompt": "solo, 1man, father, about forty years old, short hair, shirt and slacks, kind smile, holding a briefcase"
+    },
+    {
+      "id": "haha",
+      "rotulo": "a mother",
+      "prompt": "solo, 1woman, mother, about forty years old, shoulder length hair, cardigan and long skirt, kind smile"
+    },
+    {
+      "id": "ani",
+      "rotulo": "an older brother",
+      "prompt": "solo, 1boy, teenage boy about seventeen, tall, hoodie, confident smile"
+    },
+    {
+      "id": "ane",
+      "rotulo": "an older sister",
+      "prompt": "solo, 1girl, teenage girl about seventeen, long hair, cardigan and skirt, gentle smile"
+    },
+    {
+      "id": "otouto",
+      "rotulo": "a little brother",
+      "prompt": "solo, 1boy, little boy about five years old, short, t-shirt and shorts, holding a toy car"
+    },
+    {
+      "id": "imouto",
+      "rotulo": "a little sister",
+      "prompt": "solo, 1girl, little girl about five years old, short, pigtails, dress, holding a teddy bear"
+    },
+    {
+      "id": "ojisan",
+      "rotulo": "a middle aged man",
+      "prompt": "solo, 1man, middle aged man about fifty, slightly chubby, mustache, polo shirt"
+    },
+    {
+      "id": "obasan",
+      "rotulo": "a middle aged woman",
+      "prompt": "solo, 1woman, middle aged woman about fifty, short curly hair, apron over a blouse"
+    },
+    {
+      "id": "tomodachi",
+      "rotulo": "two friends",
+      "prompt": "2boys, two friends side by side, arm over shoulder, both smiling, casual clothes"
+    },
+    {
+      "id": "ryoushin",
+      "rotulo": "a mother and a father",
+      "prompt": "1man, 1woman, a married couple side by side, about forty years old, holding hands, smiling"
+    },
+    {
+      "id": "shachou",
+      "rotulo": "a company president",
+      "prompt": "solo, 1man, company president, about sixty, grey hair, expensive dark suit, standing proudly"
+    },
+    {
+      "id": "ryuugakusei",
+      "rotulo": "a foreign exchange student",
+      "prompt": "solo, 1girl, blonde foreign student, backpack, pulling a suitcase, holding a japanese textbook"
+    },
+    {
+      "id": "byouki",
+      "rotulo": "a sick person",
+      "prompt": "solo, 1boy, sick, pajamas, red face, ice pack on forehead, thermometer in mouth, tired eyes"
+    },
+    {
+      "id": "kaze",
+      "rotulo": "a person with a cold",
+      "prompt": "solo, 1girl, has a cold, face mask, sneezing into a tissue, scarf"
+    },
+    {
+      "id": "samui",
+      "rotulo": "a person feeling cold",
+      "prompt": "solo, 1boy, shivering from cold, hugging himself, winter coat, snowflakes around, blue face"
+    },
+    {
+      "id": "komaru",
+      "rotulo": "a troubled person",
+      "prompt": "solo, 1man, troubled, worried face, scratching head, sweat drop, empty pockets turned out"
+    }
+  ],
+  "escolha": {
+    "chichi": 10002,
+    "haha": 11002,
+    "ryoushin": 11001,
+    "komaru": 11003,
+    "samui": 11002
+  }
+}
