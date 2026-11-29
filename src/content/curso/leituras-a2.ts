@@ -118,7 +118,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
   'a2-12': {
     titulo: 'Curry em casa',
     frases: [
-      { pecas: ['きょう', 'は', 'うち', 'で', 'カレー', 'を', '作って=つくって<作る', 'みました<見る'], pt: 'Hoje experimentei fazer curry em casa.' },
+      { pecas: ['きょう', 'は', 'うち', 'で', 'カレー', 'を', '作って=つくって<作る', 'みました<みる'], pt: 'Hoje experimentei fazer curry em casa.' },
       { pecas: ['なべ', 'で', '牛肉', 'と', '野菜', 'を', 'いためました<いためる'], pt: 'Refoguei a carne e os legumes na panela.' },
       { pecas: ['それから', '、', 'お水', 'を', 'いれて<いれる', '、', 'にました<にる'], pt: 'Depois, pus água e deixei cozinhar.' },
       { pecas: ['ラジオ', 'を', '聞きながら=ききながら<聞く', '待ちました=まちました<待つ'], pt: 'Esperei ouvindo rádio.' },

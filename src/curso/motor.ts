@@ -37,6 +37,8 @@ import { ditadoDa, gramaticaAte, lacunasDa } from './exercicios';
 import { avaliar, emPratica, foiApresentado, itemDe, itensApresentados, notaDaPratica } from '../core/ensino';
 import { shuffle, type Rng } from '../core/rng';
 import type { CardState } from '../core/srs';
+import RETRATO_V9 from './retratos/partes-v9.json';
+import RETRATO_V10 from './retratos/partes-v10.json';
 
 /* ───────── Blocos ───────── */
 
@@ -221,19 +223,6 @@ export interface TamanhoDasPartes {
 export const TAMANHO_DAS_PARTES: TamanhoDasPartes = { pontos: 2, uso: 8, montar: 3 };
 /** O tamanho das partes até a versão 7, para a migração refazer a ordem antiga. */
 export const TAMANHO_ATE_V7: TamanhoDasPartes = { pontos: Infinity, uso: Infinity, montar: Infinity, usoNoFim: true };
-/**
- * As frases de uso que entraram na versão 10, para as unidades em que o vocabulário vinha em mais de
- * duas partes seguidas sem frase nenhuma que coubesse ali.
- */
-const USO_NOVO_NA_V10: ReadonlySet<string> = new Set([
-  'わたしは日本人です。', 'ブラジル人です。', 'はい、そうです。', 'はじめまして、ラファエルです。', 'いいえ、たなかです。', 'わたしは先生です。',
-  'あなたは会社員です。', 'これはレシートです。', 'ふくろは百円です。', 'あさ、シャワーをあびます。', 'よるはテレビを見ません。', 'きのうは休みました。',
-  'ねこがいます。', 'かばんはどこですか？', 'しゃしんをとります。', 'ゴミを出します。', 'へやに入ります。', '五ですか？',
-  'いいえ、七です。', '白いシャツです。', 'このぼうしはいくらですか？',
-]);
-/** A forma das partes na versão 9, para a migração da 9 para a 10. */
-export const TAMANHO_ATE_V9: TamanhoDasPartes = { pontos: 2, uso: 8, montar: Infinity, usoNoFim: true, semUso: USO_NOVO_NA_V10 };
-
 /** Os exemplos de montar do ponto: os seguintes ao do cartão, no máximo `max`. */
 export function paraMontarDo(ponto: string, max = TAMANHO_DAS_PARTES.montar): Exemplo[] {
   return exemplosDoPonto(ponto).slice(1, 1 + max);
@@ -583,8 +572,32 @@ export interface CursoSave {
  * 10: o Palavras em uso entra logo depois do lote de cada palavra (nunca mais de 2 partes de palavras
  *    seguidas) e o montar tem até 3 frases. Quem estava no meio segue da primeira parte com algo que
  *    ainda não fez na ordem antiga, como na 7.
+ * 11: a auditoria de 29/11 mudou o conteúdo (pontos novos, kanji que saíram das unidades 1 a 3, partes
+ *    novas de contraste, escuta e leitura). Como o conteúdo antigo não existe mais para refazer a
+ *    ordem, ela vem de um retrato gravado antes da mudança (`retratos/partes-v10.json`, e o da 9 para
+ *    quem vem de lá): quem estava no meio segue da primeira parte com algo que ainda não fez.
  */
-export const VERSAO_DAS_PARTES = 10;
+export const VERSAO_DAS_PARTES = 11;
+
+/**
+ * As chaves do retrato: o que cada parte apresenta ou exercita, como em `conteudoDo`, com a fala da
+ * aula e cada chave resumidas por um hash curto (o retrato vai no site; sem hash seriam 90 kB por versão).
+ */
+function fnv(t: string): number {
+  let x = 0x811c9dc5;
+  for (const c of t) x = Math.imul(x ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
+  return x;
+}
+export function chavesDoRetrato(b: Bloco): string[] {
+  const ks = b.tipo === 'aula' ? b.quadros.map((q) => `q:${fnv(q.fala).toString(16)}`) : conteudoDo(b);
+  return ks.map((k) => fnv(k).toString(36));
+}
+
+/** O retrato da ordem das partes numa versão antiga: unidade → partes → chaves. */
+const RETRATOS: Readonly<Record<number, Readonly<Record<string, string>>>> = { 8: RETRATO_V9, 9: RETRATO_V9, 10: RETRATO_V10 };
+export function partesDoRetrato(versao: number, unidade: string): string[][] | undefined {
+  return RETRATOS[versao]?.[unidade]?.split(',').map((b) => b.split(' '));
+}
 
 /**
  * Na versão 3, palavras do A2 que não cabiam na unidade delas foram para uma unidade anterior.
@@ -661,11 +674,19 @@ function migrarPartes(feitos: Record<string, number>, concluidas: Record<string,
       feitos[id] = bs.length;
       continue;
     }
-    // Da 7 para a 8 as partes só foram divididas; da 8 (e 9) para a 10 o Palavras em uso foi para
-    // perto das palavras. Nos dois casos a pessoa segue da primeira parte com algo que ela ainda não
-    // fez na ordem antiga (a gramática que faltava, a frase de uso que passou para antes).
-    if (versao === 7 || versao === 8 || versao === 9) {
-      const antiga = montarBlocos(u, palavrasEmOrdem(u), versao === 7 ? TAMANHO_ATE_V7 : TAMANHO_ATE_V9);
+    // Da 8, da 9 e da 10, a ordem antiga vem do retrato: a pessoa segue da primeira parte com algo que
+    // ela ainda não fez nela (a gramática que faltava, a frase de uso que passou para antes, o ponto
+    // novo, a parte nova). O kanji que saiu da unidade não segura ninguém: ele não está mais nas partes.
+    const retrato = versao === undefined ? undefined : partesDoRetrato(versao, id);
+    if (retrato) {
+      const feito = new Set(retrato.slice(0, f).flat());
+      const nova = bs.findIndex((b, i) => i > 0 && chavesDoRetrato(b).some((x) => !feito.has(x)));
+      feitos[id] = nova >= 0 ? nova : Math.min(f, bs.length);
+      continue;
+    }
+    // Da 7 para a 8 as partes só foram divididas: o mesmo, com a ordem antiga refeita.
+    if (versao === 7) {
+      const antiga = montarBlocos(u, palavrasEmOrdem(u), TAMANHO_ATE_V7);
       const feito = new Set(antiga.slice(0, f).flatMap(conteudoDo));
       const nova = bs.findIndex((b, i) => i > 0 && conteudoDo(b).some((x) => !feito.has(x)));
       feitos[id] = nova >= 0 ? nova : Math.min(f, bs.length);

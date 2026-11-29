@@ -479,7 +479,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
       { quem: 'Yamada', pecas: ['まず', '、', 'なべ', 'に', 'お水', 'を', 'いれて<いれる', '、', 'わかします<わかす'], pt: 'Primeiro, põe água na panela e deixa ferver.' },
       { quem: 'Yamada', pecas: ['それから', '、', 'やさい', 'を', 'いれます<いれる'], pt: 'Depois, põe os legumes.' },
       { quem: 'Yamada', pecas: ['そして', '、', 'みそ', 'を', 'いれて<いれる', '、', 'まぜます<まぜる'], pt: 'E aí põe o missô e mistura.' },
-      { quem: 'Rafael', pecas: ['私', 'が', 'やって<やる', 'みます<見る'], pt: 'Vou tentar fazer.' },
+      { quem: 'Rafael', pecas: ['私', 'が', 'やって<やる', 'みます<みる'], pt: 'Vou tentar fazer.' },
       { quem: 'Rafael', pecas: ['まぜながら<まぜる', '、', '味', 'を', '見ます=みます<見る'], pt: 'Vou provando enquanto mexo.' },
       { quem: 'Yamada', pecas: ['おいしそう<おいしい', 'です', 'ね'], pt: 'Parece gostoso!' },
     ],

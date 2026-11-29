@@ -334,11 +334,11 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
 
   /* Unidade 12 */
   'te-miru': [
-    { pecas: ['この', '料理', 'を', '食べて=たべて<食べる', 'みます<見る'], pt: 'Vou experimentar esta comida.' },
-    { pecas: ['日本', 'の', '料理', 'を', '作って=つくって<作る', 'みたい<見る', 'です'], pt: 'Quero tentar fazer comida japonesa.' },
-    { pecas: ['この', 'サラダ', 'を', '食べて=たべて<食べる', 'みて<見る', 'ください'], pt: 'Experimente esta salada.' },
-    { pecas: ['みそしる', 'を', '作って=つくって<作る', 'みました<見る'], pt: 'Tentei fazer missoshiru.' },
-    { pecas: ['もう一度', 'やって<やる', 'みます<見る'], pt: 'Vou tentar mais uma vez.' },
+    { pecas: ['この', '料理', 'を', '食べて=たべて<食べる', 'みます<みる'], pt: 'Vou experimentar esta comida.' },
+    { pecas: ['日本', 'の', '料理', 'を', '作って=つくって<作る', 'みたい<みる', 'です'], pt: 'Quero tentar fazer comida japonesa.' },
+    { pecas: ['この', 'サラダ', 'を', '食べて=たべて<食べる', 'みて<みる', 'ください'], pt: 'Experimente esta salada.' },
+    { pecas: ['みそしる', 'を', '作って=つくって<作る', 'みました<みる'], pt: 'Tentei fazer missoshiru.' },
+    { pecas: ['もう一度', 'やって<やる', 'みます<みる'], pt: 'Vou tentar mais uma vez.' },
   ],
   kata: [
     { pecas: ['お茶', 'の', 'いれ方=いれかた<いれる', 'を', 'おしえて<おしえる', 'ください'], pt: 'Me ensine a preparar o chá.' },
