@@ -192,7 +192,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
 
   /* Unidade 9 */
   'contador-nin': [
-    { pecas: ['かぞく', 'は', '何人=なんにん', 'です', 'か'], pt: 'Quantas pessoas tem na sua família?' },
+    { pecas: ['ごかぞく<かぞく', 'は', '何人=なんにん', 'です', 'か'], pt: 'Quantas pessoas tem na sua família?' },
     { pecas: ['友だち', 'が', '三人', 'います'], pt: 'Tenho três amigos.' },
   ],
   'uchi-soto': [
@@ -286,8 +286,8 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['けさないで<けす', 'ください'], pt: 'Não desligue, por favor.' },
   ],
   casual: [
-    { pecas: ['この', 'えいが', '、', 'おもしろい'], fim: '？', pt: 'Esse filme é bom?', nota: 'Entre amigos.' },
-    { pecas: ['うん', '、', 'たのしい'], pt: 'É, é divertido.' },
+    { pecas: ['きょう', '、', 'たのしい'], fim: '？', pt: 'Está se divertindo hoje?', nota: 'Entre amigos.' },
+    { pecas: ['うん', '、', 'たのしい'], pt: 'Estou, sim.' },
   ],
   'yo-ne': [
     { pecas: ['この', 'パン', '、', 'おいしい', 'ね'], pt: 'Este pão é gostoso, né?' },

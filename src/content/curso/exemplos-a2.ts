@@ -298,7 +298,7 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
   /* Unidade 17 */
   tokoro: [
     { pecas: ['今', 'から', '出かける', 'ところ', 'です'], pt: 'Estou saindo agora mesmo.' },
-    { pecas: ['今', '朝ご飯', 'を', '食べている=たべている<食べる', 'ところ', 'です'], pt: 'Estou tomando o café da manhã agora.' },
+    { pecas: ['今', '、', '朝ご飯', 'を', '食べている=たべている<食べる', 'ところ', 'です'], pt: 'Estou tomando o café da manhã agora.' },
     { pecas: ['今', '帰った=かえった<帰る', 'ところ', 'です'], pt: 'Acabei de chegar em casa.' },
   ],
   bakari: [

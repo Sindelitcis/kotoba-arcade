@@ -10,7 +10,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
     frases: [
       { pecas: ['ラファエル', 'は', '来年', '、', '日本', 'へ', '行く', 'つもり', 'です'], pt: 'O Rafael pretende ir ao Japão no ano que vem.' },
       { pecas: ['ワーキングホリデー', 'の', 'ビザ', 'を', 'とろう<とる', 'と', '思っています=おもっています<思う'], pt: 'Está pensando em tirar o visto de working holiday.' },
-      { pecas: ['ひこうき', 'は', '一月', 'に', '出発する', 'よてい', 'です'], pt: 'O avião está marcado para partir em janeiro.' },
+      { pecas: ['ひこうき', 'は', '八月=はちがつ<八', 'に', '出発する', 'よてい', 'です'], pt: 'O avião está marcado para partir em agosto.' },
       { pecas: ['日本', 'で', 'たくさん', 'の', 'ところ', 'を', 'けんぶつしたい<けんぶつする', 'です'], pt: 'Ele quer conhecer muitos lugares no Japão.' },
       { pecas: ['それ', 'が', 'ラファエル', 'の', 'ゆめ', 'です'], pt: 'Esse é o sonho do Rafael.' },
     ],

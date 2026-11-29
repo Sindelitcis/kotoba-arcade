@@ -31,7 +31,7 @@ import { MOEDAS_LICAO, XP_ACERTO, XP_LICAO } from '../jornada/andamento';
 import { cartaoDaPalavra, cartaoDaPalavraComKanji, cartaoDoKanji, cartaoDoPonto, falaDaPalavra } from './cartoes';
 import { imagemDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
-import { aquecimentoDa, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, estadoDasPartes, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, pausaDepois, proximaLicao, leiturasVistas, registrarBloco, resumoDaParte, soOVisto, revendoParte, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
+import { aquecimentoDa, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, estadoDasPartes, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, pausaDepois, proximaLicao, leiturasVistas, duracaoDaUnidade, registrarBloco, resumoDaParte, soOVisto, revendoParte, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
 import { abrirImpresso } from './Impresso';
 import { lerCodigo, OPCOES_PROVA } from './prova';
 import { falaDoExemplo, type Dialogo, type Exemplo } from './exemplos';
@@ -481,6 +481,12 @@ function UnidadePagina({ unidade }: { unidade: Unidade }) {
       {(save.semKanji ?? []).includes(unidade.id) && (
         <p class="notice" data-testid="cs-aviso-sem-kanji">
           Você pulou esta unidade sem os kanji dela. As partes de kanji estão abertas: vale fazê-las antes de seguir, porque as próximas unidades usam esses kanji.
+        </p>
+      )}
+
+      {!feita && (
+        <p class="muted" data-testid="cs-duracao">
+          {duracaoDaUnidade(blocos.length)}
         </p>
       )}
 

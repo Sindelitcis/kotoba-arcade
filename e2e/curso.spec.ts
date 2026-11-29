@@ -847,6 +847,8 @@ test('página da unidade: rever uma parte feita não muda onde parou nem dá moe
   await expect(partes.nth(3)).toHaveAttribute('data-estado', 'proxima');
   await expect(partes.nth(4)).toBeDisabled();
   await expect(page.getByTestId('cs-comecar-unidade')).toContainText('Continuar da parte 4');
+  // A unidade diz quanto leva de verdade (antes a doc prometia 20 a 30 minutos).
+  await expect(page.getByTestId('cs-duracao')).toContainText('sessões de meia hora');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-pagina-unidade.png` });
   const moedas = await page.evaluate((chave) => JSON.parse(localStorage.getItem(chave) ?? '{}').profile?.coins ?? 0, SAVE_KEY);
   // Rever a parte 2 (palavras): apresentação, prática, e o intervalo de quem está revendo.

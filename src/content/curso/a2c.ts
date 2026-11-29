@@ -231,7 +231,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       'いつか|いつか|algum dia',
       '何も|なにも|nada (com o verbo no negativo)',
       'だれも|だれも|ninguém (com o verbo no negativo)',
-      'どこも|どこも|lugar nenhum (com o verbo no negativo)',
+      'どこも|どこも|todo lugar; com o verbo no negativo, lugar nenhum',
       'カラオケ|カラオケ|karaokê',
       'ゲーム|ゲーム|videogame, jogo',
       'アニメ|アニメ|anime, desenho animado',

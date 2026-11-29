@@ -80,7 +80,7 @@ export const LICOES_KANA: readonly LicaoKana[] = [
   {
     id: 'm0-4',
     titulo: 'Hiragana: tenten e maru',
-    intro: 'Dois tracinhos (tenten) deixam o som mais forte: か vira が, さ vira ざ. A bolinha (maru) faz o P: は vira ぱ. O desenho é o mesmo de antes, só com a marca.',
+    intro: 'Dois tracinhos (tenten) deixam o som sonoro, com a garganta vibrando: か vira が, さ vira ざ. A bolinha (maru) faz o P: は vira ぱ. O desenho é o mesmo de antes, só com a marca.',
     lotes: serie('hd', 1, 5),
   },
   {
@@ -185,7 +185,7 @@ export function cartaoDaVogalLonga(): ItemNovo {
     grande: 'おばあさん',
     pt: 'avó: o あ dura o dobro',
     explicacao:
-      'A vogal longa dura o tempo de duas letras, e isso muda a palavra: おばさん é tia, おばあさん é avó; おじさん é tio, おじいさん é avô. No hiragana, o som longo se escreve com mais uma vogal. O お longo quase sempre vem escrito おう (ありがとう) e o え longo, えい (せんせい).',
+      'A vogal longa dura o tempo de duas letras, e isso muda a palavra: おばさん é tia, おばあさん é avó; おじさん é tio, おじいさん é avô. No hiragana, o som longo se escreve com mais uma vogal. O お longo quase sempre vem escrito おう (ありがとう) e o え longo, えい (せんせい). Algumas palavras usam おお e ええ: おおきい, とおい, おねえさん.',
     exemplo: { jp: 'おばさん', kana: 'おばさん', pt: 'tia: o あ é curto' },
     falas: [fala('おばあさん'), fala('おばさん'), fala('おじいさん'), fala('おじさん')],
   };

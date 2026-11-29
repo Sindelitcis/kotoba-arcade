@@ -29,8 +29,8 @@ const LEITURAS_A1: Readonly<Record<string, LeituraLinhas>> = {
     frases: [
       { pecas: ['たなか', 'さん', 'は', '日本語', 'の', '先生', 'です'], pt: 'O senhor Tanaka é professor de japonês.' },
       { pecas: ['たなか', 'さん', 'は', '五十さい=ごじゅっさい<五', 'です'], pt: 'O Tanaka tem cinquenta anos.' },
-      { pecas: ['やまだ', 'さん', 'は', '三十さい=さんじゅっさい<三', 'です'], pt: 'A Yamada tem trinta anos.' },
-      { pecas: ['わたし', 'も', '三十さい=さんじゅっさい<三', 'です'], pt: 'Eu também tenho trinta anos.' },
+      { pecas: ['やまだ', 'さん', 'は', '十九さい=じゅうきゅうさい<九', 'です'], pt: 'A Yamada tem dezenove anos.' },
+      { pecas: ['わたし', 'は', 'はたち', 'です'], pt: 'Eu tenho vinte anos.' },
     ],
   },
   'a1-03': {
@@ -39,7 +39,7 @@ const LEITURAS_A1: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['あした', 'は', '火曜日', 'です'], pt: 'Amanhã é terça-feira.' },
       { pecas: ['きょう', 'は', '月曜日', 'です'], pt: 'Hoje é segunda-feira.' },
       { pecas: ['今', '、', '午前', '九時', 'です'], pt: 'Agora são nove da manhã.' },
-      { pecas: ['日本語', 'は', '午後', '一時', 'から', '四時', 'まで', 'です'], pt: 'A aula de japonês é da uma às quatro da tarde.' },
+      { pecas: ['きょう', 'は', '午後', '一時', 'から', '四時', 'まで', 'です'], pt: 'Hoje é da uma às quatro da tarde.' },
     ],
   },
   'a1-04': {

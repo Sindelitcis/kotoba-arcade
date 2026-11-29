@@ -708,6 +708,20 @@ export function resumoDaParte(b: Bloco): { jp: string; kana?: string }[] {
   }
 }
 
+/** Minutos de cada parte, em média (docs/curso.md, "A lição"). */
+export const MINUTOS_POR_PARTE = 5;
+
+/**
+ * Quanto a unidade leva, dito a quem vai fazer: a doc prometia 20 a 30 minutos, e a unidade 1 leva
+ * mais de duas horas. Com o tamanho certo, dá para planejar as sessões.
+ */
+export function duracaoDaUnidade(partes: number): string {
+  const meias = Math.max(1, Math.round((partes * MINUTOS_POR_PARTE) / 30));
+  const horas = Math.floor(meias / 2);
+  const tempo = meias === 1 ? 'uns 30 minutos' : `umas ${horas === 1 ? 'uma hora' : `${horas} horas`}${meias % 2 ? ' e meia' : ''}`;
+  return `${partes} partes de uns ${MINUTOS_POR_PARTE} minutos: ${tempo} no total. ${meias > 1 ? `Dá para fazer em ${meias} sessões de meia hora` : 'Cabe numa sessão'}; o curso guarda onde você parou.`;
+}
+
 /** Partes sem exercício: no caminho normal, a seguinte já abre, sem a tela de intervalo no meio. */
 const SEM_EXERCICIO: ReadonlySet<TipoBloco> = new Set(['objetivo', 'aula', 'gramatica', 'notas']);
 
@@ -735,8 +749,21 @@ export interface ItemPratica {
   evitar: readonly string[];
 }
 
-/** O primeiro sentido, para não pôr como errada uma alternativa que quer dizer a mesma coisa. */
-const sentido = (pt: string) => (pt.split(/[,;(]/)[0] ?? pt).trim().toLowerCase();
+/**
+ * Todos os sentidos da palavra, sem o que está entre parênteses, para não pôr como errada uma
+ * alternativa que quer dizer a mesma coisa. Antes só o primeiro contava, e はい ("sim") saía junto
+ * de うん ("é, sim (casual)"), となり junto de そば ("pertinho, ao lado").
+ */
+export function sentidosDe(pt: string): string[] {
+  return pt
+    .replace(/\([^)]*\)/g, '')
+    .split(/[,;]/)
+    .map((s) => s.trim().toLowerCase())
+    .filter((s) => s.length > 0);
+}
+
+/** Algum sentido de `pt` já está em `vistos`? */
+export const algumSentidoEm = (pt: string, vistos: ReadonlySet<string>): boolean => sentidosDe(pt).some((s) => vistos.has(s));
 
 export function itemDaPalavra(p: Palavra): ItemPratica {
   return { id: `w:${p.jp}`, tipo: 'palavra', carta: cartaDaPalavra(p), jp: p.jp, kana: p.kana, certa: p.pt, evitar: [] };
@@ -959,7 +986,7 @@ export function montarPergunta(
     if (usadas.has(o.id)) peso -= 2;
     candidatos.push({ o, peso });
   }
-  const sentidos = new Set(item.tipo === 'palavra' ? [sentido(item.certa)] : []);
+  const sentidos = new Set(item.tipo === 'palavra' ? sentidosDe(item.certa) : []);
   const erradas: string[] = [];
   const origem: Record<string, ItemPratica> = {};
   // "Já apresentado" sem a carta exata varre as cartas: varre uma vez só, e só se precisar.
@@ -975,11 +1002,11 @@ export function montarPergunta(
     candidatos[m] = candidatos[candidatos.length - 1]!;
     candidatos.pop();
     if (erradas.includes(opcaoDe(o)) || opcaoDe(o) === opcaoDe(item)) continue;
-    if (item.tipo === 'palavra' && sentidos.has(sentido(o.certa))) continue;
+    if (item.tipo === 'palavra' && algumSentidoEm(o.certa, sentidos)) continue;
     if (!foiVisto(o.carta)) continue;
     erradas.push(opcaoDe(o));
     origem[opcaoDe(o)] = o;
-    if (item.tipo === 'palavra') sentidos.add(sentido(o.certa));
+    if (item.tipo === 'palavra') for (const s of sentidosDe(o.certa)) sentidos.add(s);
   }
   return { item, opcoes: shuffle(rng, [opcaoDe(item), ...erradas]), certa: opcaoDe(item), origem, ...(inversa ? { inversa: true as const } : {}) };
 }

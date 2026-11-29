@@ -99,6 +99,11 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   só usam peça de gramática que um exemplo já mostrou (teste em curso-uso); a lacuna da prova prefere a
   gramática da unidade e o erro abre o cartão da peça (`pecasDoPonto`, `pontoDaPeca`); "Refazer do
   começo" segue parte a parte (`refazer`); a primeira aprovação dá `MOEDAS_PROVA`. Partes versão 9.
+- **Professor e fiscal** (29/11, notas 7,2/10 e 85/100): a prova escolhe as erradas pela
+  `parecenca`, como a prática; sinônimo conta em qualquer sentido (`sentidosDe`); a errada da lacuna
+  é da mesma classe da certa (`classeDaPeca`) e a prova não repete a peça; a página da unidade diz a
+  duração (`duracaoDaUnidade`). Frases e regras revistas. Pendente: mais exemplos por ponto (só 2) e
+  intercalar as partes de vocabulário (muda a ordem: sobe a versão). Detalhes em docs/curso.md.
 
 Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 

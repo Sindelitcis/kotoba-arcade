@@ -87,7 +87,7 @@ cultural só vai para a lição com `conferida: true`, depois de conferida contr
 
 ## A lição
 
-Uma lição leva de 20 a 30 minutos, em blocos curtos que dá para parar e voltar:
+Cada parte leva uns 5 minutos, e a unidade tem de 20 a 40 partes (umas 2 a 3 horas, em várias sessões; a página da unidade diz quanto, com `duracaoDaUnidade`). Dá para parar e voltar a qualquer hora:
 
 1. **Objetivo:** "Ao final, você consegue..." e um aquecimento: três perguntas da unidade anterior,
    das palavras e kanji mais fracos na memória (`aquecimentoDa` em motor.ts), com "Pular".
@@ -508,3 +508,26 @@ A quinta rodada (29/11/2026), com um aluno que imprime a folha e segue o curso n
 - **Miudezas:** a leitura do Aprofundar é a da aula (日 = にち, não ひ); todo kanji tem historinha na
   primeira vez (`historia` no conteúdo, quando a do Kanji em peças não serve); no diálogo, as falas
   escondidas ficam numa faixa só; a folha impressa não quebra palavra com furigana.
+
+## Professor e fiscal
+
+A avaliação final (29/11/2026): um professor de japonês (nota 7,2 de 10) e um fiscal nativo (85 de
+100). O que mudou:
+
+- **Prova:** as erradas são as mais parecidas com a certa (`parecenca`, como na prática), e não um
+  sorteio do curso inteiro; nunca a leitura de outro kanji da mesma palavra. Dois sinônimos não saem
+  juntos em nenhum dos sentidos (`sentidosDe`: はい e うん, となり e そば).
+- **Lacuna:** a errada é da mesma classe da certa (partícula, fim de frase, ligação: `classeDaPeca`);
+  só no começo do curso, com poucas peças vistas, completa com outra. A prova não repete a mesma peça
+  em duas lacunas quando há outras.
+- **Explicações:** a regra do っ (く só antes de k; 学生 continua がくせい), なんです, o negativo de
+  ほうがいい, a passiva de prejuízo, じゃないです ao lado de じゃありません, 300/600/800/3000/8000,
+  まだありません para experiência, o aviso de 〜てあげます, くがつ, as exceções おお/ええ e o tenten.
+- **Frases e diálogos:** umas 40 trocas de naturalidade e registro (ごかぞく, でございます só para
+  cliente, おゆ, なかよし com と, 〜によると…そうです); a história do Rafael sem contradição de idade,
+  de onsen e de data de partida.
+- **Duração:** a página da unidade diz quanto ela leva de verdade (`duracaoDaUnidade`).
+
+Ficou para depois: mais exemplos por ponto (hoje 2, com 1 frase de montar), intercalar as partes de
+vocabulário e de uso (muda a ordem das partes), espalhar os kanji das unidades 1 a 3, separar as
+quatro condicionais da a2-05 e leituras graduadas mais longas.

@@ -48,6 +48,17 @@ const NAO_APAGA = new Set(['、', 'さん']);
 
 const grupoDe = (t: string): readonly string[] => PARECIDAS.find((g) => g.includes(t)) ?? [t];
 
+/**
+ * A classe da peça: partícula no meio da frase, fim de frase, ligação entre partes. A errada sai da
+ * mesma classe da certa: antes します e いけません apareciam no lugar de uma partícula, e ninguém marcava.
+ */
+const CLASSES: readonly ReadonlySet<string>[] = [
+  new Set(['は', 'が', 'を', 'に', 'で', 'へ', 'と', 'も', 'の', 'や', 'より', 'しか', 'ほど', 'ぐらい', 'までに']),
+  new Set(['か', 'よ', 'ね', 'かな', 'だ', 'です', 'でした', 'じゃありません', 'じゃありませんでした', 'んです', 'でしょう', 'かもしれません', 'はず', 'ようです', 'みたい', 'そうです', 'らしい', 'ございます', 'でございます', 'なりました', 'します', 'しています', 'いけません']),
+  new Set(['し', 'ので', 'のに', 'ため', 'ように', 'という', 'って', 'かどうか', 'なら', 'とき', 'あいだ', 'うちに', 'まま', 'ところ', 'ばかり', 'こと', 'ほう', 'な']),
+];
+export const classeDaPeca = (t: string): number => CLASSES.findIndex((c) => c.has(t));
+
 /** As peças de gramática já apresentadas até a unidade (estão em algum exemplo dela ou de antes). */
 const jaVistas = new Map<number, ReadonlySet<string>>();
 
@@ -78,7 +89,10 @@ export function lacunaDo(e: Exemplo, rng: Rng, conhecidas = gramaticaAte(e.unida
   for (const { p, i } of ordem) {
     const grupo = grupoDe(p.t);
     const noFim = i === e.pecas.length - 1;
-    const erradas = shuffle(rng, [...conhecidas].filter((x) => !grupo.includes(x) && !cabeAli(x, noFim, p.t) && !e.tambem?.includes(x) && !e.pecas.some((q) => q.t === x))).slice(0, 3);
+    const classe = classeDaPeca(p.t);
+    const podem = [...conhecidas].filter((x) => !grupo.includes(x) && !cabeAli(x, noFim, p.t) && !e.tambem?.includes(x) && !e.pecas.some((q) => q.t === x));
+    // Primeiro as da mesma classe; só no começo do curso, quando ainda há poucas, completa com outras.
+    const erradas = [...shuffle(rng, podem.filter((x) => classeDaPeca(x) === classe)), ...shuffle(rng, podem.filter((x) => classeDaPeca(x) !== classe))].slice(0, 3);
     if (erradas.length < 2) continue;
     return { exemplo: e, antes: e.pecas.slice(0, i), resposta: p, depois: e.pecas.slice(i + 1), opcoes: shuffle(rng, [p.t, ...erradas]) };
   }

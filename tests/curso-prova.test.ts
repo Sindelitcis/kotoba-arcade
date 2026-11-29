@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { jlptDo, UNIDADES } from '../src/content/curso';
 import { seededRng } from '../src/core/rng';
-import { blocosDa, itensAte } from '../src/curso/motor';
+import { blocosDa, itensAte, sentidosDe } from '../src/curso/motor';
 import { exemplosDaUnidade } from '../src/curso/exemplos';
 import {
   codigoDaProva,
@@ -98,7 +98,6 @@ describe('montagem da prova', () => {
   });
 
   it('nenhuma alternativa errada é também uma resposta certa', () => {
-    const sentido = (t: string | undefined) => t?.split(/[,;(]/)[0]?.trim().toLowerCase();
     for (const u of UNIDADES) {
       const ate = itensAte(u.ordem);
       for (const s of SEMENTES)
@@ -106,9 +105,12 @@ describe('montagem da prova', () => {
           const erradas = q.opcoes.filter((o) => o !== q.certa);
           for (const o of erradas) expect(q.item.evitar.includes(o), `${u.id} ${q.n}: ${o}`).toBe(false);
           if (q.tipo === 'palavra') {
-            // "Qual é 'água'?": nenhuma outra opção pode querer dizer água também.
-            const sentidos = erradas.map((o) => sentido(ate.find((i) => i.tipo === 'palavra' && i.jp === o)?.certa));
-            expect(sentidos).not.toContain(sentido(q.item.certa));
+            // "Qual é 'água'?": nenhuma outra opção pode querer dizer água também, em nenhum dos sentidos.
+            const daCerta = new Set(sentidosDe(q.item.certa));
+            for (const o of erradas) {
+              const outros = sentidosDe(ate.find((i) => i.tipo === 'palavra' && i.jp === o)?.certa ?? '');
+              expect(outros.filter((x) => daCerta.has(x)), `${u.id} ${q.n}: ${o}`).toEqual([]);
+            }
           }
         }
     }

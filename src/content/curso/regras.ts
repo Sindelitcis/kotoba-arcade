@@ -45,7 +45,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   /* Unidade 2 */
   numeros: {
     pt: 'os números',
-    regra: 'Os números se montam como peças: じゅういち (11) é dez e um; にじゅう (20) é dois e dez; よんじゅうご (45) é quatro, dez e cinco. Sabendo de um a dez, você chega a noventa e nove. Cem é ひゃく; mil e dez mil vêm mais adiante.',
+    regra: 'Os números se montam como peças: じゅういち (11) é dez e um; にじゅう (20) é dois e dez; よんじゅうご (45) é quatro, dez e cinco. Sabendo de um a dez, você chega a noventa e nove. Cem é ひゃく, mil é せん e dez mil, いちまん. Alguns mudam o som: さんびゃく (300), ろっぴゃく (600), はっぴゃく (800), さんぜん (3000), はっせん (8000).',
   },
   nansai: {
     regra: 'A idade é o número com さい no fim. Antes de さい, じゅう encurta para じゅっ: さんじゅっさい (trinta anos). Para perguntar: なんさいですか. Com mais cuidado: おいくつですか.',
@@ -166,7 +166,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   },
   'adj-negativo-passado': {
     pt: 'não é, era, não era (com adjetivo)',
-    regra: 'O adjetivo い muda a própria ponta: たかい vira たかくない (não é caro), たかかった (era caro) e たかくなかった (não era caro). いい é exceção: よくない, よかった. Com o adjetivo な, quem muda é o fim da frase: しずかじゃありません, しずかでした.',
+    regra: 'O adjetivo い muda a própria ponta: たかい vira たかくない (não é caro), たかかった (era caro) e たかくなかった (não era caro). いい é exceção: よくない, よかった. Com o adjetivo な, quem muda é o fim da frase: しずかじゃありません (ou しずかじゃないです), しずかでした, しずかじゃありませんでした (ou しずかじゃなかったです).',
   },
 
   /* Unidade 11 */
@@ -262,15 +262,15 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   },
   'mada-mou': {
     pt: 'ainda, já',
-    regra: 'もう é já: もう たべましたか (você já comeu?). まだ é ainda. Para responder que ainda não fez: まだです.',
+    regra: 'もう é já: もう たべましたか (você já comeu?). まだ é ainda. Para responder que ainda não fez: まだです. Para experiência (〜たことが ありますか), a resposta é まだ ありません.',
   },
 
   /* Unidade 18 */
   'hou-ga-ii': {
-    regra: 'Para aconselhar: o verbo na forma た, mais ほうが いいです (é melhor fazer): くすりを のんだ ほうが いいです. Usa a forma do passado mesmo falando do que vem.',
+    regra: 'Para aconselhar: o verbo na forma た, mais ほうが いいです (é melhor fazer): くすりを のんだ ほうが いいです. Usa a forma do passado mesmo falando do que vem. Para dizer que é melhor não fazer, use a forma ない: のまない ほうが いいです.',
   },
   ndesu: {
-    regra: 'んです no fim da frase explica a situação: あたまが いたいんです (é que estou com dor de cabeça). Vem depois do verbo na forma simples ou do adjetivo い, e soa mais natural do que a frase seca.',
+    regra: 'んです no fim da frase explica a situação: あたまが いたいんです (é que estou com dor de cabeça). Vem depois do verbo na forma simples ou do adjetivo い, e soa mais natural do que a frase seca. Depois de palavra de coisa e de adjetivo な, entra な: かぜなんです (é que estou resfriado).',
   },
   'kara-motivo': {
     regra: 'から depois de uma frase quer dizer porque, como. Primeiro vem o motivo, depois o resultado: ねつが ありますから、いきません (como estou com febre, não vou).',
@@ -326,7 +326,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
     regra: 'あげる: eu dou para alguém, ou alguém dá para outro. くれる: alguém dá para mim, ou para alguém do meu lado. もらう: eu recebo, e quem deu vem com に.',
   },
   'te-ageru': {
-    regra: 'Depois da forma て, os mesmos três verbos falam de favores: もって あげます (carrego para você), はこんで くれました (carregou para mim), しゅうりして もらいました (consegui que consertassem).',
+    regra: 'Depois da forma て, os mesmos três verbos falam de favores: もって あげます (carrego para você), はこんで くれました (carregou para mim), しゅうりして もらいました (consegui que consertassem). Para oferecer ajuda direto à pessoa, prefira もちましょうか (quer que eu leve?): もって あげます, dito a ela, soa como um grande favor. あげます fica para contar o que você fez por alguém.',
   },
   'te-oku': {
     regra: 'A forma て mais おく é deixar feito, já pensando no depois: かって おきます (vou deixar comprado), あけて おいて ください (deixe aberto, por favor).',
@@ -497,7 +497,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   /* Unidade 15 */
   ukemi: {
     pt: 'a ação acontece com você (a voz passiva)',
-    regra: 'A voz passiva diz que a ação aconteceu com alguém. Grupo 1: o último som passa para o som em a, mais れる: しかる → しかられる. Grupo 2: troque る por られる: ほめる → ほめられる. する → される. Quem fez vem com に.',
+    regra: 'A voz passiva diz que a ação aconteceu com alguém. Grupo 1: o último som passa para o som em a, mais れる: しかる → しかられる. Grupo 2: troque る por られる: ほめる → ほめられる. する → される. Quem fez vem com に. Também serve para algo que aconteceu contra a sua vontade: おとうとに ケーキを たべられました (meu irmão comeu o meu bolo, e eu fiquei no prejuízo).',
   },
   'te-hoshii': {
     regra: 'A forma て mais ほしい é querer que alguém faça. A pessoa vem com に: あにに きて ほしいです (quero que meu irmão venha).',

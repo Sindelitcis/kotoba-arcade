@@ -51,7 +51,7 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
       '空|そら|céu',
       '空港|くうこう|aeroporto',
       '計画|けいかく|plano',
-      '着く|つく|chegar|É o つく do A1, agora com o kanji: 着 também quer dizer vestir (着る), e chegar é como a viagem "vestir" o destino.',
+      '着く|つく|chegar|É o つく do A1, agora com o kanji: 着 também está em 着る (vestir). A ideia antiga do kanji é a de grudar: a roupa no corpo, e quem chega no lugar.',
       'よてい|よてい|programação, compromisso marcado',
       'つもり|つもり|intenção',
       'パスポート|パスポート|passaporte',

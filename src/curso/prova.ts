@@ -17,7 +17,7 @@ import { UNIDADES, type Unidade } from '../content/curso';
 import { hashString, seededRng, shuffle, type Rng } from '../core/rng';
 import { exemplosDaUnidade, leituraDa, type Exemplo, type Leitura, type Peca } from './exemplos';
 import { gramaticaAte, lacunaDo, pecasDoPonto } from './exercicios';
-import { itensAte, type ItemPratica } from './motor';
+import { algumSentidoEm, itensAte, parecenca, sentidosDe, type ItemPratica } from './motor';
 
 export const NOTA_MINIMA = 0.8;
 /** Alternativas por questão na prova (a prática usa 2 ou 3). */
@@ -112,8 +112,6 @@ export function lerCodigo(texto: string): { unidade: Unidade; semente: string } 
 
 /* ───────── Montagem ───────── */
 
-const sentido = (pt: string) => (pt.split(/[,;(]/)[0] ?? pt).trim().toLowerCase();
-
 function enunciadoDe(tipo: TipoQuestao, item: ItemPratica): string {
   if (tipo === 'leitura') return item.jp === item.destaque ? `Como se lê ${item.destaque}?` : `Em ${item.jp}, como se lê ${item.destaque}?`;
   if (tipo === 'palavra') return `Qual é "${item.certa}"?`;
@@ -129,18 +127,23 @@ function respostaDe(tipo: TipoQuestao, item: ItemPratica): string {
 function erradasPara(tipo: TipoQuestao, item: ItemPratica, pool: readonly ItemPratica[], rng: Rng): string[] {
   const certa = respostaDe(tipo, item);
   const proibidas = new Set([certa, ...item.evitar]);
-  const sentidos = new Set([sentido(item.certa)]);
+  const sentidos = new Set(sentidosDe(item.certa));
   const out: string[] = [];
-  for (const o of shuffle(rng, pool)) {
+  // As mais parecidas com a certa primeiro, como na prática (motor.ts): antes eram sorteadas do
+  // curso inteiro, e a prova se resolvia por eliminação (そちら contra "dois" e "escovar").
+  const ordem = pool.map((o) => ({ o, peso: parecenca(item, o) + rng() * 2 })).sort((a, b) => b.peso - a.peso);
+  for (const { o } of ordem) {
     if (out.length >= OPCOES_PROVA - 1) break;
     if (o.tipo !== item.tipo || o.id === item.id) continue;
     const r = respostaDe(tipo, o);
     if (proibidas.has(r) || out.includes(r)) continue;
     // Duas palavras com o mesmo sentido não podem estar juntas: as duas seriam certas.
-    if (item.tipo === 'palavra' && sentidos.has(sentido(o.certa))) continue;
+    if (item.tipo === 'palavra' && algumSentidoEm(o.certa, sentidos)) continue;
     if (tipo === 'palavra' && o.jp === item.jp) continue;
+    // Leitura: nunca a de outro kanji da mesma palavra (会社員: かい contra しゃ se resolvia olhando).
+    if (item.tipo === 'kanji' && o.jp === item.jp) continue;
     out.push(r);
-    sentidos.add(sentido(o.certa));
+    for (const s of sentidosDe(o.certa)) sentidos.add(s);
   }
   return out;
 }
@@ -170,14 +173,19 @@ export function montarProva(u: Unidade, semente: string): Prova {
 /** Completar a frase com a peça de gramática que falta; as opções são peças já vistas. */
 function questoesDeCompletar(frases: readonly Exemplo[], todas: readonly Exemplo[], conhecidas: ReadonlySet<string>, max: number, rng: Rng): QuestaoDeFrase[] {
   const out: QuestaoDeFrase[] = [];
-  for (const e of shuffle(rng, frases)) {
-    if (out.length >= max) break;
-    // A lacuna prefere a peça da gramática da unidade: antes quase sempre caía は ou です.
-    const l = lacunaDo(e, rng, conhecidas, new Set(e.unidade.gramatica.flatMap(pecasDoPonto)));
-    if (!l || l.opcoes.length < OPCOES_PROVA) continue;
-    const leituras = Object.fromEntries(todas.flatMap((f) => f.pecas).filter((p) => l.opcoes.includes(p.t)).map((p) => [p.t, p.kana]));
-    out.push({ n: 0, secao: 'gramatica', tipo: 'completar', enunciado: 'Qual peça completa a frase?', frase: e, antes: l.antes, depois: l.depois, leituras, opcoes: l.opcoes, certa: l.resposta.t });
-  }
+  const ordem = shuffle(rng, frases);
+  // Duas voltas: na primeira, a mesma peça não cai duas vezes (a unidade 8 tinha três lacunas de が).
+  for (const repetir of [false, true])
+    for (const e of ordem) {
+      if (out.length >= max) break;
+      if (out.some((q) => q.frase === e)) continue;
+      // A lacuna prefere a peça da gramática da unidade: antes quase sempre caía は ou です.
+      const l = lacunaDo(e, rng, conhecidas, new Set(e.unidade.gramatica.flatMap(pecasDoPonto)));
+      if (!l || l.opcoes.length < OPCOES_PROVA) continue;
+      if (!repetir && out.some((q) => q.certa === l.resposta.t)) continue;
+      const leituras = Object.fromEntries(todas.flatMap((f) => f.pecas).filter((p) => l.opcoes.includes(p.t)).map((p) => [p.t, p.kana]));
+      out.push({ n: 0, secao: 'gramatica', tipo: 'completar', enunciado: 'Qual peça completa a frase?', frase: e, antes: l.antes, depois: l.depois, leituras, opcoes: l.opcoes, certa: l.resposta.t });
+    }
   return out;
 }
 
