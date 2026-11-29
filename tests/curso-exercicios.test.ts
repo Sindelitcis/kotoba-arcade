@@ -24,6 +24,14 @@ describe('completar', () => {
     }
   });
 
+  // Com 4 a 6 exemplos por ponto, as 6 lacunas da unidade 1 eram todas de です e さん.
+  it('as lacunas passam por vários pontos da unidade, não só pelos primeiros', () => {
+    for (const u of conteudo) {
+      const pontos = new Set(lacunasDa(u, seededRng(3)).map((l) => l.exemplo.ponto));
+      expect(pontos.size, u.id).toBeGreaterThanOrEqual(Math.min(3, u.gramatica.length));
+    }
+  });
+
   // Nada de opção que a pessoa ainda não viu, nem opção errada que também estaria certa.
   it('as opções erradas já foram apresentadas e não cabem no lugar', () => {
     for (const u of conteudo)

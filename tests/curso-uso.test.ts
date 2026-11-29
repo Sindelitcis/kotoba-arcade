@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { palavrasDa, UNIDADES } from '../src/content/curso';
 import { GRAMATICA_EM_KANA } from '../src/content/curso/exemplos';
+import { gramaticaAte } from '../src/curso/exercicios';
 import { FRASES_DE_USO } from '../src/content/curso/frases-uso';
 import { seededRng } from '../src/core/rng';
-import { dialogoDa, exemplosDaUnidade, leituraDa, problemasDaLinha, usoDa, vocabularioAte } from '../src/curso/exemplos';
-import { blocosDa, perguntasDeUso } from '../src/curso/motor';
+import { dialogoDa, exemplosDaUnidade, exemplosDoPonto, leituraDa, problemasDaLinha, usoDa, vocabularioAte } from '../src/curso/exemplos';
+import { blocosDa, PALAVRAS_SEGUIDAS, perguntasDeUso } from '../src/curso/motor';
 
 // 1238 palavras só apareciam sozinhas, no cartão: nenhum exemplo, leitura ou diálogo da unidade usava.
 describe('palavras em uso', () => {
@@ -69,16 +70,44 @@ describe('palavras em uso', () => {
     expect(ruins).toEqual([]);
   });
 
-  it('a parte vem depois de todas as palavras e da gramática, antes do completar', () => {
+  // Até a versão 9 das partes o Palavras em uso vinha todo no fim: seis partes de vocabulário
+  // seguidas, sem usar nenhuma palavra numa frase. Agora cada frase vem logo depois do lote dela.
+  it('cada frase vem depois das palavras e da gramática que usa, e antes do completar', () => {
+    const erros: string[] = [];
     for (const u of UNIDADES) {
-      const tipos = blocosDa(u).map((b) => b.tipo);
-      const i = tipos.indexOf('uso');
-      if (usoDa(u).length === 0) {
-        expect(i, u.id).toBe(-1);
-        continue;
+      const bs = blocosDa(u);
+      const daUnidade = new Set(palavrasDa(u).map((p) => p.jp));
+      const palavras = new Set<string>();
+      // O さん não vira lacuna (gramaticaAte não o conta), mas é da unidade 1.
+      const pecas = new Set([...gramaticaAte(u.ordem - 1), ...(u.ordem > 1 ? ['さん'] : [])]);
+      const completar = bs.findIndex((b) => b.tipo === 'completar');
+      bs.forEach((b, i) => {
+        if (b.tipo === 'palavras') for (const p of b.palavras) palavras.add(p.jp);
+        if (b.tipo === 'gramatica') for (const g of b.pontos) for (const p of exemplosDoPonto(g)[0]?.pecas ?? []) pecas.add(p.t);
+        if (b.tipo === 'frases') for (const e of b.exemplos) for (const p of e.pecas) pecas.add(p.t);
+        if (b.tipo !== 'uso') return;
+        if (completar >= 0 && i > completar) erros.push(`${b.id} depois do completar`);
+        for (const e of b.exemplos)
+          for (const p of e.pecas) {
+            for (const w of [p.t, p.base]) if (w !== undefined && daUnidade.has(w) && !palavras.has(w)) erros.push(`${b.id}: ${w} antes do cartão (${e.jp})`);
+            // します e しています são o する, palavra do vocabulário desde a unidade 6.
+            const doSuru = (p.t === 'します' || p.t === 'しています') && vocabularioAte(u.ordem).has('する') && (!daUnidade.has('する') || palavras.has('する'));
+            if (GRAMATICA_EM_KANA.has(p.t) && p.t !== '、' && !pecas.has(p.t) && !palavras.has(p.t) && !doSuru) erros.push(`${b.id}: ${p.t} antes do cartão (${e.jp})`);
+          }
+      });
+      expect(bs.filter((b) => b.tipo === 'uso').flatMap((b) => (b.tipo === 'uso' ? b.exemplos : [])).length, u.id).toBe(usoDa(u).length);
+    }
+    expect(erros).toEqual([]);
+  });
+
+  // O professor, avaliação final (29/11): até 6 partes de vocabulário em série, ruim para quem tem TDAH.
+  it(`nunca mais de ${PALAVRAS_SEGUIDAS} partes de palavras seguidas sem uso, completar ou diálogo no meio`, () => {
+    for (const u of UNIDADES) {
+      let seguidas = 0;
+      for (const b of blocosDa(u)) {
+        if (b.tipo === 'uso' || b.tipo === 'completar' || b.tipo === 'dialogo') seguidas = 0;
+        if (b.tipo === 'palavras') expect(++seguidas, b.id).toBeLessThanOrEqual(PALAVRAS_SEGUIDAS);
       }
-      for (const t of ['palavras', 'kanji', 'gramatica', 'aula', 'formas', 'frases'] as const) expect(tipos.lastIndexOf(t), `${u.id} ${t}`).toBeLessThan(i);
-      if (tipos.includes('completar')) expect(tipos.indexOf('completar'), u.id).toBeGreaterThan(i);
     }
   });
 

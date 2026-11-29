@@ -43,6 +43,8 @@ describe('prova', () => {
   it('todos os sentidos contam para não pôr dois sinônimos juntos', () => {
     expect(sentidosDe('é, sim (casual)')).toEqual(['é', 'sim']);
     expect(sentidosDe('pertinho, ao lado')).toContain('ao lado');
+    // させる contra する na prática ao contrário: "fazer (alguém) fazer" começa com o mesmo "fazer".
+    expect(sentidosDe('fazer (alguém) fazer; deixar fazer')).toEqual(['fazer fazer', 'fazer', 'deixar fazer']);
     for (const u of UNIDADES)
       for (const s of SEMENTES)
         for (const q of montarProva(u, s).questoes.filter(deItem)) expect(q.opcoes.includes('はい') && q.opcoes.includes('うん'), `${u.id} ${s}`).toBe(false);

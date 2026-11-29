@@ -123,13 +123,22 @@ export function pontoDaPeca(peca: string, ordem: number): string | undefined {
   return melhor?.ponto;
 }
 
-/** As lacunas da unidade: uma por exemplo que tenha peça para apagar, no máximo `max`. */
+/**
+ * As lacunas da unidade: uma por exemplo que tenha peça para apagar, no máximo `max`, uma de cada
+ * ponto por vez. Com 4 a 6 exemplos por ponto, as 6 primeiras eram todas dos dois primeiros pontos.
+ */
 export function lacunasDa(u: Unidade, rng: Rng, max = 6): Lacuna[] {
   const conhecidas = gramaticaAte(u.ordem);
-  return exemplosDaUnidade(u)
-    .map((e) => lacunaDo(e, rng, conhecidas))
-    .filter((l): l is Lacuna => l !== null)
-    .slice(0, max);
+  const porPonto = u.gramatica.map((g) => exemplosDaUnidade({ ...u, gramatica: [g] }));
+  const out: Lacuna[] = [];
+  for (let i = 0; out.length < max && porPonto.some((xs) => i < xs.length); i++)
+    for (const xs of porPonto) {
+      const e = xs[i];
+      if (!e || out.length >= max) continue;
+      const l = lacunaDo(e, rng, conhecidas);
+      if (l) out.push(l);
+    }
+  return out;
 }
 
 /** As frases do ditado: as mais curtas da unidade (ditado longo cansa e não ensina mais). */

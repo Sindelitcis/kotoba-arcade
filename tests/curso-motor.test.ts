@@ -41,6 +41,8 @@ import {
   TAMANHO_ATE_V7,
   TAMANHO_DAS_PARTES,
 } from '../src/curso/motor';
+import PARTES_V9 from './fixtures/partes-v9.json';
+import { GRAMATICA_EM_KANA } from '../src/content/curso/exemplos';
 import { Pratica } from '../src/curso/pratica';
 
 const DIA = 86_400_000;
@@ -99,7 +101,8 @@ describe('blocos da unidade', () => {
         if (b.tipo === 'gramatica') {
           if (bs.slice(i).some((x) => x.tipo === 'palavras')) intercaladas++;
           for (const g of b.pontos) {
-            for (const e of exemplosDoPonto(g))
+            // O exemplo do cartão; os outros são conferidos no montar (os que não cabem lá ficam para o fim).
+            for (const e of exemplosDoPonto(g).slice(0, 1))
               for (const p of e.pecas) {
                 confere(`${b.id} ${g}`, p.t);
                 confere(`${b.id} ${g}`, p.base);
@@ -108,6 +111,14 @@ describe('blocos da unidade', () => {
           }
         }
         if (b.tipo === 'aula') for (const q of b.quadros) for (const p of partesDaFala(q.fala)) if ('jp' in p) confere(`${b.id} aula`, p.jp);
+        // A partícula は não é o は "dente" da unidade 18.
+        if (b.tipo === 'frases')
+          for (const e of b.exemplos)
+            for (const p of e.pecas)
+              if (!GRAMATICA_EM_KANA.has(p.t)) {
+                confere(`${b.id} montar`, p.t);
+                confere(`${b.id} montar`, p.base);
+              }
       });
     }
     // Antes, toda a gramática vinha depois de todas as palavras: agora a maioria entra no meio.
@@ -511,28 +522,71 @@ describe('progresso e liberação', () => {
     ).join('|');
     let h = 0x811c9dc5;
     for (const c of texto) h = Math.imul(h ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
-    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 9, impressao: 'ecb7b9dc' });
+    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 10, impressao: '46375d7a' });
   });
 
   // O aluno do zero, terceira rodada: na unidade 1, seis pontos de gramática seguidos, sem pausa, e
   // na unidade 3 um Palavras em uso de 22 frases.
-  it('no máximo 2 pontos de gramática juntos e 8 frases por Palavras em uso, sem grupo de um só', () => {
+  it('no máximo 2 pontos de gramática juntos, 8 frases por Palavras em uso e 3 no montar, sem grupo de um só', () => {
     for (const u of UNIDADES)
       for (const b of blocosDa(u)) {
         if (b.tipo === 'gramatica') expect(b.pontos.length, b.id).toBeLessThanOrEqual(TAMANHO_DAS_PARTES.pontos);
         if (b.tipo === 'uso') expect(b.exemplos.length, b.id).toBeLessThanOrEqual(TAMANHO_DAS_PARTES.uso);
+        // O professor (29/11): só 1 frase de montar por ponto. Agora 2 ou 3, e nunca mais de 3 na parte.
+        if (b.tipo === 'frases') expect(b.exemplos.length, b.id).toBeGreaterThanOrEqual(2);
+        if (b.tipo === 'frases') expect(b.exemplos.length, b.id).toBeLessThanOrEqual(TAMANHO_DAS_PARTES.montar);
       }
     const u1 = blocosDa(UNIDADES[0]!);
     // Depois de cada grupo de gramática com frases para montar, vem o intervalo antes do próximo.
     const grupos = u1.filter((b) => b.tipo === 'gramatica');
     expect(grupos.length).toBeGreaterThanOrEqual(3);
-    // A ordem antiga, sem divisão, tinha o mesmo conteúdo.
-    const conteudo = (bs: Bloco[]) => bs.flatMap((b) => (b.tipo === 'gramatica' ? b.pontos : b.tipo === 'uso' ? b.exemplos.map((e) => e.jp) : [b.tipo])).filter((x) => x !== 'gramatica' && x !== 'uso' && x !== 'aula' && x !== 'frases' && x !== 'formas');
-    for (const u of UNIDADES.slice(0, 12)) expect(conteudo(blocosDa(u)), u.id).toEqual(conteudo(montarBlocos(u, blocosDa(u).flatMap((b) => (b.tipo === 'palavras' ? b.palavras : [])), TAMANHO_ATE_V7)));
+    // A ordem antiga, sem divisão, tinha o mesmo conteúdo (as frases de uso agora vêm em outro lugar).
+    const conteudo = (bs: Bloco[]) => bs.flatMap((b) => (b.tipo === 'gramatica' ? b.pontos : [b.tipo])).filter((x) => x !== 'gramatica' && x !== 'uso' && x !== 'aula' && x !== 'frases' && x !== 'formas');
+    const usos = (bs: Bloco[]) => bs.flatMap((b) => (b.tipo === 'uso' ? b.exemplos.map((e) => e.jp) : [])).sort();
+    for (const u of UNIDADES.slice(0, 12)) {
+      const antigos = montarBlocos(u, blocosDa(u).flatMap((b) => (b.tipo === 'palavras' ? b.palavras : [])), TAMANHO_ATE_V7);
+      expect(conteudo(blocosDa(u)), u.id).toEqual(conteudo(antigos));
+      expect(usos(blocosDa(u)), u.id).toEqual(usos(antigos));
+    }
   });
 
-  it('save da versão 8: só entrou parte, e quem estava no meio fica onde estava', () => {
-    expect(ensureCursoSave({ curso: { feitos: { 'a1-03': 20 }, partes: 8 } }).feitos['a1-03']).toBe(20);
+  // Versão 10: o Palavras em uso foi para perto das palavras e o montar mudou de frases. O retrato
+  // da ordem verdadeira da versão 9 (tests/fixtures/partes-v9.json, gravado antes da mudança) diz o
+  // que a pessoa já tinha feito; quem estava no meio não pode ficar com parte para trás sem fazer.
+  it('save da versão 9 (e 8): quem estava no meio segue da primeira parte com algo que ainda não fez', () => {
+    const fixa = PARTES_V9 as Record<string, string[][]>;
+    const h = (t: string) => {
+      let x = 0x811c9dc5;
+      for (const c of t) x = Math.imul(x ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
+      return x.toString(16);
+    };
+    // As mesmas chaves do retrato: o que a parte apresenta ou exercita.
+    const chave = (b: Bloco): string[] =>
+      b.tipo === 'palavras' ? [...b.palavras.map((p) => `p:${p.jp}`), ...kanjiDoBloco(b).map((k) => `k:${k.k}${k.leitura}`)]
+      : b.tipo === 'kanji' ? b.kanji.map((k) => `k:${k.k}${k.leitura}`)
+      : b.tipo === 'aula' ? b.quadros.map((q) => `q:${h(q.fala)}`)
+      : b.tipo === 'gramatica' ? b.pontos.map((p) => `g:${p}`)
+      : b.tipo === 'formas' ? b.pontos.map((p) => `f:${p}`)
+      : b.tipo === 'frases' ? [...new Set(b.exemplos.map((e) => `m:${e.ponto}`))]
+      : b.tipo === 'uso' ? b.exemplos.map((e) => `u:${e.jp}`)
+      : [`b:${b.id}`];
+    let voltas = 0;
+    for (const u of UNIDADES) {
+      const antigos = fixa[u.id];
+      expect(antigos, u.id).toBeDefined();
+      const bs = blocosDa(u);
+      for (const versao of [8, 9])
+        for (let f = 1; f < antigos!.length; f++) {
+          const feito = new Set(antigos!.slice(0, f).flat());
+          const migrado = ensureCursoSave({ curso: { feitos: { [u.id]: f }, partes: versao } }).feitos[u.id] ?? 0;
+          for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(x), `${u.id} v${versao} f=${f}: ${x} ficou para trás`).toBe(true);
+          expect(migrado, `${u.id} f=${f}`).toBeLessThan(bs.length);
+          if (migrado < f) voltas++;
+        }
+    }
+    // Volta, mas não para o começo: quem estava no fim de uma unidade não refaz tudo.
+    expect(voltas).toBeGreaterThan(0);
+    expect(ensureCursoSave({ curso: { feitos: { 'a1-03': blocosDa(unidadePorId('a1-03')!).length - 1 }, partes: 9 } }).feitos['a1-03']).toBeGreaterThan(5);
   });
 
   it('save da versão 7: quem estava no meio segue da primeira parte com algo que ainda não fez', () => {

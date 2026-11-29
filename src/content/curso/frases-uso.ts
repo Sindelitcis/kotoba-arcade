@@ -1,8 +1,10 @@
 /**
  * Palavras em uso: frases em que aparecem as palavras da unidade que nenhum exemplo, leitura ou
- * diálogo usa. Sem elas, a pessoa via a palavra só sozinha, no cartão. A parte vem depois de todas
- * as palavras e da gramática da unidade, então cada frase pode usar tudo o que foi ensinado até o
- * fim dela (tests/curso-uso.test.ts confere peça por peça e cobra que toda palavra apareça em frase).
+ * diálogo usa. Sem elas, a pessoa via a palavra só sozinha, no cartão. Cada frase entra logo depois
+ * do lote da última palavra dela e da gramática nova que ela usa (motor.ts, `trechoDoUso`); pode usar
+ * tudo o que foi ensinado até o fim da unidade, mas quanto antes couber, mais cedo a palavra aparece
+ * numa frase (tests/curso-uso.test.ts confere peça por peça e cobra que toda palavra apareça em frase,
+ * e que nunca haja mais de 2 partes de palavras seguidas sem uma de uso).
  *
  * As peças seguem o formato de exemplos.ts. As do A2 ficam em frases-uso-a2.ts.
  */
@@ -23,6 +25,13 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['みなさん', '、', 'はじめまして'], pt: 'Muito prazer, pessoal.' },
     { pecas: ['どうぞ', 'よろしくおねがいします'], pt: 'Conto com vocês, por favor.' },
     { pecas: ['どうも', '、', 'ラファエル', 'です'], pt: 'Olá, sou o Rafael.' },
+    { pecas: ['わたし', 'は', '日本人', 'です'], pt: 'Eu sou japonês.' },
+    { pecas: ['ブラジル人', 'です'], pt: 'Sou brasileiro.' },
+    { pecas: ['はい', '、', 'そうです'], pt: 'Isso mesmo.' },
+    { pecas: ['はじめまして', '、', 'ラファエル', 'です'], pt: 'Muito prazer, sou o Rafael.' },
+    { pecas: ['いいえ', '、', 'たなか', 'です'], pt: 'Não, sou o Tanaka.' },
+    { pecas: ['わたし', 'は', '先生', 'です'], pt: 'Eu sou professor.' },
+    { pecas: ['あなた', 'は', '会社員', 'です'], pt: 'Você é funcionário de empresa.' },
   ],
   'a1-02': [
     { pecas: ['わたし', 'は', '七十キロ=ななじゅっきろ<キロ', 'です'], pt: 'Eu peso setenta quilos.' },
@@ -44,6 +53,8 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['百', 'じゃありません', '、', '千', 'です'], pt: 'Não é cem, é mil.' },
     { pecas: ['いいえ', '、', '一万', 'です'], pt: 'Não, são dez mil.' },
     { pecas: ['ばんごう', 'は', '何=なん', 'です', 'か'], fim: '？', pt: 'Qual é o número?' },
+    { pecas: ['五', 'です', 'か'], fim: '？', pt: 'É cinco?' },
+    { pecas: ['いいえ', '、', '七', 'です'], pt: 'Não, é sete.' },
   ],
   'a1-03': [
     { pecas: ['今', '、', '三時=さんじ<三', '五分', 'です'], pt: 'São três e cinco.' },
@@ -89,6 +100,8 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['ぜんぶ', 'ください'], pt: 'Quero tudo.' },
     { pecas: ['これ', 'だけ', 'です'], pt: 'É só isso.' },
     { pecas: ['これ', 'は', '日本', 'の', 'もの', 'です'], pt: 'Isto é uma coisa do Japão.' },
+    { pecas: ['これ', 'は', 'レシート', 'です'], pt: 'Isto é a nota fiscal.' },
+    { pecas: ['ふくろ', 'は', '百円', 'です'], pt: 'A sacola custa cem ienes.' },
   ],
   'a1-05': [
     { pecas: ['ひるごはん', 'を', '食べます=たべます<食べる'], pt: 'Vou almoçar.' },
@@ -131,6 +144,9 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['それから', '、', 'ねます<ねる'], pt: 'Depois disso, durmo.' },
     { pecas: ['でも', '、', 'きょう', 'は', '休み', 'です'], pt: 'Mas hoje é folga.' },
     { pecas: ['しかし', '、', 'あした', 'は', '休み', 'じゃありません'], pt: 'Porém, amanhã não é folga.' },
+    { pecas: ['あさ', '、', 'シャワー', 'を', 'あびます<あびる'], pt: 'De manhã, tomo banho de chuveiro.' },
+    { pecas: ['よる', 'は', 'テレビ', 'を', '見ません=みません<見る'], pt: 'À noite não vejo televisão.' },
+    { pecas: ['きのう', 'は', '休みました=やすみました<休む'], pt: 'Ontem eu faltei.' },
   ],
   'a1-07': [
     { pecas: ['あした', '、', 'たなか', 'さん', 'は', 'うち', 'に', '来ます=きます<来る'], pt: 'Amanhã o Tanaka vem à minha casa.' },
@@ -179,6 +195,8 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['国', 'は', 'どちら', 'です', 'か'], fim: '？', pt: 'De que país você é?' },
     { pecas: ['へや', 'に', 'まど', 'が', '二つ', 'あります'], pt: 'O quarto tem duas janelas.' },
     { pecas: ['ドア', 'の', '前', 'に', 'にもつ', 'が', 'あります'], pt: 'Tem bagagem na frente da porta.' },
+    { pecas: ['ねこ', 'が', 'います'], pt: 'Tem um gato.' },
+    { pecas: ['かばん', 'は', 'どこ', 'です', 'か'], fim: '？', pt: 'Onde está a bolsa?' },
   ],
   'a1-09': [
     { pecas: ['たなか', 'さん', 'の', 'お父さん', 'は', '先生', 'です'], pt: 'O pai do Tanaka é professor.' },
@@ -265,6 +283,8 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['ほそい', 'ズボン', 'が', 'ほしい', 'です'], pt: 'Quero uma calça justa.' },
     { pecas: ['この', 'シャツ', 'は', 'うすい', 'です'], pt: 'Esta camisa é fina.' },
     { pecas: ['この', 'コート', 'は', 'おもい', 'です'], pt: 'Este casaco é pesado.' },
+    { pecas: ['白い', 'シャツ', 'です'], pt: 'É uma camisa branca.' },
+    { pecas: ['この', 'ぼうし', 'は', 'いくら', 'です', 'か'], fim: '？', pt: 'Quanto custa este chapéu?' },
   ],
   'a1-12': [
     { pecas: ['どんな', 'ところ', 'です', 'か'], fim: '？', pt: 'Que tipo de lugar é?' },
@@ -392,6 +412,9 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['れいぞうこ', 'に', 'ぎゅうにゅう', 'が', 'あります'], pt: 'Tem leite na geladeira.' },
     { pecas: ['ここ', 'に', 'かびん', 'を', 'おいても<おく', 'いい', 'です', 'か'], fim: '？', pt: 'Posso pôr o vaso aqui?' },
     { pecas: ['あの', 'とけい', 'は', '高い', 'です'], pt: 'Aquele relógio é caro.' },
+    { pecas: ['しゃしん', 'を', 'とります<とる'], pt: 'Tiro foto.' },
+    { pecas: ['ゴミ', 'を', '出します=だします<出す'], pt: 'Ponho o lixo para fora.' },
+    { pecas: ['へや', 'に', '入ります=はいります<入る'], pt: 'Entro no quarto.' },
   ],
   'a1-16': [
     { pecas: ['ううん', '、', '行かない=いかない<行く'], pt: 'Não, não vou.' },

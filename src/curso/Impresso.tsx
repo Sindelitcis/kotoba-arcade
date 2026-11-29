@@ -26,7 +26,7 @@ import { carregarTracos, tracos } from '../games/pecas/Tracos';
 import { palavraAte, significadoDoKanji } from './cartoes';
 import { imagemDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
-import { outrasLeituras, palavraDoCurso, partesDoPonto } from './motor';
+import { outrasLeituras, palavraDoCurso, paraMontarDo, partesDoPonto } from './motor';
 import { deItem, NOME_SECAO, provaDoCodigo, type Prova, type Questao } from './prova';
 import { FraseDaQuestao, OpcaoDeFrase } from './QuestaoFrase';
 import { cursoSave } from '../core/app';
@@ -268,7 +268,7 @@ function Apostila({ unidade: u }: { unidade: Unidade }) {
   const aula = AULAS_DO_CURSO[u.id] ?? [];
   const tarefas = TAREFAS[u.id] ?? [];
   const rng = seededRng(hashString(u.id));
-  const montar = u.gramatica.flatMap((g) => exemplosDoPonto(g).slice(1)).map((e) => ({ e, pecas: pecasParaMontar(e, rng) }));
+  const montar = u.gramatica.flatMap((g) => paraMontarDo(g)).map((e) => ({ e, pecas: pecasParaMontar(e, rng) }));
   const lacunas = u.revisao ? [] : lacunasDa(u, rng);
   const ditado = u.revisao ? [] : ditadoDa(u);
   const leitura = leituraDa(u);

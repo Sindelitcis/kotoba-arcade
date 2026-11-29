@@ -117,11 +117,14 @@ próxima parte; a tecla U mostra o mapa das unidades.
   unidade; a palavra que volta com kanji não conta), os kanji dessas palavras
   logo depois delas e, intercalada com elas, a gramática: cada ponto entra logo depois do lote que
   traz a última palavra ou kanji de que os exemplos, a tabela e a aula dele precisam, nunca antes
-  do ponto anterior, com a aula falada dele, o cartão, as formas e o montar frases. Depois de todas
-  as palavras e da gramática vem "Palavras em uso" (`content/curso/frases-uso.ts` e `frases-uso-a2.ts`):
-  frases curtas que juntas usam toda palavra da unidade, feitas só com o que já foi ensinado; a pessoa
-  ouve e escolhe a tradução entre três, e a frase errada volta no fim da fila
-  (`tests/curso-uso.test.ts`). Na unidade dos números vem também "Ouvir números" (`curso/numeros.ts`):
+  do ponto anterior, com a aula falada dele, o cartão, as formas e o montar frases. O lugar do ponto
+  é decidido pelo exemplo do cartão e pelo primeiro de montar; o montar pega até 3 frases, só as que
+  já cabem ali, e as outras ficam para o completar e a prova. Também intercalado vem "Palavras em uso"
+  (`content/curso/frases-uso.ts` e `frases-uso-a2.ts`): frases curtas que juntas usam toda palavra da
+  unidade, feitas só com o que já foi ensinado; cada uma entra logo depois do lote da última palavra
+  dela e do cartão da gramática nova que ela usa (`trechoDoUso`), e nunca há mais de 2 partes de
+  palavras seguidas sem uma de uso, completar ou diálogo (`PALAVRAS_SEGUIDAS`). A pessoa ouve e escolhe
+  a tradução entre três, e a frase errada volta no fim da fila (`tests/curso-uso.test.ts`). Na unidade dos números vem também "Ouvir números" (`curso/numeros.ts`):
   oito perguntas, seis números de 11 a 100 e dois telefones ditos algarismo por algarismo, com
   erradas parecidas (45 e 54, 14 e 40); o errado volta no fim com o kana do que foi dito. O kanji que é
   a própria palavra com a mesma leitura (一, いち) entra no cartão da palavra ("Palavra e kanji"), sem
@@ -135,7 +138,11 @@ próxima parte; a tecla U mostra o mapa das unidades.
   de uma unidade volta para a primeira parte que não é de palavras: pode rever, nunca pular. Na
   versão 7 as palavras que o primeiro ponto de gramática usa vêm primeiro (na unidade 1, a primeira
   frase vem depois de 3 kanji, e não de 15); quem estava no meio volta para a primeira parte com
-  palavra ou kanji que ainda não viu na ordem antiga (`montarBlocos` refaz essa ordem).
+  palavra ou kanji que ainda não viu na ordem antiga (`montarBlocos` refaz essa ordem). Na versão 10
+  o Palavras em uso foi para perto das palavras: quem estava no meio segue da primeira parte com algo
+  que ainda não fez na ordem da 9 (`TAMANHO_ATE_V9`, sem as frases de uso que entraram na 10). O teste
+  confere isso contra um retrato da ordem verdadeira da versão 9, gravado antes da mudança
+  (`tests/fixtures/partes-v9.json`).
 - **Cartões.** `cartoes.ts` monta a apresentação direto do currículo, no mesmo cartão dos jogos
   (`core/Apresentacao.tsx`). O do kanji mostra a leitura usada na palavra, a explicação da troca
   quando ela muda e as outras leituras do curso, separadas em já vistas, desta unidade e mais
@@ -467,6 +474,9 @@ curso travado e com trechos longos demais. Desde então:
   (Esc vai ao mapa). A lição pela metade só passa na frente da revisão se foi estudada há menos de 3
   horas; reaberta, diz onde parou e oferece um lembrete dos kana já vistos nela. O teste do módulo
   entra no Continuar uma vez, ao fim da última lição, com "Pular o teste" (`testeNoCaminho`).
+- **Vocabulário em série:** no máximo 2 partes de palavras seguidas sem uma de uso, completar ou
+  diálogo no meio (`PALAVRAS_SEGUIDAS`, versão 10 das partes). Antes eram até 8 no fim das unidades
+  do A2, com todo o Palavras em uso depois.
 - **Ler palavras:** a palavra é dividida nos kana do módulo (`emKanaDoModulo`): きゃ conta como きゃ,
   não como き.
 - **Telas:** o objetivo da unidade 1 e a explicação de kanji e furigana ficam em telas separadas, as
@@ -528,6 +538,19 @@ A avaliação final (29/11/2026): um professor de japonês (nota 7,2 de 10) e um
   de onsen e de data de partida.
 - **Duração:** a página da unidade diz quanto ela leva de verdade (`duracaoDaUnidade`).
 
-Ficou para depois: mais exemplos por ponto (hoje 2, com 1 frase de montar), intercalar as partes de
-vocabulário e de uso (muda a ordem das partes), espalhar os kanji das unidades 1 a 3, separar as
-quatro condicionais da a2-05 e leituras graduadas mais longas.
+Depois, ainda em 29/11, as duas pendências que o professor pôs como as mais importantes:
+
+- **Mais exemplos:** cada ponto tem de 4 a 6 frases (eram 2), variando afirmação, negação, pergunta e
+  pessoa, só com o que já foi ensinado. Um teste novo barra peça de gramática de um ponto que vem
+  depois (でした antes da unidade 6, ね antes da 16). O montar tem 2 ou 3 frases, só as que já cabem
+  ali; o completar escolhe uma lacuna de cada ponto por vez (antes as 6 lacunas caíam nos dois
+  primeiros pontos).
+- **Partes intercaladas:** o Palavras em uso saiu do fim da unidade e entra logo depois do lote de cada
+  palavra, com 21 frases novas onde não havia nenhuma que coubesse (unidades 1, 2, 4, 6, 8, 11 e 15). A
+  frase de uso sozinha numa parte passa para a parte de uso seguinte, quando isso não quebra a regra.
+  Partes versão 10.
+- **Prática ao contrário:** させる ("fazer (alguém) fazer") não sai mais como errada de する ("fazer"):
+  `sentidosDe` conta também o sentido antes do parêntese.
+
+Ficou para depois: espalhar os kanji das unidades 1 a 3, separar as quatro condicionais da a2-05 e
+leituras graduadas mais longas.

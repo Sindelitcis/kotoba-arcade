@@ -40,7 +40,7 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   [docs/curso.md](docs/curso.md#conteúdo-do-a2).
 - **Motor** em `src/curso/`: a tela inicial abre com "Continuar o curso" (Enter), o tocador percorre
   a unidade em partes curtas (palavras com figura, kanji e, intercalados com eles, aula falada, gramática com
-  exemplo, formas e montar frases; no fim, palavras em uso, completar, ditado, leitura com shadowing, notas, diálogo, mini-teste) e o progresso
+  exemplo, formas, montar frases e palavras em uso; no fim, completar, ditado, leitura com shadowing, notas, diálogo, mini-teste) e o progresso
   fica salvo. O Módulo 0 (kana e sons, onze lições de 3 a 7 lotes, pequenos antes dos combinados, exemplos só com kana já vistos) fica no alto do mapa e não tranca o A1. Os exemplos só usam o que já foi ensinado
   (`tests/curso-exemplos.test.ts`). Detalhes em [docs/curso.md](docs/curso.md#o-motor-do-curso).
 - **Provas e impressos** em `src/curso/prova.ts`, `ProvaTela.tsx` e `Impresso.tsx`: cada unidade
@@ -88,7 +88,8 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   exercício não há intervalo (`pausaDepois`). A unidade 1 avisa do kana enquanto `licaoKanaPendente`.
 - **Ritmo** (aluno com TDAH, 29/11): a revisão de hoje vem uma vez a cada `PAUSA_DA_REVISAO` (3 h,
   `revisouEm`) e não conta carta nos passos de minutos (`venceuParaRevisao`); a gramática entra em
-  grupos de até 2 pontos e o Palavras em uso em partes de até 8 frases (`TAMANHO_DAS_PARTES`). O Módulo 0 tem pausa entre os lotes, retomada com lembrete e o teste no Continuar
+  grupos de até 2 pontos e o Palavras em uso em partes de até 8 frases (`TAMANHO_DAS_PARTES`), nunca
+  mais de 2 partes de palavras seguidas sem uma de uso (`PALAVRAS_SEGUIDAS`). O Módulo 0 tem pausa entre os lotes, retomada com lembrete e o teste no Continuar
   (`testeNoCaminho`, `viuTeste`). Detalhes em docs/curso.md, "Ritmo".
 - **Quem já sabe** (29/11): o nivelamento fica à mão até a primeira unidade concluída ou aprovada
   (`podeNivelar`), com 2 palavras, 1 frase e 1 kanji por unidade; a unidade pulada apresenta palavras e
@@ -98,12 +99,17 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   alternativa depois da parte que a apresenta (`leiturasVistas`, `soOVisto`); leitura, uso e diálogo
   só usam peça de gramática que um exemplo já mostrou (teste em curso-uso); a lacuna da prova prefere a
   gramática da unidade e o erro abre o cartão da peça (`pecasDoPonto`, `pontoDaPeca`); "Refazer do
-  começo" segue parte a parte (`refazer`); a primeira aprovação dá `MOEDAS_PROVA`. Partes versão 9.
+  começo" segue parte a parte (`refazer`); a primeira aprovação dá `MOEDAS_PROVA`.
 - **Professor e fiscal** (29/11, notas 7,2/10 e 85/100): a prova escolhe as erradas pela
   `parecenca`, como a prática; sinônimo conta em qualquer sentido (`sentidosDe`); a errada da lacuna
   é da mesma classe da certa (`classeDaPeca`) e a prova não repete a peça; a página da unidade diz a
-  duração (`duracaoDaUnidade`). Frases e regras revistas. Pendente: mais exemplos por ponto (só 2) e
-  intercalar as partes de vocabulário (muda a ordem: sobe a versão). Detalhes em docs/curso.md.
+  duração (`duracaoDaUnidade`). Frases e regras revistas. Depois (29/11): cada ponto tem de 4 a 6
+  exemplos (`tests/curso-exemplos.test.ts` também barra peça de gramática de ponto que vem depois), o
+  montar tem até 3 frases (`TAMANHO_DAS_PARTES.montar`, só as que já cabem ali) e o completar passa por
+  todos os pontos; o Palavras em uso entra logo depois do lote de cada palavra, e nunca há mais de 2
+  partes de palavras seguidas sem uso, completar ou diálogo (`PALAVRAS_SEGUIDAS`). Partes versão 10,
+  com migração conferida contra o retrato da versão 9 (`tests/fixtures/partes-v9.json`). Detalhes em
+  docs/curso.md.
 
 Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 

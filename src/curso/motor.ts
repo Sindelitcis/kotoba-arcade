@@ -10,7 +10,8 @@
  *   aula        a aula falada dos pontos que entram agora
  *   gramatica   os cartões desses pontos
  *   formas      transformar a forma (ます, て...), quando o ponto tem tabela
- *   frases      montar frases com os outros exemplos desses pontos
+ *   frases      montar frases com os outros exemplos desses pontos (até 3 na parte)
+ *   uso         palavras em uso: frases com as palavras que acabaram de entrar, logo depois do lote
  *   notas       notas culturais já conferidas contra a fonte (as outras ficam de fora)
  *   dialogo     a situação da unidade: escuta sem tradução, pergunta de compreensão e repetição
  *   miniteste   小テスト: perguntas da unidade com todas as alternativas, sem perder nada
@@ -20,7 +21,9 @@
  *
  * A gramática vem intercalada com as palavras: cada ponto entra logo depois do lote que traz a
  * última palavra (ou o último kanji) de que os exemplos, a tabela e a aula dele precisam, com a
- * aula, o cartão, as formas e o montar frases dele juntos. Completar, ditado, leitura, notas e
+ * aula, o cartão, as formas e o montar frases dele juntos. O "Palavras em uso" também: cada frase
+ * entra logo depois do lote da última palavra dela (e da gramática que ela usa), e nunca há mais de
+ * duas partes de palavras seguidas sem uma de uso no meio. Completar, ditado, leitura, notas e
  * diálogo vêm no fim, quando tudo já foi visto.
  */
 import { GRAMATICA, nomeDaUnidade, palavrasDa, UNIDADES, type KanjiDaUnidade, type Nivel, type Nota, type Palavra, type Unidade } from '../content/curso';
@@ -29,7 +32,8 @@ import { AULAS_DO_CURSO, type QuadroAula } from '../content/curso/aulas';
 import { migrarModulo0, VERSAO_DO_MODULO0 } from './modulo0';
 import { perguntasDeForma, tabelaDoPonto } from './formas';
 import { dialogoDa, exemplosDaUnidade, exemplosDoPonto, leituraDa, partesDaFala, usoDa, type Dialogo, type Exemplo, type Leitura } from './exemplos';
-import { ditadoDa, lacunasDa } from './exercicios';
+import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
+import { ditadoDa, gramaticaAte, lacunasDa } from './exercicios';
 import { avaliar, emPratica, foiApresentado, itemDe, itensApresentados, notaDaPratica } from '../core/ensino';
 import { shuffle, type Rng } from '../core/rng';
 import type { CardState } from '../core/srs';
@@ -126,8 +130,21 @@ const KANJI_RE = /[一-鿿々]/gu;
  * Depois de quantos lotes de palavras o ponto pode entrar: todas as palavras e todos os kanji da
  * unidade que os exemplos, a tabela e a aula dele usam já foram apresentados. No mínimo um lote.
  */
-/** As palavras da unidade que o ponto usa: nos exemplos, na tabela e na aula (o kanji conta pela palavra dele). */
+/**
+ * As palavras da unidade que o ponto usa: no exemplo do cartão e no primeiro de montar, na tabela e
+ * na aula (o kanji conta pela palavra dele). Os outros exemplos não puxam o ponto para depois: o
+ * montar só usa os que já cabem ali (`pronto`, em `montarBlocos`), e o resto fica para o completar e a prova.
+ */
 function palavrasDoPonto(u: Unidade, ponto: string, quadros: readonly QuadroAula[]): Set<string> {
+  return palavrasUsadas(u, exemplosDoPonto(ponto).slice(0, 2), tabelaDoPonto(ponto, u)?.linhas ?? [], quadros);
+}
+
+function palavrasUsadas(
+  u: Unidade,
+  exemplos: readonly Exemplo[],
+  linhas: NonNullable<ReturnType<typeof tabelaDoPonto>>['linhas'],
+  quadros: readonly QuadroAula[],
+): Set<string> {
   const daUnidade = new Set(palavrasDa(u).map((p) => p.jp));
   // O kanji entra pela primeira leitura dele na unidade (人 = じん, de 日本人, antes de 人 = ひと).
   const doKanji = new Map<string, string>();
@@ -140,12 +157,12 @@ function palavrasDoPonto(u: Unidade, ponto: string, quadros: readonly QuadroAula
     conta(t);
     for (const c of t.match(KANJI_RE) ?? []) conta(doKanji.get(c));
   };
-  for (const e of exemplosDoPonto(ponto))
+  for (const e of exemplos)
     for (const p of e.pecas) {
       contaTexto(p.t);
       conta(p.base);
     }
-  for (const l of tabelaDoPonto(ponto, u)?.linhas ?? []) {
+  for (const l of linhas) {
     conta(l.palavra.jp);
     for (const f of l.formas) contaTexto(f.jp);
   }
@@ -194,10 +211,44 @@ export interface TamanhoDasPartes {
   pontos: number;
   /** Frases do Palavras em uso por parte. */
   uso: number;
+  /** Frases na parte de montar (o primeiro exemplo de cada ponto fica no cartão; os que sobram vão para o completar e a prova). */
+  montar: number;
+  /** Até a versão 9, o Palavras em uso vinha todo no fim, depois de todas as palavras. */
+  usoNoFim?: true;
+  /** Frases de uso que não existiam na versão refeita (a migração não as conta como feitas). */
+  semUso?: ReadonlySet<string>;
 }
-export const TAMANHO_DAS_PARTES: TamanhoDasPartes = { pontos: 2, uso: 8 };
+export const TAMANHO_DAS_PARTES: TamanhoDasPartes = { pontos: 2, uso: 8, montar: 3 };
 /** O tamanho das partes até a versão 7, para a migração refazer a ordem antiga. */
-export const TAMANHO_ATE_V7: TamanhoDasPartes = { pontos: Infinity, uso: Infinity };
+export const TAMANHO_ATE_V7: TamanhoDasPartes = { pontos: Infinity, uso: Infinity, montar: Infinity, usoNoFim: true };
+/**
+ * As frases de uso que entraram na versão 10, para as unidades em que o vocabulário vinha em mais de
+ * duas partes seguidas sem frase nenhuma que coubesse ali.
+ */
+const USO_NOVO_NA_V10: ReadonlySet<string> = new Set([
+  'わたしは日本人です。', 'ブラジル人です。', 'はい、そうです。', 'はじめまして、ラファエルです。', 'いいえ、たなかです。', 'わたしは先生です。',
+  'あなたは会社員です。', 'これはレシートです。', 'ふくろは百円です。', 'あさ、シャワーをあびます。', 'よるはテレビを見ません。', 'きのうは休みました。',
+  'ねこがいます。', 'かばんはどこですか？', 'しゃしんをとります。', 'ゴミを出します。', 'へやに入ります。', '五ですか？',
+  'いいえ、七です。', '白いシャツです。', 'このぼうしはいくらですか？',
+]);
+/** A forma das partes na versão 9, para a migração da 9 para a 10. */
+export const TAMANHO_ATE_V9: TamanhoDasPartes = { pontos: 2, uso: 8, montar: Infinity, usoNoFim: true, semUso: USO_NOVO_NA_V10 };
+
+/** Os exemplos de montar do ponto: os seguintes ao do cartão, no máximo `max`. */
+export function paraMontarDo(ponto: string, max = TAMANHO_DAS_PARTES.montar): Exemplo[] {
+  return exemplosDoPonto(ponto).slice(1, 1 + max);
+}
+
+/** Um de cada lista por vez, até `max`: [a1, a2], [b1] → a1, b1, a2. */
+function alternados<T>(listas: readonly (readonly T[])[], max: number): T[] {
+  const out: T[] = [];
+  for (let i = 0; out.length < max && listas.some((l) => i < l.length); i++)
+    for (const l of listas) if (i < l.length && out.length < max) out.push(l[i] as T);
+  return out;
+}
+
+/** Partes de palavras seguidas, no máximo, sem uma de uso, completar ou diálogo no meio. */
+export const PALAVRAS_SEGUIDAS = 2;
 
 function emGrupos<T>(xs: readonly T[], n: number): T[][] {
   if (!Number.isFinite(n) || xs.length <= n) return xs.length > 0 ? [[...xs]] : [];
@@ -210,6 +261,25 @@ function emGrupos<T>(xs: readonly T[], n: number): T[][] {
     ini = fim;
   }
   return out;
+}
+
+/**
+ * Depois de quantos lotes a frase do Palavras em uso pode entrar: as palavras da unidade que ela
+ * usa já foram apresentadas, e a gramática nova da unidade que ela usa já teve o cartão.
+ */
+function trechoDoUso(u: Unidade, e: Exemplo, loteDe: ReadonlyMap<string, number>, quando: ReadonlyMap<string, number>): number {
+  let k = 1;
+  for (const p of e.pecas) for (const w of [p.t, p.base]) if (w !== undefined && loteDe.has(w)) k = Math.max(k, (loteDe.get(w) as number) + 1);
+  const antes = gramaticaAte(u.ordem - 1);
+  for (const p of e.pecas) {
+    // A vírgula não é gramática; o さん, que não vira lacuna, é da unidade 1.
+    if (!GRAMATICA_EM_KANA.has(p.t) || p.t === '、' || antes.has(p.t) || (p.t === 'さん' && u.ordem > 1)) continue;
+    // O primeiro ponto da unidade que mostra a peça no cartão ou no primeiro montar (esses dois
+    // exemplos a pessoa sempre vê; os outros podem ficar só para o completar e a prova).
+    const g = u.gramatica.find((x) => exemplosDoPonto(x).slice(0, 2).some((ex) => ex.pecas.some((q) => q.t === p.t)));
+    if (g !== undefined) k = Math.max(k, quando.get(g) ?? 1);
+  }
+  return k;
 }
 
 /** Os blocos com as palavras numa ordem dada (a da versão 6 das partes era a da lista da unidade). */
@@ -245,9 +315,23 @@ export function montarBlocos(u: Unidade, palavras: readonly Palavra[], tamanho: 
     out.push({ tipo: 'gramatica', id: `${chave}:gramatica`, pontos });
     // Logo depois do cartão com a tabela: transformar a forma, antes de usar na frase.
     if (perguntasDeForma(u, () => 0.5, 8, pontos).length > 0) out.push({ tipo: 'formas', id: `${chave}:formas`, pontos });
-    // O primeiro exemplo de cada ponto está no cartão; o exercício usa os outros.
-    const paraMontar = pontos.flatMap((g) => exemplosDaUnidade({ ...u, gramatica: [g] }).slice(1));
+    // O primeiro exemplo de cada ponto está no cartão; o exercício usa os seguintes, um de cada
+    // ponto por vez, no máximo `montar` na parte (eram seis de uma vez com dois pontos).
+    // Peça de gramática não conta como palavra (o は partícula não espera o は "dente" da unidade 18).
+    const pronto = (e: Exemplo) => [...palavrasUsadas(u, [{ ...e, pecas: e.pecas.filter((p) => !GRAMATICA_EM_KANA.has(p.t)) }], [], [])].every((w) => vistas.has(w));
+    const paraMontar = alternados(pontos.map((g) => paraMontarDo(g, Infinity).filter(pronto)), tamanho.montar);
     if (paraMontar.length > 0) out.push({ tipo: 'frases', id: `${chave}:frases`, exemplos: paraMontar });
+  };
+  // Palavras em uso: cada frase vai para o fim do trecho (lote, kanji e gramática) depois do qual
+  // tudo o que ela usa já foi apresentado. Até a versão 9 vinham todas no fim.
+  const usoDepois = new Map<number, Exemplo[]>();
+  for (const e of usoDa(u)) {
+    if (tamanho.semUso?.has(e.jp)) continue;
+    const k = tamanho.usoNoFim ? lotes.length : Math.max(1, Math.min(lotes.length, trechoDoUso(u, e, loteDe, quando)));
+    usoDepois.set(k, [...(usoDepois.get(k) ?? []), e]);
+  }
+  const uso = (k: number) => {
+    for (const exemplos of emGrupos(usoDepois.get(k) ?? [], tamanho.uso)) out.push({ tipo: 'uso', id: '', exemplos });
   };
   const restantes = [...u.kanji];
   const vistas = new Set<string>();
@@ -266,15 +350,17 @@ export function montarBlocos(u: Unidade, palavras: readonly Palavra[], tamanho: 
     }
     for (const k of daqui) restantes.splice(restantes.indexOf(k), 1);
     emLotes(daqui).forEach((kl, j) => out.push({ tipo: 'kanji', id: `${u.id}:kanji:${i + 1}.${j + 1}`, kanji: kl }));
-    if (i < lotes.length - 1) gramatica(u.gramatica.filter((g) => quando.get(g) === i + 1));
+    if (i < lotes.length - 1) {
+      gramatica(u.gramatica.filter((g) => quando.get(g) === i + 1));
+      uso(i + 1);
+    }
   });
   // Kanji cuja palavra não está nas palavras (o teste do currículo não deixa, mas o motor não perde nada).
   emLotes(restantes).forEach((kl, j) => out.push({ tipo: 'kanji', id: `${u.id}:kanji:fim.${j + 1}`, kanji: kl }));
   // Unidade sem palavras: a gramática toda aqui. Com palavras, os pontos que precisam do último lote.
   gramatica(u.gramatica.filter((g) => lotes.length === 0 || quando.get(g) === lotes.length));
-  // Com todas as palavras e a gramática vistas: as palavras que nenhum exemplo usa, dentro de frases.
-  const usos = emGrupos(usoDa(u), tamanho.uso);
-  usos.forEach((exemplos, i) => out.push({ tipo: 'uso', id: i === 0 ? `${u.id}:uso` : `${u.id}:uso:${i + 1}`, exemplos }));
+  // As frases que precisam do último lote (e, sem palavras, todas).
+  uso(Math.max(1, lotes.length));
   if (u.gramatica.includes('numeros')) out.push({ tipo: 'numeros', id: `${u.id}:numeros` });
   // Completar e ditado usam todos os exemplos (os do cartão também): ali a frase já foi vista.
   if (lacunasDa(u, () => 0.5).length > 0) out.push({ tipo: 'completar', id: `${u.id}:completar` });
@@ -287,7 +373,44 @@ export function montarBlocos(u: Unidade, palavras: readonly Palavra[], tamanho: 
   const dialogo = dialogoDa(u);
   if (dialogo) out.push({ tipo: 'dialogo', id: `${u.id}:dialogo`, dialogo });
   out.push({ tipo: 'miniteste', id: `${u.id}:miniteste` });
+  return numerarUso(u, juntarUsoSozinho(out, tamanho.uso));
+}
+
+/** Partes de palavras seguidas, no pior trecho da unidade. */
+export function palavrasSeguidas(bs: readonly Bloco[]): number {
+  let n = 0;
+  let pior = 0;
+  for (const b of bs) {
+    if (b.tipo === 'uso' || b.tipo === 'completar' || b.tipo === 'dialogo') n = 0;
+    if (b.tipo === 'palavras') pior = Math.max(pior, ++n);
+  }
+  return pior;
+}
+
+/**
+ * A parte de uso com uma frase só passa para a parte de uso seguinte, se couber lá e se não deixar
+ * mais de `PALAVRAS_SEGUIDAS` partes de palavras em série (31 partes tinham uma pergunta só).
+ */
+function juntarUsoSozinho(bs: Bloco[], max: number): Bloco[] {
+  let out = bs;
+  for (let i = 0; i < out.length; i++) {
+    const b = out[i]!;
+    if (b.tipo !== 'uso' || b.exemplos.length !== 1) continue;
+    const j = out.findIndex((x, k) => k > i && x.tipo === 'uso');
+    const seguinte = out[j];
+    if (!seguinte || seguinte.tipo !== 'uso' || seguinte.exemplos.length >= max) continue;
+    const junto = out.map((x, k) => (k === j ? { ...seguinte, exemplos: [...b.exemplos, ...seguinte.exemplos] } : x)).filter((_, k) => k !== i);
+    if (palavrasSeguidas(junto) > Math.max(PALAVRAS_SEGUIDAS, palavrasSeguidas(out))) continue;
+    out = junto;
+    i--;
+  }
   return out;
+}
+
+/** Os ids das partes de uso, na ordem: `a1-01:uso`, `a1-01:uso:2`... */
+function numerarUso(u: Unidade, bs: Bloco[]): Bloco[] {
+  let n = 0;
+  return bs.map((b) => (b.tipo === 'uso' ? { ...b, id: ++n === 1 ? `${u.id}:uso` : `${u.id}:uso:${n}` } : b));
 }
 
 export interface PerguntaDeUso {
@@ -457,8 +580,11 @@ export interface CursoSave {
  * 8: no máximo 2 pontos de gramática juntos e 8 frases no Palavras em uso (TAMANHO_DAS_PARTES).
  * 9: frases novas no Palavras em uso da unidade 3 (a parte se dividiu em duas). Só entrou parte: quem
  *    estava no meio volta uma parte no máximo, sem pular nada, e `feitos` fica como está.
+ * 10: o Palavras em uso entra logo depois do lote de cada palavra (nunca mais de 2 partes de palavras
+ *    seguidas) e o montar tem até 3 frases. Quem estava no meio segue da primeira parte com algo que
+ *    ainda não fez na ordem antiga, como na 7.
  */
-export const VERSAO_DAS_PARTES = 9;
+export const VERSAO_DAS_PARTES = 10;
 
 /**
  * Na versão 3, palavras do A2 que não cabiam na unidade delas foram para uma unidade anterior.
@@ -508,7 +634,8 @@ function conteudoDo(b: Bloco): string[] {
     case 'formas':
       return b.pontos.map((p) => `f:${p}`);
     case 'frases':
-      return b.exemplos.map((e) => `m:${e.jp}`);
+      // Pelo ponto: o montar mudou de frases (da 9 para a 10), mas quem montou as do ponto já praticou.
+      return [...new Set(b.exemplos.map((e) => `m:${e.ponto}`))];
     case 'uso':
       return b.exemplos.map((e) => `u:${e.jp}`);
     default:
@@ -534,13 +661,14 @@ function migrarPartes(feitos: Record<string, number>, concluidas: Record<string,
       feitos[id] = bs.length;
       continue;
     }
-    if (versao === 8) continue;
-    // Da 7 para a 8 as partes só foram divididas: a pessoa segue da primeira parte com algo que ela
-    // ainda não fez na ordem antiga (a gramática que faltava, a segunda metade do Palavras em uso).
-    if (versao === 7) {
-      const feito = new Set(montarBlocos(u, palavrasEmOrdem(u), TAMANHO_ATE_V7).slice(0, f).flatMap(conteudoDo));
+    // Da 7 para a 8 as partes só foram divididas; da 8 (e 9) para a 10 o Palavras em uso foi para
+    // perto das palavras. Nos dois casos a pessoa segue da primeira parte com algo que ela ainda não
+    // fez na ordem antiga (a gramática que faltava, a frase de uso que passou para antes).
+    if (versao === 7 || versao === 8 || versao === 9) {
+      const antiga = montarBlocos(u, palavrasEmOrdem(u), versao === 7 ? TAMANHO_ATE_V7 : TAMANHO_ATE_V9);
+      const feito = new Set(antiga.slice(0, f).flatMap(conteudoDo));
       const nova = bs.findIndex((b, i) => i > 0 && conteudoDo(b).some((x) => !feito.has(x)));
-      feitos[id] = nova >= 0 ? nova : f;
+      feitos[id] = nova >= 0 ? nova : Math.min(f, bs.length);
       continue;
     }
     const primeira = bs.findIndex((b) => b.tipo !== 'objetivo' && b.tipo !== 'palavras' && b.tipo !== 'kanji');
@@ -755,11 +883,15 @@ export interface ItemPratica {
  * de うん ("é, sim (casual)"), となり junto de そば ("pertinho, ao lado").
  */
 export function sentidosDe(pt: string): string[] {
-  return pt
-    .replace(/\([^)]*\)/g, '')
-    .split(/[,;]/)
-    .map((s) => s.trim().toLowerCase())
-    .filter((s) => s.length > 0);
+  const out: string[] = [];
+  for (const parte of pt.split(/[,;](?![^(]*\))/)) {
+    const sem = parte.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+    // A cabeça, antes do parêntese, também conta: させる ("fazer (alguém) fazer") saía como
+    // errada de する ("fazer") na prática do português para o japonês.
+    const cabeca = parte.split('(')[0]!.trim().toLowerCase();
+    for (const x of [sem, cabeca]) if (x.length > 0 && !out.includes(x)) out.push(x);
+  }
+  return out;
 }
 
 /** Algum sentido de `pt` já está em `vistos`? */

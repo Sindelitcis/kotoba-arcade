@@ -1,12 +1,36 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { GRAMATICA, UNIDADES } from '../src/content/curso';
-import { EXEMPLOS } from '../src/content/curso/exemplos';
-import { exemplosDaUnidade, exemplosDoPonto, problemasDoExemplo } from '../src/curso/exemplos';
+import { EXEMPLOS, GRAMATICA_EM_KANA } from '../src/content/curso/exemplos';
+import { exemplosDaUnidade, exemplosDoPonto, problemasDoExemplo, vocabularioAte } from '../src/curso/exemplos';
+import { pecasDoPonto } from '../src/curso/exercicios';
 
 describe('exemplos de gramática do curso', () => {
-  it('todo ponto do N5 e do N4 tem pelo menos dois exemplos', () => {
-    for (const id of Object.keys(GRAMATICA)) expect(EXEMPLOS[id]?.length ?? 0, id).toBeGreaterThanOrEqual(2);
+  it('todo ponto do N5 e do N4 tem pelo menos quatro exemplos (um no cartão, os outros no montar, no completar e na prova)', () => {
+    for (const id of Object.keys(GRAMATICA)) expect(EXEMPLOS[id]?.length ?? 0, id).toBeGreaterThanOrEqual(4);
+  });
+
+  // Com 4 a 6 frases por ponto, ficou fácil uma delas usar peça de um ponto que vem depois (でした
+  // na unidade 3, ね antes da 16). A peça tem de ser do próprio ponto ou ter aparecido antes.
+  it('cada exemplo só usa peça de gramática do próprio ponto ou de um ponto anterior', () => {
+    const vistas = new Set<string>(['、']);
+    const erros: string[] = [];
+    for (const u of [...UNIDADES].sort((a, b) => a.ordem - b.ordem))
+      for (const g of u.gramatica) {
+        const exs = exemplosDoPonto(g);
+        const vocab = vocabularioAte(u.ordem);
+        for (const p of pecasDoPonto(g)) vistas.add(p);
+        // O primeiro exemplo é o do cartão: ele apresenta as peças do ponto.
+        for (const p of exs[0]?.pecas ?? []) vistas.add(p.t);
+        for (const e of exs)
+          for (const p of e.pecas) {
+            if (!GRAMATICA_EM_KANA.has(p.t) || vistas.has(p.t) || vocab.has(p.t)) continue;
+            if ((p.t === 'します' || p.t === 'しています') && vocab.has('する')) continue;
+            erros.push(`${u.id} ${g}: ${p.t} em ${e.jp}`);
+          }
+        for (const e of exs) for (const p of e.pecas) if (GRAMATICA_EM_KANA.has(p.t)) vistas.add(p.t);
+      }
+    expect(erros).toEqual([]);
   });
 
   it('não há exemplo de ponto que não existe', () => {
