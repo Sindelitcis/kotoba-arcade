@@ -188,7 +188,7 @@ export function Hub() {
           </span>
           <div>
             <h1>Kotoba Arcade</h1>
-            <p>Jogue. O japonês vem junto.</p>
+            <p>Curso de japonês, do kana ao A2, com jogos para praticar.</p>
           </div>
         </div>
         <div class="stats">
@@ -220,7 +220,7 @@ export function Hub() {
 
       <button class="koma jornada-faixa hub-curso" style={cenaStyle('aventura-narita')} onClick={continuarCurso} data-testid="hub-curso">
         <span class="hub-rotulo">
-          <Icone nome="book-open" /> Curso · {licao ? licao.unidade.nivel : passo?.tipo === 'kana' ? 'Módulo 0' : passo?.tipo === 'revisao' ? 'Revisão' : 'A1 e A2'} <kbd>Enter</kbd>
+          <Icone nome="book-open" /> Curso · {licao ? licao.unidade.nivel : passo?.tipo === 'kana' || passo?.tipo === 'teste-kana' ? 'Módulo 0' : passo?.tipo === 'revisao' ? 'Revisão' : 'A1 e A2'} <kbd>Enter</kbd>
         </span>
         <span class="jornada-faixa-txt">
           {passo?.tipo === 'revisao' ? (
@@ -237,6 +237,14 @@ export function Hub() {
               <span>Primeiro o kana: a escrita que o curso inteiro usa.</span>
               <span class="jornada-faixa-prox">
                 <Icone nome="play" /> {cursoNovo ? 'Começar o Módulo 0' : 'Continuar o Módulo 0'}
+              </span>
+            </>
+          ) : passo?.tipo === 'teste-kana' ? (
+            <>
+              <b>Módulo 0 · teste</b>
+              <span>As lições de kana estão feitas. Um teste curto antes da unidade 1; dá para pular.</span>
+              <span class="jornada-faixa-prox">
+                <Icone nome="play" /> Fazer o teste
               </span>
             </>
           ) : licao ? (

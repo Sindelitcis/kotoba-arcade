@@ -193,25 +193,45 @@ describe('retorno da resposta do kana', () => {
 });
 
 // Relatório do aluno do zero: nenhuma palavra inteira para ler, nenhum teste do módulo, nenhuma folha de kana.
+const kanaDaLicaoTodos = (l: (typeof LICOES_KANA)[number]) => l.lotes.flatMap((id) => kanaDoLote(LOTES_DO_MODULO[posicaoDoLote(id)]!));
+
 describe('Módulo 0: palavras, teste e folha de escrita', () => {
   it('no fim de cada lição, palavras escritas só com os kana já vistos e com algum desta lição', async () => {
-    const { palavrasDaLicao, palavrasParaLer, PALAVRAS_POR_LICAO } = await import('../src/curso/modulo0');
+    const { emKanaDoModulo, palavrasDaLicao, palavrasParaLer, PALAVRAS_POR_LICAO } = await import('../src/curso/modulo0');
     const { kanaToRomaji } = await import('../src/core/kana');
     for (const l of LICOES_KANA) {
       const ultimo = Math.max(...l.lotes.map(posicaoDoLote));
-      const vistos = new Set(kanaAte(ultimo).flatMap((k) => [...k.char]));
-      const novos = new Set(l.lotes.flatMap((id) => kanaDoLote(LOTES_DO_MODULO[posicaoDoLote(id)]!)).flatMap((k) => [...k.char]));
+      const vistos = new Set(kanaAte(ultimo).map((k) => k.char));
+      const novos = new Set(l.lotes.flatMap((id) => kanaDoLote(LOTES_DO_MODULO[posicaoDoLote(id)]!)).map((k) => k.char));
       const ps = palavrasDaLicao(l, seededRng(3));
       expect(ps, l.id).toHaveLength(PALAVRAS_POR_LICAO);
       // Com palavras bastantes, todas treinam um kana da lição; sem, a lição completa com revisão.
       const comNovos = palavrasParaLer(kanaAte(ultimo), l.lotes.flatMap((id) => kanaDoLote(LOTES_DO_MODULO[posicaoDoLote(id)]!))).length;
       for (const p of ps) {
-        for (const c of p.kana) expect(vistos.has(c), `${l.id} ${p.kana}: ${c}`).toBe(true);
-        if (comNovos >= 8) expect([...p.kana].some((c) => novos.has(c)), `${l.id} ${p.kana}`).toBe(true);
+        // Contado kana a kana do módulo (きゃ é um só), não letra a letra.
+        const partes = emKanaDoModulo(p.kana)!;
+        for (const c of partes) expect(vistos.has(c), `${l.id} ${p.kana}: ${c}`).toBe(true);
+        if (comNovos >= 8) expect(partes.some((c) => novos.has(c)), `${l.id} ${p.kana}`).toBe(true);
         expect(p.certa).toBe(kanaToRomaji(p.kana));
         expect(new Set(p.opcoes).size).toBe(3);
         expect(p.opcoes).toContain(p.certa);
         expect(p.pt.startsWith('(')).toBe(false);
+      }
+    }
+  });
+
+  // O aluno do zero, terceira rodada: na lição dos combinados saíam ひとつ e きもの (き contava como
+  // きゃ), e na dos sons de fora, レストラン e ドライブ.
+  it('o Ler palavras dos combinados e dos sons de fora usa o som da lição', async () => {
+    const { emKanaDoModulo, palavrasDaLicao } = await import('../src/curso/modulo0');
+    expect(emKanaDoModulo('きゃく')).toEqual(['きゃ', 'く']);
+    expect(emKanaDoModulo('ひとつ')).toEqual(['ひ', 'と', 'つ']);
+    for (const l of LICOES_KANA.filter((x) => kanaDaLicaoTodos(x).some((k) => [...k.char].length > 1))) {
+      const dela = new Set(kanaDaLicaoTodos(l).map((k) => k.char));
+      for (let s = 0; s < 5; s++) {
+        const ps = palavrasDaLicao(l, seededRng(s));
+        const comSom = ps.filter((p) => emKanaDoModulo(p.kana)!.some((c) => dela.has(c)));
+        expect(comSom.length, `${l.id}: ${ps.map((p) => p.kana).join(' ')}`).toBeGreaterThanOrEqual(Math.min(ps.length, 2));
       }
     }
   });

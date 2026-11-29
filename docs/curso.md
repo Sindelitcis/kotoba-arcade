@@ -450,3 +450,26 @@ a aula avisa que は soa わ, a historinha do kanji fica sem a peça ainda não 
 o treino de kana cobra cada kana duas vezes com erradas do próprio grupo, a leitura do kanji tem 3
 opções, a legenda some no Ouvir números e no diálogo, o Enter depois de um clique não repete a ação
 (`focoDeTeclado`) e a posição da resposta certa é conferida (`tests/curso-posicao.test.ts`).
+
+## Ritmo
+
+A terceira rodada (29/11/2026), com um aluno do zero com TDAH que só aperta o Continuar, achou o
+curso travado e com trechos longos demais. Desde então:
+
+- **Revisão uma vez por sessão:** terminada a rodada, a seguinte espera 3 horas (`PAUSA_DA_REVISAO`,
+  `revisouEm` no save). Antes, com 3 ou mais vencidos sobrando, o "Seguir o curso" abria a mesma
+  tela (parecia travado) e a volta de uns dias eram dezenas de rodadas. Carta nos passos de 1 e 10
+  minutos só conta depois de uma hora vencida (`venceuParaRevisao`).
+- **Partes menores:** no máximo 2 pontos de gramática juntos, cada grupo com a aula, o cartão e o
+  montar dele, e no máximo 8 frases no Palavras em uso (`TAMANHO_DAS_PARTES`). A versão 8 das partes
+  leva quem estava no meio para a primeira parte com algo que ainda não fez (`conteudoDo`).
+- **Módulo 0:** "Lote 2 de 7" com barra, pausa entre os lotes, e o fim da lição segue para a próxima
+  (Esc vai ao mapa). A lição pela metade só passa na frente da revisão se foi estudada há menos de 3
+  horas; reaberta, diz onde parou e oferece um lembrete dos kana já vistos nela. O teste do módulo
+  entra no Continuar uma vez, ao fim da última lição, com "Pular o teste" (`testeNoCaminho`).
+- **Ler palavras:** a palavra é dividida nos kana do módulo (`emKanaDoModulo`): きゃ conta como きゃ,
+  não como き.
+- **Telas:** o objetivo da unidade 1 e a explicação de kanji e furigana ficam em telas separadas, as
+  notas de cultura vêm uma por tela, as peças do montar frases guardam o número, a leitura toca frase
+  por frase com ↑ e ↓, e a regra da pergunta diz que o curso usa 。 e ？.
+

@@ -53,6 +53,9 @@ describe('navegar pelo curso', () => {
     const save = ensureCursoSave({});
     expect(abaInicial(save)).toBe('modulo0');
     save.modulo0 = LOTES_DO_MODULO.length;
+    // Com as lições feitas, o teste do módulo ainda está no caminho; feito ou pulado, vai para o A1.
+    expect(abaInicial(save)).toBe('modulo0');
+    save.viuTeste = true;
     expect(abaInicial(save)).toBe('A1');
     for (const u of UNIDADES.filter((x) => x.nivel === 'A1')) save.provas[u.id] = { melhor: 1, aprovada: true, tentativas: 1 };
     expect(abaInicial(save)).toBe('A2');

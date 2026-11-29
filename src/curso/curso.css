@@ -40,6 +40,7 @@
 .cs-pecas { display: flex; flex-wrap: wrap; gap: 8px; }
 .cs-peca { font-size: 1.3rem; line-height: 2; display: inline-flex; align-items: center; gap: 6px; padding: 2px 12px; border-radius: var(--r-m); }
 .cs-peca.posta { padding: 0 2px; }
+.cs-peca.usada { opacity: 0.3; }
 .cs-peca.errada { border-color: var(--erro-text); background: var(--erro-soft); }
 .cs-peca.certa { border-color: var(--ok-text); background: var(--ok-soft); }
 .cs-lacuna { display: inline-block; min-width: 2.4em; text-align: center; border-bottom: 2px solid var(--brand); margin: 0 2px; }
@@ -92,3 +93,6 @@
 .cs-material-unidade h2 { font-size: 1.05rem; margin: 16px 0 6px; }
 .cs-kanji-aviso { margin: 12px 0; padding: 10px 14px; border-left: 3px solid var(--brand); background: var(--brand-soft); border-radius: var(--r-m); }
 .cs-kanji-aviso .cs-kanji-ex { font-size: 1.3rem; }
+
+.cs-leitura-frase.marcada { outline: 2px solid var(--brand); outline-offset: 2px; }
+.m0-lote { display: grid; gap: 4px; margin-bottom: 8px; }

@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { apresentar, avaliar } from '../src/core/ensino';
-import type { CardState } from '../src/core/srs';
-import { ITENS_DE_HOJE, KANA_DE_HOJE, lacunasDaRevisao, PONTOS_DE_HOJE, proximoPasso, revisaoDeHoje } from '../src/curso/hoje';
+import { newCard, State, type CardState } from '../src/core/srs';
+import { abaInicial, ITENS_DE_HOJE, KANA_DE_HOJE, lacunasDaRevisao, PAUSA_DA_REVISAO, PONTOS_DE_HOJE, proximoPasso, revisaoDeHoje, venceuParaRevisao } from '../src/curso/hoje';
 import { avaliarPonto, cartaDoPonto } from '../src/curso/motor';
 import { UNIDADES } from '../src/content/curso';
 import { kanaFeitos, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana } from '../src/curso/modulo0';
@@ -20,18 +20,54 @@ function vistas(chaves: readonly string[]): Record<string, CardState> {
   return cards;
 }
 
+describe('a revisão de hoje vem uma vez por sessão', () => {
+  // O aluno do zero, terceira rodada: com 9 kana ainda vencidos, o "Seguir o curso" do fim da
+  // revisão abria outra rodada (parecia não fazer nada), e a volta de uns dias eram 35 rodadas.
+  it('depois de uma rodada, o Continuar segue o curso até passar a pausa', () => {
+    const save = ensureCursoSave({});
+    save.modulo0 = LOTES_DO_MODULO.length;
+    save.viuTeste = true;
+    const cards = vistas(kanaFeitos(save.modulo0).map((k) => k.carta));
+    const depois = T0 + 30 * DIA;
+    expect(proximoPasso(save, cards, depois)?.tipo).toBe('revisao');
+    save.revisouEm = depois;
+    expect(proximoPasso(save, cards, depois + 1000)?.tipo).toBe('unidade');
+    expect(proximoPasso(save, cards, depois + PAUSA_DA_REVISAO - 1000)?.tipo).toBe('unidade');
+    expect(proximoPasso(save, cards, depois + PAUSA_DA_REVISAO + 1000)?.tipo).toBe('revisao');
+    // Relógio voltou (outra máquina): a pausa não vale para sempre.
+    expect(proximoPasso(save, cards, depois - DIA)?.tipo).toBe('revisao');
+    expect(ensureCursoSave({ curso: save }).revisouEm).toBe(depois);
+  });
+
+  // Parar um instante e voltar abria a revisão com o que tinha acabado de ser aprendido.
+  it('o que está nos passos de minutos só conta depois de uma hora vencido', () => {
+    const c: CardState = { ...newCard(T0), state: State.Learning, due: T0 };
+    expect(venceuParaRevisao(c, T0 + 10 * 60_000)).toBe(false);
+    expect(venceuParaRevisao(c, T0 + 2 * 3_600_000)).toBe(true);
+    expect(venceuParaRevisao({ ...c, state: State.Review }, T0 + 1000)).toBe(true);
+    expect(venceuParaRevisao({ ...c, state: State.New }, T0 + DIA)).toBe(false);
+    expect(venceuParaRevisao(undefined, T0)).toBe(false);
+  });
+});
+
 describe('o que o Continuar abre hoje', () => {
   it('aluno novo: a primeira lição do Módulo 0, não a unidade 1', () => {
     const passo = proximoPasso(ensureCursoSave({}), {}, T0);
     expect(passo).toEqual({ tipo: 'kana', licao: LICOES_KANA[0] });
   });
 
-  it('o Módulo 0 segue de onde parou; acabado, vem a unidade 1', () => {
+  // O aluno do zero, terceira rodada: o teste do Módulo 0 nunca aparecia para quem só segue o Continuar.
+  it('o Módulo 0 segue de onde parou; acabado, vem o teste uma vez e depois a unidade 1', () => {
     const save = ensureCursoSave({});
     save.modulo0 = 4;
     expect(proximoPasso(save, {}, T0)).toMatchObject({ tipo: 'kana', licao: { id: LICOES_KANA[1]!.id } });
     save.modulo0 = LOTES_DO_MODULO.length;
-    expect(proximoPasso(save, {}, T0)).toMatchObject({ tipo: 'unidade', lugar: { unidade: { id: 'a1-01' } } });
+    expect(proximoPasso(save, {}, T0)).toEqual({ tipo: 'teste-kana' });
+    expect(abaInicial(save)).toBe('modulo0');
+    expect(proximoPasso({ ...save, viuTeste: true }, {}, T0)).toMatchObject({ tipo: 'unidade', lugar: { unidade: { id: 'a1-01' } } });
+    expect(proximoPasso({ ...save, testeKana: 0.5 }, {}, T0)?.tipo).toBe('unidade');
+    expect(proximoPasso({ ...save, pulouKana: true }, {}, T0)?.tipo).toBe('unidade');
+    expect(ensureCursoSave({ curso: { ...save, viuTeste: true } }).viuTeste).toBe(true);
   });
 
   it('quem disse que já lê kana e começou a unidade 1 não volta ao Módulo 0', () => {
@@ -54,13 +90,17 @@ describe('o que o Continuar abre hoje', () => {
     expect(proximoPasso({ ...save, provas: { 'a1-01': { melhor: 1, aprovada: true, tentativas: 1 } } }, {}, T0)?.tipo).toBe('unidade');
   });
 
-  // A revisão cortava a lição de kana no meio, e com 2 itens vencidos já interrompia.
-  it('a lição de kana pela metade vem antes da revisão, e a revisão espera juntar pelo menos 3', () => {
+  // A revisão cortava a lição de kana no meio, e com 2 itens vencidos já interrompia. Na terceira
+  // rodada, o contrário: quem voltava dias depois caía num kana novo, sem revisão nenhuma.
+  it('a lição de kana pela metade vem antes da revisão só se foi estudada há pouco; a revisão espera juntar 3', () => {
     const save = ensureCursoSave({});
     save.modulo0 = LICOES_KANA[0]!.lotes.length - 1;
     const kana = kanaFeitos(LICOES_KANA[0]!.lotes.length).map((k) => k.carta);
     const cards = vistas(kana);
-    expect(proximoPasso(save, cards, T0 + 30 * DIA)?.tipo).toBe('kana');
+    const depois = T0 + 30 * DIA;
+    expect(proximoPasso(save, cards, depois)?.tipo).toBe('revisao');
+    const agora = { ...cards, [kana[0]!]: { ...cards[kana[0]!]!, last_review: depois - 60_000 } };
+    expect(proximoPasso(save, agora, depois)?.tipo).toBe('kana');
     save.modulo0 = LICOES_KANA[0]!.lotes.length;
     expect(proximoPasso(save, cards, T0 + 30 * DIA)?.tipo).toBe('revisao');
     const poucos = vistas(kana.slice(0, 2));

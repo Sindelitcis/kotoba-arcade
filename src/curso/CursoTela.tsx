@@ -12,7 +12,7 @@
  *   Esc             parar aqui (no mapa: voltar ao fliperama)
  */
 import { signal } from '@preact/signals';
-import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { NIVEIS, NomeDaUnidade, nomeDaUnidade, oQueAbre, palavrasDa, seguinteDe, UNIDADES, type Palavra, type Unidade } from '../content/curso';
 import { app, commit, cursoAberto, cursoSave, go } from '../core/app';
 import { cenaStyle } from '../core/arte';
@@ -66,11 +66,19 @@ export function abrirProva(u: Unidade): void {
   cursoAberto.value = { unidade: u.id, bloco: 0, modo: 'prova' };
 }
 
+/**
+ * Quantas vezes o Continuar abriu algo: a chave das telas que ele pode abrir duas vezes seguidas
+ * (a revisão, o teste). Sem ela, a tela não recomeçava e o "Seguir o curso" parecia não fazer nada.
+ */
+let aberturas = 0;
+
 /** Continua o curso de onde parou (o "Continuar o curso" da tela inicial). */
 export function continuarCurso(): void {
   const passo = proximoPasso(cursoSave(), app.data.cards, Date.now());
+  aberturas++;
   if (passo?.tipo === 'revisao') cursoAberto.value = { unidade: 'hoje', bloco: 0, modo: 'revisao' };
   else if (passo?.tipo === 'kana') cursoAberto.value = { unidade: passo.licao.id, bloco: 0, modo: 'modulo0' };
+  else if (passo?.tipo === 'teste-kana') cursoAberto.value = { unidade: 'modulo0', bloco: 0, modo: 'teste-kana', caminho: true };
   else if (passo?.lugar.prova) abrirProva(passo.lugar.unidade);
   else if (passo) abrirUnidade(passo.lugar.unidade, passo.lugar.bloco);
   else cursoAberto.value = null;
@@ -103,7 +111,7 @@ export function CursoTela() {
             <small class="muted">Kana e palavras</small>
           </div>
         </header>
-        <TesteDoModulo onSair={sair} />
+        <TesteDoModulo key={aberturas} onSair={sair} onSeguir={continuarCurso} noCaminho={aberto.caminho === true} />
       </main>
     );
   const licaoKana = aberto?.modo === 'modulo0' ? LICOES_KANA.find((l) => l.id === aberto.unidade) : undefined;
@@ -119,7 +127,7 @@ export function CursoTela() {
             <small class="muted">Kana e sons</small>
           </div>
         </header>
-        <ModuloZeroTela key={licaoKana.id} licao={licaoKana} onSair={sair} />
+        <ModuloZeroTela key={`${licaoKana.id}:${aberturas}`} licao={licaoKana} onSair={sair} onSeguir={continuarCurso} />
       </main>
     );
   if (aberto?.modo === 'revisao')
@@ -134,7 +142,7 @@ export function CursoTela() {
             <small class="muted">O que está na hora de lembrar</small>
           </div>
         </header>
-        <RevisaoDeHojeTela onSair={sair} />
+        <RevisaoDeHojeTela key={aberturas} onSair={sair} />
       </main>
     );
   if (aberto?.modo === 'nivelamento')
@@ -268,8 +276,16 @@ function Mapa() {
             <Icone nome="play" /> {nada ? 'Começar' : 'Continuar'} <kbd>Enter</kbd>
           </span>
           <span class="jornada-faixa-txt">
-            <b>{passo.tipo === 'revisao' ? 'Revisão de hoje' : `Módulo 0 · ${passo.licao.titulo}`}</b>
-            <span>{passo.tipo === 'revisao' ? 'Primeiro, o que está na hora de rever.' : nada ? 'O curso começa pelo kana, as letras do japonês.' : 'Os kana vêm antes da unidade 1.'}</span>
+            <b>{passo.tipo === 'revisao' ? 'Revisão de hoje' : passo.tipo === 'teste-kana' ? 'Módulo 0 · teste' : `Módulo 0 · ${passo.licao.titulo}`}</b>
+            <span>
+              {passo.tipo === 'revisao'
+                ? 'Primeiro, o que está na hora de rever.'
+                : passo.tipo === 'teste-kana'
+                  ? 'Um teste curto de kana antes da unidade 1. Dá para pular.'
+                  : nada
+                    ? 'O curso começa pelo kana, as letras do japonês.'
+                    : 'Os kana vêm antes da unidade 1.'}
+            </span>
           </span>
         </button>
       ) : prox ? (
@@ -725,10 +741,12 @@ function Objetivo({ unidade, onFim }: { unidade: Unidade; onFim: () => void }) {
   const anterior = UNIDADES[unidade.ordem - 2];
   // Aquecimento: perguntas das palavras e kanji mais fracos da unidade anterior, antes de começar.
   const lembrar = useMemo(() => aquecimentoDa(unidade, app.data.cards, Math.random), [unidade]);
-  const [fase, setFase] = useState<'objetivo' | 'lembrar'>('objetivo');
-  const comecar = () => (lembrar.length > 0 ? setFase('lembrar') : onFim());
+  // Na unidade 1, o que é kanji e furigana fica numa tela só dela: junto do objetivo eram 101
+  // palavras de uma vez (o aluno do zero com TDAH, terceira rodada).
+  const [fase, setFase] = useState<'objetivo' | 'kanji' | 'lembrar'>('objetivo');
+  const comecar = () => (fase === 'objetivo' && unidade === PRIMEIRA_COM_KANJI ? setFase('kanji') : lembrar.length > 0 ? setFase('lembrar') : onFim());
   useTeclado((tecla) => {
-    if (fase !== 'objetivo') return false;
+    if (fase === 'lembrar') return false;
     if (tecla === 'Enter' || tecla === ' ') {
       comecar();
       return true;
@@ -737,6 +755,28 @@ function Objetivo({ unidade, onFim }: { unidade: Unidade; onFim: () => void }) {
   });
   if (fase === 'lembrar')
     return <PraticaView itens={lembrar} conhecidos={itensAte(unidade.ordem - 1)} cartaoDe={(i) => cartaoDoItem(i, null, unidade)} onFim={() => onFim()} rotulo="Lembrar" />;
+  if (fase === 'kanji')
+    return (
+      <div class="koma lc-quadro" data-testid="cs-o-que-e-kanji">
+        <div class="lc-conteudo">
+          <span class="gr-tag">Antes de começar</span>
+          <h2 class="cs-titulo">Kanji e furigana</h2>
+          <p class="lc-linha">Nesta unidade entram os primeiros kanji, os caracteres que o japonês trouxe da China. Cada um tem um sentido e pode ter mais de uma leitura.</p>
+          <p class="lc-linha">
+            Em cima de todo kanji vem a furigana, a leitura em hiragana pequeno:{' '}
+            <span lang="ja" class="cs-kanji-ex">
+              <Furigana texto="名前" leitura="なまえ" />
+            </span>{' '}
+            é なまえ, “nome”. Cada kanji volta muitas vezes, e a furigana fica ali até você não precisar mais dela.
+          </p>
+        </div>
+        <div class="actions center">
+          <button class="primary" onClick={comecar} data-testid="cs-seguir">
+            Começar <kbd>Enter</kbd>
+          </button>
+        </div>
+      </div>
+    );
   return (
     <div class="koma lc-quadro" data-testid="cs-objetivo">
       <div class="lc-conteudo">
@@ -746,19 +786,6 @@ function Objetivo({ unidade, onFim }: { unidade: Unidade; onFim: () => void }) {
           <p class="lc-linha">
             {unidade.palavras.length} palavras, {new Set(unidade.kanji.map((k) => k.k)).size} kanji e {unidade.gramatica.length} {unidade.gramatica.length === 1 ? 'ponto' : 'pontos'} de gramática, em partes curtas.
           </p>
-        )}
-        {unidade === PRIMEIRA_COM_KANJI && (
-          <div class="cs-kanji-aviso" data-testid="cs-o-que-e-kanji">
-            <b>Kanji e furigana</b>
-            <p class="lc-linha">
-              Nesta unidade entram os primeiros kanji, os caracteres que o japonês trouxe da China. Cada um tem um sentido e pode ter mais de uma leitura. Em cima de todo kanji vem a
-              furigana, a leitura em hiragana pequeno:{' '}
-              <span lang="ja" class="cs-kanji-ex">
-                <Furigana texto="名前" leitura="なまえ" />
-              </span>{' '}
-              é なまえ, “nome”. Não precisa decorar tudo de uma vez: cada kanji volta muitas vezes, e a furigana fica ali até você não precisar mais dela.
-            </p>
-          </div>
         )}
         {lembrar.length > 0 && (
           <p class="lc-linha" data-testid="cs-aquecimento">
@@ -774,7 +801,7 @@ function Objetivo({ unidade, onFim }: { unidade: Unidade; onFim: () => void }) {
           </button>
         )}
         <button class="primary" onClick={comecar} data-testid="cs-seguir">
-          Começar <kbd>Enter</kbd>
+          {unidade === PRIMEIRA_COM_KANJI ? 'Seguir' : 'Começar'} <kbd>Enter</kbd>
         </button>
       </div>
     </div>
@@ -1004,6 +1031,12 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
     return ordem.slice(ordem.indexOf(f) + 1).find((x) => tem[x]) ?? 'fim';
   };
   const [fase, setFase] = useState<Fase>(() => (rev.kana.length > 0 ? 'kana' : depoisDe('kana')));
+  // A rodada acabou: a próxima espera a pausa (hoje.ts), e o "Seguir o curso" leva à lição.
+  useEffect(() => {
+    if (fase !== 'fim') return;
+    cursoSave().revisouEm = Date.now();
+    commit();
+  }, [fase]);
   const seguir = () => {
     commit();
     continuarCurso();
@@ -1077,18 +1110,26 @@ function Vazio({ texto, onFim }: { texto: string; onFim: () => void }) {
 
 /* ───────── Notas culturais ───────── */
 
+/** Uma nota por tela: duas juntas passavam de 120 palavras. */
 function Notas({ bloco, onFim }: { bloco: Extract<Bloco, { tipo: 'notas' }>; onFim: () => void }) {
+  const [i, setI] = useState(0);
+  const seguir = () => (i + 1 < bloco.notas.length ? setI(i + 1) : onFim());
   useTeclado((tecla) => {
     if (tecla === 'Enter' || tecla === ' ') {
-      onFim();
+      seguir();
       return true;
     }
     return false;
   });
   return (
-    <div class="koma lc-quadro" data-testid="cs-notas">
+    <div class="koma lc-quadro" data-testid="cs-notas" data-i={i}>
       <div class="lc-conteudo">
-        {bloco.notas.map((n) => (
+        {bloco.notas.length > 1 && (
+          <span class="gr-tag">
+            Cultura · {i + 1} de {bloco.notas.length}
+          </span>
+        )}
+        {bloco.notas.slice(i, i + 1).map((n) => (
           <section key={n.titulo} class="cs-nota">
             <h2 class="cs-titulo">
               <Misto texto={n.titulo} />
@@ -1101,7 +1142,7 @@ function Notas({ bloco, onFim }: { bloco: Extract<Bloco, { tipo: 'notas' }>; onF
         ))}
       </div>
       <div class="actions center">
-        <button class="primary" onClick={() => onFim()} data-testid="cs-seguir">
+        <button class="primary" onClick={seguir} data-testid="cs-seguir">
           Seguir <kbd>Enter</kbd>
         </button>
       </div>

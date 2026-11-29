@@ -12,7 +12,8 @@ const ler = (arquivo: string) => readFileSync(resolve('src', arquivo), 'utf8');
 
 /** O código da tela e, se ela usa a apresentação de coisa nova, o teclado dela também. */
 function teclado(arquivo: string): string {
-  const fonte = ler(arquivo);
+  // As partes do curso tratam teclas nos componentes delas (a leitura, o Módulo 0).
+  const fonte = arquivo === 'curso/CursoTela.tsx' ? [arquivo, 'curso/BlocosAula.tsx', 'curso/ModuloZero.tsx'].map(ler).join(' ') : ler(arquivo);
   return /from '(?:\.\.\/)+core\/Apresentacao'/.test(fonte) ? `${fonte}
 ${ler('core/Apresentacao.tsx')}` : fonte;
 }

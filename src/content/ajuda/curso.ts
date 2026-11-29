@@ -21,6 +21,8 @@ export const CURSO: Ajuda = {
   teclas: [
     { teclas: ['Enter', 'Espaço'], faz: 'Seguir; no mapa, continuar o curso; na unidade, continuar dela' },
     { teclas: ['←', '→'], faz: 'Trocar de aba no mapa' },
+    { teclas: ['↑', '↓'], faz: 'Na leitura, ouvir a frase anterior ou a seguinte' },
+    { teclas: ['P'], faz: 'No Módulo 0, seguir sem o lembrete ou pular o teste' },
     { teclas: ['1', '2', '3'], faz: 'Responder na prática' },
     { teclas: ['R'], faz: 'Ouvir de novo' },
     TECLAS_APRESENTA,

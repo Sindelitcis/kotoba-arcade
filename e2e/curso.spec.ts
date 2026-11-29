@@ -96,7 +96,8 @@ test('quem já lê kana começa pela unidade 1: objetivo, palavras, prática, e 
   await page.getByTestId('hub-ja-sei-kana').click();
   await expect(page.getByTestId('cs-objetivo')).toContainText('me apresentar');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-objetivo.png` });
-  // A unidade 1 explica o que é kanji e furigana antes do primeiro.
+  // A unidade 1 explica o que é kanji e furigana antes do primeiro, numa tela só dela.
+  await page.keyboard.press('Enter');
   await expect(page.getByTestId('cs-o-que-e-kanji')).toContainText('furigana');
   // Depois do objetivo, sem exercício, a parte seguinte já abre: sem a pausa "Parte 1 feita".
   await page.keyboard.press('Enter');
@@ -686,6 +687,9 @@ test('Módulo 0: no fim da lição, palavras inteiras para ler; a errada volta n
   await comCurso(page, { feitos: {}, concluidas: {}, modulo0: 2, pulouKana: false });
   await page.keyboard.press('u');
   await page.locator('[data-testid="cs-licao-kana"][data-id="m0-1"]').click();
+  // Reaberta no meio, a lição diz onde parou e oferece um lembrete; aqui, seguir direto.
+  await expect(page.getByTestId('m0-retomada')).toContainText('Você parou no lote 3');
+  await page.keyboard.press('p');
   await passarApresentacao(page);
   const treino = page.getByTestId('m0-treino');
   for (let i = 0; i < 20 && (await treino.getAttribute('data-tipo')) === 'kana'; i++) {
@@ -739,8 +743,44 @@ test('teste do Módulo 0: aparece com o módulo feito, dá a nota e guarda a mel
   await expect(resultado).toContainText(`${total - 1} de ${total}`);
   await expect(page.getByTestId('m0-teste-errados')).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-modulo0-teste.png` });
+  // Passou: o Enter segue o curso (a unidade 1); a nota fica no mapa.
   await page.keyboard.press('Enter');
+  await expect(page.getByTestId('cs-objetivo')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.locator('[data-testid="cs-aba"][data-aba="modulo0"]').click();
   await expect(page.getByTestId('cs-teste-kana')).toContainText(`${Math.round(((total - 1) / total) * 100)}%`);
+});
+
+// O aluno do zero, terceira rodada: o teste do módulo nunca aparecia no Continuar, as lições longas
+// não tinham pausa entre os lotes e o fim da lição levava ao mapa.
+test('Módulo 0 no Continuar: pausa entre os lotes, o fim segue o curso e o teste entra no caminho', async ({ page }) => {
+  test.setTimeout(90_000);
+  await comCurso(page, { feitos: {}, concluidas: {}, modulo0: 0, pulouKana: false });
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('m0-intro')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('m0-lote')).toContainText('Lote 1 de');
+  await passarApresentacao(page);
+  const treino = page.getByTestId('m0-treino');
+  for (let i = 0; i < 30 && (await treino.isVisible()); i++) {
+    const marcas = await page.getByTestId('m0-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
+    await page.keyboard.press(String(marcas.indexOf(true) + 1));
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(80);
+  }
+  const pausa = page.getByTestId('m0-pausa');
+  await expect(pausa).toContainText('Lote 1 de');
+  await expect(pausa).toContainText('Pode parar aqui');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('m0-lote')).toContainText('Lote 2 de');
+
+  // Com todas as lições feitas, o Continuar abre o teste, que dá para pular.
+  await comCurso(page, { feitos: {}, concluidas: {}, modulo0: 99, pulouKana: false });
+  await expect(page.getByTestId('hub-curso')).toContainText('Fazer o teste');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('m0-teste-inicio')).toContainText('todas as lições de kana');
+  await page.keyboard.press('p');
+  await expect(page.getByTestId('cs-objetivo')).toBeVisible();
 });
 
 test('folha de escrita do hiragana: ordem dos traços de cada kana e caixas para treinar', async ({ page }) => {
@@ -841,4 +881,29 @@ test('aluno novo: a tela inicial diz "Começar o Módulo 0", e os jogos ficam co
   await expect(page.getByTestId('hub-curso')).toContainText('Começar o Módulo 0');
   await expect(page.locator('.secao-titulo', { hasText: 'Para praticar além do curso' })).toBeVisible();
   await expect(page.getByTestId('hub-jornada')).not.toContainText('Do zero');
+});
+
+// O aluno do zero, terceira rodada: no montar frases o número das peças mudava a cada peça posta, e
+// na leitura não havia como ouvir uma frase só pelo teclado.
+test('montar frases: cada peça guarda o número; leitura: as setas tocam frase por frase', async ({ page }) => {
+  test.setTimeout(90_000);
+  await irParaParte(page, 'Montar frases');
+  const numeros = async () => page.locator('.cs-pecas kbd').allTextContents();
+  const antes = await numeros();
+  const pecas = page.getByTestId('cs-peca');
+  const total = await pecas.count();
+  for (let k = 0; k < total; k++) {
+    const postas = await page.locator('.cs-peca.posta').count();
+    await pecas.nth(k).click();
+    if ((await page.locator('.cs-peca.posta').count()) > postas) break;
+  }
+  await expect(page.getByTestId('cs-peca-usada')).toHaveCount(1);
+  expect(await numeros()).toEqual(antes);
+
+  await irParaParte(page, 'Leitura');
+  await expect(page.getByTestId('cs-leitura')).toContainText('setas');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByTestId('cs-leitura-frase').first()).toHaveAttribute('aria-current', 'true');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByTestId('cs-leitura-frase').nth(1)).toHaveAttribute('aria-current', 'true');
 });

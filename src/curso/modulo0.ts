@@ -138,6 +138,11 @@ export function kanaAte(posicao: number): KanaItem[] {
   return LOTES_DO_MODULO.slice(0, posicao + 1).flatMap(kanaDoLote);
 }
 
+/** Os kana que a lição ensina, de todos os lotes dela. */
+export function kanaDaLicao(licao: LicaoKana): KanaItem[] {
+  return licao.lotes.flatMap((id) => kanaDoLote(LOTES_DO_MODULO[posicaoDoLote(id)] as LoteDoModulo));
+}
+
 /* ───────── Exemplos e o cartão da vogal longa ───────── */
 
 /**
@@ -380,10 +385,34 @@ const PALAVRAS_DO_CURSO = (() => {
  * que a lição acabou de ensinar). O aluno do zero notou que o módulo nunca pedia uma palavra inteira.
  */
 export function palavrasParaLer(vistos: readonly KanaItem[], novos: readonly KanaItem[] = vistos): { kana: string; pt: string }[] {
-  const letras = new Set(vistos.flatMap((k) => [...k.char]));
-  const dosNovos = new Set(novos.flatMap((k) => [...k.char]));
-  return PALAVRAS_DO_CURSO.filter((p) => [...p.kana].every((c) => letras.has(c)) && [...p.kana].some((c) => dosNovos.has(c)));
+  const ja = new Set(vistos.map((k) => k.char));
+  const dosNovos = new Set(novos.map((k) => k.char));
+  return PALAVRAS_DO_CURSO.filter((p) => {
+    const partes = emKanaDoModulo(p.kana);
+    return partes !== null && partes.every((c) => ja.has(c)) && partes.some((c) => dosNovos.has(c));
+  });
 }
+
+/**
+ * A palavra dividida nos kana do módulo, o mais longo primeiro: きゃく é きゃ + く, e não き + ゃ + く.
+ * Contando letra por letra, きゃ valia como き, e o "Ler palavras" dos combinados e dos sons de fora
+ * quase nunca trazia o som da lição (o aluno do zero, terceira rodada). Null se tem algo fora do módulo.
+ */
+export function emKanaDoModulo(palavra: string): string[] | null {
+  const letras = [...palavra];
+  const out: string[] = [];
+  for (let i = 0; i < letras.length; ) {
+    const dois = letras.slice(i, i + 2).join('');
+    if (letras.length - i >= 2 && TODOS_OS_KANA.has(dois)) {
+      out.push(dois);
+      i += 2;
+    } else if (TODOS_OS_KANA.has(letras[i]!)) out.push(letras[i++]!);
+    else return null;
+  }
+  return out;
+}
+
+const TODOS_OS_KANA = new Set(LOTES_DO_MODULO.flatMap(kanaDoLote).map((k) => k.char));
 
 export function perguntasDePalavras(vistos: readonly KanaItem[], novos: readonly KanaItem[], n: number, rng: Rng): PerguntaPalavra[] {
   const todas = palavrasParaLer(vistos, novos);
@@ -414,7 +443,7 @@ export const PALAVRAS_POR_LICAO = 4;
 export function palavrasDaLicao(licao: LicaoKana, rng: Rng): PerguntaPalavra[] {
   const ultimo = Math.max(...licao.lotes.map(posicaoDoLote));
   const vistos = kanaAte(ultimo);
-  const novos = licao.lotes.flatMap((id) => kanaDoLote(LOTES_DO_MODULO[posicaoDoLote(id)] as LoteDoModulo));
+  const novos = kanaDaLicao(licao);
   const comNovos = perguntasDePalavras(vistos, novos, PALAVRAS_POR_LICAO, rng);
   if (comNovos.length >= PALAVRAS_POR_LICAO) return comNovos;
   const revisao = perguntasDePalavras(vistos, vistos, PALAVRAS_POR_LICAO * 2, rng).filter((p) => !comNovos.some((x) => x.kana === p.kana));

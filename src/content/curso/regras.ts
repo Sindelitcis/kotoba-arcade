@@ -26,7 +26,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
     regra: 'は é uma partícula: uma pecinha que vem logo depois de uma palavra e diz o papel dela na frase. は marca o assunto, aquilo de que a frase fala. Como partícula, se escreve は e se fala わ.',
   },
   ka: {
-    regra: 'Para perguntar, ponha か no fim da frase. A ordem das palavras não muda: です vira ですか. No japonês escrito com cuidado, a pergunta termina com 。, sem ponto de interrogação.',
+    regra: 'Para perguntar, ponha か no fim da frase. A ordem das palavras não muda: です vira ですか. No texto formal, a pergunta termina com 。; nos diálogos e nas mensagens, muita gente usa ？. O curso usa os dois.',
   },
   'ja-arimasen': {
     regra: 'Para dizer que não é, troque です por じゃありません. Para responder que não, comece com いいえ: いいえ、にほんじんじゃありません (não, não sou japonês).',

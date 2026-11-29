@@ -27,7 +27,7 @@ export const A1: readonly UnidadeEscrita[] = [
         k: '人',
         leitura: 'ひと',
         em: '人',
-        muda: 'Quase todo kanji tem dois tipos de leitura. A leitura chinesa (おんよみ, on\'yomi) veio junto com o kanji da China e aparece mais em palavras de dois ou mais kanji, como 日本人. A leitura japonesa (くんよみ, kun\'yomi) é a palavra que já existia no japonês e foi escrita com aquele kanji: sozinho, 人 é ひと. Regra que funciona na maioria das vezes: kanji sozinho, leitura japonesa; kanji em grupo, leitura chinesa.',
+        muda: 'Quase todo kanji tem duas leituras. A chinesa (おんよみ, on\'yomi) aparece mais em palavras de vários kanji, como 日本人. A japonesa (くんよみ, kun\'yomi) é a palavra antiga do japonês: sozinho, 人 é ひと. Na maioria das vezes: kanji sozinho, leitura japonesa; em grupo, a chinesa.',
       },
       { k: '国', leitura: 'くに', em: '国' },
       { k: '何', leitura: 'なに', em: '何人' },

@@ -38,6 +38,8 @@ import {
   type ItemPratica,
   unidadePorId,
   VERSAO_DAS_PARTES,
+  TAMANHO_ATE_V7,
+  TAMANHO_DAS_PARTES,
 } from '../src/curso/motor';
 import { Pratica } from '../src/curso/pratica';
 
@@ -509,7 +511,40 @@ describe('progresso e liberação', () => {
     ).join('|');
     let h = 0x811c9dc5;
     for (const c of texto) h = Math.imul(h ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
-    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 7, impressao: '51f75584' });
+    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 8, impressao: '395cf798' });
+  });
+
+  // O aluno do zero, terceira rodada: na unidade 1, seis pontos de gramática seguidos, sem pausa, e
+  // na unidade 3 um Palavras em uso de 22 frases.
+  it('no máximo 2 pontos de gramática juntos e 8 frases por Palavras em uso, sem grupo de um só', () => {
+    for (const u of UNIDADES)
+      for (const b of blocosDa(u)) {
+        if (b.tipo === 'gramatica') expect(b.pontos.length, b.id).toBeLessThanOrEqual(TAMANHO_DAS_PARTES.pontos);
+        if (b.tipo === 'uso') expect(b.exemplos.length, b.id).toBeLessThanOrEqual(TAMANHO_DAS_PARTES.uso);
+      }
+    const u1 = blocosDa(UNIDADES[0]!);
+    // Depois de cada grupo de gramática com frases para montar, vem o intervalo antes do próximo.
+    const grupos = u1.filter((b) => b.tipo === 'gramatica');
+    expect(grupos.length).toBeGreaterThanOrEqual(3);
+    // A ordem antiga, sem divisão, tinha o mesmo conteúdo.
+    const conteudo = (bs: Bloco[]) => bs.flatMap((b) => (b.tipo === 'gramatica' ? b.pontos : b.tipo === 'uso' ? b.exemplos.map((e) => e.jp) : [b.tipo])).filter((x) => x !== 'gramatica' && x !== 'uso' && x !== 'aula' && x !== 'frases' && x !== 'formas');
+    for (const u of UNIDADES.slice(0, 12)) expect(conteudo(blocosDa(u)), u.id).toEqual(conteudo(montarBlocos(u, blocosDa(u).flatMap((b) => (b.tipo === 'palavras' ? b.palavras : [])), TAMANHO_ATE_V7)));
+  });
+
+  it('save da versão 7: quem estava no meio segue da primeira parte com algo que ainda não fez', () => {
+    for (const u of UNIDADES.slice(0, 6)) {
+      const antigos = montarBlocos(u, blocosDa(u).flatMap((b) => (b.tipo === 'palavras' ? b.palavras : [])), TAMANHO_ATE_V7);
+      const bs = blocosDa(u);
+      const chave = (b: Bloco): string[] =>
+        b.tipo === 'gramatica' ? b.pontos.map((p) => `g${p}`) : b.tipo === 'frases' || b.tipo === 'uso' ? b.exemplos.map((e) => b.tipo + e.jp) : b.tipo === 'aula' ? b.quadros.map((q) => q.fala) : b.tipo === 'formas' ? b.pontos.map((p) => `f${p}`) : [b.id];
+      for (let f = 1; f < antigos.length; f++) {
+        const feito = new Set(antigos.slice(0, f).flatMap(chave));
+        const migrado = ensureCursoSave({ curso: { feitos: { [u.id]: f }, partes: 7 } }).feitos[u.id] ?? 0;
+        // Nada antes do ponto de volta ficou sem fazer, e a parte de volta tem algo novo.
+        for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(x), `${u.id} f=${f} ${x}`).toBe(true);
+        expect(chave(bs[migrado]!).some((x) => !feito.has(x)), `${u.id} f=${f}`).toBe(true);
+      }
+    }
   });
 
   // O aluno do zero, segunda rodada: 15 kanji antes da primeira frase da unidade 1.
@@ -522,7 +557,7 @@ describe('progresso e liberação', () => {
 
   it('save da versão 6: quem estava no meio volta para a primeira parte com palavra ou kanji que ainda não viu', () => {
     const u = UNIDADES[0]!;
-    const antigos = montarBlocos(u, palavrasDa(u));
+    const antigos = montarBlocos(u, palavrasDa(u), TAMANHO_ATE_V7);
     const bs = blocosDa(u);
     for (let f = 1; f < antigos.length; f++) {
       const vistas = new Set(antigos.slice(0, f).flatMap((b) => [...(b.tipo === 'palavras' ? b.palavras.map((p) => p.jp) : []), ...kanjiDoBloco(b).map((k) => k.k + k.leitura)]));

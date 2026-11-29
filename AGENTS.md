@@ -86,6 +86,11 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   cada unidade abre uma página com as partes (`estadoDasPartes`): a feita abre de novo em modo rever
   (`revendoParte`: não conta de novo nem dá moeda; o fim volta à página). Depois de parte sem
   exercício não há intervalo (`pausaDepois`). A unidade 1 avisa do kana enquanto `licaoKanaPendente`.
+- **Ritmo** (aluno com TDAH, 29/11): a revisão de hoje vem uma vez a cada `PAUSA_DA_REVISAO` (3 h,
+  `revisouEm`) e não conta carta nos passos de minutos (`venceuParaRevisao`); a gramática entra em
+  grupos de até 2 pontos e o Palavras em uso em partes de até 8 frases (`TAMANHO_DAS_PARTES`, versão
+  8 das partes). O Módulo 0 tem pausa entre os lotes, retomada com lembrete e o teste no Continuar
+  (`testeNoCaminho`, `viuTeste`). Detalhes em docs/curso.md, "Ritmo".
 
 Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 

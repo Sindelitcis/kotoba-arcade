@@ -141,10 +141,11 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
   };
 
   useTeclado((tecla) => {
+    // Cada peça guarda o seu número: antes os números eram contados só entre as livres e mudavam a
+    // cada peça posta, e uma tecla apertada por reflexo punha a peça errada.
     if (/^[1-9]$/.test(tecla)) {
-      const livres = pecas.map((_, k) => k).filter((k) => !postas.includes(k));
-      const k = livres[Number(tecla) - 1];
-      if (k !== undefined) por(k);
+      const k = Number(tecla) - 1;
+      if (k < pecas.length && !postas.includes(k)) por(k);
       return true;
     }
     if (tecla === 'Enter' || tecla === ' ') {
@@ -159,7 +160,6 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
   });
 
   if (!e) return null;
-  const livres = pecas.map((p, k) => ({ p, k })).filter(({ k }) => !postas.includes(k));
   return (
     <div class="koma lc-quadro" data-testid="cs-montar" data-i={i}>
       <div class="lc-conteudo">
@@ -182,11 +182,17 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
         </div>
         {!pronta && (
           <div class="cs-pecas" lang="ja">
-            {livres.map(({ p, k }, n) => (
-              <button key={k} class={`cs-peca${errou === k ? ' errada' : ''}`} onClick={() => por(k)} data-testid="cs-peca" data-t={p.t}>
-                <kbd>{n + 1}</kbd> <Furigana texto={p.t} leitura={p.kana} />
-              </button>
-            ))}
+            {pecas.map((p, k) =>
+              postas.includes(k) ? (
+                <button key={k} class="cs-peca usada" disabled data-testid="cs-peca-usada" aria-label="peça já posta">
+                  <kbd>{k + 1}</kbd> <Furigana texto={p.t} leitura={p.kana} />
+                </button>
+              ) : (
+                <button key={k} class={`cs-peca${errou === k ? ' errada' : ''}`} onClick={() => por(k)} data-testid="cs-peca" data-t={p.t}>
+                  <kbd>{k + 1}</kbd> <Furigana texto={p.t} leitura={p.kana} />
+                </button>
+              ),
+            )}
           </div>
         )}
         {errou !== null && !pronta && (
@@ -517,6 +523,8 @@ export function LeituraView({ leitura, onFim }: { leitura: Leitura; onFim: () =>
   const [fase, setFase] = useState<'ler' | 'shadowing'>('ler');
   const [i, setI] = useState(0);
   const [traducao, setTraducao] = useState(false);
+  // A frase escolhida pelas setas, na leitura: antes ouvir uma frase sozinha pedia o mouse.
+  const [marcada, setMarcada] = useState(-1);
   const frases = leitura.frases;
   const e = frases[i];
 
@@ -537,6 +545,13 @@ export function LeituraView({ leitura, onFim }: { leitura: Leitura; onFim: () =>
   };
 
   useTeclado((tecla) => {
+    if (fase === 'ler' && (tecla === 'ArrowDown' || tecla === 'ArrowUp')) {
+      const n = tecla === 'ArrowDown' ? Math.min(frases.length - 1, marcada + 1) : Math.max(0, marcada - 1);
+      setMarcada(n);
+      const f = frases[n];
+      if (f) void tocarSequencia([falaDoExemplo(f)]);
+      return true;
+    }
     if (tecla === 'Enter' || tecla === ' ') {
       seguir();
       return true;
@@ -559,10 +574,19 @@ export function LeituraView({ leitura, onFim }: { leitura: Leitura; onFim: () =>
         <div class="lc-conteudo">
           <span class="gr-tag">Leitura</span>
           <h3 class="cs-leitura-titulo">{leitura.titulo}</h3>
-          <p class="lc-enunciado">Leia o texto. Toque numa frase para ouvir.</p>
+          <p class="lc-enunciado">Leia o texto. Para ouvir uma frase, clique nela ou use as setas ↑ e ↓.</p>
           <div class="cs-leitura-texto" lang="ja">
-            {frases.map((f) => (
-              <button key={f.jp} class="cs-leitura-frase" onClick={() => void tocarSequencia([falaDoExemplo(f)])}>
+            {frases.map((f, k) => (
+              <button
+                key={f.jp}
+                class={`cs-leitura-frase${k === marcada ? ' marcada' : ''}`}
+                data-testid="cs-leitura-frase"
+                aria-current={k === marcada ? 'true' : undefined}
+                onClick={() => {
+                  setMarcada(k);
+                  void tocarSequencia([falaDoExemplo(f)]);
+                }}
+              >
                 <Furigana texto={f.jp} leitura={f.kana} />
                 {traducao && (
                   <span class="cs-leitura-pt" lang="pt-BR">

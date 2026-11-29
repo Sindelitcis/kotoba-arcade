@@ -225,7 +225,12 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
                 {resultado.erradas.map((x) => (
                   <li key={x.n}>
                     {x.n}. {x.enunciado}{' '}
-                    <span lang="ja">{deItem(x) ? <Furigana texto={x.item.jp} leitura={x.item.kana} /> : <Furigana texto={x.frase.jp} leitura={x.frase.kana} />}</span>{' '}
+                    {/* Na "Qual é ...?" a palavra já é a resposta: mostrá-la antes da seta dava "すぎ → すぎ". */}
+                    {!(deItem(x) && x.tipo === 'palavra') && (
+                      <>
+                        <span lang="ja">{deItem(x) ? <Furigana texto={x.item.jp} leitura={x.item.kana} /> : <Furigana texto={x.frase.jp} leitura={x.frase.kana} />}</span>{' '}
+                      </>
+                    )}
                     → <TextoOpcao q={x} o={x.certa} />
                   </li>
                 ))}

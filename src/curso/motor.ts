@@ -178,8 +178,36 @@ export function blocosDa(u: Unidade): Bloco[] {
   return montarBlocos(u, palavrasEmOrdem(u));
 }
 
+/**
+ * Quanto cabe numa parte. Na versão 7 não havia teto: a unidade 1 dava seis pontos de gramática de
+ * uma vez (6 quadros de aula, 6 cartões, 6 frases para montar, sem pausa) e o Palavras em uso da
+ * unidade 3 tinha 22 frases. O aluno do zero com TDAH, terceira rodada, travou nesses trechos.
+ */
+export interface TamanhoDasPartes {
+  /** Pontos de gramática que entram juntos, no máximo (cada grupo com a aula, o cartão e o montar dele). */
+  pontos: number;
+  /** Frases do Palavras em uso por parte. */
+  uso: number;
+}
+export const TAMANHO_DAS_PARTES: TamanhoDasPartes = { pontos: 2, uso: 8 };
+/** O tamanho das partes até a versão 7, para a migração refazer a ordem antiga. */
+export const TAMANHO_ATE_V7: TamanhoDasPartes = { pontos: Infinity, uso: Infinity };
+
+function emGrupos<T>(xs: readonly T[], n: number): T[][] {
+  if (!Number.isFinite(n) || xs.length <= n) return xs.length > 0 ? [[...xs]] : [];
+  // Grupos do mesmo tamanho, nenhum com um só: 5 pontos são 2 e 3, não 2, 2 e 1.
+  const k = Math.ceil(xs.length / n);
+  const out: T[][] = [];
+  for (let i = 0, ini = 0; i < k; i++) {
+    const fim = Math.round(((i + 1) * xs.length) / k);
+    out.push(xs.slice(ini, fim));
+    ini = fim;
+  }
+  return out;
+}
+
 /** Os blocos com as palavras numa ordem dada (a da versão 6 das partes era a da lista da unidade). */
-export function montarBlocos(u: Unidade, palavras: readonly Palavra[]): Bloco[] {
+export function montarBlocos(u: Unidade, palavras: readonly Palavra[], tamanho: TamanhoDasPartes = TAMANHO_DAS_PARTES): Bloco[] {
   const out: Bloco[] = [{ tipo: 'objetivo', id: `${u.id}:objetivo` }];
   if (u.revisao) {
     out.push({ tipo: 'revisao', id: `${u.id}:revisao` });
@@ -198,8 +226,11 @@ export function montarBlocos(u: Unidade, palavras: readonly Palavra[]): Bloco[] 
     anterior = Math.max(anterior, Math.min(lotes.length, lotesAntesDoPonto(u, g, loteDe, quadros.get(g) ?? [])));
     quando.set(g, anterior);
   }
-  // A aula, o cartão, as formas e o montar frases dos pontos que entram juntos.
-  const gramatica = (pontos: readonly string[]) => {
+  // A aula, o cartão, as formas e o montar frases dos pontos que entram juntos, em grupos pequenos.
+  const gramatica = (juntos: readonly string[]) => {
+    for (const g of emGrupos(juntos, tamanho.pontos)) grupo(g);
+  };
+  const grupo = (pontos: readonly string[]) => {
     if (pontos.length === 0) return;
     const chave = `${u.id}:${pontos[0]}`;
     const aula = [...(semAbertura ? [] : abertura), ...pontos.flatMap((g) => quadros.get(g) ?? [])];
@@ -236,8 +267,8 @@ export function montarBlocos(u: Unidade, palavras: readonly Palavra[]): Bloco[] 
   // Unidade sem palavras: a gramática toda aqui. Com palavras, os pontos que precisam do último lote.
   gramatica(u.gramatica.filter((g) => lotes.length === 0 || quando.get(g) === lotes.length));
   // Com todas as palavras e a gramática vistas: as palavras que nenhum exemplo usa, dentro de frases.
-  const uso = usoDa(u);
-  if (uso.length > 0) out.push({ tipo: 'uso', id: `${u.id}:uso`, exemplos: uso });
+  const usos = emGrupos(usoDa(u), tamanho.uso);
+  usos.forEach((exemplos, i) => out.push({ tipo: 'uso', id: i === 0 ? `${u.id}:uso` : `${u.id}:uso:${i + 1}`, exemplos }));
   if (u.gramatica.includes('numeros')) out.push({ tipo: 'numeros', id: `${u.id}:numeros` });
   // Completar e ditado usam todos os exemplos (os do cartão também): ali a frase já foi vista.
   if (lacunasDa(u, () => 0.5).length > 0) out.push({ tipo: 'completar', id: `${u.id}:completar` });
@@ -392,6 +423,10 @@ export interface CursoSave {
   testeKana?: number;
   /** A pessoa disse que já lê kana ("Já sei ler kana"): o Módulo 0 sai do Continuar. */
   pulouKana?: true;
+  /** Fez ou pulou o teste do Módulo 0 (ele aparece no Continuar uma vez, ao fim do módulo). */
+  viuTeste?: true;
+  /** Quando a última revisão de hoje terminou (ms): a seguinte espera `PAUSA_DA_REVISAO`. */
+  revisouEm?: number;
   /** A ordem das partes com que `feitos` foi contado (VERSAO_DAS_PARTES). */
   partes?: number;
   /** A ordem dos lotes com que `modulo0` foi contado (VERSAO_DO_MODULO0). */
@@ -411,8 +446,9 @@ export interface CursoSave {
  * 6: o kanji que é a própria palavra (一, いち) entra no cartão dela, sem parte de kanji repetida;
  *    a unidade dos números ganha a parte Ouvir números.
  * 7: as palavras que o primeiro ponto de gramática usa vêm primeiro, e a primeira frase vem logo.
+ * 8: no máximo 2 pontos de gramática juntos e 8 frases no Palavras em uso (TAMANHO_DAS_PARTES).
  */
-export const VERSAO_DAS_PARTES = 7;
+export const VERSAO_DAS_PARTES = 8;
 
 /**
  * Na versão 3, palavras do A2 que não cabiam na unidade delas foram para uma unidade anterior.
@@ -446,6 +482,30 @@ function migrarVindasDeDepois(feitos: Record<string, number>, concluidas: Record
   }
 }
 
+/**
+ * O conteúdo de uma parte, como chaves comparáveis: o que ela apresenta ou exercita. Duas versões das
+ * partes com o mesmo conteúdo em outra divisão dão as mesmas chaves.
+ */
+function conteudoDo(b: Bloco): string[] {
+  switch (b.tipo) {
+    case 'palavras':
+    case 'kanji':
+      return apresentaDo(b);
+    case 'aula':
+      return b.quadros.map((q) => `q:${q.fala}`);
+    case 'gramatica':
+      return b.pontos.map((p) => `g:${p}`);
+    case 'formas':
+      return b.pontos.map((p) => `f:${p}`);
+    case 'frases':
+      return b.exemplos.map((e) => `m:${e.jp}`);
+    case 'uso':
+      return b.exemplos.map((e) => `u:${e.jp}`);
+    default:
+      return [`b:${b.id}`];
+  }
+}
+
 /** O que um bloco de palavras ou kanji apresenta, como chaves comparáveis. */
 function apresentaDo(b: Bloco): string[] {
   if (b.tipo === 'palavras') return [...b.palavras.map((p) => `p:${p.jp}`), ...(b.kanji ?? []).map((k) => `k:${k.k}${k.leitura}`)];
@@ -464,12 +524,20 @@ function migrarPartes(feitos: Record<string, number>, concluidas: Record<string,
       feitos[id] = bs.length;
       continue;
     }
+    // Da 7 para a 8 as partes só foram divididas: a pessoa segue da primeira parte com algo que ela
+    // ainda não fez na ordem antiga (a gramática que faltava, a segunda metade do Palavras em uso).
+    if (versao === 7) {
+      const feito = new Set(montarBlocos(u, palavrasEmOrdem(u), TAMANHO_ATE_V7).slice(0, f).flatMap(conteudoDo));
+      const nova = bs.findIndex((b, i) => i > 0 && conteudoDo(b).some((x) => !feito.has(x)));
+      feitos[id] = nova >= 0 ? nova : f;
+      continue;
+    }
     const primeira = bs.findIndex((b) => b.tipo !== 'objetivo' && b.tipo !== 'palavras' && b.tipo !== 'kanji');
     let ate = primeira >= 0 ? Math.min(f, primeira) : f;
     // Da 6 para a 7 as palavras do primeiro ponto passaram para a frente: a pessoa volta para a
     // primeira parte com palavra ou kanji que ela ainda não viu na ordem antiga.
     if (versao === 6) {
-      const vistas = new Set(montarBlocos(u, palavrasDa(u)).slice(0, f).flatMap(apresentaDo));
+      const vistas = new Set(montarBlocos(u, palavrasDa(u), TAMANHO_ATE_V7).slice(0, f).flatMap(apresentaDo));
       const nova = bs.findIndex((b, i) => i > 0 && apresentaDo(b).some((x) => !vistas.has(x)));
       if (nova >= 0) ate = Math.min(ate, nova);
     }
@@ -502,8 +570,9 @@ export function ensureCursoSave(games: Record<string, unknown>): CursoSave {
   const concluidas = limpar(raw?.concluidas);
   if (raw && raw.partes !== VERSAO_DAS_PARTES) migrarPartes(feitos, concluidas, raw.partes);
   if (raw && (raw.partes ?? 0) < 3) migrarVindasDeDepois(feitos, concluidas);
+  const revisouEm = typeof raw?.revisouEm === 'number' && Number.isFinite(raw.revisouEm) && raw.revisouEm > 0 ? raw.revisouEm : 0;
   const teste = typeof raw?.testeKana === 'number' && raw.testeKana > 0 ? Math.min(1, raw.testeKana) : 0;
-  const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), ...(teste ? { testeKana: teste } : {}), ...(raw?.pulouKana === true ? { pulouKana: true as const } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
+  const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), ...(teste ? { testeKana: teste } : {}), ...(raw?.pulouKana === true ? { pulouKana: true as const } : {}), ...(raw?.viuTeste === true ? { viuTeste: true as const } : {}), ...(revisouEm ? { revisouEm } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
   games.curso = save;
   return save;
 }

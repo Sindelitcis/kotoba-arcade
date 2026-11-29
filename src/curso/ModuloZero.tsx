@@ -15,7 +15,7 @@ import { Icone } from '../core/Icone';
 import { legendaComRomaji } from '../core/legenda';
 import { Imagem } from '../games/kanaimagens/Imagem';
 import '../games/kanaimagens/kanaimagens.css';
-import { inicioDaLicao, itensDoLote, LOTES_DO_MODULO, palavrasDaLicao, perguntasDoLote, posicaoDoLote, retornoDoKana, TESTE_KANA, testeDoModulo, type LicaoKana, type PerguntaKana, type QuestaoDoTeste } from './modulo0';
+import { inicioDaLicao, itensDoLote, kanaAte, kanaDoLote, LOTES_DO_MODULO, palavrasDaLicao, perguntasDoLote, perguntasDosKana, posicaoDoLote, retornoDoKana, TESTE_KANA, testeDoModulo, type LicaoKana, type PerguntaKana, type QuestaoDoTeste } from './modulo0';
 import { useTeclado } from './teclado';
 import { tocarSequencia, type Tocador } from '../core/sequencia';
 import { shuffle } from '../core/rng';
@@ -191,10 +191,32 @@ export function TreinoKana({
   );
 }
 
-export function ModuloZeroTela({ licao, onSair }: { licao: LicaoKana; onSair: () => void }) {
+/** "Lote 2 de 7", com a barra da lição: sem isso, uma lição de 37 kana não dizia quanto faltava. */
+function LoteDaLicao({ licao, posicao, feito = false }: { licao: LicaoKana; posicao: number; feito?: boolean }) {
+  const i = licao.lotes.indexOf(LOTES_DO_MODULO[posicao]?.id ?? '');
+  const n = licao.lotes.length;
+  return (
+    <div class="m0-lote" data-testid="m0-lote">
+      <small class="muted">
+        Lote {i + 1} de {n}
+      </small>
+      <div class="bar lc-barra" aria-hidden="true">
+        <i style={{ width: `${((i + (feito ? 1 : 0)) / n) * 100}%` }} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A lição de kana. `onSeguir` é o que o fim da lição abre com Enter (o Continuar: a próxima lição);
+ * o Esc volta ao mapa. Antes o fim levava ao mapa, uma tela cheia, e era preciso outro Enter.
+ */
+export function ModuloZeroTela({ licao, onSair, onSeguir = onSair }: { licao: LicaoKana; onSair: () => void; onSeguir?: () => void }) {
   const [posicao, setPosicao] = useState(() => inicioDaLicao(licao, cursoSave().modulo0 ?? 0));
   const comecoDaLicao = posicaoDoLote(licao.lotes[0] as string);
-  const [fase, setFase] = useState<'intro' | 'apresentar' | 'treino' | 'palavras' | 'fim'>(posicao === comecoDaLicao ? 'intro' : 'apresentar');
+  // Lição reaberta no meio: primeiro onde parou e um lembrete dos kana já vistos nela.
+  const [fase, setFase] = useState<'intro' | 'retomada' | 'lembrete' | 'apresentar' | 'treino' | 'pausa' | 'palavras' | 'fim'>(posicao === comecoDaLicao ? 'intro' : 'retomada');
+  const jaVistos = useMemo(() => (posicao > comecoDaLicao ? kanaAte(posicao - 1).slice(kanaAte(comecoDaLicao - 1).length) : []), []);
   // No fim da lição, palavras inteiras escritas só com os kana já vistos.
   const palavras = useMemo(() => palavrasDaLicao(licao, Math.random), [licao]);
   const itens = useMemo(() => itensDoLote(posicao), [posicao]);
@@ -211,12 +233,14 @@ export function ModuloZeroTela({ licao, onSair }: { licao: LicaoKana; onSair: ()
     const save = cursoSave();
     save.modulo0 = Math.max(save.modulo0 ?? 0, posicao + 1);
     commit();
-    const prox = posicao + 1;
-    const seguinte = LOTES_DO_MODULO[prox];
-    if (seguinte && licao.lotes.includes(seguinte.id)) {
-      setPosicao(prox);
-      setFase('apresentar');
-    } else setFase(palavras.length > 0 ? 'palavras' : 'fim');
+    const seguinte = LOTES_DO_MODULO[posicao + 1];
+    // Entre um lote e outro, uma pausa: um bom ponto para parar, como o intervalo das unidades.
+    if (seguinte && licao.lotes.includes(seguinte.id)) setFase('pausa');
+    else setFase(palavras.length > 0 ? 'palavras' : 'fim');
+  };
+  const proximoLote = () => {
+    setPosicao(posicao + 1);
+    setFase('apresentar');
   };
 
   // A introdução é falada: o português na voz em português, o kana na japonesa.
@@ -240,9 +264,15 @@ export function ModuloZeroTela({ licao, onSair }: { licao: LicaoKana; onSair: ()
       ouvirIntro();
       return true;
     }
-    if ((fase === 'intro' || fase === 'fim') && (tecla === 'Enter' || tecla === ' ')) {
+    if ((fase === 'intro' || fase === 'retomada' || fase === 'pausa' || fase === 'fim') && (tecla === 'Enter' || tecla === ' ')) {
       if (fase === 'intro') setFase('apresentar');
-      else onSair();
+      else if (fase === 'retomada') setFase(jaVistos.length > 0 ? 'lembrete' : 'apresentar');
+      else if (fase === 'pausa') proximoLote();
+      else onSeguir();
+      return true;
+    }
+    if (fase === 'retomada' && tecla.toLowerCase() === 'p') {
+      setFase('apresentar');
       return true;
     }
     return false;
@@ -269,6 +299,52 @@ export function ModuloZeroTela({ licao, onSair }: { licao: LicaoKana; onSair: ()
         </div>
       </div>
     );
+  if (fase === 'retomada') {
+    const i = licao.lotes.indexOf(LOTES_DO_MODULO[posicao]?.id ?? '');
+    return (
+      <div class="koma lc-quadro" data-testid="m0-retomada">
+        <div class="lc-conteudo">
+          <span class="gr-tag">Módulo 0 · {licao.titulo}</span>
+          <h2 class="cs-titulo">Você parou no lote {i + 1} de {licao.lotes.length}.</h2>
+          {jaVistos.length > 0 && (
+            <p class="lc-linha">
+              Já viu nesta lição: <span lang="ja">{jaVistos.map((k) => k.char).join(' ')}</span>. Antes de seguir, um lembrete rápido deles.
+            </p>
+          )}
+        </div>
+        <div class="actions center">
+          <button class="ghost" onClick={() => setFase('apresentar')} data-testid="m0-pular-lembrete">
+            Seguir direto <kbd>P</kbd>
+          </button>
+          <button class="primary" onClick={() => setFase(jaVistos.length > 0 ? 'lembrete' : 'apresentar')} data-testid="m0-lembrar">
+            {jaVistos.length > 0 ? 'Relembrar' : 'Seguir'} <kbd>Enter</kbd>
+          </button>
+        </div>
+      </div>
+    );
+  }
+  if (fase === 'lembrete') return <TreinoKana key="lembrete" rotulo="Lembrete" gerar={() => perguntasDosKana(jaVistos, kanaAte(posicao - 1), Math.random)} onFim={() => setFase('apresentar')} />;
+  if (fase === 'pausa')
+    return (
+      <div class="koma lc-quadro" data-testid="m0-pausa">
+        <LoteDaLicao licao={licao} posicao={posicao} feito />
+        <div class="lc-conteudo">
+          <span class="gr-tag">Módulo 0 · {licao.titulo}</span>
+          <h2 class="cs-titulo">
+            Lote {licao.lotes.indexOf(LOTES_DO_MODULO[posicao]?.id ?? '') + 1} de {licao.lotes.length} feito: <span lang="ja">{kanaDoLote(LOTES_DO_MODULO[posicao]!).map((k) => k.char).join(' ')}</span>
+          </h2>
+          <p class="lc-linha">Pode parar aqui e voltar depois: a lição continua do próximo lote.</p>
+        </div>
+        <div class="actions center">
+          <button class="ghost" onClick={onSair} data-testid="m0-parar">
+            Parar aqui <kbd>Esc</kbd>
+          </button>
+          <button class="primary" onClick={proximoLote} data-testid="m0-proximo-lote">
+            Próximo lote <kbd>Enter</kbd>
+          </button>
+        </div>
+      </div>
+    );
   if (fase === 'fim')
     return (
       <div class="koma lc-quadro" data-testid="m0-fim">
@@ -278,28 +354,39 @@ export function ModuloZeroTela({ licao, onSair }: { licao: LicaoKana; onSair: ()
           <p class="lc-linha">Os kana desta lição voltam na revisão de hoje, no começo do curso, quando chegar a hora de cada um. Para treinar mais, o Kana em imagens e o Kana Beat usam as mesmas cartas.</p>
         </div>
         <div class="actions center">
-          <button class="primary" onClick={onSair} data-testid="m0-voltar">
-            Voltar ao curso <kbd>Enter</kbd>
+          <button class="ghost" onClick={onSair} data-testid="m0-mapa">
+            Ver o mapa <kbd>Esc</kbd>
+          </button>
+          <button class="primary" onClick={onSeguir} data-testid="m0-voltar">
+            Seguir o curso <kbd>Enter</kbd>
           </button>
         </div>
       </div>
     );
   if (fase === 'apresentar')
     return (
-      <Apresentacao
-        key={posicao}
-        itens={itens}
-        visual={desenho}
-        onFim={() => {
-          // Só os kana viram carta: o cartão da vogal longa é explicação.
-          apresentar(app.data.cards, itens.filter((x) => x.alvo.t === 'kana').flatMap((x) => x.chaves), Date.now());
-          commit();
-          setFase('treino');
-        }}
-      />
+      <>
+        <LoteDaLicao licao={licao} posicao={posicao} />
+        <Apresentacao
+          key={posicao}
+          itens={itens}
+          visual={desenho}
+          onFim={() => {
+            // Só os kana viram carta: o cartão da vogal longa é explicação.
+            apresentar(app.data.cards, itens.filter((x) => x.alvo.t === 'kana').flatMap((x) => x.chaves), Date.now());
+            commit();
+            setFase('treino');
+          }}
+        />
+      </>
     );
   if (fase === 'palavras') return <TreinoKana key="palavras" rotulo="Ler palavras" gerar={() => palavras.map((p) => ({ tipo: 'palavra', p }) as const)} onFim={() => setFase('fim')} />;
-  return <TreinoKana key={posicao} gerar={() => perguntasDoLote(posicao, Math.random)} onFim={loteFeito} />;
+  return (
+    <>
+      <LoteDaLicao licao={licao} posicao={posicao} />
+      <TreinoKana key={posicao} gerar={() => perguntasDoLote(posicao, Math.random)} onFim={loteFeito} />
+    </>
+  );
 }
 
 /**
@@ -307,7 +394,7 @@ export function ModuloZeroTela({ licao, onSair }: { licao: LicaoKana; onSair: ()
  * como as provas das unidades. Não tranca nada: mostra se a pessoa já lê bem o bastante para a
  * unidade 1 e o que rever.
  */
-export function TesteDoModulo({ onSair }: { onSair: () => void }) {
+export function TesteDoModulo({ onSair, onSeguir = onSair, noCaminho = false }: { onSair: () => void; onSeguir?: () => void; noCaminho?: boolean }) {
   const [fase, setFase] = useState<'inicio' | 'teste' | 'resultado'>('inicio');
   const [rodada, setRodada] = useState(0);
   const [resultado, setResultado] = useState<{ acertos: number; total: number; errados: string[] } | null>(null);
@@ -317,19 +404,29 @@ export function TesteDoModulo({ onSair }: { onSair: () => void }) {
     setResultado(r);
     const save = cursoSave();
     if (r.total > 0) save.testeKana = Math.max(save.testeKana ?? 0, r.acertos / r.total);
+    save.viuTeste = true;
     commit();
     setFase('resultado');
+  };
+  const pular = () => {
+    cursoSave().viuTeste = true;
+    commit();
+    onSeguir();
   };
   useTeclado((tecla) => {
     if (tecla === 'Escape') {
       onSair();
       return true;
     }
+    if (fase === 'inicio' && noCaminho && tecla.toLowerCase() === 'p') {
+      pular();
+      return true;
+    }
     if (fase !== 'teste' && (tecla === 'Enter' || tecla === ' ')) {
       if (fase === 'inicio' || !passou) {
         setRodada((n) => n + 1);
         setFase('teste');
-      } else onSair();
+      } else onSeguir();
       return true;
     }
     return false;
@@ -341,15 +438,22 @@ export function TesteDoModulo({ onSair }: { onSair: () => void }) {
         <div class="lc-conteudo">
           <span class="gr-tag">Módulo 0 · teste</span>
           <h2 class="cs-titulo">Teste do Módulo 0</h2>
+          {noCaminho && <p class="lc-linha">Você fez todas as lições de kana. Antes da unidade 1, um teste curto mostra se já dá para ler sem tropeçar.</p>}
           <p class="lc-linha">
             {TESTE_KANA.kana} kana de todas as lições, ouvindo e lendo, e {TESTE_KANA.palavras} palavras inteiras para ler. Nada volta e só a primeira resposta conta. Passa com{' '}
             {Math.round(TESTE_KANA.passa * 100)}%.
           </p>
         </div>
         <div class="actions center">
-          <button class="ghost" onClick={onSair}>
-            Agora não <kbd>Esc</kbd>
-          </button>
+          {noCaminho ? (
+            <button class="ghost" onClick={pular} data-testid="m0-teste-pular">
+              Pular o teste <kbd>P</kbd>
+            </button>
+          ) : (
+            <button class="ghost" onClick={onSair}>
+              Agora não <kbd>Esc</kbd>
+            </button>
+          )}
           <button class="primary" onClick={() => setFase('teste')} data-testid="m0-teste-comecar">
             Começar <kbd>Enter</kbd>
           </button>
@@ -374,8 +478,8 @@ export function TesteDoModulo({ onSair }: { onSair: () => void }) {
         <button class={passou ? 'ghost' : 'primary'} onClick={() => (setRodada((n) => n + 1), setFase('teste'))} data-testid="m0-teste-refazer">
           Fazer de novo {!passou && <kbd>Enter</kbd>}
         </button>
-        <button class={passou ? 'primary' : 'ghost'} onClick={onSair} data-testid="m0-teste-sair">
-          Voltar ao curso {passou && <kbd>Enter</kbd>}
+        <button class={passou ? 'primary' : 'ghost'} onClick={onSeguir} data-testid="m0-teste-sair">
+          Seguir o curso {passou && <kbd>Enter</kbd>}
         </button>
       </div>
     </div>

@@ -23,10 +23,10 @@ export interface QuadroAula {
 const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
   'a1-01': [
     { fala: 'Primeira unidade. O objetivo é se apresentar: dizer o nome, de onde você é e o que faz. Para isso, uma frase só já resolve quase tudo.' },
-    { fala: 'A frase base do japonês é: o assunto, uma pecinha que marca o assunto, a informação e, no fim, {です}, que fecha a frase com educação. Essas pecinhas que dizem o papel de cada palavra se chamam partículas. É como dizer: quanto a mim, estudante, sou.', tela: 'A は B です。 → "Quanto a A, é B." Aqui o は soa わ; dois quadros adiante, a aula explica por quê.', ex: 'desu' },
+    { fala: 'A frase base do japonês é: o assunto, uma pecinha que marca o assunto, a informação e, no fim, {です}, que fecha a frase com educação. Essas pecinhas que dizem o papel de cada palavra se chamam partículas. É como dizer: quanto a mim, estudante, sou.', tela: 'A は B です。 → "Quanto a A, é B." Aqui o は soa わ; a aula do は, mais adiante, explica por quê.', ex: 'desu' },
     { fala: 'A palavra {さん} vai depois do nome dos outros, nunca do seu. Serve para homem e mulher, e é o jeito normal de chamar alguém: {たなかさん}.', ex: 'san' },
     { fala: 'A partícula do assunto se escreve com a letra {は}, mas se fala {わ}. É uma exceção antiga da escrita, e vale sempre que ela é partícula.', tela: 'は como partícula soa わ.', ex: 'wa' },
-    { fala: 'Para perguntar, a ordem das palavras não muda: só entra {か} no fim. No japonês escrito com cuidado, a pergunta termina com ponto final, e não com ponto de interrogação.', tela: '〜ですか。', ex: 'ka' },
+    { fala: 'Para perguntar, a ordem das palavras não muda: só entra {か} no fim. No texto formal, a pergunta termina com ponto final; nos diálogos e nas mensagens, muita gente usa o ponto de interrogação. O curso usa os dois.', tela: '〜ですか。 ou 〜ですか？', ex: 'ka' },
     { fala: 'Para dizer que não é, troque {です} por {じゃありません}. Com {いいえ} na frente, você nega: não, não sou japonês.', tela: '日本人です → 日本人じゃありません', ex: 'ja-arimasen' },
     { fala: 'A partícula {の} liga duas palavras, como o nosso de. Mas a ordem é a contrária: primeiro o dono, depois a coisa. Meu nome fica assim: {わたしのなまえ}.', tela: 'わたしの名前 = "o nome de mim" = meu nome.', ex: 'no' },
     { fala: 'A partícula {も} quer dizer também. Ela entra no lugar da partícula do assunto, e não junto com ela.', tela: 'わたしは → わたしも', ex: 'mo' },
