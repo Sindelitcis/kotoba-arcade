@@ -43,6 +43,7 @@ import {
   leiturasCertas,
   MINIMOS_JLPT,
   montarProva,
+  planoDaProva,
   NIVEL_PARA_PASSAR,
   NOME_SECAO,
   NOTA_MINIMA,
@@ -247,8 +248,9 @@ const temAudio = (q: Questao | undefined) => !!q && ((deFrase(q) && q.tipo === '
 
 export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () => void }) {
   const [semente, setSemente] = useState(() => novaSemente());
-  // Na tela, a revisão pega o mais fraco e a prova volta ao que errou da última vez.
-  const prova = useMemo(() => montarProva(unidade, semente, { cards: app.data.cards, now: Date.now(), reaproveitar: tentativas()[unidade.id]?.errados }), [unidade, semente]);
+  // Na tela, a revisão pega o mais fraco e a prova volta ao que errou da última vez; isso vai no
+  // código, e a folha impressa e o gabarito saem iguais a esta prova.
+  const prova = useMemo(() => montarProva(unidade, semente, planoDaProva(unidade, { cards: app.data.cards, now: Date.now(), reaproveitar: tentativas()[unidade.id]?.errados })), [unidade, semente]);
   const [fase, setFase] = useState<'inicio' | 'questoes' | 'resultado' | 'rever' | 'praticar'>('inicio');
   const [i, setI] = useState(0);
   const [respostas, setRespostas] = useState<(string | undefined)[]>([]);

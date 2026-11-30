@@ -323,7 +323,9 @@ Feitas na fase 3 e refeitas na auditoria de provas (29/11/2026). A lógica está
 - **Código:** cada prova tem um código, como `U04-K7QH` (unidade e semente, sem 0, O, 1, I e L).
   O mesmo código gera sempre a mesma prova, sem depender do save, então a folha e o gabarito batem
   em qualquer aparelho. Na tela, a prova também usa o save (o mais fraco na revisão e o que errou
-  da última vez), e o código impresso dela gera a versão sem save.
+  da última vez, `PlanoDaProva`): esses ids de itens vão no próprio código, depois da semente
+  (`U07-K7QH-BHQ4-…`), então a folha impressa, o gabarito, o QR e o código digitado no mapa dão
+  exatamente a prova da tela. Sem save, o código fica curto.
 - **Nivelamento:** seis questões por unidade, em ordem, com "Não sei" (veja Quem já sabe um pouco).
   É a exceção à regra de só cobrar o que foi ensinado ([ensino.md](ensino.md)).
 

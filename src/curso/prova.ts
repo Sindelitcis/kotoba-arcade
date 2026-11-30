@@ -7,8 +7,9 @@
  *   errou e refaz com outra prova (outra semente), que volta ao que errou em outro formato.
  * - **Código:** cada prova tem um código (U04-K7QH) que guarda a unidade e a semente. O mesmo código
  *   gera sempre a mesma prova, então a folha impressa e o gabarito no site batem, em qualquer
- *   aparelho e para qualquer pessoa: a prova do código não depende do save. Na tela, a revisão das
- *   unidades anteriores pega o que está mais fraco na memória (`ContextoDaProva`).
+ *   aparelho e para qualquer pessoa. Na tela, a revisão pega o que está mais fraco na memória e a
+ *   prova volta ao que a pessoa errou (`PlanoDaProva`): esses ids de itens vão no próprio código,
+ *   depois da semente (U04-K7QH-B3KA-…), e o código continua gerando a prova inteira sozinho.
  * - **Nivelamento:** quem já sabe algo responde poucas questões por unidade, com "Não sei", e começa
  *   da primeira unidade em que não passou. É a única cobrança de algo não apresentado no curso, e é
  *   pedida pela pessoa (docs/ensino.md, exceções).
@@ -183,18 +184,139 @@ export function novaSemente(rng: Rng = Math.random): string {
   return s;
 }
 
-export function codigoDaProva(u: Unidade, semente: string): string {
-  return `U${String(u.ordem).padStart(2, '0')}-${semente}`;
+/**
+ * O que a tela sabe pelo save e entra na prova: os itens mais fracos na memória, para a revisão
+ * (`fracos`, ids), e o que a pessoa errou na tentativa anterior (`voltar`, `chave@formato` de
+ * `chaveDoErro`), para a prova voltar a isso em outro formato. Vai dentro do código, como índices de
+ * uma lista fixa da unidade: sem isso, a folha impressa de dentro da prova e o gabarito pelo código
+ * saíam diferentes da prova da tela. Só ids de itens do curso, nada da pessoa.
+ */
+export interface PlanoDaProva {
+  fracos: readonly string[];
+  voltar: readonly string[];
 }
 
-/** "u04-k7qh", com espaço ou sem traço, também vale. */
-export function lerCodigo(texto: string): { unidade: Unidade; semente: string } | null {
-  const m = /^U?(\d{1,2})[\s-]*([A-Z0-9]{4})$/.exec(texto.trim().toUpperCase());
+/** Quantas coisas erradas da última vez o código carrega (as primeiras, na ordem da prova). */
+export const VOLTAR_NO_MAXIMO = 12;
+const FORMATOS = ['significado', 'palavra', 'leitura', 'completar', 'forma', 'montar', 'escuta', 'ditado', 'escrever', 'texto', 'compreensao'] as const;
+const BASE = LETRAS.length;
+const DIGITOS_DO_INDICE = 3;
+
+/** Tudo o que um plano pode citar até a unidade, sempre na mesma ordem: itens, pontos de gramática e frases. */
+const universos = new Map<string, { lista: readonly string[]; indice: ReadonlyMap<string, number> }>();
+function universoDo(u: Unidade) {
+  let x = universos.get(u.id);
+  if (!x) {
+    const ate = UNIDADES.filter((y) => y.ordem <= u.ordem);
+    const lista = [...new Set([...itensAte(u.ordem).map((i) => i.id), ...ate.flatMap((y) => y.gramatica.map((g) => `g:${g}`)), ...ate.flatMap(exemplosDaUnidade).map((e) => `f:${e.jp}`)])];
+    x = { lista, indice: new Map(lista.map((id, i) => [id, i])) };
+    universos.set(u.id, x);
+  }
+  return x;
+}
+
+const anterioresDo = (u: Unidade): readonly ItemPratica[] => (u.revisao ? itensAte(u.ordem - 1, u.nivel) : itensAte(u.ordem - 1));
+
+/** O plano só com o que a prova da unidade pode usar, sem repetição e no tamanho que o código carrega. */
+export function normalizarPlano(u: Unidade, plano: Partial<PlanoDaProva>): PlanoDaProva {
+  const { indice } = universoDo(u);
+  const anteriores = new Set(anterioresDo(u).map((i) => i.id));
+  const fracos = u.revisao || temAcumulado(u) ? [] : [...new Set(plano.fracos ?? [])].filter((id) => anteriores.has(id)).slice(0, QUESTOES_DE_REVISAO);
+  const vistos = new Set<string>();
+  const voltar: string[] = [];
+  for (const c of plano.voltar ?? []) {
+    const id = semFormato(c);
+    if (voltar.length >= VOLTAR_NO_MAXIMO || vistos.has(id) || !indice.has(id) || !(FORMATOS as readonly string[]).includes(formatoDe(c))) continue;
+    vistos.add(id);
+    voltar.push(c);
+  }
+  return { fracos, voltar };
+}
+
+/**
+ * O plano da prova da tela: os mais fracos das unidades anteriores (menor chance de lembrar agora;
+ * empate na ordem do curso) e o que errou da última vez.
+ */
+export function planoDaProva(u: Unidade, ctx: { cards?: Cards; now?: number; reaproveitar?: readonly string[] }): PlanoDaProva {
+  const now = ctx.now ?? Date.now();
+  const cards = ctx.cards;
+  const fracos = cards
+    ? anterioresDo(u)
+        .map((i, n) => ({ i, n, r: foiApresentado(cards, i.carta) ? retrievability(cards[i.carta], now) : null }))
+        .filter((x): x is { i: ItemPratica; n: number; r: number } => x.r !== null)
+        .sort((a, b) => a.r - b.r || a.n - b.n)
+        .map((x) => x.i.id)
+    : [];
+  return normalizarPlano(u, { fracos, voltar: ctx.reaproveitar ?? [] });
+}
+
+function numeroEmLetras(n: number, digitos: number): string {
+  let out = '';
+  for (let d = 0; d < digitos; d++) {
+    out = LETRAS[n % BASE]! + out;
+    n = Math.floor(n / BASE);
+  }
+  return out;
+}
+
+function letrasEmNumero(t: string): number {
+  let n = 0;
+  for (const c of t) {
+    const v = LETRAS.indexOf(c);
+    if (v < 0) return Number.NaN;
+    n = n * BASE + v;
+  }
+  return n;
+}
+
+/** O plano em letras do código: quantos fracos, os fracos e, para cada coisa a voltar, o índice e o formato. */
+function planoEmLetras(u: Unidade, plano: PlanoDaProva): string {
+  if (plano.fracos.length === 0 && plano.voltar.length === 0) return '';
+  const { indice } = universoDo(u);
+  let t = numeroEmLetras(plano.fracos.length, 1);
+  for (const id of plano.fracos) t += numeroEmLetras(indice.get(id)!, DIGITOS_DO_INDICE);
+  for (const c of plano.voltar) t += numeroEmLetras(indice.get(semFormato(c))!, DIGITOS_DO_INDICE) + numeroEmLetras(FORMATOS.indexOf(formatoDe(c) as (typeof FORMATOS)[number]), 1);
+  return t;
+}
+
+function letrasEmPlano(u: Unidade, t: string): PlanoDaProva | null {
+  if (t === '') return { fracos: [], voltar: [] };
+  const { lista } = universoDo(u);
+  const nFracos = letrasEmNumero(t[0]!);
+  const resto = t.slice(1 + nFracos * DIGITOS_DO_INDICE);
+  if (!(nFracos >= 0 && nFracos <= QUESTOES_DE_REVISAO) || t.length < 1 + nFracos * DIGITOS_DO_INDICE || resto.length % (DIGITOS_DO_INDICE + 1) !== 0) return null;
+  const fracos: string[] = [];
+  for (let k = 0; k < nFracos; k++) {
+    const id = lista[letrasEmNumero(t.slice(1 + k * DIGITOS_DO_INDICE, 1 + (k + 1) * DIGITOS_DO_INDICE))];
+    if (!id) return null;
+    fracos.push(id);
+  }
+  const voltar: string[] = [];
+  for (let k = 0; k < resto.length; k += DIGITOS_DO_INDICE + 1) {
+    const id = lista[letrasEmNumero(resto.slice(k, k + DIGITOS_DO_INDICE))];
+    const formato = FORMATOS[letrasEmNumero(resto[k + DIGITOS_DO_INDICE]!)];
+    if (!id || !formato) return null;
+    voltar.push(`${id}@${formato}`);
+  }
+  const plano = { fracos, voltar };
+  // Só vale o plano que a própria prova geraria: assim cada prova tem um código só.
+  return planoEmLetras(u, normalizarPlano(u, plano)) === t ? plano : null;
+}
+
+export function codigoDaProva(u: Unidade, semente: string, plano: PlanoDaProva = { fracos: [], voltar: [] }): string {
+  const extra = planoEmLetras(u, plano).match(/.{1,4}/gu) ?? [];
+  return [`U${String(u.ordem).padStart(2, '0')}`, semente, ...extra].join('-');
+}
+
+/** "u04-k7qh", com espaço ou sem traço, também vale; o plano, se houver, vem depois da semente. */
+export function lerCodigo(texto: string): { unidade: Unidade; semente: string; plano: PlanoDaProva } | null {
+  const m = /^U?(\d{1,2})[\s-]*([A-Z0-9]{4})([A-Z0-9\s-]*)$/.exec(texto.trim().toUpperCase());
   if (!m) return null;
   const unidade = UNIDADES.find((u) => u.ordem === Number(m[1]));
   const semente = m[2] as string;
   if (!unidade || [...semente].some((c) => !LETRAS.includes(c))) return null;
-  return { unidade, semente };
+  const plano = letrasEmPlano(unidade, (m[3] ?? '').replace(/[\s-]/gu, ''));
+  return plano ? { unidade, semente, plano } : null;
 }
 
 /* ───────── Montagem ───────── */
@@ -256,17 +378,6 @@ function questaoDeItem(item: ItemPratica, tipo: TipoQuestao, pool: readonly Item
 
 type Cards = Readonly<Record<string, CardState>>;
 
-/**
- * O que a tela sabe e o código não: as cartas (para a revisão pegar o mais fraco) e o que a
- * pessoa errou na tentativa anterior (`chave@formato`, de `chaveDoErro`), para a prova voltar a isso
- * em outro formato. A prova impressa usa só o código.
- */
-export interface ContextoDaProva {
-  cards?: Cards;
-  now?: number;
-  reaproveitar?: readonly string[];
-}
-
 /** A chave do que a questão cobra, com o formato em que foi cobrado: `w:水@significado`, `g:wa@completar`. */
 export function chaveDoErro(q: Questao): string {
   if (deItem(q)) return `${q.item.id}@${q.tipo}`;
@@ -289,25 +400,20 @@ function outroFormato(item: ItemPratica, antes: string, rng: Rng): TipoQuestao {
 
 const tipoSorteado = (item: ItemPratica, rng: Rng): TipoQuestao => (item.tipo === 'kanji' ? 'leitura' : rng() < 0.5 ? 'significado' : 'palavra');
 
-/** Os mais fracos na memória primeiro (menor chance de lembrar agora); empate na ordem sorteada. */
-export function maisFracosPrimeiro(itens: readonly ItemPratica[], cards: Cards, now: number, rng: Rng): ItemPratica[] {
-  const vistos = itens.filter((i) => foiApresentado(cards, i.carta));
-  return shuffle(rng, vistos).sort((a, b) => retrievability(cards[a.carta], now) - retrievability(cards[b.carta], now));
-}
-
 export const temAcumulado = (u: Unidade): boolean => !u.revisao && UNIDADES_COM_ACUMULADO.includes(u.numero);
 
-/** A prova do código. Mesmo código (e mesmo contexto), mesma prova. */
-export function montarProva(u: Unidade, semente: string, ctx: ContextoDaProva = {}): Prova {
+/** A prova da semente e do plano (`planoDaProva`, na tela). O código dela gera esta mesma prova. */
+export function montarProva(u: Unidade, semente: string, planoPedido: Partial<PlanoDaProva> = {}): Prova {
   const rng = seededRng(hashString(`${u.id}:${semente}`));
-  const codigo = codigoDaProva(u, semente);
-  if (u.revisao) return { codigo, unidade: u, questoes: questoesDoSimulado(u, rng, ctx) };
+  const plano = normalizarPlano(u, planoPedido);
+  const codigo = codigoDaProva(u, semente, plano);
+  if (u.revisao) return { codigo, unidade: u, questoes: questoesDoSimulado(u, rng, plano) };
   const ate = itensAte(u.ordem);
   const anteriores = itensAte(u.ordem - 1);
   const idsAnteriores = new Set(anteriores.map((x) => x.id));
   const daUnidade = ate.filter((i) => !idsAnteriores.has(i.id));
   const idsDaUnidade = new Set(daUnidade.map((i) => i.id));
-  const voltar = new Map((ctx.reaproveitar ?? []).map((c) => [semFormato(c), formatoDe(c)]));
+  const voltar = new Map(plano.voltar.map((c) => [semFormato(c), formatoDe(c)]));
 
   // Vocabulário: o que errou da última vez vem primeiro, em outro formato; o resto, sorteado.
   const daqui = [...daUnidade.filter((i) => voltar.has(i.id)), ...shuffle(rng, daUnidade.filter((i) => !voltar.has(i.id)))];
@@ -323,7 +429,8 @@ export function montarProva(u: Unidade, semente: string, ctx: ContextoDaProva = 
   const acumulado = temAcumulado(u);
   const revisao: QuestaoDeItem[] = [];
   if (!acumulado) {
-    const fracos = ctx.cards ? maisFracosPrimeiro(anteriores, ctx.cards, ctx.now ?? Date.now(), rng) : [];
+    const porId = new Map(anteriores.map((i) => [i.id, i]));
+    const fracos = plano.fracos.flatMap((id) => porId.get(id) ?? []);
     const usados = new Set<string>();
     for (const item of [...anteriores.filter((i) => voltar.has(i.id)), ...fracos, ...shuffle(rng, anteriores)]) {
       if (revisao.length >= QUESTOES_DE_REVISAO) break;
@@ -660,10 +767,10 @@ export function kanjiAte(ordem: number): string[] {
   return [...new Set(UNIDADES.filter((x) => x.ordem <= ordem).flatMap((x) => x.kanji.map((k) => k.k)))];
 }
 
-function questoesDoSimulado(u: Unidade, rng: Rng, ctx: ContextoDaProva): Questao[] {
+function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[] {
   const nivel = UNIDADES.filter((x) => x.nivel === u.nivel && x.ordem < u.ordem && !x.revisao);
   const anteriores = itensAte(u.ordem - 1, u.nivel);
-  const voltar = new Map((ctx.reaproveitar ?? []).map((c) => [semFormato(c), formatoDe(c)]));
+  const voltar = new Map(plano.voltar.map((c) => [semFormato(c), formatoDe(c)]));
   const vocab: QuestaoDeItem[] = [];
   for (const item of [...anteriores.filter((i) => voltar.has(i.id)), ...shuffle(rng, anteriores)]) {
     if (vocab.length >= SIMULADO.vocabulario) break;
@@ -776,7 +883,7 @@ export const passariaNoJlpt = (n: NotaJlpt, jlpt: 'N5' | 'N4'): boolean => {
 
 export function provaDoCodigo(codigo: string): Prova | null {
   const c = lerCodigo(codigo);
-  return c ? montarProva(c.unidade, c.semente) : null;
+  return c ? montarProva(c.unidade, c.semente, c.plano) : null;
 }
 
 /* ───────── Correção ───────── */

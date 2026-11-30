@@ -574,7 +574,7 @@ function Gabarito() {
       </div>
       {erro && (
         <p class="lc-retorno" role="status">
-          Esse código não existe. Ele tem a unidade e quatro letras, como U04-K7QH.
+          Esse código não existe. Ele começa com a unidade e quatro letras, como U04-K7QH, e às vezes tem mais letras depois. Confira cada uma.
         </p>
       )}
     </form>

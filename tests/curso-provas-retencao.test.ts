@@ -21,6 +21,8 @@ import {
   juntarPecas,
   kanjiContam,
   montarProva,
+  planoDaProva,
+  provaDoCodigo,
   NIVEL_POR_UNIDADE,
   passouNaChecagem,
   passouNoNivelamento,
@@ -252,7 +254,7 @@ describe('retentativa', () => {
     for (const u of CONTEUDO.slice(2, 12)) {
       const p = montarProva(u, 'AAAA');
       const erros = p.questoes.filter((_, i) => i % 3 === 0).map(chaveDoErro);
-      const nova = montarProva(u, 'BCDE', { reaproveitar: erros });
+      const nova = montarProva(u, 'BCDE', planoDaProva(u, { reaproveitar: erros }));
       const chaves = nova.questoes.map(chaveDoErro);
       const voltaram = erros.filter((e) => chaves.some((c) => semFormato(c) === semFormato(e)));
       expect(voltaram.length, u.id).toBeGreaterThanOrEqual(Math.ceil(erros.length / 2));
@@ -439,8 +441,48 @@ describe('o que está fraco volta primeiro', () => {
   });
 
   it('na revisão da prova', () => {
-    const p = montarProva(u, 'K7QH', { cards: cartas(), now: T0 });
+    const p = montarProva(u, 'K7QH', planoDaProva(u, { cards: cartas(), now: T0 }));
     const revisao = p.questoes.filter((q) => deItem(q) && q.secao === 'vocabulario' && anteriores.some((i) => i.id === q.item.id));
     expect(revisao.some((q) => deItem(q) && q.item.id === fraca.id)).toBe(true);
+  });
+});
+
+// Imprimir de dentro da prova dava outra folha: a tela usava o save (o mais fraco e o que errou) e o
+// código não. Agora o plano vai no código, e a folha e o gabarito pelo código são a prova da tela.
+describe('a prova da tela é a do código', () => {
+  const u = CONTEUDO[6]!;
+  const anteriores = itensAte(u.ordem - 1);
+  function cartas(): Record<string, CardState> {
+    const cards: Record<string, CardState> = {};
+    anteriores.forEach((i, n) => (cards[i.carta] = cartaSabida(newCard(T0 - 300 * DIA), T0 - (n % 9) * 30 * DIA, 1 + (n % 5))));
+    return cards;
+  }
+
+  it('com itens fracos e erros da última vez, o código gera a mesma prova', () => {
+    const erros = montarProva(u, 'AAAA').questoes.filter((_, i) => i % 3 === 0).map(chaveDoErro);
+    const plano = planoDaProva(u, { cards: cartas(), now: T0, reaproveitar: erros });
+    expect(plano.fracos.length).toBeGreaterThan(0);
+    expect(plano.voltar.length).toBeGreaterThan(0);
+    const tela = montarProva(u, 'K7QH', plano);
+    expect(tela.codigo).toMatch(/^U07-K7QH-/u);
+    // Sem o plano, a prova seria outra: era essa a folha errada.
+    expect(montarProva(u, 'K7QH').questoes).not.toEqual(tela.questoes);
+    expect(provaDoCodigo(tela.codigo)!.questoes).toEqual(tela.questoes);
+    // Digitado à mão: minúsculas e espaços no lugar dos traços.
+    expect(provaDoCodigo(tela.codigo.toLowerCase().replace(/-/gu, ' '))!.questoes).toEqual(tela.questoes);
+  });
+
+  it('sem save, o código continua curto; código adulterado não abre outra prova', () => {
+    expect(montarProva(u, 'K7QH').codigo).toBe('U07-K7QH');
+    const tela = montarProva(u, 'K7QH', planoDaProva(u, { cards: cartas(), now: T0 }));
+    expect(provaDoCodigo(tela.codigo.slice(0, -1))).toBeNull();
+    expect(provaDoCodigo(`${tela.codigo}A`)).toBeNull();
+  });
+
+  it('o simulado leva o que errou no código também', () => {
+    const sim = UNIDADES.find((x) => x.revisao)!;
+    const erros = montarProva(sim, 'AAAA').questoes.filter((_, i) => i % 4 === 0).map(chaveDoErro);
+    const tela = montarProva(sim, 'K7QH', planoDaProva(sim, { reaproveitar: erros }));
+    expect(provaDoCodigo(tela.codigo)!.questoes).toEqual(tela.questoes);
   });
 });
