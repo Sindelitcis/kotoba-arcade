@@ -743,4 +743,183 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
       },
     ],
   },
+  'a1-11': {
+    tarefa: {
+      contexto: 'O Rafael compra uma camisa.',
+      falas: [
+        { quem: 'Rafael', pecas: ['シャツ', 'は', 'あります', 'か'], fim: '？', pt: 'Tem camisa?' },
+        { quem: 'Vendedora', pecas: ['はい', '、', '白い', 'シャツ', 'と', '黒い', 'シャツ', 'が', 'あります'], pt: 'Sim, tem camisa branca e camisa preta.' },
+        { quem: 'Rafael', pecas: ['青い', 'シャツ', 'は', 'あります', 'か'], fim: '？', pt: 'Tem camisa azul?' },
+        { quem: 'Vendedora', pecas: ['すみません', '、', '青い', 'の', 'は', 'ありません<あります'], pt: 'Desculpe, azul não tem.' },
+        { quem: 'Rafael', pecas: ['黒い', 'の', 'に', 'します'], pt: 'Vou levar a preta.' },
+      ],
+      pergunta: { pt: 'Que camisa o Rafael leva?', certa: 'A preta.', erradas: ['A azul.', 'A branca.'], fala: 4 },
+    },
+    imediatas: [
+      {
+        quem: 'Vendedora',
+        fala: { pecas: ['何色', 'が', 'いい', 'です', 'か'], fim: '？', pt: 'Que cor o senhor prefere?' },
+        respostas: [
+          { pecas: ['白', 'が', 'いい', 'です'], pt: 'Branco.' },
+          { pecas: ['シャツ', 'です'], pt: 'É uma camisa.' },
+          { pecas: ['はい', '、', 'いい', 'です'], pt: 'Sim, está bom.' },
+        ],
+        porque: 'A pergunta é que cor: responde-se com a cor, 〜がいいです.',
+      },
+      {
+        quem: 'Amigo',
+        fala: { pecas: ['どんな', 'くつ', 'が', 'ほしい', 'です', 'か'], fim: '？', pt: 'Que tipo de sapato você quer?' },
+        respostas: [
+          { pecas: ['黒い', 'くつ', 'が', 'ほしい', 'です'], pt: 'Quero um sapato preto.' },
+          { pecas: ['くつ', 'が', 'あります'], pt: 'Tenho sapato.' },
+          { pecas: ['はい', '、', 'ほしい', 'です'], pt: 'Sim, quero.' },
+        ],
+        porque: 'どんな pede como é: diz-se o tipo, e não sim ou não.',
+      },
+    ],
+  },
+  'a1-12': {
+    tarefa: {
+      contexto: 'A Yamada convida o Rafael para o cinema.',
+      falas: [
+        { quem: 'Yamada', pecas: ['来週', 'の', '土曜日', '、', 'ひま', 'です', 'か'], fim: '？', pt: 'Você está livre no sábado que vem?' },
+        { quem: 'Rafael', pecas: ['すみません', '、', '土曜日', 'は', 'ちょっと'], pt: 'Desculpa, sábado fica difícil.' },
+        { quem: 'Yamada', pecas: ['日曜日', 'は', 'ひま', 'です', 'か'], fim: '？', pt: 'E domingo, está livre?' },
+        { quem: 'Rafael', pecas: ['はい', '、', '日曜日', 'は', 'ひま', 'です'], pt: 'Domingo estou livre.' },
+        { quem: 'Yamada', pecas: ['いっしょに', 'えいが', 'を', '見ません=みません<見る', 'か'], fim: '？', pt: 'Não quer ver um filme comigo?' },
+        { quem: 'Rafael', pecas: ['はい', '、', '見ましょう=みましょう<見る'], pt: 'Quero, vamos.' },
+      ],
+      pergunta: { pt: 'Que dia eles vão ao cinema?', certa: 'No domingo.', erradas: ['No sábado.', 'Hoje.'], fala: 3 },
+    },
+    imediatas: [
+      {
+        quem: 'Colega',
+        fala: { pecas: ['いっしょに', 'コーヒー', 'を', '飲みません=のみません<飲む', 'か'], fim: '？', pt: 'Não quer tomar um café comigo?' },
+        respostas: [
+          { pecas: ['はい', '、', '飲みましょう=のみましょう<飲む'], pt: 'Quero, vamos.' },
+          { pecas: ['はい', '、', '飲みません=のみません<飲む'], pt: 'Sim, não bebo.' },
+          { pecas: ['コーヒー', 'です'], pt: 'É café.' },
+        ],
+        porque: '〜ませんか é convite, e não pergunta negativa: aceita-se com 〜ましょう.',
+      },
+      {
+        quem: 'Amigo',
+        fala: { pecas: ['来週', 'の', '金曜日', 'は', 'ひま', 'です', 'か'], fim: '？', pt: 'Está livre na sexta que vem?' },
+        respostas: [
+          { pecas: ['すみません', '、', '金曜日', 'は', 'ちょっと'], pt: 'Desculpa, sexta fica difícil.' },
+          { pecas: ['金曜日', 'です'], pt: 'É sexta.' },
+          { pecas: ['はい', '、', 'いそがしい', 'です'], pt: 'Sim, estou ocupado.' },
+        ],
+        porque: 'Para recusar com educação, basta 〜はちょっと. Não precisa explicar.',
+      },
+    ],
+  },
+  'a1-15': {
+    tarefa: {
+      contexto: 'O Rafael chega a um onsen.',
+      falas: [
+        { quem: 'Funcionária', pecas: ['ここ', 'で', 'くつ', 'を', 'ぬいで<ぬぐ', 'ください'], pt: 'Tire os sapatos aqui, por favor.' },
+        { quem: 'Rafael', pecas: ['はい'], pt: 'Certo.' },
+        { quem: 'Rafael', pecas: ['しゃしん', 'を', 'とっても<とる', 'いい', 'です', 'か'], fim: '？', pt: 'Posso tirar foto?' },
+        { quem: 'Funcionária', pecas: ['いいえ', '、', 'おんせん', 'で', 'しゃしん', 'を', 'とっては<とる', 'いけません'], pt: 'Não, no onsen não se pode tirar foto.' },
+        { quem: 'Funcionária', pecas: ['たばこ', 'も', 'だめ', 'です'], pt: 'Cigarro também não.' },
+        { quem: 'Rafael', pecas: ['すみません'], pt: 'Desculpe.' },
+      ],
+      pergunta: { pt: 'O que não pode no onsen?', certa: 'Tirar foto.', erradas: ['Tirar os sapatos.', 'Entrar.'], fala: 3 },
+    },
+    imediatas: [
+      {
+        quem: 'Colega',
+        fala: { pecas: ['まど', 'を', 'あけても<あける', 'いい', 'です', 'か'], fim: '？', pt: 'Posso abrir a janela?' },
+        respostas: [
+          { pecas: ['はい', '、', 'どうぞ'], pt: 'Pode, à vontade.' },
+          { pecas: ['はい', '、', 'あけました<あける'], pt: 'Sim, abri.' },
+          { pecas: ['まど', 'です'], pt: 'É a janela.' },
+        ],
+        porque: 'Pedem permissão: responde-se はい、どうぞ.',
+      },
+      {
+        quem: 'Funcionário',
+        fala: { pecas: ['ここ', 'で', 'たばこ', 'を', 'すっては<すう', 'いけません'], pt: 'Aqui não se pode fumar.' },
+        respostas: [
+          { pecas: ['すみません'], pt: 'Desculpe.' },
+          { pecas: ['いい', 'です'], pt: 'Pode.' },
+          { pecas: ['たばこ', 'です'], pt: 'É cigarro.' },
+        ],
+        porque: 'Chamaram a sua atenção: pede-se desculpa.',
+      },
+    ],
+  },
+  'a1-18': {
+    tarefa: {
+      contexto: 'O Rafael vai ao médico.',
+      falas: [
+        { quem: 'Médica', pecas: ['どう', 'しました<する', 'か'], fim: '？', pt: 'O que houve?' },
+        { quem: 'Rafael', pecas: ['あたま', 'が', 'いたい', 'んです'], pt: 'Estou com dor de cabeça.' },
+        { quem: 'Rafael', pecas: ['ねつ', 'も', 'あります'], pt: 'Também estou com febre.' },
+        { quem: 'Médica', pecas: ['かぜ', 'です', 'ね'], pt: 'É gripe.' },
+        { quem: 'Médica', pecas: ['この', '薬', 'を', '飲んで=のんで<飲む', 'ください'], pt: 'Tome este remédio.' },
+        { quem: 'Médica', pecas: ['きょう', 'は', 'ねた<ねる', 'ほう', 'が', 'いい', 'です', 'よ'], pt: 'Hoje é melhor dormir.' },
+      ],
+      pergunta: { pt: 'O que a médica diz para fazer hoje?', certa: 'Dormir.', erradas: ['Ir trabalhar.', 'Voltar amanhã.'], fala: 5 },
+    },
+    imediatas: [
+      {
+        quem: 'Chefe',
+        fala: { pecas: ['どうして', '休んだ=やすんだ<休む', 'んです', 'か'], fim: '？', pt: 'Por que você faltou?' },
+        respostas: [
+          { pecas: ['ねつ', 'が', 'あった<あります', 'から', 'です'], pt: 'Porque eu estava com febre.' },
+          { pecas: ['休みました=やすみました<休む'], pt: 'Faltei.' },
+          { pecas: ['きのう', 'です'], pt: 'Foi ontem.' },
+        ],
+        porque: 'どうして pede o motivo: 〜からです.',
+      },
+      {
+        quem: 'Amiga',
+        fala: { pecas: ['だいじょうぶ', 'です', 'か'], fim: '？', pt: 'Você está bem?' },
+        respostas: [
+          { pecas: ['はい', '、', 'もう', '元気', 'です'], pt: 'Sim, já estou bem.' },
+          { pecas: ['だいじょうぶ', 'です', 'か'], fim: '？', pt: 'Você está bem?' },
+          { pecas: ['いいえ', '、', '元気', 'です'], pt: 'Não, estou bem.' },
+        ],
+        porque: 'Diz-se como está. いいえ com 元気です se contradiz.',
+      },
+    ],
+  },
+  'a1-19': {
+    tarefa: {
+      contexto: 'O Rafael e a Yamada combinam de ir à montanha.',
+      falas: [
+        { quem: 'Yamada', pecas: ['あした', 'の', '天気', 'は', 'どう', 'です', 'か'], fim: '？', pt: 'Como vai estar o tempo amanhã?' },
+        { quem: 'Rafael', pecas: ['あした', 'は', '雨', 'が', 'ふる', 'でしょう'], pt: 'Amanhã deve chover.' },
+        { quem: 'Yamada', pecas: ['雨', 'の', '山', 'は', 'あぶない', 'です', 'ね'], pt: 'Montanha com chuva é perigoso.' },
+        { quem: 'Yamada', pecas: ['日曜日', 'は', 'どう', 'でしょう', 'か'], fim: '？', pt: 'E domingo, como vai ser?' },
+        { quem: 'Rafael', pecas: ['日曜日', 'は', 'はれる', 'でしょう'], pt: 'Domingo deve fazer sol.' },
+        { quem: 'Yamada', pecas: ['日曜日', 'に', '行きましょう=いきましょう<行く'], pt: 'Vamos no domingo.' },
+      ],
+      pergunta: { pt: 'Quando eles vão à montanha?', certa: 'No domingo.', erradas: ['Amanhã.', 'No sábado.'], fala: 5 },
+    },
+    imediatas: [
+      {
+        quem: 'Colega',
+        fala: { pecas: ['ブラジル', 'と', '日本', 'と', 'どちら', 'が', 'あつい', 'です', 'か'], fim: '？', pt: 'Qual é mais quente, o Brasil ou o Japão?' },
+        respostas: [
+          { pecas: ['ブラジル', 'の', 'ほう', 'が', 'あつい', 'です'], pt: 'O Brasil é mais quente.' },
+          { pecas: ['はい', '、', 'あつい', 'です'], pt: 'Sim, é quente.' },
+          { pecas: ['ブラジル', 'は', 'あつい', 'です', 'か'], fim: '？', pt: 'O Brasil é quente?' },
+        ],
+        porque: 'Entre dois, responde-se com 〜のほうが〜です, e não com sim ou não.',
+      },
+      {
+        quem: 'Amigo',
+        fala: { pecas: ['さむく<さむい', 'なりました', 'ね'], pt: 'Esfriou, né.' },
+        respostas: [
+          { pecas: ['はい', '、', 'さむい', 'です', 'ね'], pt: 'É, está frio.' },
+          { pecas: ['いいえ', '、', 'なりません<なる'], pt: 'Não, não fico.' },
+          { pecas: ['さむい', 'です', 'か'], fim: '？', pt: 'Está com frio?' },
+        ],
+        porque: 'É um comentário sobre o tempo: concorda-se com ね.',
+      },
+    ],
+  },
 };

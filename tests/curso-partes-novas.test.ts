@@ -80,7 +80,7 @@ describe('partes novas: contraste, escuta e leitura aplicada', () => {
     }
   });
 
-  it.skip('toda unidade do A2 tem escuta de tarefa (6 a 10 falas) e resposta imediata', () => {
+  it('toda unidade do A2 tem escuta de tarefa (6 a 10 falas) e resposta imediata', () => {
     for (const u of UNIDADES.filter((x) => x.nivel === 'A2' && !x.revisao)) {
       const e = escutaDa(u);
       expect(e?.tarefa, u.id).toBeDefined();
