@@ -44,6 +44,8 @@ import { BotoesPraticar } from './PraticarUnidade';
 import { MaisExemplos, PorQueErrei, TresFrases } from '../professor/PorQueErrei';
 import { NumerosView } from './NumerosView';
 import { licaoKanaPendente, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana, posicaoDoLote } from './modulo0';
+import { LICAO_SONS } from './sons';
+import { SonsTela } from './SonsTela';
 import { ModuloZeroTela, TesteDoModulo, TreinoKana } from './ModuloZero';
 import { abaInicial, ateOndeFoi, kanaDaRevisao, lacunasDaRevisao, podeNivelar, proximoPasso, revisaoDeHoje, revisouHaPouco, type AbaDoMapa } from './hoje';
 import { AulaView, CompletarView, DitadoView, FormasView, LeituraView, MontarView } from './BlocosAula';
@@ -128,6 +130,21 @@ export function CursoTela() {
           </div>
         </header>
         <TesteDoModulo key={aberturas} onSair={sair} onSeguir={continuarCurso} noCaminho={aberto.caminho === true} />
+      </main>
+    );
+  if (aberto?.modo === 'sons')
+    return (
+      <main class="lc cs">
+        <header class="lc-topo">
+          <button class="ghost" onClick={sair}>
+            ← Parar aqui <kbd>Esc</kbd>
+          </button>
+          <div>
+            <h1>Módulo 0 · {LICAO_SONS.titulo}</h1>
+            <small class="muted">Pronúncia e pares mínimos</small>
+          </div>
+        </header>
+        <SonsTela key={aberturas} onSair={sair} onSeguir={sair} />
       </main>
     );
   const licaoKana = aberto?.modo === 'modulo0' ? LICOES_KANA.find((l) => l.id === aberto.unidade) : undefined;
@@ -228,6 +245,15 @@ function ModuloZeroNoMapa({ feitos }: { feitos: number }) {
             </li>
           );
         })}
+        <li>
+          <button class="cs-unidade" onClick={() => (cursoAberto.value = { unidade: LICAO_SONS.id, bloco: 0, modo: 'sons' })} data-testid="cs-licao-sons">
+            <span class="cs-num">{LICOES_KANA.length + 1}</span>
+            <span class="cs-unidade-txt">
+              <b>{LICAO_SONS.titulo}</b>
+              <span class="cs-estado">Pronúncia: vogal longa, っ, ん, e/o no fim e つ, com pares para ouvir</span>
+            </span>
+          </button>
+        </li>
       </ol>
       <div class="cs-material">
         <button class="ghost" onClick={() => (cursoAberto.value = { unidade: 'modulo0', bloco: 0, modo: 'teste-kana' })} data-testid="cs-teste-kana">
