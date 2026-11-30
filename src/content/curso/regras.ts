@@ -352,6 +352,10 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   'te-oku': {
     regra: 'A forma て mais おく é deixar feito, já pensando no depois: かって おきます (vou deixar comprado), あけて おいて ください (deixe aberto, por favor).',
   },
+  'jidou-tadou': {
+    pt: 'muda sozinho × alguém faz',
+    regra: 'Muitos verbos vêm em par. Um conta que a coisa mudou, sem dizer quem fez, e leva が: ドアが あく (a porta abre). O outro conta que alguém fez a mudança, e a coisa leva を: ドアを あける (abro a porta). Os pares mais comuns: あく × あける, しまる × しめる, つく × つける (a luz acende × acender; esse つく soa igual ao de chegar), きえる × けす, こわれる × こわす, はじまる × はじめる. Com a forma て, o par muda o sentido: まどが あいて います só diz que a janela está aberta; まどが あけて あります diz que alguém abriu de propósito, e ela continua assim. O verbo de sozinho vai com います; o de alguém faz, com あります.',
+  },
   'te-aru': {
     regra: 'A forma て mais あります diz como a coisa está porque alguém fez de propósito: なまえが かいて あります (o nome está escrito). A coisa vem com が.',
   },

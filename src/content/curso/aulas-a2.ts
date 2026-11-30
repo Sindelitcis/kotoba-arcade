@@ -24,6 +24,8 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'O verbo {あげる} é dar de mim para os outros, ou de alguém para alguém. O verbo {くれる} é quando alguém dá para mim, ou para alguém do meu lado. E {もらう} é receber, olhando do lado de quem ganha.', tela: 'あげる: eu → outro · くれる: outro → eu · もらう: eu recebo', ex: 'ageru-kureru-morau' },
     { fala: 'Os mesmos três verbos vão depois da forma te para falar de favores: fazer algo por alguém, alguém fazer algo por mim, ou eu conseguir que alguém faça.', tela: '持ってあげます · 運んでくれました · しゅうりしてもらいました', ex: 'te-ageru' },
     { fala: 'A forma te mais {おく} quer dizer deixar feito, já pensando no depois: comprar antes, deixar aberto.', tela: 'かっておきます · 開けておいてください', ex: 'te-oku' },
+    { fala: 'Muitos verbos vêm em par. Um diz que a coisa mudou sozinha, com {が}: {まどがあきました}, a janela abriu. O outro diz que alguém fez, com {を}: {まどをあけました}, eu abri. Os pares mais comuns são abrir, fechar, acender, apagar, quebrar e começar.', tela: 'あく × あける · しまる × しめる · つく × つける · きえる × けす · こわれる × こわす · はじまる × はじめる', ex: 'jidou-tadou' },
+    { fala: 'Com a forma te, o par muda o sentido. {まどがあいています}: a janela está aberta, e só. {まどがあけてあります}: alguém abriu de propósito, e ela ficou assim. O verbo de sozinho vai com {います}; o de alguém faz, com {あります}.', tela: 'まどが あいています (está aberta) × まどが 開けてあります (deixaram aberta)' },
     { fala: 'A forma te mais {あります} conta como a coisa está, porque alguém fez de propósito: está escrito, está arrumado. Aqui o objeto vem com {が}.', tela: 'ドアに名前が書いてあります。', ex: 'te-aru' },
   ],
   'a2-04': [

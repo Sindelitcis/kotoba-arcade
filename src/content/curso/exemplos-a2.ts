@@ -88,6 +88,14 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['ホテル', 'を', 'よやくして<よやくする', 'おきました<おく'], pt: 'Deixei o hotel reservado.' },
     { pecas: ['かぐ', 'を', 'かたづけて<かたづける', 'おいて<おく', 'ください'], pt: 'Deixe os móveis arrumados, por favor.' },
   ],
+  'jidou-tadou': [
+    { pecas: ['ドア', 'が', 'あきました<あく'], pt: 'A porta abriu.' },
+    { pecas: ['ドア', 'を', '開けました=あけました<開ける'], pt: 'Eu abri a porta.' },
+    { pecas: ['でんき', 'が', 'きえました<きえる'], pt: 'A luz apagou.' },
+    { pecas: ['でんき', 'を', 'けして<けす', 'ください'], pt: 'Apague a luz, por favor.' },
+    { pecas: ['せんたくき', 'が', 'こわれました<こわれる'], pt: 'A máquina de lavar quebrou.' },
+    { pecas: ['まど', 'が', 'あいて<あく', 'います'], pt: 'A janela está aberta.' },
+  ],
   'te-aru': [
     { pecas: ['ドア', 'に', '名前', 'が', '書いて=かいて<書く', 'あります'], pt: 'O nome está escrito na porta.' },
     { pecas: ['テーブル', 'に', 'おさら', 'が', 'ならべて<ならべる', 'あります'], pt: 'Os pratos já estão arrumados na mesa.' },

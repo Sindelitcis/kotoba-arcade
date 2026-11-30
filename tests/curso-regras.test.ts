@@ -57,7 +57,7 @@ describe('regras dos pontos de gramática', () => {
   });
 
   it('pontos novos da auditoria nas unidades pedidas, com 4 a 6 exemplos', () => {
-    const onde: Record<string, string> = { josuushi: 'a1-04', 'ni-iku-mokuteki': 'a1-07', 'adj-te': 'a1-10' };
+    const onde: Record<string, string> = { josuushi: 'a1-04', 'ni-iku-mokuteki': 'a1-07', 'adj-te': 'a1-10', 'jidou-tadou': 'a2-03' };
     for (const [ponto, id] of Object.entries(onde)) {
       expect(UNIDADES.find((u) => u.id === id)!.gramatica, ponto).toContain(ponto);
       const n = exemplosDoPonto(ponto).length;
@@ -76,5 +76,15 @@ describe('regras dos pontos de gramática', () => {
 
   it('contadores: a regra traz a mudança de som (いっぽん, さんぼん, いっぷん)', () => {
     for (const s of ['いっぽん', 'さんぼん', 'いっぷん', 'いっぴき']) expect(regra('josuushi')).toContain(s);
+  });
+});
+
+describe('par de verbos antes do てある', () => {
+  it('jidou-tadou vem antes de te-aru na unidade 3 do A2 e contrasta あいている × あけてある', async () => {
+    const { UNIDADES } = await import('../src/content/curso');
+    const g = UNIDADES.find((u) => u.id === 'a2-03')!.gramatica;
+    expect(g.indexOf('jidou-tadou')).toBe(g.indexOf('te-aru') - 1);
+    const r = (await import('../src/content/curso/regras')).REGRAS['jidou-tadou']!.regra;
+    for (const s of ['あく × あける', 'しまる × しめる', 'つく × つける', 'きえる × けす', 'こわれる × こわす', 'はじまる × はじめる', 'あいて います', 'あけて あります']) expect(r).toContain(s);
   });
 });
