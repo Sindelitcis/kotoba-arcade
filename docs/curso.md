@@ -279,22 +279,42 @@ significado no próprio curso (`significado`, hoje só 菜).
 
 ## Provas
 
-Feitas na fase 3. A lógica está em `src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
+Feitas na fase 3 e refeitas na auditoria de provas (29/11/2026). A lógica está em
+`src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
 
 - **Fim de unidade:** 12 questões de vocabulário e kanji da unidade (sentido da palavra, palavra
-  pelo sentido, leitura do kanji), 4 de revisão das anteriores e, quando a unidade tem exemplos,
-  3 de gramática (completar a frase) e 3 de escuta (ouvir a frase e achar o sentido), todas com
-  quatro alternativas e separadas por seção. Passa com 80%. O resultado só
-  aparece no fim, e dá para voltar e trocar uma resposta antes de entregar. Cada resposta conta como
-  revisão no FSRS. Quem não passa vê o que errou, revê os cartões disso e faz outra prova, com
-  outras questões. A aprovação nunca se perde com uma tentativa pior depois.
-- **Simulado do nível:** é a prova da unidade de revisão, nas quatro partes do JLPT, em ordem e
-  sem tempo marcado: vocabulário (文字・語彙, 14 questões de palavra e leitura de kanji), gramática
-  (文法, 8 de completar a frase), leitura (読解, 4 textos da leitura graduada e qual frase o texto
-  diz; as erradas vêm de outros textos) e escuta (聴解, 6 frases só no áudio e o sentido delas).
-  Passa com 80%, como as outras. O resultado mostra cada parte e a nota na escala do JLPT (120 de
-  conhecimento e leitura, 60 de escuta, mínimos do N5 de 80, 38 e 19), avisando que é uma conta
-  proporcional, não a nota oficial.
+  pelo sentido, leitura do kanji), 4 de revisão das anteriores (as de menor chance de lembrar agora,
+  pela retrievability do FSRS), gramática (uma por ponto, até 6; até 2 de passar para a outra forma
+  quando o ponto tem tabela, e metade sem a tradução embaixo quando dá para errar sem caber duas),
+  3 de escuta e 3 de produção: uma palavra ditada para escrever em kana, uma do português para o
+  japonês e uma frase para montar com duas peças sobrando (`ordensAceitas`: os pedaços fechados por
+  partícula podem trocar de lugar). O resultado só aparece no fim, e dá para voltar e trocar uma
+  resposta antes de entregar.
+- **Corte por seção:** passa com 80% no total e pelo menos 2 de cada 3 na gramática, na escuta e
+  na produção (`minimoDaSecao`). Antes só o total contava, e dava para passar zerando a gramática. O
+  resultado mostra a nota de cada seção e diz por que não passou; em cada erro, "você marcou X, que
+  é Y" (`explicarErro`).
+- **Erradas da própria unidade:** no vocabulário e na escuta, pelo menos 2 das 3 alternativas
+  erradas vêm da unidade da prova (`erradasPara`). Com as erradas todas de unidades anteriores,
+  bastava marcar a palavra nova; o teste confere que essa pista acerta menos de 15% das vezes.
+- **Revisão do nível nas unidades 5, 10 e 15:** no lugar das 4 de revisão, 20 questões de todas as
+  unidades do nível até ali (palavras, completar e escuta), na seção própria. Não há unidade nova.
+- **Memória:** cada resposta conta como revisão no FSRS (digitar vale como digitado, em
+  `notaDaPratica`), e o erro de gramática reabre o cartão do ponto (`avaliarPonto`).
+- **Reprovou (`tentativas.ts`, `games.cursoTentativas` no save):** a pessoa vê o que errou, revê os
+  cartões e pratica cada coisa errada até acertar uma vez, em outro formato e com três
+  alternativas (`praticaDosErros`). Só então vem a prova nova, que volta a pelo menos metade do que
+  ela errou, em outro formato (`reaproveitar`). Na terceira reprovação do dia na mesma prova, a
+  próxima tentativa fica para o dia seguinte, com uma explicação calma. A aprovação nunca se perde
+  com uma tentativa pior depois.
+- **Prova direta** (a unidade ainda não feita): pede 90% e os mesmos mínimos por seção. Passando,
+  a unidade vale como sabida; os kanji só entram com 75% das leituras certas, senão `semKanji`.
+- **Simulado do nível:** é a prova da unidade de revisão, nas partes do JLPT, em ordem e sem tempo
+  marcado: vocabulário (文字・語彙, 16), gramática (文法, 12), leitura (読解, 8: duas perguntas de
+  compreensão escritas à mão para cada texto da leitura graduada, em `compreensao.ts`), escuta
+  (聴解, 10) e produção (4). Os kanji já ensinados ficam sem furigana, como no JLPT. Passa com 80% no
+  total, 60% em cada parte e acima dos mínimos do JLPT na conta proporcional (120 de conhecimento e
+  leitura, 60 de escuta; no N5, 80, 38 e 19). O certificado só sai com as duas coisas.
 - **Certificado:** com o simulado aprovado, a pessoa escreve o nome (fica no save) e abre
   `?imprimir=certificado&unidade=a1-20`: nome, nível, nota, data da primeira aprovação e o aviso de
   que é certificado do curso, não do JLPT. O botão também fica no mapa, na unidade de revisão.
@@ -302,11 +322,10 @@ Feitas na fase 3. A lógica está em `src/curso/prova.ts` e a tela em `src/curso
   unidade da prova, nunca são outra resposta certa nem duas palavras com o mesmo sentido.
 - **Código:** cada prova tem um código, como `U04-K7QH` (unidade e semente, sem 0, O, 1, I e L).
   O mesmo código gera sempre a mesma prova, sem depender do save, então a folha e o gabarito batem
-  em qualquer aparelho.
-- **Nivelamento:** no mapa, enquanto não há progresso. Quatro questões por unidade, em ordem, com
-  "Não sei". Acertou 3, a unidade conta como feita (as cartas entram como vistas) e vem a seguinte;
-  na primeira em que não passa, o curso começa nela. É a exceção à regra de só cobrar o que foi
-  ensinado ([ensino.md](ensino.md)).
+  em qualquer aparelho. Na tela, a prova também usa o save (o mais fraco na revisão e o que errou
+  da última vez), e o código impresso dela gera a versão sem save.
+- **Nivelamento:** seis questões por unidade, em ordem, com "Não sei" (veja Quem já sabe um pouco).
+  É a exceção à regra de só cobrar o que foi ensinado ([ensino.md](ensino.md)).
 
 ## Material impresso
 
@@ -333,7 +352,16 @@ Tudo sai dos mesmos dados da lição, então o papel nunca fica diferente do sit
 ## Reforço depois da prova
 
 - **Revisão diária (FSRS):** o "dever de casa" que aparece na tela inicial: kana, palavras e kanji
-  e três pontos de gramática em lacunas (`lacunasDaRevisao`, em `hoje.ts`).
+  e três pontos de gramática em lacunas (`lacunasDaRevisao`, em `hoje.ts`). A rodada leva metade
+  das palavras e kanji vencidos, entre 10 e 30 (`tetoDeHoje`), e o fim dela diz quantos ainda faltam.
+  Com mais de 60 vencidos, o Continuar não abre parte nova de palavras até a fila baixar de 30
+  (`freio` no save); a gramática, a leitura e o resto seguem, e a tela explica o porquê.
+- **Aquecimento da unidade:** as palavras de menor chance de lembrar agora, de qualquer unidade
+  anterior (`aquecimentoDa`). Antes era só a unidade anterior.
+- **Leitura de kanji por par:** cada par kanji e leitura tem a própria carta (`k:人:ひと#reading`).
+  Os saves de antes ganham a carta do par com o progresso da carta do kanji (`leituras-por-par.ts`,
+  ao abrir o site), e cada resposta do par também vale para a carta do kanji, que os jogos usam. A
+  carta `#meaning` do kanji não é mais criada: nada a cobrava.
 - **Unidade de revisão a cada 4 unidades:** junta tudo numa situação maior (um dia inteiro em
   Tóquio, por exemplo).
 - **Jogos livres:** KanjiMon, Kana Beat, Memória, Cena Viva e os outros, só com o que já foi estudado.
@@ -489,11 +517,15 @@ A quarta rodada (29/11/2026), com uma aluna que lê kana e fez uns meses de Duol
 
 - **Nivelamento à mão** enquanto nenhuma unidade foi concluída ou aprovada (`podeNivelar`): no mapa,
   na tela inicial, na página da unidade e no fim do teste do kana. Antes sumia na primeira parte feita.
-- **Mistura fixa:** 2 palavras, 1 frase para completar e 1 leitura de kanji por unidade, 3 de 4 para
-  pular. Antes eram itens sorteados, e o resultado de quem não lê kanji era sorte.
-- **Unidade pulada:** as palavras e os pontos de gramática entram como vistos e voltam na revisão; os
-  kanji só se a leitura saiu certa (senão `semKanji`, e a página da unidade avisa). Quem passa lê
-  kana (`pulouKana`). A aprovada conta em `ateOndeFoi`, e rever parte dela não conta como fazer.
+- **Mistura fixa:** 2 palavras do japonês para o português, 1 do português para o japonês, 2 frases
+  para completar (de pontos diferentes) e 1 leitura de kanji por unidade. Pula com 5 de 6, e as de
+  gramática são obrigatórias. A cada 4 unidades puladas, uma checagem de 12 questões delas todas,
+  que pede 80%: quem acerta cada unidade por pouco pode estar acertando por sorte.
+- **Unidade pulada:** as palavras e os pontos de gramática entram como vistos e cada carta nova
+  vence entre 1 e 7 dias depois, com nota "difícil" (`cartaSabida`, `diasDaSabida`). Antes nasciam
+  no estado New, que a revisão ignora, e nada da unidade pulada voltava. Os kanji só entram se a
+  leitura saiu certa (senão `semKanji`, e a página da unidade avisa). Quem passa lê kana
+  (`pulouKana`). A aprovada conta em `ateOndeFoi`, e rever parte dela não conta como fazer.
 - **Prova direta:** a página da unidade ainda não feita oferece a prova; passando, ela vale como
   sabida (`marcarComoSabida`).
 - **Teste do kana:** sempre na aba do Módulo 0; "Treinar os que errou" apresenta e treina só esses,

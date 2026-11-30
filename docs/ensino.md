@@ -10,7 +10,7 @@ Ninguém lembra do que nunca viu. Então todo jogo segue a mesma ordem para cada
 
 - `src/core/ensino.ts` decide a fase pelo estado da carta no FSRS. Sem carta: novo. Carta em New, Learning ou Relearning: prática. Em Review: cobrança. Apresentar é criar a carta vazia (`apresentar`), então "apresentado" fica no próprio save das cartas, sem campo novo.
 - `avaliar()` é o único jeito de dar nota, e ele recusa item que nunca foi apresentado (`ItemNaoApresentado`). Cada jogo tem um teste que joga várias rodadas e confere isso.
-- `notaDaPratica()` dá a nota da prática: acerto vale "bom", nunca "fácil" (o tempo não conta), e o erro só repete o passo de aprender, sem virar esquecimento. É o acerto na prática que leva a carta para a cobrança.
+- `notaDaPratica()` dá a nota da prática pelo formato: acerto entre 2 ou 3 alternativas vale "difícil", entre 4 vale "bom", e digitado vale "bom" (ou "fácil" em menos de 4 segundos). Sem formato, acerto vale "bom", nunca "fácil". O erro só repete o passo de aprender, sem virar esquecimento. É o acerto na prática que leva a carta para a cobrança.
 - `novidades()` escolhe os novos da vez: até 5, e nenhum enquanto houver 8 ou mais itens em prática.
 - `src/core/Apresentacao.tsx` é o cartão, o mesmo em todos os jogos (estilo em `docs/estilo.md`). `src/content/ensino.ts` monta o item a partir da ficha do Aprofundar.
 
