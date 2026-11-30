@@ -1,5 +1,8 @@
 import { expect, test, type Page, type Route } from './base';
 
+// Os jogos só abrem com o que o curso já ensinou; aqui o curso está todo aprovado.
+test.use({ cursoFeito: true });
+
 // Seletor de IA da Conversa: Automático, Nuvem, Meu PC. PC e nuvem são simulados.
 const json = (route: Route, body: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 

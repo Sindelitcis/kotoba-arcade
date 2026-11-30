@@ -7,6 +7,9 @@
 import { expect, test, type Page } from './base';
 import { passarApresentacao } from './apoio';
 
+// Os jogos só abrem com o que o curso já ensinou; aqui o curso está todo aprovado.
+test.use({ cursoFeito: true });
+
 /** Mais que o tempo que os jogos esperavam antes (1,8 s) e que qualquer palavra gravada. */
 const ESPERA = 3500;
 

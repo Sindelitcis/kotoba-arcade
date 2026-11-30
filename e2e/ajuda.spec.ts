@@ -1,6 +1,9 @@
 import { expect, test, type Page } from './base';
 import { chavesDosKana, chavesDosKanji, firmarCartas } from './apoio';
 
+// Os jogos só abrem com o que o curso já ensinou; aqui o curso está todo aprovado.
+test.use({ cursoFeito: true });
+
 const SHOTS = process.env.SHOTS_DIR;
 
 test.beforeEach(async ({ page }) => {
@@ -99,16 +102,20 @@ for (const c of CASOS) {
   });
 }
 
-test('depois de abrir pelo botão e fechar, o Enter do fliperama volta a continuar o curso', async ({ page }) => {
-  // O foco ficava no botão de ajuda e o Enter reabria a ajuda em vez de seguir.
-  await page.getByTestId('ajuda-botao').click();
-  await expect(painel(page)).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(painel(page)).toBeHidden();
-  await page.keyboard.press('Enter');
-  // Aluno novo: o curso começa pelo Módulo 0 (kana).
-  await expect(page.getByTestId('m0-intro')).toBeVisible();
-  await expect(painel(page)).toBeHidden();
+test.describe('aluno novo', () => {
+  test.use({ cursoFeito: false });
+
+  test('depois de abrir pelo botão e fechar, o Enter do fliperama volta a continuar o curso', async ({ page }) => {
+    // O foco ficava no botão de ajuda e o Enter reabria a ajuda em vez de seguir.
+    await page.getByTestId('ajuda-botao').click();
+    await expect(painel(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(painel(page)).toBeHidden();
+    await page.keyboard.press('Enter');
+    // Aluno novo: o curso começa pelo Módulo 0 (kana).
+    await expect(page.getByTestId('m0-intro')).toBeVisible();
+    await expect(painel(page)).toBeHidden();
+  });
 });
 
 test('o índice troca de seção pelo clique e pelo número', async ({ page }) => {

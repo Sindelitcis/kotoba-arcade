@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './base';
+import { cursoAprovado, expect, test, type Page } from './base';
 import { passarApresentacao, seApresentar } from './apoio';
 
 // O jogo inteiro: com o curso aprovado, o fliperama não recorta pelo que o curso ensinou.
@@ -116,11 +116,11 @@ test('no celular, o quadro cabe na tela sem rolar para o lado', async ({ page })
 test('caso relatado: save antigo com prateleira, cama, cadeira e livro sem apresentação. Nada vai para o quadro sem passar pelo cartão', async ({ page }) => {
   // Save da versão 1: a carta existia sem a pessoa ter visto a palavra. Antes, a Memória
   // ensinava テレビ e logo cobrava たな, ベッド, いす e ほん.
-  await page.evaluate(() => {
+  await page.evaluate((curso) => {
     const carta = { due: Date.now() - 86_400_000, stability: 0, difficulty: 0, elapsed_days: 0, scheduled_days: 0, learning_steps: 0, reps: 0, lapses: 0, state: 0 };
     const cards = Object.fromEntries(['w:棚', 'w:ベッド', 'w:椅子', 'w:本'].map((id) => [`${id}#meaning`, carta]));
-    localStorage.setItem('kotoba-arcade:save', JSON.stringify({ v: 1, createdAt: 0, updatedAt: 0, cards, games: {} }));
-  });
+    localStorage.setItem('kotoba-arcade:save', JSON.stringify({ v: 1, createdAt: 0, updatedAt: 0, cards, games: { curso } }));
+  }, cursoAprovado());
   await page.reload();
   await abrir(page);
   await page.keyboard.press('Enter');

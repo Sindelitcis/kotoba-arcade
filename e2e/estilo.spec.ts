@@ -1,5 +1,8 @@
-import { expect, test, type Page } from './base';
+import { cursoAprovado, expect, SAVE_VERSION, test, type Page } from './base';
 import { chavesDosKana, chavesDosKanji, firmarCartas, seguir } from './apoio';
+
+// Os jogos só abrem com o que o curso já ensinou; aqui o curso está todo aprovado.
+test.use({ cursoFeito: true });
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://kanjimon.online/**', (route) => route.abort());
@@ -34,7 +37,7 @@ test('os cartões do fliperama mostram a ilustração colorida de cada jogo, com
 
 test('jogo já jogado ganha o sinal no cartão e a contagem sobe', async ({ page }) => {
   await expect(page.locator('.tiles .tile.jogado')).toHaveCount(0);
-  await expect(page.locator('.secao-titulo', { hasText: 'Jogos' })).toContainText('0 de 10 já jogados');
+  await expect(page.locator('.secao-titulo', { has: page.locator('h3', { hasText: 'Jogos' }) })).toContainText('0 de 10 já jogados');
   // Captura uma carta no KanjiMon e volta.
   await page.getByTestId('play-now').click();
   for (let i = 0; i < 200 && !(await page.locator('.overlay h2').isVisible()); i++) {
@@ -50,7 +53,7 @@ test('jogo já jogado ganha o sinal no cartão e a contagem sobe', async ({ page
   await expect(page.getByRole('heading', { name: 'Kotoba Arcade' })).toBeVisible();
   await expect(page.locator('.tiles .tile.jogado')).toHaveCount(1);
   await expect(page.getByTestId('tile-kanjimon')).toHaveClass(/jogado/);
-  await expect(page.locator('.secao-titulo', { hasText: 'Jogos' })).toContainText('1 de 10 já jogados');
+  await expect(page.locator('.secao-titulo', { has: page.locator('h3', { hasText: 'Jogos' }) })).toContainText('1 de 10 já jogados');
 });
 
 /** Valor de `--cor` (brilho do combo, 0 a 1) que a tela pôs no cartão. */
@@ -205,6 +208,9 @@ test('no celular a tela de senha da Conversa cabe na largura, num cartão no mei
   // O campo de senha esticava a coluna e o cartão passava da borda direita da tela.
   const ctx = await browser.newContext({ viewport: { width: 360, height: 760 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
+  await page.addInitScript(({ curso, v }) => {
+    if (!localStorage.getItem('kotoba-arcade:save')) localStorage.setItem('kotoba-arcade:save', JSON.stringify({ v, cards: {}, games: { curso } }));
+  }, { curso: cursoAprovado(), v: SAVE_VERSION });
   await page.route('https://kanjimon.online/**', (route) => route.abort());
   await page.route('http://127.0.0.1:8791/**', (route) => route.abort('connectionrefused'));
   await page.route('**/api/estado', (route) => route.fulfill({ status: 401, contentType: 'application/json', body: '{"erro":"sessao"}' }));

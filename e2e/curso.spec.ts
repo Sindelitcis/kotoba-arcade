@@ -93,7 +93,8 @@ test('aluno do zero: o Continuar do mapa também leva ao Módulo 0', async ({ pa
 });
 
 test('quem já lê kana começa pela unidade 1: objetivo, palavras, prática, e o progresso fica salvo', async ({ page }) => {
-  await page.getByTestId('hub-ja-sei-kana').click();
+  // No primeiro acesso o "Já leio kana" fica no quadro de boas-vindas.
+  await page.getByTestId('bv-ja-leio').click();
   await expect(page.getByTestId('cs-objetivo')).toContainText('me apresentar');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-objetivo.png` });
   // A unidade 1 explica o que é kanji e furigana antes do primeiro, numa tela só dela.
@@ -294,9 +295,21 @@ test('nivelamento: quem acerta a unidade 1 pula para a 2', async ({ page }) => {
   await expect(page.getByTestId('cs-objetivo')).toContainText('números');
 });
 
-test('os jogos continuam no fliperama: Jogar agora abre o KanjiMon', async ({ page }) => {
+test('com o progresso zerado o KanjiMon espera o curso ensinar kanji', async ({ page }) => {
   await page.getByTestId('play-now').click();
-  await expect(page.getByTestId('apresentacao')).toBeVisible();
+  await expect(page.getByTestId('ainda-no-curso')).toBeVisible();
+  await page.getByTestId('ainda-voltar').click();
+  await expect(page.getByTestId('play-now')).toBeVisible();
+});
+
+test.describe('curso aprovado', () => {
+  test.use({ cursoFeito: true });
+
+  test('os jogos continuam no fliperama: Jogar agora abre o KanjiMon', async ({ page }) => {
+    await page.goto('/');
+    await page.getByTestId('play-now').click();
+    await expect(page.getByTestId('apresentacao')).toBeVisible();
+  });
 });
 
 test('aula, gramática com exemplo e montar frases: tudo no ritmo da pessoa', async ({ page }) => {
@@ -458,7 +471,9 @@ test('gramática com a tabela de formas e o exercício de transformar', async ({
   await page.keyboard.press(String(marcas.indexOf(false) + 1));
   await expect(page.getByTestId('cs-retorno')).toContainText('Esta volta no fim');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-formas-erro.png` });
-  expect(await total()).toBe(n + 1);
+  // O total não cresce no erro (soava como castigo): a que volta aparece à parte.
+  expect(await total()).toBe(n);
+  await expect(formas.locator('.gr-tag')).toContainText('+1 para rever');
   await page.keyboard.press('Enter');
   for (let i = 1; i <= n; i++) {
     await expect(formas).toHaveAttribute('data-i', String(i));
@@ -505,8 +520,9 @@ test('completar, ditado e leitura com shadowing: nada passa sem a pessoa', async
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-ditado.png` });
   await expect(page.getByTestId('cs-retorno')).toContainText('volta no fim');
   const ditado = page.getByTestId('cs-ditado');
-  // A errada já entrou no fim da fila: o total mostrado tem uma a mais que as frases do ditado.
-  const d = Number((await ditado.locator('.gr-tag').textContent())?.match(/de (\d+)/)?.[1]) - 1;
+  // A errada já entrou no fim da fila, mas o total fica o mesmo: ela aparece à parte, "+1 para rever".
+  await expect(ditado.locator('.gr-tag')).toContainText('+1 para rever');
+  const d = Number((await ditado.locator('.gr-tag').textContent())?.match(/de (\d+)/)?.[1]);
   const primeira = await ditado.locator('.cs-ditado-kana.certa').textContent();
   await page.keyboard.press('Enter');
   // As outras também erradas: cada uma volta uma vez no fim, e a segunda volta não volta mais.
@@ -518,7 +534,7 @@ test('completar, ditado e leitura com shadowing: nada passa sem a pessoa', async
     await page.keyboard.press('Enter');
   }
   await expect(ditado).toHaveAttribute('data-de-novo', 'sim');
-  await expect(ditado.locator('.gr-tag')).toContainText(`${d + 1} de ${2 * d}`);
+  await expect(ditado.locator('.gr-tag')).toContainText(`Revendo 1 de ${d}`);
   // A primeira que errou é a primeira a voltar; agora certa.
   await campo.fill(primeira!.trim());
   await expect(page.getByTestId('cs-ditado-kana')).toHaveText(primeira!.trim());
@@ -710,7 +726,7 @@ test('Módulo 0: no fim da lição, palavras inteiras para ler; a errada volta n
   await expect(page.getByTestId('m0-retorno')).toContainText('quer dizer');
   await expect(page.getByTestId('m0-retorno')).toContainText('volta no fim');
   await page.keyboard.press('Enter');
-  await expect(treino.locator('.gr-tag')).toContainText('de 5');
+  await expect(treino.locator('.gr-tag')).toContainText('2 de 4 · +1 para rever');
   for (let i = 0; i < 6 && (await treino.isVisible()); i++) {
     const certas = await page.getByTestId('m0-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
     await page.keyboard.press(String(certas.indexOf(true) + 1));

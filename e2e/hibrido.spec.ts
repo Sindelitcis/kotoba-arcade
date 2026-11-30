@@ -1,6 +1,9 @@
 import { expect, test, type Page, type Route } from './base';
 import { passarApresentacao } from './apoio';
 
+// Os jogos só abrem com o que o curso já ensinou; aqui o curso está todo aprovado.
+test.use({ cursoFeito: true });
+
 // Modo híbrido: PC ligado e sessão na nuvem. O texto vem da nuvem; ouvir, furigana e voz, do PC.
 const PC = 'http://127.0.0.1:8791';
 const json = (route: Route, body: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });

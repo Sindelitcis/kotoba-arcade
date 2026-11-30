@@ -1246,7 +1246,7 @@ input[type='text'], input:not([type]) { color: var(--text); }
 .ap-visual:has(> img) { display: block; aspect-ratio: auto; }
 .ap-visual img { display: block; width: 100%; height: auto; max-height: min(380px, 55vh); object-fit: contain; }
 /* Esqueleto: o lugar da figura já fica reservado e pintado enquanto ela carrega (antes o cartão abria vazio e pulava). */
-.ap-visual img { aspect-ratio: 1; background: var(--surface-2); }
+.ap-visual img { min-height: 120px; background: var(--surface-2); }
 .ap-texto { display: grid; gap: 8px; justify-items: start; }
 .ap-corpo:not(:has(.ap-visual)) .ap-texto { justify-items: center; }
 .ap-grande { font: 700 3.4rem/1.5 var(--f-jp); color: var(--text); }

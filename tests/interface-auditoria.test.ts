@@ -14,7 +14,7 @@ import { mostrarRetorno } from '../src/curso/rolar';
 import { XP_ACERTO, XP_LICAO } from '../src/jornada/andamento';
 import { cenaDoJogarAgora, contagemDoCurso, cursoNovo, destaqueDoCurso } from '../src/hub/destaque';
 
-const u1 = UNIDADES[0];
+const u1 = UNIDADES[0]!;
 
 describe('destaque da tela inicial', () => {
   it('progresso zerado: curso novo, começa pelo Módulo 0', () => {
@@ -62,9 +62,9 @@ describe('recompensa por parte', () => {
 describe('página da unidade', () => {
   it('34 partes viram etapas de no máximo 8, sem buraco nem repetição', () => {
     const g = gruposDePartes(34);
-    expect(g[0].de).toBe(0);
-    expect(g[g.length - 1].ate).toBe(34);
-    for (let i = 1; i < g.length; i++) expect(g[i].de).toBe(g[i - 1].ate);
+    expect(g[0]!.de).toBe(0);
+    expect(g[g.length - 1]!.ate).toBe(34);
+    for (let i = 1; i < g.length; i++) expect(g[i]!.de).toBe(g[i - 1]!.ate);
     expect(Math.max(...g.map((x) => x.ate - x.de))).toBeLessThanOrEqual(8);
   });
 

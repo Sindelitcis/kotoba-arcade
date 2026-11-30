@@ -1,6 +1,9 @@
 import { expect, test, type Page, type Route } from './base';
 import { passarApresentacao } from './apoio';
 
+// Os jogos só abrem com o que o curso já ensinou; aqui o curso está todo aprovado.
+test.use({ cursoFeito: true });
+
 // A Conversa na nuvem (Cloudflare) com o servidor simulado: aqui o e2e roda no vite preview, sem as Functions.
 const json = (route: Route, body: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
