@@ -22,7 +22,7 @@ test('do fliperama à primeira resposta só no teclado: apresentação antes da 
   const cartao = page.getByTestId('apresentacao');
   await expect(page.getByTestId('ki-apresenta')).toBeVisible();
   await expect(cartao).toContainText('あ');
-  await expect(cartao).toContainText('dentista');
+  await expect(cartao).toContainText('boca bem aberta');
   await expect(cartao.locator('svg[data-kana="あ"]')).toBeVisible();
   // Nada é perguntado enquanto apresenta.
   await expect(page.getByTestId('ki-quadro')).toHaveCount(0);
