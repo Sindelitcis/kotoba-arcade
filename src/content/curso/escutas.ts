@@ -220,4 +220,191 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
       },
     ],
   },
+  'a2-06': {
+    tarefa: {
+      contexto: 'Na loja de roupas, o Rafael quer trocar uma camisa.',
+      falas: [
+        { quem: 'Rafael', pecas: ['すみません', '、', 'きのう', 'この', 'シャツ', 'を', '買いました=かいました<買う'], pt: 'Com licença, comprei esta camisa ontem.' },
+        { quem: 'Rafael', pecas: ['でも', '、', 'きつい', 'ので', '、', 'こうかんしたい<こうかんする', 'んです'], pt: 'Mas está apertada, então queria trocar.' },
+        { quem: 'Vendedora', pecas: ['レシート', 'は', 'あります', 'か'], fim: '？', pt: 'Está com a nota fiscal?' },
+        { quem: 'Rafael', pecas: ['はい', '、', 'これ', 'です'], pt: 'Sim, aqui está.' },
+        { quem: 'Vendedora', pecas: ['大きい', 'サイズ', 'は', '一つ', 'しか', 'ありません<あります', 'が', '、', 'いい', 'です', 'か'], fim: '？', pt: 'Do tamanho maior só tem uma, tudo bem?' },
+        { quem: 'Rafael', pecas: ['はい', '、', 'しちゃくしつ', 'は', 'どこ', 'です', 'か'], fim: '？', pt: 'Tudo bem. Onde é o provador?' },
+        { quem: 'Vendedora', pecas: ['あの', 'ドア', 'を', '開ける=あける<開ける', 'と', '、', '右', 'に', 'あります'], pt: 'Abrindo aquela porta, fica à direita.' },
+      ],
+      pergunta: { pt: 'Para onde o Rafael vai agora?', certa: 'Para o provador.', erradas: ['Para o caixa, pegar o dinheiro de volta.', 'Para outra loja.'], fala: 5 },
+    },
+    imediatas: [
+      {
+        quem: 'Vendedora',
+        fala: { pecas: ['げんきん', 'しか', '使えません=つかえません<使う'], pt: 'Só aceitamos dinheiro vivo.' },
+        respostas: [
+          { pecas: ['カード', 'は', 'だめ', 'です', 'か'], fim: '？', pt: 'Cartão não dá?' },
+          { pecas: ['げんきん', 'を', '使いました=つかいました<使う'], pt: 'Usei dinheiro vivo.' },
+          { pecas: ['はい', '、', 'カード', 'です'], pt: 'Sim, é cartão.' },
+        ],
+        porque: 'しか…ません diz que só o dinheiro vivo serve: o natural é confirmar se o cartão não dá mesmo.',
+      },
+      {
+        quem: 'Amiga',
+        fala: { pecas: ['新しい', 'のに', '、', 'もう', 'こわれました<こわれる'], pt: 'É novo e já quebrou!' },
+        respostas: [
+          { pecas: ['店', 'で', 'こうかんして<こうかんする', 'もらいましょう<もらう'], pt: 'Vamos pedir para trocar na loja.' },
+          { pecas: ['新しい', 'です', 'ね'], pt: 'É novo, né.' },
+          { pecas: ['もう', '買いました=かいました<買う'], pt: 'Já comprei.' },
+        ],
+        porque: 'のに traz a queixa: uma coisa nova quebrou. A resposta útil propõe a troca.',
+      },
+    ],
+  },
+  'a2-07': {
+    tarefa: {
+      contexto: 'O Rafael liga para uma loja que procura funcionário.',
+      falas: [
+        { quem: 'Rafael', pecas: ['すみません', '、', 'アルバイト', 'の', 'ぼしゅう', 'を', '見ました=みました<見る'], pt: 'Com licença, vi o anúncio da vaga.' },
+        { quem: 'Gerente', pecas: ['シフト', 'は', 'しんや', 'です', 'が', '、', 'だいじょうぶ', 'です', 'か'], fim: '？', pt: 'O turno é de madrugada, tudo bem?' },
+        { quem: 'Rafael', pecas: ['はい', '、', 'ひるま', 'は', '日本語', 'を', 'べんきょうして<べんきょうする', 'います'], pt: 'Tudo, de dia eu estudo japonês.' },
+        { quem: 'Gerente', pecas: ['あした', 'めんせつ', 'を', 'する', 'こと', 'に', 'しましょう<する'], pt: 'Vamos fazer a entrevista amanhã.' },
+        { quem: 'Gerente', pecas: ['りれきしょ', 'を', 'わすれない<わすれる', 'ように', '持ってきて=もってきて<持ってくる', 'ください'], pt: 'Não esqueça de trazer o currículo.' },
+        { quem: 'Rafael', pecas: ['はい', '、', '分かりました=わかりました<分かる'], pt: 'Certo, entendi.' },
+        { quem: 'Rafael', pecas: ['あした', '三時=さんじ<三', 'に', '行きます=いきます<行く'], pt: 'Vou amanhã às três.' },
+      ],
+      pergunta: { pt: 'O que o Rafael precisa levar amanhã?', certa: 'O currículo.', erradas: ['O passe de trem.', 'O uniforme.'], fala: 4 },
+    },
+    imediatas: [
+      {
+        quem: 'Gerente',
+        fala: { pecas: ['どうして', 'ここ', 'で', '働きたい=はたらきたい<働く', 'んです', 'か'], fim: '？', pt: 'Por que você quer trabalhar aqui?' },
+        respostas: [
+          { pecas: ['日本語', 'の', 'れんしゅう', 'の', 'ため', 'です'], pt: 'É para treinar o japonês.' },
+          { pecas: ['ここ', 'で', '働きました=はたらきました<働く'], pt: 'Trabalhei aqui.' },
+          { pecas: ['はい', '、', '働きます=はたらきます<働く'], pt: 'Sim, vou trabalhar.' },
+        ],
+        porque: 'どうして pergunta o motivo; 〜ためです responde com o objetivo.',
+      },
+      {
+        quem: 'Colega',
+        fala: { pecas: ['来月', 'から', '工場', 'で', '働く', 'こと', 'に', 'なりました'], pt: 'Ficou decidido: a partir do mês que vem, vou trabalhar na fábrica.' },
+        respostas: [
+          { pecas: ['よかった<いい', 'です', 'ね'], pt: 'Que bom!' },
+          { pecas: ['工場', 'で', '働いて=はたらいて<働く', 'ください'], pt: 'Trabalhe na fábrica.' },
+          { pecas: ['来月', 'は', 'ひま', 'です'], pt: 'Mês que vem estou livre.' },
+        ],
+        porque: 'É uma notícia boa para a pessoa: o natural é se alegrar com ela, よかったですね.',
+      },
+    ],
+  },
+  'a2-08': {
+    tarefa: {
+      contexto: 'O Rafael chega a uma empresa para a entrevista.',
+      falas: [
+        { quem: 'Rafael', pecas: ['はじめまして', '、', 'ラファエル', 'と', 'もうします<もうす'], pt: 'Muito prazer, eu me chamo Rafael.' },
+        { quem: 'Rafael', pecas: ['三時=さんじ<三', 'から', 'めんせつ', 'です'], pt: 'Tenho entrevista às três.' },
+        { quem: 'Recepcionista', pecas: ['ぶちょう', 'は', 'もうすぐ', 'いらっしゃいます<いらっしゃる'], pt: 'O chefe já vem.' },
+        { quem: 'Recepcionista', pecas: ['こちら', 'に', 'どうぞ'], pt: 'Por aqui, por favor.' },
+        { quem: 'Chefe', pecas: ['日本', 'に', 'は', 'いつ', 'いらっしゃいました<いらっしゃる', 'か'], fim: '？', pt: 'Quando o senhor veio ao Japão?' },
+        { quem: 'Rafael', pecas: ['きょねん', 'まいりました<まいる'], pt: 'Vim no ano passado.' },
+        { quem: 'Chefe', pecas: ['とくいな<とくい', 'こと', 'は', '何', 'です', 'か'], fim: '？', pt: 'Em que você é bom?' },
+        { quem: 'Rafael', pecas: ['りょうり', 'が', 'とくい', 'です'], pt: 'Sou bom de cozinha.' },
+      ],
+      pergunta: { pt: 'Quando o Rafael veio ao Japão?', certa: 'No ano passado.', erradas: ['Este ano.', 'Há dois anos.'], fala: 5 },
+    },
+    imediatas: [
+      {
+        quem: 'Cliente',
+        fala: { pecas: ['トイレ', 'は', 'どこ', 'です', 'か'], fim: '？', pt: 'Onde é o banheiro?' },
+        respostas: [
+          { pecas: ['あちら', 'でございます'], pt: 'Fica ali, senhor.' },
+          { pecas: ['トイレ', 'に', 'まいります<まいる'], pt: 'Vou ao banheiro.' },
+          { pecas: ['どこ', 'でございます', 'か'], pt: 'Onde fica, senhor?' },
+        ],
+        porque: 'No atendimento, a resposta vem com でございます: あちらでございます.',
+      },
+      {
+        quem: 'Visitante',
+        fala: { pecas: ['ぶちょう', 'は', 'いらっしゃいます<いらっしゃる', 'か'], fim: '？', pt: 'O chefe está?' },
+        respostas: [
+          { pecas: ['しょうしょう', 'まって<まつ', 'いただけません<いただく', 'か'], pt: 'Poderia esperar um instante?' },
+          { pecas: ['ぶちょう', 'に', 'まいります<まいる'], pt: 'Vou até o chefe.' },
+          { pecas: ['いいえ', '、', 'わたし', 'は', 'いらっしゃいません<いらっしゃる'], pt: 'Não, eu não estou.' },
+        ],
+        porque: 'Antes de chamar o chefe, pede-se com cuidado que a pessoa espere. いらっしゃる nunca vai para você mesmo.',
+      },
+    ],
+  },
+  'a2-09': {
+    tarefa: {
+      contexto: 'No primeiro dia, a Yamada explica a manhã ao Rafael.',
+      falas: [
+        { quem: 'Yamada', pecas: ['かいぎ', 'は', '九時', 'に', '始まります=はじまります<始まる'], pt: 'A reunião começa às nove.' },
+        { quem: 'Yamada', pecas: ['その', 'まえに', 'パソコン', 'を', 'つけて<つける', 'おいて<おく', 'ください'], pt: 'Antes disso, deixe o computador ligado.' },
+        { quem: 'Rafael', pecas: ['はい', '、', '分かりました=わかりました<分かる'], pt: 'Certo, entendi.' },
+        { quem: 'Rafael', pecas: ['すみません', '、', 'かいぎしつ', 'は', 'どこ', 'です', 'か'], fim: '？', pt: 'Com licença, onde é a sala de reunião?' },
+        { quem: 'Yamada', pecas: ['となり', 'の', 'へや', 'です'], pt: 'É a sala ao lado.' },
+        { quem: 'Rafael', pecas: ['かいぎ', 'の', 'メモ', 'は', 'わたし', 'に', 'させて<する', 'ください'], pt: 'Deixe que eu faço as anotações da reunião.' },
+        { quem: 'Yamada', pecas: ['ありがとうございます'], pt: 'Obrigada.' },
+        { quem: 'Yamada', pecas: ['かいぎ', 'が', '終わったら=おわったら<終わる', '、', 'メモ', 'を', 'かちょう', 'に', '見せて=みせて<見せる', 'ください'], pt: 'Quando a reunião acabar, mostre as anotações ao chefe de seção.' },
+      ],
+      pergunta: { pt: 'O que o Rafael deve fazer antes da reunião?', certa: 'Ligar o computador.', erradas: ['Mostrar as anotações ao chefe.', 'Arrumar a sala.'], fala: 1 },
+    },
+    imediatas: [
+      {
+        quem: 'Colega',
+        fala: { pecas: ['おつかれさまです'], pt: 'Bom trabalho.' },
+        respostas: [
+          { pecas: ['おつかれさまです'], pt: 'Bom trabalho.' },
+          { pecas: ['いただきます'], pt: '(antes de comer)' },
+          { pecas: ['はじめまして'], pt: 'Muito prazer.' },
+        ],
+        porque: 'Entre colegas, おつかれさまです se responde com a mesma frase.',
+      },
+      {
+        quem: 'Chefe',
+        fala: { pecas: ['パソコン', 'の', 'ソフト', 'は', 'もう', '使えます=つかえます<使う', 'か'], fim: '？', pt: 'Já consegue usar o programa?' },
+        respostas: [
+          { pecas: ['すみません', '、', 'まだ', 'です'], pt: 'Desculpe, ainda não.' },
+          { pecas: ['はい', '、', '使って=つかって<使う', 'しまいました<しまう'], pt: 'Sim, acabei usando sem querer.' },
+          { pecas: ['ソフト', 'を', '始めて=はじめて<始める', 'ください'], pt: 'Comece o programa.' },
+        ],
+        porque: 'Ainda não consegue: すみません、まだです. Com てしまう viria a ideia de sem querer, que não cabe aqui.',
+      },
+    ],
+  },
+  'a2-10': {
+    tarefa: {
+      contexto: 'Na fábrica, o chefe explica as regras de segurança.',
+      falas: [
+        { quem: 'Chefe', pecas: ['工場', 'に', '入る', 'まえに', '、', 'かならず', 'てぶくろ', 'を', 'して<する', 'ください'], pt: 'Antes de entrar na fábrica, ponha as luvas sem falta.' },
+        { quem: 'Chefe', pecas: ['マスク', 'も', 'しなければ<する', 'なりません<なる'], pt: 'A máscara também é obrigatória.' },
+        { quem: 'Rafael', pecas: ['せいふく', 'も', 'きなければ<きる', 'なりません<なる', 'か'], fim: '？', pt: 'O uniforme também é obrigatório?' },
+        { quem: 'Chefe', pecas: ['いいえ', '、', 'きょう', 'は', 'きなくても<きる', 'いい', 'です'], pt: 'Não, hoje não precisa.' },
+        { quem: 'Chefe', pecas: ['きかい', 'が', '止まったら=とまったら<止まる', '、', 'さわらないで<さわる', 'ください'], pt: 'Se a máquina parar, não toque nela.' },
+        { quem: 'Chefe', pecas: ['わたし', 'に', 'ほうこくして<ほうこくする', 'ください'], pt: 'E me avise.' },
+        { quem: 'Rafael', pecas: ['はい', '、', '分かりました=わかりました<分かる'], pt: 'Certo, entendi.' },
+      ],
+      pergunta: { pt: 'O que fazer se a máquina parar?', certa: 'Não tocar e avisar o chefe.', erradas: ['Desligar e ligar de novo.', 'Tirar as luvas.'], fala: 4 },
+    },
+    imediatas: [
+      {
+        quem: 'Chefe',
+        fala: { pecas: ['ここ', 'は', 'きんえん', 'です', 'よ'], pt: 'Aqui é proibido fumar.' },
+        respostas: [
+          { pecas: ['すみません', '、', '知りませんでした=しりませんでした<知る'], pt: 'Desculpe, eu não sabia.' },
+          { pecas: ['いいえ', '、', 'きんえん', 'じゃありません'], pt: 'Não, não é proibido.' },
+          { pecas: ['きんえん', 'は', 'どこ', 'です', 'か'], pt: 'Onde é o proibido fumar?' },
+        ],
+        porque: 'É o aviso de uma regra: o certo é pedir desculpa, すみません、知りませんでした.',
+      },
+      {
+        quem: 'Colega',
+        fala: { pecas: ['あした', 'は', '早く=はやく<早い', '来なくても=こなくても<来る', 'いい', 'です', 'よ'], pt: 'Amanhã não precisa vir cedo.' },
+        respostas: [
+          { pecas: ['ほんとう', 'です', 'か'], fim: '？', pt: 'Sério?' },
+          { pecas: ['早く=はやく<早い', '来ました=きました<来る'], pt: 'Vim cedo.' },
+          { pecas: ['はい', '、', '来なければ=こなければ<来る', 'なりません<なる'], pt: 'Sim, tenho de vir.' },
+        ],
+        porque: 'A pessoa diz que não precisa vir cedo; a reação natural é a surpresa, ほんとうですか.',
+      },
+    ],
+  },
 };
