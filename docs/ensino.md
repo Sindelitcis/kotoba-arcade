@@ -22,6 +22,7 @@ A regra vale para tudo o que aparece numa pergunta, não só para o alvo:
 - **Coisa clicável** na Cena Viva é só a já apresentada. O resto fica no desenho, como cenário.
 - **Frases** (Aventura, Conversa, Kumitate) usam o que já foi visto ou trazem a glosa na tela (leitura e significado). Palavra que só passou numa fala **não conta como apresentada**: ela ganha o cartão na próxima passada. Antes, passar numa fala criava a carta, e a Memória e o KanjiMon passavam a cobrar a palavra.
 - **Lotes pequenos**: de 3 a 5 por apresentação (`novidades()`), e nada novo enquanto 8 ou mais itens estão em prática. Cada rodada pratica o que já está em prática antes de somar coisa nova.
+- **Partes novas do curso** (contraste, escuta e leitura aplicada, versão 11): só usam palavra, kanji e peça de gramática já ensinados até a unidade (`tests/curso-partes-novas.test.ts`). O contraste vem depois do ponto que ele compara e antes do completar.
 
 ### Um registro só, para todos os jogos
 

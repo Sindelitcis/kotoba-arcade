@@ -15,6 +15,7 @@ export const GRAMATICA_N4: Readonly<Record<string, string>> = {
   'ageru-kureru-morau': 'あげる, くれる, もらう: dar e receber',
   'te-ageru': '〜てあげる, 〜てくれる, 〜てもらう: fazer por alguém',
   'te-oku': '〜ておく: deixar feito',
+  'jidou-tadou': 'pares de verbo: a coisa muda sozinha (が) × alguém faz (を)',
   'te-aru': '〜てある: está feito (por alguém)',
   kanoukei: 'forma potencial: 〜える, 〜られる',
   'koto-ga-dekiru': '〜ことができる: conseguir, poder',

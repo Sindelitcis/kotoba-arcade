@@ -118,6 +118,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
     palavras: [
       '料理|りょうり|comida, prato; culinária|É o りょうり do A1, agora com os kanji.',
       '料理する|りょうりする|cozinhar',
+      'みる|みる|tentar, experimentar (depois da forma て)|Depois da forma て, みる não é mais ver: 食べてみる é provar para ver como é. Por isso se escreve em kana.',
       '味|あじ|sabor, gosto',
       '意味|いみ|significado|É o いみ do A1, agora com os kanji.',
       '肉|にく|carne',

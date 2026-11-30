@@ -143,6 +143,22 @@ próxima parte; a tecla U mostra o mapa das unidades.
   que ainda não fez na ordem da 9 (`TAMANHO_ATE_V9`, sem as frases de uso que entraram na 10). O teste
   confere isso contra um retrato da ordem verdadeira da versão 9, gravado antes da mudança
   (`tests/fixtures/partes-v9.json`).
+  Na versão 11 (auditoria de 29/11/2026) entraram pontos novos, partes novas e kanji que mudaram de
+  unidade. A migração não refaz a ordem antiga pelo código: lê um retrato com hash da 9 e da 10
+  (`src/curso/retratos/partes-v9.json` e `partes-v10.json`) e manda a pessoa para a primeira parte
+  com algo que ela ainda não fez. A palavra que perdeu o kanji conta como a mesma que ela viu com
+  kanji (`retratos/escrita-antes-da-v11.json`). Testes: `tests/curso-motor.test.ts`, com o caso de
+  quem está na parte 6 da unidade 1.
+- **Partes novas da versão 11** (`partes-novas.ts`, `PartesNovas.tsx`, conteúdo em `content/curso/`):
+  - **Contraste** (`contrastes.ts`): a mesma frase e a partícula que dá o sentido pedido; o erro
+    diz o porquê. に × へ × で no fim da unidade 8 e は × が na 9, antes do completar.
+  - **Escuta** (`escutas.ts`): uma conversa de 6 a 10 falas só no áudio, com uma pergunta do tipo
+    "o que a pessoa vai fazer primeiro?" (課題理解), e respostas imediatas (即時応答): uma fala e
+    três respostas, a pessoa escolhe a que cabe. Vem depois do diálogo.
+  - **Leitura aplicada** (`leituras-aplicadas.ts`): um texto da vida real (aviso do prédio,
+    anúncio de vaga, saquinho de remédio), de 150 a 300 caracteres, com 2 ou 3 perguntas. Vem
+    depois da leitura graduada.
+  - As frases delas entram na lista de vozes e de furigana (`frasesDasPartesNovas`).
 - **Cartões.** `cartoes.ts` monta a apresentação direto do currículo, no mesmo cartão dos jogos
   (`core/Apresentacao.tsx`). O do kanji mostra a leitura usada na palavra, a explicação da troca
   quando ela muda e as outras leituras do curso, separadas em já vistas, desta unidade e mais
@@ -364,8 +380,8 @@ Tudo sai dos mesmos dados da lição, então o papel nunca fica diferente do sit
   Os saves de antes ganham a carta do par com o progresso da carta do kanji (`leituras-por-par.ts`,
   ao abrir o site), e cada resposta do par também vale para a carta do kanji, que os jogos usam. A
   carta `#meaning` do kanji não é mais criada: nada a cobrava.
-- **Unidade de revisão a cada 4 unidades:** junta tudo numa situação maior (um dia inteiro em
-  Tóquio, por exemplo).
+- **Mini-simulado nas unidades 5, 10 e 15:** a revisão do meio do nível não é unidade nova: a
+  prova dessas unidades traz um mini-simulado de 20 questões com tudo do nível até ali (`prova.ts`).
 - **Jogos livres:** KanjiMon, Kana Beat, Memória, Cena Viva e os outros, só com o que já foi estudado.
   A coleção do KanjiMon cresce com os kanji das lições.
 - **Uso:** conversa por voz com a IA sobre os temas já vistos, leitura graduada e shadowing.

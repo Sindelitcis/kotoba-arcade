@@ -88,6 +88,14 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['ホテル', 'を', 'よやくして<よやくする', 'おきました<おく'], pt: 'Deixei o hotel reservado.' },
     { pecas: ['かぐ', 'を', 'かたづけて<かたづける', 'おいて<おく', 'ください'], pt: 'Deixe os móveis arrumados, por favor.' },
   ],
+  'jidou-tadou': [
+    { pecas: ['ドア', 'が', 'あきました<あく'], pt: 'A porta abriu.' },
+    { pecas: ['ドア', 'を', '開けました=あけました<開ける'], pt: 'Eu abri a porta.' },
+    { pecas: ['でんき', 'が', 'きえました<きえる'], pt: 'A luz apagou.' },
+    { pecas: ['でんき', 'を', 'けして<けす', 'ください'], pt: 'Apague a luz, por favor.' },
+    { pecas: ['せんたくき', 'が', 'こわれました<こわれる'], pt: 'A máquina de lavar quebrou.' },
+    { pecas: ['まど', 'が', 'あいて<あく', 'います'], pt: 'A janela está aberta.' },
+  ],
   'te-aru': [
     { pecas: ['ドア', 'に', '名前', 'が', '書いて=かいて<書く', 'あります'], pt: 'O nome está escrito na porta.' },
     { pecas: ['テーブル', 'に', 'おさら', 'が', 'ならべて<ならべる', 'あります'], pt: 'Os pratos já estão arrumados na mesa.' },
@@ -147,13 +155,6 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['お金', 'が', 'なければ<あります', '、', 'かえません<かう'], pt: 'Sem dinheiro, não dá para comprar.' },
     { pecas: ['安ければ=やすければ<安い', '、', 'かいます<かう'], pt: 'Se for barato, eu compro.' },
   ],
-  'to-condicao': [
-    { pecas: ['右', 'に', 'まがる', 'と', '、', '銀行', 'が', 'あります'], pt: 'Virando à direita, tem um banco.' },
-    { pecas: ['はる', 'に', 'なる', 'と', '、', 'はな', 'が', 'さきます<さく'], pt: 'Quando chega a primavera, as flores se abrem.' },
-    { pecas: ['この', 'ボタン', 'を', 'おす', 'と', '、', 'お金', 'が', '出ます=でます<出る'], pt: 'Apertando este botão, sai o dinheiro.' },
-    { pecas: ['まっすぐ', '行く', 'と', '、', '駅', 'が', 'あります'], pt: 'Seguindo reto, tem a estação.' },
-    { pecas: ['あんしょうばんごう', 'を', 'まちがえる', 'と', '、', 'カード', 'が', '使えません=つかえません<使う'], pt: 'Errando a senha, não dá para usar o cartão.' },
-  ],
   nara: [
     { pecas: ['切手', 'なら', '、', 'コンビニ', 'で', 'も', 'かえます<かう'], pt: 'Se for selo, dá para comprar até na konbini.' },
     { pecas: ['りょうがえ', 'なら', '、', '銀行', 'が', 'いい', 'です', 'よ'], pt: 'Para trocar dinheiro, o banco é melhor.' },
@@ -189,6 +190,13 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['さいふ', 'に', '千円=せんえん<千', 'しか', 'ありません<あります'], pt: 'Só tenho mil ienes na carteira.' },
     { pecas: ['一つ', 'だけ', 'ください'], pt: 'Só um, por favor.' },
     { pecas: ['きょう', 'は', 'パン', 'しか', '食べていません=たべていません<食べる'], pt: 'Hoje só comi pão.' },
+  ],
+  'to-condicao': [
+    { pecas: ['右', 'に', 'まがる', 'と', '、', '銀行', 'が', 'あります'], pt: 'Virando à direita, tem um banco.' },
+    { pecas: ['はる', 'に', 'なる', 'と', '、', 'はな', 'が', 'さきます<さく'], pt: 'Quando chega a primavera, as flores se abrem.' },
+    { pecas: ['この', 'ボタン', 'を', 'おす', 'と', '、', 'お金', 'が', '出ます=でます<出る'], pt: 'Apertando este botão, sai o dinheiro.' },
+    { pecas: ['まっすぐ', '行く', 'と', '、', '駅', 'が', 'あります'], pt: 'Seguindo reto, tem a estação.' },
+    { pecas: ['あんしょうばんごう', 'を', 'まちがえる', 'と', '、', 'カード', 'が', '使えません=つかえません<使う'], pt: 'Errando a senha, não dá para usar o cartão.' },
   ],
 
   /* Unidade 7 */
@@ -229,6 +237,14 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['この', '本', 'を', 'ごらんになりました<ごらんになる', 'か'], pt: 'O senhor viu este livro?' },
     { pecas: ['社長', 'は', 'あした', 'いらっしゃいます<いらっしゃる'], pt: 'O presidente vem amanhã.' },
   ],
+  kenjougo: [
+    { pecas: ['私', 'は', 'ラファエル', 'と', 'もうします<もうす'], pt: 'Eu me chamo Rafael.' },
+    { pecas: ['あした', 'また', 'まいります<まいる'], pt: 'Volto amanhã de novo.' },
+    { pecas: ['にもつ', 'を', 'お持ちします=おもちします<持つ'], pt: 'Eu levo a bagagem para o senhor.' },
+    { pecas: ['あした', '三時=さんじ<三', 'に', 'うかがいます<うかがう'], pt: 'Amanhã vou aí às três.' },
+    { pecas: ['私', 'が', 'いたします<いたす'], pt: 'Eu faço.' },
+    { pecas: ['しゃしん', 'を', 'はいけんしました<はいけんする'], pt: 'Vi as fotos.', nota: 'はいけんする é o "ver" humilde: as fotos são de quem está acima.' },
+  ],
   gozaimasu: [
     { pecas: ['トイレ', 'は', 'あちら', 'でございます'], pt: 'O banheiro fica ali.' },
     { pecas: ['もう', '少し', '大きい', 'サイズ', 'も', 'ございます'], pt: 'Temos também um tamanho um pouco maior.' },
@@ -245,14 +261,6 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
   ],
 
   /* Unidade 9 */
-  kenjougo: [
-    { pecas: ['私', 'は', 'ラファエル', 'と', 'もうします<もうす'], pt: 'Eu me chamo Rafael.' },
-    { pecas: ['あした', 'また', 'まいります<まいる'], pt: 'Volto amanhã de novo.' },
-    { pecas: ['にもつ', 'を', 'お持ちします=おもちします<持つ'], pt: 'Eu levo a bagagem para o senhor.' },
-    { pecas: ['あした', '三時=さんじ<三', 'に', 'うかがいます<うかがう'], pt: 'Amanhã vou aí às três.' },
-    { pecas: ['私', 'が', 'いたします<いたす'], pt: 'Eu faço.' },
-    { pecas: ['しゃしん', 'を', 'はいけんしました<はいけんする'], pt: 'Vi as fotos.', nota: 'はいけんする é o "ver" humilde: as fotos são de quem está acima.' },
-  ],
   'sasete-kudasai': [
     { pecas: ['私', 'に', 'やらせて<やる', 'ください'], pt: 'Deixe que eu faço.' },
     { pecas: ['少し', '休ませて=やすませて<休む', 'ください'], pt: 'Deixe-me descansar um pouco.' },
@@ -334,11 +342,11 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
 
   /* Unidade 12 */
   'te-miru': [
-    { pecas: ['この', '料理', 'を', '食べて=たべて<食べる', 'みます<見る'], pt: 'Vou experimentar esta comida.' },
-    { pecas: ['日本', 'の', '料理', 'を', '作って=つくって<作る', 'みたい<見る', 'です'], pt: 'Quero tentar fazer comida japonesa.' },
-    { pecas: ['この', 'サラダ', 'を', '食べて=たべて<食べる', 'みて<見る', 'ください'], pt: 'Experimente esta salada.' },
-    { pecas: ['みそしる', 'を', '作って=つくって<作る', 'みました<見る'], pt: 'Tentei fazer missoshiru.' },
-    { pecas: ['もう一度', 'やって<やる', 'みます<見る'], pt: 'Vou tentar mais uma vez.' },
+    { pecas: ['この', '料理', 'を', '食べて=たべて<食べる', 'みます<みる'], pt: 'Vou experimentar esta comida.' },
+    { pecas: ['日本', 'の', '料理', 'を', '作って=つくって<作る', 'みたい<みる', 'です'], pt: 'Quero tentar fazer comida japonesa.' },
+    { pecas: ['この', 'サラダ', 'を', '食べて=たべて<食べる', 'みて<みる', 'ください'], pt: 'Experimente esta salada.' },
+    { pecas: ['みそしる', 'を', '作って=つくって<作る', 'みました<みる'], pt: 'Tentei fazer missoshiru.' },
+    { pecas: ['もう一度', 'やって<やる', 'みます<みる'], pt: 'Vou tentar mais uma vez.' },
   ],
   kata: [
     { pecas: ['お茶', 'の', 'いれ方=いれかた<いれる', 'を', 'おしえて<おしえる', 'ください'], pt: 'Me ensine a preparar o chá.' },

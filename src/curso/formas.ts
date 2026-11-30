@@ -43,6 +43,7 @@ export const FORMAS = {
   'adj-ta': 'foi',
   'adj-nakatta': 'não foi',
   'adj-naru': 'ficar',
+  'adj-te': 'e (forma て)',
 } as const;
 export type Forma = keyof typeof FORMAS;
 
@@ -178,6 +179,7 @@ function deAdjetivo(p: Pick<Palavra, 'kana' | 'tipo'>, f: Forma): string {
       'adj-ta': `${base}かったです`,
       'adj-nakatta': `${base}くなかったです`,
       'adj-naru': `${base}くなる`,
+      'adj-te': `${base}くて`,
     };
     const r = formas[f];
     if (r) return r;
@@ -188,6 +190,7 @@ function deAdjetivo(p: Pick<Palavra, 'kana' | 'tipo'>, f: Forma): string {
       'adj-ta': `${k}でした`,
       'adj-nakatta': `${k}じゃなかったです`,
       'adj-naru': `${k}になる`,
+      'adj-te': `${k}で`,
     };
     const r = formas[f];
     if (r) return r;
@@ -404,6 +407,11 @@ export const TABELAS: Readonly<Record<string, TabelaDoPonto>> = {
     de: 'verbo',
     finais: true,
     como: 'Igual à forma て, com た no lugar de て e だ no lugar de で: たべて → たべた, のんで → のんだ.',
+  },
+  'adj-te': {
+    formas: ['adj', 'adj-te'],
+    de: 'adjetivo',
+    como: 'Adjetivo い: tire o い e ponha くて (たかい → たかくて; いい → よくて). Adjetivo な e nome: ponha で (しずか → しずかで).',
   },
   'ku-naru': {
     formas: ['adj', 'adj-naru'],

@@ -38,8 +38,8 @@ const LEITURAS_A1: Readonly<Record<string, LeituraLinhas>> = {
     frases: [
       { pecas: ['あした', 'は', '火曜日', 'です'], pt: 'Amanhã é terça-feira.' },
       { pecas: ['きょう', 'は', '月曜日', 'です'], pt: 'Hoje é segunda-feira.' },
-      { pecas: ['今', '、', '午前', '九時', 'です'], pt: 'Agora são nove da manhã.' },
-      { pecas: ['きょう', 'は', '午後', '一時', 'から', '四時', 'まで', 'です'], pt: 'Hoje é da uma às quatro da tarde.' },
+      { pecas: ['いま', '、', 'ごぜん', '九時', 'です'], pt: 'Agora são nove da manhã.' },
+      { pecas: ['きょう', 'は', 'ごご', '一時', 'から', '四時', 'まで', 'です'], pt: 'Hoje é da uma às quatro da tarde.' },
     ],
   },
   'a1-04': {
@@ -56,7 +56,7 @@ const LEITURAS_A1: Readonly<Record<string, LeituraLinhas>> = {
     titulo: 'Do que eu gosto',
     frases: [
       { pecas: ['わたし', 'は', 'くだもの', 'が', '大好き', 'です'], pt: 'Eu adoro fruta.' },
-      { pecas: ['毎日', 'くだもの', 'を', '食べます=たべます<食べる'], pt: 'Como fruta todo dia.' },
+      { pecas: ['まいにち', 'くだもの', 'を', '食べます=たべます<食べる'], pt: 'Como fruta todo dia.' },
       { pecas: ['にく', 'も', '好き', 'です'], pt: 'Gosto de carne também.' },
       { pecas: ['コーヒー', 'は', 'きらい', 'です'], pt: 'De café eu não gosto.' },
     ],
@@ -64,7 +64,7 @@ const LEITURAS_A1: Readonly<Record<string, LeituraLinhas>> = {
   'a1-06': {
     titulo: 'Meu dia',
     frases: [
-      { pecas: ['毎日', '七時=しちじ<七', 'に', 'おきます<おきる'], pt: 'Todo dia acordo às sete.' },
+      { pecas: ['まいにち', '七時=しちじ<七', 'に', 'おきます<おきる'], pt: 'Todo dia acordo às sete.' },
       { pecas: ['九時', 'から', '五時=ごじ<五', 'まで', 'はたらきます<はたらく'], pt: 'Trabalho das nove às cinco.' },
       { pecas: ['よる', 'は', 'うち', 'で', '本', 'を', '読みます=よみます<読む'], pt: 'À noite leio livros em casa.' },
       { pecas: ['十一時=じゅういちじ<十', 'に', 'ねます<ねる'], pt: 'Durmo às onze.' },
@@ -118,7 +118,7 @@ const LEITURAS_A1: Readonly<Record<string, LeituraLinhas>> = {
   'a1-12': {
     titulo: 'Um convite',
     frases: [
-      { pecas: ['今週', 'の', '土曜日', '、', 'ひま', 'です', 'か'], pt: 'Você está livre neste sábado?' },
+      { pecas: ['こんしゅう', 'の', '土曜日', '、', 'ひま', 'です', 'か'], pt: 'Você está livre neste sábado?' },
       { pecas: ['いっしょに', 'ばんごはん', 'を', '食べません=たべません<食べる', 'か'], pt: 'Não quer jantar comigo?' },
       { pecas: ['土曜日', 'は', 'ちょっと', 'いそがしい', 'です'], pt: 'No sábado estou um pouco ocupado.' },
       { pecas: ['日曜日', 'に', '行きましょう=いきましょう<行く'], pt: 'Vamos no domingo.' },

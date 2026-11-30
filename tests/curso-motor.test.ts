@@ -42,6 +42,10 @@ import {
   TAMANHO_DAS_PARTES,
 } from '../src/curso/motor';
 import PARTES_V9 from './fixtures/partes-v9.json';
+import PARTES_V10 from './fixtures/partes-v10.json';
+import ESCRITA_ANTIGA from '../src/curso/retratos/escrita-antes-da-v11.json';
+// A palavra que perdeu o kanji (versão 11) é a mesma que a pessoa viu com kanji.
+const antiga = (x: string): string => (ESCRITA_ANTIGA as Record<string, string>)[x] ?? x;
 import { GRAMATICA_EM_KANA } from '../src/content/curso/exemplos';
 import { Pratica } from '../src/curso/pratica';
 
@@ -525,7 +529,7 @@ describe('progresso e liberação', () => {
     ).join('|');
     let h = 0x811c9dc5;
     for (const c of texto) h = Math.imul(h ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
-    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 10, impressao: '46375d7a' });
+    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 11, impressao: 'b235902e' });
   });
 
   // O aluno do zero, terceira rodada: na unidade 1, seis pontos de gramática seguidos, sem pausa, e
@@ -582,7 +586,7 @@ describe('progresso e liberação', () => {
         for (let f = 1; f < antigos!.length; f++) {
           const feito = new Set(antigos!.slice(0, f).flat());
           const migrado = ensureCursoSave({ curso: { feitos: { [u.id]: f }, partes: versao } }).feitos[u.id] ?? 0;
-          for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(x), `${u.id} v${versao} f=${f}: ${x} ficou para trás`).toBe(true);
+          for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(antiga(x)), `${u.id} v${versao} f=${f}: ${x} ficou para trás`).toBe(true);
           expect(migrado, `${u.id} f=${f}`).toBeLessThan(bs.length);
           if (migrado < f) voltas++;
         }
@@ -590,6 +594,47 @@ describe('progresso e liberação', () => {
     // Volta, mas não para o começo: quem estava no fim de uma unidade não refaz tudo.
     expect(voltas).toBeGreaterThan(0);
     expect(ensureCursoSave({ curso: { feitos: { 'a1-03': blocosDa(unidadePorId('a1-03')!).length - 1 }, partes: 9 } }).feitos['a1-03']).toBeGreaterThan(5);
+  });
+
+  // Versão 11 (auditoria de 29/11): pontos novos, kanji que saíram das unidades 1 a 3 e partes novas.
+  // O retrato da versão 10 (tests/fixtures/partes-v10.json, gravado antes) diz o que já foi feito.
+  it('save da versão 10: quem estava no meio segue da primeira parte com algo que ainda não fez', () => {
+    const fixa = PARTES_V10 as Record<string, string[][]>;
+    const h = (t: string) => {
+      let x = 0x811c9dc5;
+      for (const c of t) x = Math.imul(x ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
+      return x.toString(16);
+    };
+    const chave = (b: Bloco): string[] =>
+      b.tipo === 'palavras' ? [...b.palavras.map((p) => `p:${p.jp}`), ...kanjiDoBloco(b).map((k) => `k:${k.k}${k.leitura}`)]
+      : b.tipo === 'kanji' ? b.kanji.map((k) => `k:${k.k}${k.leitura}`)
+      : b.tipo === 'aula' ? b.quadros.map((q) => `q:${h(q.fala)}`)
+      : b.tipo === 'gramatica' ? b.pontos.map((p) => `g:${p}`)
+      : b.tipo === 'formas' ? b.pontos.map((p) => `f:${p}`)
+      : b.tipo === 'frases' ? [...new Set(b.exemplos.map((e) => `m:${e.ponto}`))]
+      : b.tipo === 'uso' ? b.exemplos.map((e) => `u:${e.jp}`)
+      : [`b:${b.id}`];
+    for (const u of UNIDADES) {
+      const antigos = fixa[u.id];
+      expect(antigos, u.id).toBeDefined();
+      const bs = blocosDa(u);
+      for (let f = 1; f < antigos!.length; f++) {
+        const feito = new Set(antigos!.slice(0, f).flat());
+        const migrado = ensureCursoSave({ curso: { feitos: { [u.id]: f }, partes: 10 } }).feitos[u.id] ?? 0;
+        for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(antiga(x)), `${u.id} f=${f}: ${x} ficou para trás`).toBe(true);
+        expect(migrado, `${u.id} f=${f}`).toBeLessThan(bs.length);
+      }
+    }
+    // O aluno de verdade, na parte 6 da unidade 1: não perde o que fez nem pula nada.
+    for (const f of [5, 6]) {
+      const migrado = ensureCursoSave({ curso: { feitos: { 'a1-01': f }, partes: 10 } }).feitos['a1-01'] ?? 0;
+      const feito = new Set(fixa['a1-01']!.slice(0, f).flat());
+      expect(migrado).toBeGreaterThanOrEqual(Math.min(f, 4));
+      expect(chave(blocosDa(unidadePorId('a1-01')!)[migrado]!).some((x) => !feito.has(x))).toBe(true);
+    }
+    // Unidade concluída continua concluída.
+    const n = blocosDa(unidadePorId('a1-04')!).length;
+    expect(ensureCursoSave({ curso: { feitos: { 'a1-04': fixa['a1-04']!.length }, concluidas: { 'a1-04': 1 }, partes: 10 } }).feitos['a1-04']).toBe(n);
   });
 
   it('save da versão 7: quem estava no meio segue da primeira parte com algo que ainda não fez', () => {
@@ -602,7 +647,7 @@ describe('progresso e liberação', () => {
         const feito = new Set(antigos.slice(0, f).flatMap(chave));
         const migrado = ensureCursoSave({ curso: { feitos: { [u.id]: f }, partes: 7 } }).feitos[u.id] ?? 0;
         // Nada antes do ponto de volta ficou sem fazer, e a parte de volta tem algo novo.
-        for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(x), `${u.id} f=${f} ${x}`).toBe(true);
+        for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(antiga(x)), `${u.id} f=${f} ${x}`).toBe(true);
         expect(chave(bs[migrado]!).some((x) => !feito.has(x)), `${u.id} f=${f}`).toBe(true);
       }
     }

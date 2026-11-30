@@ -193,7 +193,7 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
     numero: 3,
     titulo: 'Mudança e vizinhos',
     consigo: 'pedir e oferecer ajuda e dizer o que fizeram por mim',
-    gramatica: ['ageru-kureru-morau', 'te-ageru', 'te-oku', 'te-aru'],
+    gramatica: ['ageru-kureru-morau', 'te-ageru', 'te-oku', 'jidou-tadou', 'te-aru'],
     kanji: [
       { k: '運', leitura: 'はこ', em: '運ぶ' },
       { k: '送', leitura: 'おく', em: '送る' },
@@ -361,7 +361,7 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
     numero: 5,
     titulo: 'Banco e correio',
     consigo: 'abrir conta, mandar dinheiro e encomenda, e dizer o que fazer em cada caso',
-    gramatica: ['tara', 'ba', 'to-condicao', 'nara'],
+    gramatica: ['tara', 'ba', 'nara'],
     kanji: [
       { k: '銀', leitura: 'ぎん', em: '銀行' },
       { k: '有', leitura: 'ゆう', em: '有名' },

@@ -84,6 +84,11 @@ function montar(ponto: string, u: Unidade, linha: ExemploLinha, vocab: ReadonlyM
   };
 }
 
+/** Uma frase de outra parte (contraste, escuta, leitura aplicada), montada com o vocabulário até a unidade. */
+export function montarLinha(rotulo: string, u: Unidade, linha: ExemploLinha): Exemplo {
+  return montar(rotulo, u, linha, vocabularioAte(u.ordem));
+}
+
 /** Os exemplos de um ponto, montados com o vocabulário da unidade dele. */
 const montados = new Map<string, Exemplo[]>();
 

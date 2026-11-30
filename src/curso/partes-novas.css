@@ -1,0 +1,3 @@
+/* O texto da leitura aplicada parece um papel: um aviso, um e-mail, um folheto. */
+.cs-documento { border: 1px solid var(--line, currentColor); border-radius: 8px; padding: 12px 16px; margin: 8px 0 12px; }
+.cs-documento .lc-linha { margin: 4px 0; }
