@@ -459,8 +459,11 @@ A segunda rodada do aluno do zero (28/11/2026) pediu um curso em que dê para re
 - **Fliperama só com o que o curso ensinou:** cada jogo recebe o recorte do curso (`recorteDoJogo` em
   src/curso/ensinado.ts, aplicado em `go()`): palavras, kanji, pontos e kana das partes feitas.
   Jogo sem material suficiente mostra "Este jogo abre mais adiante no curso" (src/hub/AindaNoCurso.tsx).
-  Aventura e Cena Viva abrem a cena quando metade das palavras dela já foi ensinada. Com o curso todo
-  aprovado, o fliperama fica livre.
+  Aventura e Cena Viva abrem a cena quando metade das palavras dela já foi ensinada; na Cena Viva só
+  entram as etapas cuja gramática o curso já ensinou (`PONTOS_DA_ETAPA`). O teste de entrada do Kana
+  em imagens só mostra kana já ensinados e para no bloco que o curso ainda não terminou. As missões da
+  Jornada mantêm o foco delas, sem o que o curso ainda não ensinou (`recorteDaMissao`); se não sobra o
+  bastante, mostram a mesma tela. Com o curso todo aprovado, o fliperama fica livre.
 - **Página da unidade:** as partes vêm em etapas de até 8 (`gruposDePartes`), cada uma com "x de y
   feitas" e barra; a parte trancada mostra só o que traz ("Vocabulário · 4 palavras: がっこう…",
   `previaDaParte`). O aviso do nivelamento some depois da primeira parte (fica o link discreto da prova).
