@@ -407,4 +407,191 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
       },
     ],
   },
+  'a2-11': {
+    tarefa: {
+      contexto: 'Na recepção do hospital.',
+      falas: [
+        { quem: 'Recepcionista', pecas: ['きょう', 'は', 'どう', 'しました<する', 'か'], fim: '？', pt: 'O que houve hoje?' },
+        { quem: 'Rafael', pecas: ['きのう', 'から', 'せき', 'が', '出て=でて<出る', '、', 'ねつ', 'も', 'あります'], pt: 'Desde ontem estou com tosse, e tenho febre também.' },
+        { quem: 'Recepcionista', pecas: ['インフルエンザ', 'かもしれません', 'ね'], pt: 'Pode ser gripe.' },
+        { quem: 'Recepcionista', pecas: ['ほけんしょう', 'を', '見せて=みせて<見せる', 'ください'], pt: 'Mostre a carteirinha do seguro, por favor.' },
+        { quem: 'Rafael', pecas: ['はい', '、', 'これ', 'です'], pt: 'Sim, aqui está.' },
+        { quem: 'Recepcionista', pecas: ['しんさつ', 'の', 'まえに', '、', 'この', '紙', 'に', '書いて=かいて<書く', 'ください'], pt: 'Antes da consulta, preencha este papel.' },
+        { quem: 'Recepcionista', pecas: ['書いたら=かいたら<書く', '、', 'あちら', 'で', '待って=まって<待つ', 'ください'], pt: 'Depois de preencher, espere ali.' },
+      ],
+      pergunta: { pt: 'O que o Rafael deve fazer antes da consulta?', certa: 'Preencher um papel.', erradas: ['Tomar uma injeção.', 'Ir à farmácia.'], fala: 5 },
+    },
+    imediatas: [
+      {
+        quem: 'Amiga',
+        fala: { pecas: ['ねむそう<ねむい', 'です', 'ね'], pt: 'Você parece estar com sono.' },
+        respostas: [
+          { pecas: ['ええ', '、', 'ゆうべ', 'おそく<おそい', 'ねました<ねる'], pt: 'É, ontem dormi tarde.' },
+          { pecas: ['いいえ', '、', 'ねむい', 'です'], pt: 'Não, estou com sono.' },
+          { pecas: ['はい', '、', 'ねて<ねる', 'ください'], pt: 'Sim, durma.' },
+        ],
+        porque: 'A amiga acha que você está com sono: confirma-se e diz o motivo.',
+      },
+      {
+        quem: 'Colega',
+        fala: { pecas: ['たなか', 'さん', 'は', 'きょう', '休み', 'らしい', 'です', 'よ'], pt: 'Parece que o Tanaka não vem hoje.' },
+        respostas: [
+          { pecas: ['かぜ', 'でしょう', 'か'], fim: '？', pt: 'Será que é resfriado?' },
+          { pecas: ['たなか', 'です', 'よ'], pt: 'É o Tanaka.' },
+          { pecas: ['はい', '、', '休みました=やすみました<休む'], pt: 'Sim, eu faltei.' },
+        ],
+        porque: 'らしい traz algo que se ouviu dizer; o natural é imaginar o motivo.',
+      },
+    ],
+  },
+  'a2-12': {
+    tarefa: {
+      contexto: 'A Yamada ensina o Rafael a fazer missoshiru.',
+      falas: [
+        { quem: 'Yamada', pecas: ['まず', 'なべ', 'で', 'ゆ', 'を', 'わかして<わかす', 'ください'], pt: 'Primeiro, ferva água na panela.' },
+        { quem: 'Yamada', pecas: ['ゆ', 'が', 'わいたら<わく', '、', '野菜', 'を', 'いれます<いれる'], pt: 'Quando a água ferver, ponha as verduras.' },
+        { quem: 'Rafael', pecas: ['みそ', 'は', 'いつ', 'いれます<いれる', 'か'], fim: '？', pt: 'E o missô, quando eu ponho?' },
+        { quem: 'Yamada', pecas: ['野菜', 'が', 'やわらかく<やわらかい', 'なって<なる', 'から', 'です'], pt: 'Depois que as verduras ficarem macias.' },
+        { quem: 'Yamada', pecas: ['みそ', 'を', 'いれたら<いれる', '、', 'わかさないで<わかす', 'ください'], pt: 'Depois de pôr o missô, não deixe ferver.' },
+        { quem: 'Rafael', pecas: ['ちょっと', '味', 'を', '見ても=みても<見る', 'いい', 'です', 'か'], fim: '？', pt: 'Posso provar um pouco?' },
+        { quem: 'Yamada', pecas: ['どうぞ'], pt: 'Fique à vontade.' },
+        { quem: 'Rafael', pecas: ['おいしい', 'です', 'ね'], pt: 'Está gostoso.' },
+      ],
+      pergunta: { pt: 'Quando se põe o missô?', certa: 'Depois que as verduras ficam macias.', erradas: ['Antes de ferver a água.', 'Junto com as verduras.'], fala: 3 },
+    },
+    imediatas: [
+      {
+        quem: 'Amigo',
+        fala: { pecas: ['この', 'ケーキ', '、', '食べて=たべて<食べる', 'みて<みる', 'ください'], pt: 'Prove este bolo.' },
+        respostas: [
+          { pecas: ['いただきます'], pt: 'Obrigado, vou provar.' },
+          { pecas: ['ごちそうさまでした'], pt: '(depois de comer)' },
+          { pecas: ['ケーキ', 'を', '作って=つくって<作る', 'ください'], pt: 'Faça um bolo.' },
+        ],
+        porque: 'Antes de provar o que oferecem, diz-se いただきます.',
+      },
+      {
+        quem: 'Mãe',
+        fala: { pecas: ['テレビ', 'を', '見ながら=みながら<見る', '食べないで=たべないで<食べる', 'ください'], pt: 'Não coma vendo TV.' },
+        respostas: [
+          { pecas: ['すみません'], pt: 'Desculpa.' },
+          { pecas: ['テレビ', 'を', '見ました=みました<見る'], pt: 'Vi TV.' },
+          { pecas: ['はい', '、', '食べましょう=たべましょう<食べる'], pt: 'Tá, vamos comer.' },
+        ],
+        porque: 'É uma bronca: o natural é pedir desculpa.',
+      },
+    ],
+  },
+  'a2-13': {
+    tarefa: {
+      contexto: 'A Yamada convida o Rafael para o fim de semana.',
+      falas: [
+        { quem: 'Yamada', pecas: ['今度', 'の', '日曜日', '、', '何か', 'よてい', 'が', 'あります', 'か'], fim: '？', pt: 'Tem algum plano para o domingo?' },
+        { quem: 'Rafael', pecas: ['いいえ', '、', '何も', 'ありません<あります'], pt: 'Não, nenhum.' },
+        { quem: 'Yamada', pecas: ['コンサート', 'に', '行きません=いきません<行く', 'か'], fim: '？', pt: 'Não quer ir a um show?' },
+        { quem: 'Rafael', pecas: ['いい', 'です', 'ね'], pt: 'Boa.' },
+        { quem: 'Rafael', pecas: ['コンサート', 'の', 'まえに', '、', 'カラオケ', 'でも', 'どう', 'です', 'か'], fim: '？', pt: 'Antes do show, que tal um karaokê?' },
+        { quem: 'Yamada', pecas: ['歌う', 'の', 'は', 'にがて', 'です'], pt: 'Cantar não é comigo.' },
+        { quem: 'Yamada', pecas: ['かいがん', 'を', '歩いたり=あるいたり<歩く', '、', 'お茶', 'を', '飲んだり=のんだり<飲む', 'しません<する', 'か'], fim: '？', pt: 'Que tal caminhar pela praia e tomar um chá?' },
+        { quem: 'Rafael', pecas: ['いい', 'です', 'よ'], pt: 'Pode ser.' },
+      ],
+      pergunta: { pt: 'O que eles vão fazer antes do show?', certa: 'Caminhar pela praia e tomar chá.', erradas: ['Cantar no karaokê.', 'Ver um filme.'], fala: 6 },
+    },
+    imediatas: [
+      {
+        quem: 'Amigo',
+        fala: { pecas: ['日曜日', 'は', '何', 'を', 'しました<する', 'か'], fim: '？', pt: 'O que você fez no domingo?' },
+        respostas: [
+          { pecas: ['映画', 'を', '見たり=みたり<見る', '、', 'ゲーム', 'を', 'したり<する', 'しました<する'], pt: 'Vi filme, joguei videogame...' },
+          { pecas: ['映画', 'を', '見ましょう=みましょう<見る'], pt: 'Vamos ver um filme.' },
+          { pecas: ['日曜日', 'に', 'します'], pt: 'Vou deixar para domingo.' },
+        ],
+        porque: 'A pergunta é sobre o passado: 〜たり〜たりしました conta algumas coisas que você fez.',
+      },
+      {
+        quem: 'Colega',
+        fala: { pecas: ['何か', '飲みます=のみます<飲む', 'か'], fim: '？', pt: 'Quer beber alguma coisa?' },
+        respostas: [
+          { pecas: ['お茶', 'を', 'ください'], pt: 'Um chá, por favor.' },
+          { pecas: ['はい', '、', '飲みました=のみました<飲む'], pt: 'Sim, bebi.' },
+          { pecas: ['どこか', 'へ', '行きます=いきます<行く'], pt: 'Vou a algum lugar.' },
+        ],
+        porque: 'É uma oferta: diz-se o que quer, お茶をください.',
+      },
+    ],
+  },
+  'a2-14': {
+    tarefa: {
+      contexto: 'O professor fala com o Rafael antes da prova.',
+      falas: [
+        { quem: 'Professor', pecas: ['来週', 'は', '漢字', 'の', '試験', 'です', 'よ'], pt: 'Semana que vem tem prova de kanji.' },
+        { quem: 'Rafael', pecas: ['どこ', 'から', 'どこ', 'まで', 'です', 'か'], fim: '？', pt: 'De onde até onde?' },
+        { quem: 'Professor', pecas: ['テキスト', 'の', '三', 'から', '五', 'まで', 'です'], pt: 'Das lições três a cinco do livro.' },
+        { quem: 'Rafael', pecas: ['まだ', 'よく', '書けません=かけません<書く'], pt: 'Ainda não consigo escrever bem.' },
+        { quem: 'Professor', pecas: ['毎日', '少し', 'ずつ', '書く', 'ように', 'して<する', 'ください'], pt: 'Procure escrever um pouco todo dia.' },
+        { quem: 'Professor', pecas: ['まず', 'ふくしゅう', 'から', '始めなさい=はじめなさい<始める'], pt: 'Comece pela revisão.' },
+        { quem: 'Rafael', pecas: ['はい', '、', 'がんばります<がんばる'], pt: 'Certo, vou me esforçar.' },
+      ],
+      pergunta: { pt: 'O que o professor manda fazer primeiro?', certa: 'Começar pela revisão.', erradas: ['Ler o dicionário.', 'Fazer a redação.'], fala: 5 },
+    },
+    imediatas: [
+      {
+        quem: 'Professor',
+        fala: { pecas: ['作文', 'は', 'もう', '出しました=だしました<出す', 'か'], fim: '？', pt: 'Já entregou a redação?' },
+        respostas: [
+          { pecas: ['すみません', '、', 'あした', '出します=だします<出す'], pt: 'Desculpe, entrego amanhã.' },
+          { pecas: ['作文', 'を', '出して=だして<出す', 'ください'], pt: 'Entregue a redação.' },
+          { pecas: ['はい', '、', '作文', 'です'], pt: 'Sim, é redação.' },
+        ],
+        porque: 'Ainda não entregou: pede-se desculpa e diz quando vai entregar.',
+      },
+      {
+        quem: 'Amigo',
+        fala: { pecas: ['日本語', 'が', 'じょうずに<じょうず', 'なりました', 'ね'], pt: 'Seu japonês melhorou, né.' },
+        respostas: [
+          { pecas: ['いいえ', '、', 'まだ', 'です', 'よ'], pt: 'Que nada, ainda falta muito.' },
+          { pecas: ['はい', '、', 'じょうず', 'です'], pt: 'Sim, eu sou bom.' },
+          { pecas: ['日本語', 'に', 'なりました'], pt: 'Virou japonês.' },
+        ],
+        porque: 'Diante de um elogio, o costume é responder com modéstia: いいえ、まだですよ.',
+      },
+    ],
+  },
+  'a2-15': {
+    tarefa: {
+      contexto: 'O Rafael conta para a Yamada sobre a família.',
+      falas: [
+        { quem: 'Yamada', pecas: ['ラファエル', 'さん', 'の', '家族', 'は', '何人=なんにん', 'です', 'か'], fim: '？', pt: 'Quantas pessoas tem a sua família?' },
+        { quem: 'Rafael', pecas: ['父', 'と', '母', 'と', '妹', 'が', 'います'], pt: 'Tenho pai, mãe e uma irmã mais nova.' },
+        { quem: 'Yamada', pecas: ['妹', 'さん', 'は', '何さい', 'です', 'か'], fim: '？', pt: 'Quantos anos tem a sua irmã?' },
+        { quem: 'Rafael', pecas: ['高校生', 'です'], pt: 'Está no ensino médio.' },
+        { quem: 'Rafael', pecas: ['妹', 'は', '日本', 'に', '来たがって=きたがって<来る', 'います'], pt: 'Minha irmã está louca para vir ao Japão.' },
+        { quem: 'Yamada', pecas: ['いい', 'です', 'ね'], pt: 'Que legal.' },
+        { quem: 'Rafael', pecas: ['でも', '、', '母', 'に', 'だめ', 'と', '言われました=いわれました<言う'], pt: 'Mas minha mãe disse que não pode.' },
+      ],
+      pergunta: { pt: 'Quem quer vir ao Japão?', certa: 'A irmã mais nova do Rafael.', erradas: ['A mãe do Rafael.', 'O pai do Rafael.'], fala: 4 },
+    },
+    imediatas: [
+      {
+        quem: 'Amigo',
+        fala: { pecas: ['どうして', 'かなしい', 'んです', 'か'], fim: '？', pt: 'Por que você está triste?' },
+        respostas: [
+          { pecas: ['犬', 'が', '死んで=しんで<死ぬ', 'しまった<しまう', 'んです'], pt: 'É que meu cachorro morreu.' },
+          { pecas: ['犬', 'を', 'しかりました<しかる'], pt: 'Dei bronca no cachorro.' },
+          { pecas: ['かなしい', 'です', 'か'], fim: '？', pt: 'Está triste?' },
+        ],
+        porque: 'どうして pede o motivo: 〜んです explica.',
+      },
+      {
+        quem: 'Mãe',
+        fala: { pecas: ['へや', 'を', 'かたづけて<かたづける', 'ほしい', 'です'], pt: 'Quero que você arrume o quarto.' },
+        respostas: [
+          { pecas: ['はい', '、', 'あとで', 'かたづけます<かたづける'], pt: 'Tá, arrumo depois.' },
+          { pecas: ['へや', 'が', 'ほしい', 'です'], pt: 'Quero um quarto.' },
+          { pecas: ['かたづけて<かたづける', 'もらいました<もらう'], pt: 'Arrumaram para mim.' },
+        ],
+        porque: '〜てほしい é um pedido: responde-se dizendo que vai fazer.',
+      },
+    ],
+  },
 };
