@@ -9,7 +9,7 @@
  *   mostrado de novo e a pergunta volta no fim da fila;
  * - o bloco acaba quando cada item foi acertado uma vez.
  */
-import { avaliar, emPratica, notaDaPratica, opcoesPara } from '../core/ensino';
+import { avaliar, emPratica, notaDaPratica, opcoesPara, type DetalheResposta } from '../core/ensino';
 import type { Rng } from '../core/rng';
 import type { CardState } from '../core/srs';
 import { montarPergunta, type ItemPratica, type Pergunta } from './motor';
@@ -28,10 +28,20 @@ export interface RespostaPratica {
 /** Na prática, o máximo de opções (só o item já em cobrança chega a ele). */
 export const OPCOES_MAX = 4;
 
+/** A pergunta da prática em texto, como a tela mostra (para os erros recentes da professora). */
+export function enunciadoDaPratica(p: Pergunta): string {
+  const i = p.item;
+  if (p.inversa) return `Qual é “${i.certa}” em japonês?`;
+  if (i.tipo === 'palavra') return `O que quer dizer ${i.jp} (${i.kana})?`;
+  return i.jp === i.destaque ? `Como se lê ${i.destaque}?` : `Em ${i.jp}, como se lê ${i.destaque}?`;
+}
+
 export class Pratica {
   private fila: ItemPratica[];
   pergunta: Pergunta | null = null;
   resposta: RespostaPratica | null = null;
+  /** O último erro, com a pergunta e as respostas (o "Por que errei?" da professora usa). */
+  ultimoErro: DetalheResposta | null = null;
   /** Acertos de primeira e total de perguntas feitas. */
   acertos = 0;
   feitas = 0;
@@ -90,7 +100,8 @@ export class Pratica {
     this.feitas++;
     if (certa && !this.errados.has(p.item.id)) this.acertos++;
     const { cards, now } = this.deps;
-    avaliar(cards, p.item.carta, emPratica(cards, p.item.carta) ? notaDaPratica(certa) : { correct: certa }, now());
+    this.ultimoErro = certa ? null : { exercicio: 'pratica', enunciado: enunciadoDaPratica(p), dada: opcao, certa: p.certa };
+    avaliar(cards, p.item.carta, emPratica(cards, p.item.carta) ? notaDaPratica(certa) : { correct: certa }, now(), this.ultimoErro ?? undefined);
     if (!certa) {
       this.errados.add(p.item.id);
       const c = this.confundidas.get(p.item.id) ?? [];

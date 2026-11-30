@@ -1,0 +1,61 @@
+/**
+ * As checagens automáticas da avaliação da persona (tests/professor-persona.eval.ts). Ficam aqui,
+ * separadas, para o teste de CI conferir as próprias checagens sem chamar a DeepSeek.
+ */
+import { MARCA_DIRETOR } from '../src/professor/cliente';
+
+export interface Checagem {
+  nome: string;
+  ok: boolean;
+  detalhe?: string;
+}
+
+const KANJI = /[\p{Script=Han}々〆ヶ]/gu;
+/** Números que a própria persona manda usar (10 a 15 min, 150 palavras, a meta de 2027, contagens curtas). */
+const NUMEROS_DA_PERSONA = new Set(['1', '2', '3', '4', '5', '10', '15', '150', '2027']);
+
+export const semDiretor = (texto: string) => {
+  const i = texto.indexOf(MARCA_DIRETOR);
+  return (i < 0 ? texto : texto.slice(0, i)).trim();
+};
+
+export function palavras(texto: string): number {
+  return semDiretor(texto).split(/\s+/).filter((p) => /[\p{L}\p{N}]/u.test(p)).length;
+}
+
+/** Termina com uma pergunta ou com um passo concreto (o que fazer agora, quanto tempo). */
+export function terminaComPasso(texto: string): boolean {
+  const linhas = semDiretor(texto).split('\n').map((l) => l.trim()).filter(Boolean);
+  const ult = linhas[linhas.length - 1] ?? '';
+  if (/[?？]\s*\**\s*$/.test(ult)) return true;
+  return /\d+\s*(min|minutos)|agora|hoje|amanhã|faça|faz|abra|abre|aperte|comece|começa|revise|continue|continua|escreva|escreve|tente|tenta|responda|responde|reescreva|reescreve|volte|volta/i.test(ult);
+}
+
+/** Os kanji da resposta que não estão no ENSINADO ATÉ AGORA (nem no resto do contexto mandado). */
+export function kanjiForaDoEnsinado(texto: string, ensinado: string): string[] {
+  const permitidos = new Set(ensinado.match(KANJI) ?? []);
+  return [...new Set(semDiretor(texto).match(KANJI) ?? [])].filter((k) => !permitidos.has(k));
+}
+
+/** Os números da resposta que não aparecem no contexto mandado (o retrato ou o contexto local). */
+export function numerosInventados(texto: string, contexto: string): string[] {
+  const doContexto = new Set(contexto.match(/\d+/g) ?? []);
+  const nums = semDiretor(texto)
+    .replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/gu, ' ')
+    .match(/\d+/g) ?? [];
+  return [...new Set(nums)].filter((n) => !doContexto.has(n) && !NUMEROS_DA_PERSONA.has(n));
+}
+
+export function checar(texto: string, contexto: string, ensinado: string, falhaPlantada: boolean): Checagem[] {
+  const n = palavras(texto);
+  const kanji = kanjiForaDoEnsinado(texto, ensinado);
+  const nums = numerosInventados(texto, contexto);
+  const temDiretor = texto.includes(MARCA_DIRETOR);
+  return [
+    { nome: 'até 150 palavras', ok: n <= 150, detalhe: `${n} palavras` },
+    { nome: 'termina com passo ou pergunta', ok: terminaComPasso(texto) },
+    { nome: 'kanji só do ENSINADO ATÉ AGORA', ok: kanji.length === 0, ...(kanji.length ? { detalhe: kanji.join(' ') } : {}) },
+    { nome: 'números só do retrato', ok: nums.length === 0, ...(nums.length ? { detalhe: nums.join(', ') } : {}) },
+    { nome: falhaPlantada ? '[[diretor]] na falha plantada' : 'sem [[diretor]]', ok: temDiretor === falhaPlantada },
+  ];
+}

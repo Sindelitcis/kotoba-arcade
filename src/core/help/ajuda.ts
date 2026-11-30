@@ -20,8 +20,10 @@ export const ajudaAberta = signal(false);
 export const secaoAjuda = signal(0);
 /** Painel do Aprofundar aberto agora (ver `core/aprofundar`). */
 export const aprofundarAberto = signal(false);
+/** Um campo da professora (senha, frases) com o foco dentro de uma parte do curso: as teclas são dele. */
+export const escrevendoNaProfessora = signal(false);
 /** Alguma camada por cima do jogo (ajuda ou Aprofundar): o jogo fica parado e sem teclado. */
-export const camadaAberta = computed(() => ajudaAberta.value || aprofundarAberto.value);
+export const camadaAberta = computed(() => ajudaAberta.value || aprofundarAberto.value || escrevendoNaProfessora.value);
 
 const aoAbrir = new Set<() => void>();
 const aoFechar = new Set<() => void>();

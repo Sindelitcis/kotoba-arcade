@@ -28,6 +28,8 @@ import { Icone } from '../core/Icone';
 import { useSemLegenda } from '../core/LegendaVoz';
 import { useTeclado } from './teclado';
 import { palavrasDa } from '../content/curso';
+import { erroDaQuestao, registrarErrosDeFrase } from '../professor/erros';
+import { PlanoDaProva, PorQueErrei } from '../professor/PorQueErrei';
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 
@@ -89,8 +91,9 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
     const cards = app.data.cards;
     // Cada resposta conta na memória, como uma revisão (só do que já foi apresentado).
     prova.questoes.forEach((x, n) => {
-      if (deItem(x) && foiApresentado(cards, x.item.carta)) avaliar(cards, x.item.carta, { correct: respostas[n] === x.certa }, Date.now());
+      if (deItem(x) && foiApresentado(cards, x.item.carta)) avaliar(cards, x.item.carta, { correct: respostas[n] === x.certa }, Date.now(), erroDaQuestao(x, respostas[n], unidade.id));
     });
+    registrarErrosDeFrase(prova.questoes, respostas, unidade.id, Date.now());
     // Prova direta (sem as partes feitas) aprovada: a unidade vale como sabida, com os kanji.
     if (res.aprovada && !concluiuBlocos(cursoSave(), unidade.id) && !venceu(cursoSave(), unidade.id)) marcarComoSabida(unidade, [], true);
     registrarProva(cursoSave(), unidade.id, res.nota, res.aprovada);
@@ -249,12 +252,13 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
                         <span lang="ja">{deItem(x) ? <Furigana texto={x.item.jp} leitura={x.item.kana} /> : <Furigana texto={x.frase.jp} leitura={x.frase.kana} />}</span>{' '}
                       </>
                     )}
-                    → <TextoOpcao q={x} o={x.certa} />
+                    → <TextoOpcao q={x} o={x.certa} /> <PorQueErrei erro={erroDaQuestao(x, respostas[x.n - 1], unidade.id)} compacto />
                   </li>
                 ))}
               </ul>
             </>
           )}
+          {!resultado.aprovada && <PlanoDaProva unidade={unidade} erradas={resultado.erradas.map((x) => erroDaQuestao(x, respostas[x.n - 1], unidade.id))} />}
         </div>
         <div class="actions center">
           <button class="ghost" onClick={onSair}>

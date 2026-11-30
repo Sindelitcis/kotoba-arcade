@@ -1,34 +1,58 @@
 /**
  * A tela do professor particular: o painel do ritmo (local, sem IA), a conversa com a Fuku-sensei
  * (DeepSeek, pela nuvem) e os recados para o diretor do curso.
+ *
+ * A resposta aparece enquanto chega (stream). Depois de `DIAS_PARA_VOLTA` dias sem estudar, a
+ * abertura é a sessão de volta de 10 minutos (contexto local, `contextoDaVolta`), com o botão que
+ * começa pelo Continuar do curso.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { app, commit, cursoSave, diarioSave, go, replaceSave, screen, tick } from '../core/app';
+import { dayKey } from '../core/progress';
 import { teclaDe } from '../core/teclas';
 import { entrar, procurarNuvem } from '../games/conversa/cliente';
 import { exportSave } from '../core/save';
+import { continuarCurso } from '../curso/CursoTela';
 import { dominio } from './contexto';
 import { calcularRitmo } from './ritmo';
-import { AVISO_DA_FALHA, anotarResposta, ensureProfessorSave, ErroProfessor, PEDIDO_AO_ABRIR, pedeRevisaoDoCurso, perguntarAoProfessor, precisaCumprimentar, separarDiretor, type MensagemProf } from './cliente';
+import {
+  anotarResposta,
+  ATALHO_FALHA,
+  AVISO_DA_FALHA,
+  DIAS_PARA_VOLTA,
+  dolaresDo,
+  ensureProfessorSave,
+  ErroProfessor,
+  guardarRecado,
+  PEDIDO_AO_ABRIR,
+  pedeRevisaoDoCurso,
+  perguntarAoProfessor,
+  perguntarNoMomento,
+  paraMandar,
+  precisaCumprimentar,
+  recadoGuardado,
+  separarDiretor,
+  type MensagemProf,
+} from './cliente';
+import { contextoDaVolta, type PedidoLocal } from './local';
 import { copiaMelhor, religar, ultimaCopia } from './nuvem';
+import { TextoDaFuku } from './TextoDaFuku';
 import './professor.css';
 
 type Fase = 'procurando' | 'senha' | 'fora' | 'pronto';
 
-const ATALHOS = ['O que eu estudo hoje?', 'Como está meu ritmo? Quando termino?', 'Quais palavras eu preciso reforçar?', 'Você viu alguma falha no curso?'];
+/** Os atalhos: três do ritmo, três pedagógicos e o da revisão do curso (o único que liga o modo profundo). */
+export const ATALHOS = [
+  'O que eu estudo hoje?',
+  'Como está meu ritmo? Quando termino?',
+  'Quais palavras eu preciso reforçar?',
+  'Explica meu último erro',
+  'Me testa em 3 frases',
+  'Exemplos do ponto de hoje',
+  ATALHO_FALHA,
+];
 
 const dataBr = (iso: string) => iso.split('-').reverse().join('/');
-
-/** Negrito com ** e quebras de linha, sem HTML vindo de fora. */
-function Texto({ texto }: { texto: string }) {
-  return (
-    <>
-      {texto.split('\n').map((linha, i) => (
-        <p key={i}>{linha.split(/(\*\*[^*]+\*\*)/g).map((p, j) => (p.startsWith('**') && p.endsWith('**') && p.length > 4 ? <b key={j}>{p.slice(2, -2)}</b> : p))}</p>
-      ))}
-    </>
-  );
-}
 
 export function ProfessorTela() {
   void tick.value;
@@ -37,12 +61,15 @@ export function ProfessorTela() {
   const [aviso, setAviso] = useState('');
   const [texto, setTexto] = useState('');
   const [pensando, setPensando] = useState(false);
+  const [parcial, setParcial] = useState('');
   const [falha, setFalha] = useState('');
+  const [volta, setVolta] = useState(false);
   const fimRef = useRef<HTMLDivElement>(null);
   const prof = ensureProfessorSave(app.data.games);
   const agora = Date.now();
   const ritmo = calcularRitmo(cursoSave(), diarioSave(), app.data.profile.daysPlayed, agora);
   const dom = dominio(app.data.cards, diarioSave(), agora);
+  const custo = prof.custo[dayKey(agora)];
 
   const procurar = async () => {
     setFase('procurando');
@@ -51,16 +78,19 @@ export function ProfessorTela() {
   };
   useEffect(() => void procurar(), []);
 
-  const mandar = async (conteudo: string, oculta = false) => {
+  /** `local`: o pedido vai só com o contexto do momento (a sessão de volta), não com o curso inteiro. */
+  const mandar = async (conteudo: string, oculta = false, local?: PedidoLocal) => {
     if (pensando || !conteudo.trim()) return;
     const m: MensagemProf = { role: 'user', content: conteudo.trim(), em: Date.now(), ...(oculta ? { oculta: true as const } : {}) };
     prof.mensagens.push(m);
     commit();
     setTexto('');
     setFalha('');
+    setParcial('');
     setPensando(true);
     try {
-      const r = await perguntarAoProfessor(app.data, cursoSave(), prof, Date.now());
+      const op = { aoReceber: setParcial };
+      const r = local ? await perguntarNoMomento(local, paraMandar(prof, Date.now()), prof, Date.now(), op) : await perguntarAoProfessor(app.data, cursoSave(), prof, Date.now(), op);
       anotarResposta(prof, r, Date.now());
       commit();
     } catch (e) {
@@ -73,16 +103,24 @@ export function ProfessorTela() {
       if (motivo === 'sessao') setFase('senha');
     } finally {
       setPensando(false);
+      setParcial('');
     }
   };
 
-  // Primeira vez no dia: a coruja começa a conversa.
+  // Primeira vez no dia: a coruja começa a conversa. Sumido há dias: a sessão de volta de 10 min.
   useEffect(() => {
-    if (fase === 'pronto' && precisaCumprimentar(prof, Date.now())) void mandar(PEDIDO_AO_ABRIR, true);
+    if (fase === 'pronto' && precisaCumprimentar(prof, Date.now())) {
+      const sumido = (ritmo.diasSemEstudar ?? 0) >= DIAS_PARA_VOLTA;
+      if (sumido) {
+        const p = contextoDaVolta(app.data, cursoSave(), Date.now());
+        setVolta(true);
+        void mandar(p.abertura ?? PEDIDO_AO_ABRIR, true, p);
+      } else void mandar(PEDIDO_AO_ABRIR, true);
+    }
     if (fase === 'pronto') void religar(app.data);
   }, [fase]);
 
-  useEffect(() => fimRef.current?.scrollIntoView?.({ block: 'end' }), [prof.mensagens.length, pensando]);
+  useEffect(() => fimRef.current?.scrollIntoView?.({ block: 'end' }), [prof.mensagens.length, pensando, parcial]);
 
   useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -112,6 +150,12 @@ export function ProfessorTela() {
     copiaMelhor.value = null;
     void religar(app.data);
   };
+
+  const confirmarRecado = (diretor: string) => {
+    if (guardarRecado(prof, diretor, Date.now())) commit();
+  };
+
+  const comecarVolta = () => continuarCurso();
 
   const visiveis = prof.mensagens.filter((m) => !m.oculta);
   const voltar = (
@@ -152,6 +196,11 @@ export function ProfessorTela() {
               Reforçar: {dom.fracos.slice(0, 6).map((f) => f.nome.replace(/^kanji /, '')).join(' · ')}
             </p>
           )}
+          <p class="prof-custo" data-testid="prof-custo">
+            {custo
+              ? `Hoje: ${custo.respostas} ${custo.respostas === 1 ? 'resposta' : 'respostas'}, uns US$ ${dolaresDo(custo).toFixed(4)} (no máximo), ${Math.round(custo.ms / custo.respostas / 100) / 10} s em média.`
+              : 'Hoje a professora ainda não gastou nada.'}
+          </p>
         </div>
       </section>
 
@@ -202,12 +251,22 @@ export function ProfessorTela() {
             {visiveis.length === 0 && !pensando && <p class="muted">Pergunte o que quiser sobre o seu estudo.</p>}
             {visiveis.map((m, i) => {
               const { texto: corpo, diretor } = m.role === 'assistant' ? separarDiretor(m.content) : { texto: m.content, diretor: null };
+              const guardado = diretor ? recadoGuardado(prof, diretor) : false;
               return (
                 <div key={`${m.em}-${i}`} class={`prof-msg ${m.role === 'user' ? 'eu' : 'ela'}`} data-testid={m.role === 'user' ? 'prof-msg-eu' : 'prof-msg-ela'}>
-                  <Texto texto={corpo} />
+                  <TextoDaFuku texto={corpo} />
                   {diretor && (
                     <div class="prof-diretor" data-testid="prof-diretor">
                       <b>Para levar ao diretor:</b> {diretor}{' '}
+                      {guardado ? (
+                        <span class="muted" data-testid="prof-diretor-guardado">
+                          Guardado.
+                        </span>
+                      ) : (
+                        <button class="primary small" onClick={() => confirmarRecado(diretor)} data-testid="prof-diretor-confirmar">
+                          Confirmar e guardar
+                        </button>
+                      )}{' '}
                       <button class="ghost small" onClick={() => void navigator.clipboard?.writeText(diretor)}>
                         Copiar
                       </button>
@@ -218,11 +277,20 @@ export function ProfessorTela() {
             })}
             {pensando && (
               <div class="prof-msg ela pensando" data-testid="prof-pensando">
-                <p>{pedeRevisaoDoCurso(prof.mensagens[prof.mensagens.length - 1]?.content ?? '') ? 'A coruja está lendo o curso inteiro… (uns 20 segundos)' : 'A coruja está pensando…'}</p>
+                {parcial ? (
+                  <TextoDaFuku texto={separarDiretor(parcial).texto} />
+                ) : (
+                  <p>{pedeRevisaoDoCurso(prof.mensagens[prof.mensagens.length - 1]?.content ?? '') ? 'A coruja está lendo o curso inteiro… (uns 20 segundos)' : 'A coruja está pensando…'}</p>
+                )}
               </div>
             )}
             <div ref={fimRef} />
           </div>
+          {volta && !pensando && (
+            <button class="primary" onClick={comecarVolta} data-testid="prof-volta">
+              Começar os 10 minutos
+            </button>
+          )}
           {falha && (
             <p class="notice" role="alert" data-testid="prof-falha">
               {falha}
@@ -262,7 +330,7 @@ export function ProfessorTela() {
             </button>
           </form>
           {prof.diretor.length > 0 && (
-            <details class="prof-lista-diretor">
+            <details class="prof-lista-diretor" data-testid="prof-lista-diretor">
               <summary>Recados para o diretor ({prof.diretor.length})</summary>
               <ul>
                 {prof.diretor.map((d) => (

@@ -19,7 +19,7 @@ import { cenaStyle } from '../core/arte';
 import { Apresentacao } from '../core/Apresentacao';
 import { calar, sfx } from '../core/audio';
 import { acertou, errou } from '../core/cor';
-import { apresentar } from '../core/ensino';
+import { apresentar, itemDe } from '../core/ensino';
 import { Furigana, Misto } from '../core/Furigana';
 import { Icone } from '../core/Icone';
 import { useSemLegenda } from '../core/LegendaVoz';
@@ -38,6 +38,7 @@ import { falaDoExemplo, type Dialogo, type Exemplo } from './exemplos';
 import { NivelamentoTela, ProvaTela } from './ProvaTela';
 import { useTeclado } from './teclado';
 import { BotoesPraticar } from './PraticarUnidade';
+import { MaisExemplos, PorQueErrei, TresFrases } from '../professor/PorQueErrei';
 import { NumerosView } from './NumerosView';
 import { licaoKanaPendente, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana, posicaoDoLote } from './modulo0';
 import { ModuloZeroTela, TesteDoModulo, TreinoKana } from './ModuloZero';
@@ -550,6 +551,7 @@ function UnidadePagina({ unidade }: { unidade: Unidade }) {
           )}
         </div>
         {(feita || faltaProva) && <BotoesPraticar unidade={unidade} />}
+        {(feita || faltaProva) && <TresFrases unidade={unidade} />}
       </section>
     </main>
   );
@@ -669,6 +671,7 @@ function BlocoView({ unidade, bloco, revendo = false, onFim }: { unidade: Unidad
             onFim();
           }}
           fim="Seguir"
+          extra={(it) => <MaisExemplos item={it} />}
         />
       );
     case 'notas':
@@ -767,6 +770,7 @@ function IntervaloDoCaminho({ unidade, bloco, total, acertos, concluiu, onParar 
               </p>
             )}
             <BotoesPraticar unidade={unidade} />
+            <TresFrases unidade={unidade} />
           </>
         ) : (
           <>
@@ -1064,6 +1068,7 @@ function PraticaView({
             {explicacaoDoErro(p, pr.resposta.escolhida)}
           </p>
         )}
+        {pr.resposta && !pr.resposta.certa && pr.ultimoErro && <PorQueErrei erro={{ ...pr.ultimoErro, item: itemDe(item.carta) }} />}
       </div>
       <div class="actions center">
         <button onClick={ouvir} disabled={item.tipo === 'kanji' && !pr.resposta}>

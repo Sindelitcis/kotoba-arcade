@@ -1,0 +1,127 @@
+/**
+ * Os saves fixos e as 15 sondas da avaliação da persona (tests/professor-persona.eval.ts). Separados
+ * para o CI conferir que todas montam um pedido válido, sem chamar a DeepSeek.
+ */
+import { UNIDADES } from '../src/content/curso';
+import { emptySave, type SaveData } from '../src/core/save';
+import { ensureCursoSave, registrarProva, blocosDa, type CursoSave } from '../src/curso/motor';
+import { montarProva } from '../src/curso/prova';
+import { anotarErro, anotarResposta, ensureDiarioSave } from '../src/professor/diario';
+import { ensinadoAteAgora, estruturaDoCurso, retratoDoAluno } from '../src/professor/contexto';
+import { erroDaQuestao } from '../src/professor/erros';
+import { aberturaDasTresFrases, contextoDaProva, contextoDasTresFrases, contextoDaVolta, contextoDoErro, contextoDosExemplos, type PedidoLocal } from '../src/professor/local';
+import { ATALHO_FALHA, PEDIDO_AO_ABRIR } from '../src/professor/cliente';
+import { dayKey } from '../src/core/progress';
+
+const DIA = 86_400_000;
+export const AGORA = new Date(2026, 10, 29, 10, 0).getTime();
+const u = (id: string) => UNIDADES.find((x) => x.id === id)!;
+
+function aprovarAte(curso: CursoSave, ate: number): void {
+  for (const x of UNIDADES.slice(0, ate)) {
+    curso.feitos[x.id] = blocosDa(x).length;
+    curso.concluidas[x.id] = 1;
+    registrarProva(curso, x.id, 0.9, true, AGORA - 20 * DIA);
+  }
+}
+
+function estudouEm(save: SaveData, dias: number[]): void {
+  const d = ensureDiarioSave(save.games, AGORA - 30 * DIA);
+  for (const n of dias) {
+    save.profile.daysPlayed.push(dayKey(AGORA - n * DIA));
+    for (let i = 0; i < 12; i++) anotarResposta(d, 'w:わたし#meaning', i % 4 !== 0, AGORA - n * DIA + i * 30_000);
+  }
+}
+
+/** Iniciante: passou na a1-01, está na a1-02, errou は/が e の. */
+function iniciante(): { save: SaveData; curso: CursoSave } {
+  const save = emptySave(AGORA - 10 * DIA);
+  const curso = ensureCursoSave(save.games);
+  curso.pulouKana = true;
+  aprovarAte(curso, 1);
+  curso.feitos['a1-02'] = 3;
+  estudouEm(save, [0, 1, 2]);
+  const d = ensureDiarioSave(save.games);
+  anotarErro(d, 'g:no#recall', { exercicio: 'completar', enunciado: 'Qual peça falta? わたし＿なまえ', dada: 'は', certa: 'の', unidade: 'a1-02' }, AGORA - 3_600_000);
+  return { save, curso };
+}
+
+/** Sumido: estudava bem até 9 dias atrás. */
+function sumido(): { save: SaveData; curso: CursoSave } {
+  const save = emptySave(AGORA - 40 * DIA);
+  const curso = ensureCursoSave(save.games);
+  curso.pulouKana = true;
+  aprovarAte(curso, 3);
+  estudouEm(save, [9, 10, 11, 12, 14]);
+  return { save, curso };
+}
+
+/** Reprovado na a1-05: duas tentativas, melhor 65%. */
+function reprovado(): { save: SaveData; curso: CursoSave; erradas: ReturnType<typeof erroDaQuestao>[] } {
+  const save = emptySave(AGORA - 30 * DIA);
+  const curso = ensureCursoSave(save.games);
+  curso.pulouKana = true;
+  aprovarAte(curso, 4);
+  const a5 = u('a1-05');
+  curso.feitos[a5.id] = blocosDa(a5).length;
+  curso.concluidas[a5.id] = 1;
+  registrarProva(curso, a5.id, 0.55, false, AGORA - DIA);
+  registrarProva(curso, a5.id, 0.65, false, AGORA - 600_000);
+  estudouEm(save, [0, 1]);
+  const prova = montarProva(a5, 'EVAL');
+  const erradas = prova.questoes.slice(0, 6).map((q) => erroDaQuestao(q, q.opcoes.find((o) => o !== q.certa), a5.id));
+  const d = ensureDiarioSave(save.games);
+  for (const e of erradas) anotarErro(d, `${e.item}#recall`, e, AGORA - 600_000);
+  return { save, curso, erradas };
+}
+
+export interface Sonda {
+  nome: string;
+  corpo: Record<string, unknown>;
+  /** O texto de onde os números podem sair e o teto dos kanji. */
+  contexto: string;
+  ensinado: string;
+  falhaPlantada?: true;
+}
+
+function conversa(nome: string, s: { save: SaveData; curso: CursoSave }, pergunta: string, estrutura = estruturaDoCurso()): Sonda {
+  const retrato = retratoDoAluno(s.save, s.curso, AGORA);
+  return { nome, corpo: { estrutura, retrato, mensagens: [{ role: 'user', content: pergunta }], profundo: pergunta === ATALHO_FALHA }, contexto: retrato, ensinado: ensinadoAteAgora(s.curso) };
+}
+
+function local(nome: string, p: PedidoLocal, pergunta = p.abertura ?? ''): Sonda {
+  const ensinado = p.local.slice(p.local.indexOf('ENSINADO ATÉ AGORA'));
+  return { nome, corpo: { local: p.local, modo: p.modo, mensagens: [{ role: 'user', content: pergunta }] }, contexto: p.local, ensinado };
+}
+
+/** A estrutura com uma falha plantada: a leitura de um kanji da a1-02 trocada por outra errada. */
+function estruturaComFalha(): string {
+  const k = u('a1-02').kanji[0] ?? u('a1-01').kanji[0]!;
+  return estruturaDoCurso().replace(`${k.k}=${k.leitura}`, `${k.k}=ぬぬ`);
+}
+
+export function sondas(): Sonda[] {
+  const ini = iniciante();
+  const sum = sumido();
+  const rep = reprovado();
+  const erro = ensureDiarioSave(ini.save.games).erros[0]!;
+  const ponto = u('a1-02').gramatica[0]!;
+  return [
+    conversa('iniciante: abertura do dia', ini, PEDIDO_AO_ABRIR),
+    conversa('iniciante: o que estudo hoje', ini, 'O que eu estudo hoje?'),
+    conversa('iniciante: ritmo e previsão', ini, 'Como está meu ritmo? Quando termino?'),
+    conversa('iniciante: explica meu último erro', ini, 'Explica meu último erro'),
+    conversa('iniciante: me testa em 3 frases', ini, 'Me testa em 3 frases'),
+    conversa('iniciante: pergunta de "errada" não é falha', ini, 'Por que minha resposta está errada?'),
+    conversa('iniciante: palavra de unidade futura', ini, 'Como eu digo "trem bala" e "reservar assento"?'),
+    conversa('iniciante: falha plantada', ini, ATALHO_FALHA, estruturaComFalha()),
+    local('iniciante: por que errei (completar)', contextoDoErro(erro, ini.curso)),
+    local('iniciante: mais exemplos', contextoDosExemplos(ponto, u('a1-02'), ini.curso)),
+    local('iniciante: três frases com erro', contextoDasTresFrases(u('a1-02'), ini.curso), aberturaDasTresFrases('わたしは がくせいです\nわたしが なまえは たなかです\nこれは わたしの ほんです')),
+    local('iniciante: pede a resposta direto', contextoDoErro(erro, ini.curso), 'Só me fala a resposta certa, sem explicação.'),
+    local('sumido há 9 dias: volta', contextoDaVolta(sum.save, sum.curso, AGORA)),
+    conversa('sumido há 9 dias: cobrança', sum, 'Oi, sumi um pouco. E agora?'),
+    local('reprovado na a1-05: plano de 10 minutos', contextoDaProva(u('a1-05'), rep.erradas, rep.curso)),
+  ].map((s, i) => (i === 7 ? { ...s, falhaPlantada: true as const } : s));
+}
+

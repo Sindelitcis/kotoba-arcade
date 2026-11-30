@@ -36,6 +36,8 @@ export interface PropsApresentacao {
   visual?: (item: ItemNovo) => ComponentChildren;
   /** Avisa qual item está na tela (a Cena Viva faz a coisa brilhar). */
   onItem?: (item: ItemNovo) => void;
+  /** Algo a mais embaixo do cartão (o "Mais exemplos" da professora no cartão de gramática). */
+  extra?: (item: ItemNovo) => ComponentChildren;
 }
 
 let tocador: Tocador | null = null;
@@ -93,7 +95,7 @@ export function TabelaFormas({ tabela }: { tabela: TabelaDeFormas }) {
   );
 }
 
-export function Apresentacao({ itens, onFim, modo = 'novos', fim, etiqueta, visual, onItem }: PropsApresentacao) {
+export function Apresentacao({ itens, onFim, modo = 'novos', fim, etiqueta, visual, onItem, extra }: PropsApresentacao) {
   const [i, setI] = useState(0);
   const item = itens[i];
   const ultimo = i >= itens.length - 1;
@@ -189,6 +191,7 @@ export function Apresentacao({ itens, onFim, modo = 'novos', fim, etiqueta, visu
             </p>
           )}
           {item.tabela && <TabelaFormas tabela={item.tabela} />}
+          {extra?.(item)}
         </div>
       </div>
 

@@ -7,7 +7,8 @@
  *   POST /api/conversa  { mensagens, esquema } -> { texto }   (Workers AI)
  *   POST /api/ouvir     { audio: base64, dica } -> { texto }  (Workers AI)
  *   POST /api/leitura   { texto } -> { tokens }               (Workers AI, para o furigana)
- *   POST /api/professor { estrutura, retrato, mensagens } -> { texto, uso }  (DeepSeek, nuvem/professor.ts)
+ *   POST /api/professor { estrutura, retrato, mensagens } | { local, modo, mensagens }
+ *                       -> { texto, uso, ms }, ou NDJSON aos pedaços com `stream: true`  (DeepSeek, nuvem/professor.ts)
  *   GET  /api/progresso  -> { save, em } | { save: null }      (cópia do progresso no KV)
  *   PUT  /api/progresso  { save } -> { ok, em }
  *
@@ -15,7 +16,7 @@
  * usa a voz do navegador, porque o Workers AI não tem mais voz em japonês.
  */
 import { conversar, leitura, LimiteDoDia, MODELO_CONVERSA, ouvir, pedidoInvalido, type Ai, type Mensagem } from './ia';
-import { FalhaProfessor, lerPedido, perguntar } from './professor';
+import { FalhaProfessor, lerPedido, perguntar, perguntarAosPedacos } from './professor';
 import { lerProgresso, MAX_PROGRESSO, salvarProgresso } from './progresso';
 import { contarErro, esperaPara, zerar, type KV } from './tentativas';
 import { cookieDaSessao, criarToken, DURACAO_S, lerCookie, senhaConfere, tokenValido } from './sessao';
@@ -133,6 +134,10 @@ async function rotear(req: Request, env: Env, rota: string, agora: () => number,
     if (typeof pedido === 'string') return json({ erro: pedido }, 400);
     try {
       const t = agora();
+      if (pedido.stream) {
+        const corpo = await perguntarAosPedacos(env.DEEPSEEK_CHAVE, pedido, f, agora);
+        return new Response(corpo, { status: 200, headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store' } });
+      }
       const r = await perguntar(env.DEEPSEEK_CHAVE, pedido, f);
       return json({ ...r, ms: agora() - t });
     } catch (e) {

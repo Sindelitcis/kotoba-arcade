@@ -11,13 +11,105 @@ disciplina, prevê quando o curso acaba e aponta falhas do curso para levar ao d
 | Recado da coruja no fliperama (sem IA) | `src/professor/coruja.ts` |
 | Diário: respostas, acertos, minutos e passos por dia; acertos e erros por item, com data | `src/professor/diario.ts` (`games.diario` no save) |
 | Ritmo e previsão de término | `src/professor/ritmo.ts` |
-| Contexto mandado à IA (curso inteiro + retrato do aluno) | `src/professor/contexto.ts` |
-| Conversa guardada e pedido à nuvem | `src/professor/cliente.ts` (`games.professor` no save) |
+| Contexto mandado à IA (curso inteiro + retrato do aluno, com ENSINADO ATÉ AGORA e ERROS RECENTES) | `src/professor/contexto.ts` |
+| Contextos locais dos momentos do curso | `src/professor/local.ts` |
+| Erros do curso em texto (pergunta, dada, certa) | `src/professor/erros.ts` |
+| Painel dentro do curso ("Por que errei?", plano da prova, 3 frases, mais exemplos) | `src/professor/PorQueErrei.tsx` |
+| Texto dela na tela (`lang="ja"`, ruby de 漢字(かな)) | `src/professor/TextoDaFuku.tsx` |
+| Conversa guardada, pedido à nuvem, stream, custo e recado | `src/professor/cliente.ts` (`games.professor` no save) |
 | Cópia do progresso na nuvem | `src/professor/nuvem.ts`, `nuvem/progresso.ts` |
 | Rota que chama a DeepSeek | `nuvem/professor.ts` (`POST /api/professor`) |
+| Avaliação da persona (à mão) | `tests/professor-persona.eval.ts`, sondas e checagens ao lado |
 
 Toda resposta dada por `avaliar()` (`core/ensino.ts`) entra no diário. A cada gravação, o diário
 anota quantos passos do curso estão feitos (passo = parte de unidade, prova ou lote do Módulo 0).
+
+## Erros recentes e o teto do que foi ensinado
+
+`avaliar(cards, chave, nota, agora, detalhe?)` aceita um `DetalheResposta` (exercício, enunciado,
+resposta dada, certa, unidade). No erro, ele vai para `ouvintesDeErro`, e o diário guarda os
+últimos 20 em `games.diario.erros` (um anel). Os exercícios que não dão nota (montar, ditado,
+frase da prova) chamam `registrarErro()` direto. Quem manda: prática (`pratica.ts`), completar,
+formas, montar e ditado (`BlocosAula.tsx`) e prova (`ProvaTela.tsx`). Save de antes ganha a
+lista vazia (`ensureDiarioSave`); `tests/professor-local.test.ts` confere com o formato antigo.
+
+O retrato e todo contexto local levam o bloco ENSINADO ATÉ AGORA (`ensinadoAteAgora`): o que as
+unidades antes da atual liberaram (gramática, kanji com leitura, palavras com leitura) e o que a
+unidade atual tem. A atual é a do Continuar (`proximaLicao`), ou a do erro se vier depois.
+
+## Persona
+
+Três modos: **Tutora** (explica o erro: o que confundiu, regra em 1 ou 2 frases, 1 exemplo certo e
+1 contraste com ✗, termina com uma pergunta; pedindo a resposta direto, dá e manda outra parecida),
+**Correção** (frases livres item por item: certo, o que mudar, por quê, categoria; pede para
+reescrever) e **Coach** (ritmo e disciplina de hoje). O pedido pode dizer o modo (`modo`); o
+servidor põe a linha "Modo agora". Os exemplos só usam o ENSINADO ATÉ AGORA, a explicação segue a
+AULA do curso, leitura de kanji nunca é inventada e número só sai do retrato. O perfil do aluno não
+fica na persona: vem do retrato.
+
+## Momentos em que ela entra
+
+Cada um manda só o contexto do momento (`local.ts`, uns poucos mil tokens, não os ~32 mil do curso
+inteiro), com raciocínio `low`. Abre um painel na própria tela: a pergunta continua esperando e o
+Seguir não muda. Sem sessão, o painel pede a senha ali mesmo; enquanto um campo dele tem o foco, as
+teclas do curso ficam paradas (`escrevendoNaProfessora` em `core/help/ajuda.ts`).
+
+- **Por que errei?** no retorno de erro da prática, do completar, das formas, do montar e em cada
+  questão errada da prova: ERRO, AULA do ponto (regra de `content/curso/regras.ts` e exemplos do
+  curso) e ENSINADO ATÉ AGORA. Modo Tutora.
+- **Plano de 10 minutos com a Fuku** no fim da prova reprovada: as questões erradas, a melhor nota e
+  as tentativas. Modo Coach.
+- **Escreva 3 frases e a Fuku corrige** no fim da unidade (intervalo de fim e página da unidade):
+  a tarefa de produção livre, com a gramática da unidade. Modo Correção.
+- **Mais exemplos com a Fuku** no cartão de gramática.
+- **Volta** depois de 3 dias ou mais (`DIAS_PARA_VOLTA`): o recado do fliperama chama para a sessão
+  de volta, e abrir a professora manda `contextoDaVolta` (ritmo, próximo passo, erros e fracos);
+  depois da resposta, "Começar os 10 minutos" abre o Continuar.
+
+Tudo que acontece num painel também fica na conversa da tecla F.
+
+## Pedido à rota
+
+- Conversa: `{ estrutura, retrato, mensagens, profundo?, modo?, stream? }`.
+- Local: `{ local (até 30 mil caracteres), modo: 'tutora' | 'correcao' | 'coach', mensagens, stream? }`,
+  sem `estrutura` nem `retrato` (a rota recusa misturar) e sempre com `low`.
+- `mensagens` só `user` e `assistant`, como antes. O contexto local vai como dado ("CONTEXTO DO
+  MOMENTO"), depois da persona.
+- `stream: true`: a rota responde NDJSON, uma linha `{"t":"..."}` por pedaço (sem o raciocínio) e
+  no fim `{"fim":true,"uso":{...},"ms":N}` ou `{"erro":"ia"}`. Erro antes de começar (saldo,
+  limite, chave) continua em JSON. O navegador sempre pede stream e aceita JSON também.
+
+## Custo
+
+Cada resposta soma no contador do dia (`games.professor.custo`, 60 dias): respostas, tokens de
+entrada, de cache, de saída, de raciocínio e ms. O painel mostra o de hoje em dólares, no preço de
+pico (`PRECO_POR_MILHAO`; fora do pico é metade). Save de antes ganha o contador vazio.
+
+## Sem voz
+
+A professora não fala. Todo o resto do site é gravado antes (Voz 1 e AivisSpeech), mas a fala dela
+é gerada na hora, e a voz do navegador é proibida no projeto. Decisão de 29/11/2026: ela fica só
+em texto, com furigana.
+
+## Avaliação da persona
+
+`tests/professor-persona.eval.ts`, fora do CI e do `npm run check` (gasta saldo). Três saves fixos
+(iniciante na a1-02, sumido há 9 dias, reprovado na a1-05) e 15 sondas
+(`tests/professor-persona-sondas.ts`). Checagens (`tests/professor-persona-checagens.ts`): até 150
+palavras, termina com passo concreto ou pergunta, todo kanji está no ENSINADO ATÉ AGORA, todo número
+está no retrato (fora os que a persona usa: 10 a 15 min, 2027...), e `[[diretor]]` só na sonda com
+falha plantada (uma leitura de kanji trocada na estrutura). O CI só confere as checagens e que as
+sondas montam pedidos válidos.
+
+Para rodar, um dos dois, sempre pelo ambiente do terminal, nunca em arquivo versionado:
+
+- servidor local: `wrangler pages dev` com `DEEPSEEK_CHAVE` num `.dev.vars` fora do Git, e
+  `PROFESSORA_URL=http://127.0.0.1:8788 PROFESSORA_SENHA=... npm run avaliar-professora`;
+- rota aqui mesmo: `DEEPSEEK_CHAVE=... npm run avaliar-professora` (roda `nuvem/app.ts` no Node
+  com senha e sessão de mentira).
+
+Sem nenhuma das variáveis, o teste é pulado. O relatório (resposta e checagens de cada sonda) sai
+no console.
 
 ## Segredo e acesso
 
@@ -47,7 +139,9 @@ segunda pergunta):
 | raciocínio `high` (revisar o curso) | ~3.000 tokens | ~20 s | ~US$ 0,005 |
 
 Escolha: raciocínio ligado sempre. No chat, `low`; quando a pergunta é sobre falha do curso
-(`pedeRevisaoDoCurso`), `high`. Sem raciocínio as respostas eram boas para conversa, mas erravam
+(`pedeRevisaoDoCurso`: só o atalho "Você viu alguma falha no curso?" ou a palavra "diretor"; antes,
+"errada" também ligava e "por que está errada?" esperava uns 20 s), `high`. Os pedidos locais são
+sempre `low`. Sem raciocínio as respostas eram boas para conversa, mas erravam
 mais nas contas e nos dados; o `high` só compensa quando a IA precisa ler o curso inteiro com
 cuidado.
 
@@ -61,8 +155,13 @@ Mudar o texto da persona ou do curso zera o cache uma vez.
 
 ## Recado para o diretor
 
-Quando a IA acha uma falha concreta, termina a resposta com uma linha `[[diretor]] ...`. A tela
-mostra num quadro com botão de copiar e guarda em `games.professor.diretor`.
+Quando a IA acha uma falha concreta, termina a resposta com uma linha `[[diretor]] [a1-03] ...`.
+Só vale com o id de uma unidade que existe (`separarDiretor`); sem isso, a linha some. A tela mostra
+num quadro com "Confirmar e guardar" e "Copiar", e só guarda em `games.professor.diretor` quando o
+aluno confirma (`guardarRecado`, uma vez por recado).
+
+O pedido escondido do cumprimento só vai para a IA no dia dele; depois sai do histórico mandado
+(`paraMandar`), e mensagens seguidas do mesmo lado viram uma.
 
 ## Cópia do progresso
 

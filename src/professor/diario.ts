@@ -3,11 +3,13 @@
  *
  * - por dia: respostas, acertos, minutos estudados e quantos passos do curso estavam feitos ao fim
  *   do dia (é daí que sai o ritmo e a previsão de término);
- * - por item (palavra, kanji, ponto de gramática): acertos, erros e as datas do último de cada.
+ * - por item (palavra, kanji, ponto de gramática): acertos, erros e as datas do último de cada;
+ * - os erros recentes: um anel com os últimos `ERROS_GUARDADOS` erros do curso, com a pergunta, a
+ *   resposta dada e a certa. É daí que a professora sabe por que o aluno errou.
  *
  * O FSRS diz quando rever; o diário diz o que aconteceu e quando. Funções puras sobre o save.
  */
-import { itemDe } from '../core/ensino';
+import { itemDe, type DetalheResposta, type ExercicioDoCurso } from '../core/ensino';
 import { dayKey } from '../core/progress';
 
 export interface DiaDeEstudo {
@@ -30,9 +32,23 @@ export interface ItemDoDiario {
   ue?: number;
 }
 
+/** Um erro do curso, com o que foi perguntado. */
+export interface ErroRecente {
+  /** O item (`w:名前`, `k:山`, `g:desu`). */
+  item: string;
+  exercicio: ExercicioDoCurso;
+  enunciado: string;
+  dada: string;
+  certa: string;
+  unidade?: string;
+  em: number;
+}
+
 export interface DiarioSave {
   dias: Record<string, DiaDeEstudo>;
   itens: Record<string, ItemDoDiario>;
+  /** Os últimos erros, o mais velho primeiro (desde 29/11/2026; save de antes ganha a lista vazia). */
+  erros: ErroRecente[];
   /** A última resposta (ms), para contar os minutos. */
   ultima?: number;
   /** Desde quando o diário existe (ms): antes disso não há respostas por dia. */
@@ -47,14 +63,41 @@ export const PAUSA_MAX_MS = 5 * 60_000;
 const RESPOSTA_SOLTA_MS = 20_000;
 /** Dias guardados: um ano e meio dá para o curso inteiro com folga. */
 export const DIAS_GUARDADOS = 550;
+/** Tamanho do anel de erros recentes. */
+export const ERROS_GUARDADOS = 20;
+/** Corte de cada texto do erro: o enunciado de uma questão de leitura pode ser longo. */
+export const MAX_TEXTO_DO_ERRO = 200;
+const EXERCICIOS: readonly ExercicioDoCurso[] = ['pratica', 'completar', 'formas', 'montar', 'ditado', 'prova'];
 
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
 const num = (x: unknown, min = 0): number => (typeof x === 'number' && Number.isFinite(x) ? Math.max(min, x) : min);
 
+const prontos = new WeakSet<object>();
+const texto = (x: unknown): string => (typeof x === 'string' ? x.slice(0, MAX_TEXTO_DO_ERRO) : '');
+
+/** Lê os erros guardados, jogando fora o que não dá para ler. */
+function lerErros(raw: unknown): ErroRecente[] {
+  if (!Array.isArray(raw)) return [];
+  const out: ErroRecente[] = [];
+  for (const v of raw) {
+    if (!v || typeof v !== 'object') continue;
+    const x = v as Partial<ErroRecente>;
+    if (typeof x.item !== 'string' || !x.item || !EXERCICIOS.includes(x.exercicio as ExercicioDoCurso) || typeof x.em !== 'number') continue;
+    out.push({ item: texto(x.item), exercicio: x.exercicio as ExercicioDoCurso, enunciado: texto(x.enunciado), dada: texto(x.dada), certa: texto(x.certa), ...(typeof x.unidade === 'string' && x.unidade ? { unidade: texto(x.unidade) } : {}), em: num(x.em) });
+  }
+  return out.slice(-ERROS_GUARDADOS);
+}
+
 export function ensureDiarioSave(games: Record<string, unknown>, agora = Date.now()): DiarioSave {
   const raw = games.diario as Partial<DiarioSave> | undefined;
-  if (raw && typeof raw === 'object' && raw.dias && raw.itens && typeof raw.desde === 'number') return raw as DiarioSave;
-  const d: DiarioSave = { dias: {}, itens: {}, desde: agora };
+  if (raw && prontos.has(raw)) return raw as DiarioSave;
+  if (raw && typeof raw === 'object' && raw.dias && raw.itens && typeof raw.desde === 'number') {
+    // Diário de antes dos erros recentes (ou com a lista estragada): ganha a lista, o resto fica.
+    raw.erros = lerErros(raw.erros);
+    prontos.add(raw);
+    return raw as DiarioSave;
+  }
+  const d: DiarioSave = { dias: {}, itens: {}, erros: [], desde: agora };
   if (raw && typeof raw === 'object') {
     if (raw.dias && typeof raw.dias === 'object')
       for (const [k, v] of Object.entries(raw.dias)) {
@@ -68,11 +111,27 @@ export function ensureDiarioSave(games: Record<string, unknown>, agora = Date.no
         const x = v as Partial<ItemDoDiario>;
         d.itens[k] = { c: num(x.c), e: num(x.e), u: num(x.u), ...(typeof x.ue === 'number' ? { ue: num(x.ue) } : {}) };
       }
+    d.erros = lerErros(raw.erros);
     if (typeof raw.desde === 'number') d.desde = raw.desde;
     if (typeof raw.base === 'number') d.base = num(raw.base);
   }
   games.diario = d;
+  prontos.add(d);
   return d;
+}
+
+/** Guarda um erro do curso no anel: o mais velho sai quando passa de `ERROS_GUARDADOS`. */
+export function anotarErro(d: DiarioSave, chave: string, x: DetalheResposta, agora: number): void {
+  d.erros.push({
+    item: itemDe(chave),
+    exercicio: x.exercicio,
+    enunciado: texto(x.enunciado),
+    dada: texto(x.dada),
+    certa: texto(x.certa),
+    ...(x.unidade ? { unidade: x.unidade } : {}),
+    em: agora,
+  });
+  if (d.erros.length > ERROS_GUARDADOS) d.erros.splice(0, d.erros.length - ERROS_GUARDADOS);
 }
 
 function dia(d: DiarioSave, agora: number): DiaDeEstudo {

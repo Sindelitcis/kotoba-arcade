@@ -1,0 +1,94 @@
+/**
+ * Os erros do curso em texto, do jeito que a professora precisa: o que apareceu, o que a pessoa
+ * respondeu e o que era o certo. Cada exercício do curso chama a sua função no ponto em que dá a
+ * nota (ou, nos que não dão nota, no erro), e a mesma descrição vai para o "Por que errei?".
+ */
+import { palavrasDa, UNIDADES, type Unidade } from '../content/curso';
+import { registrarErro, type DetalheResposta } from '../core/ensino';
+import type { Exemplo, Peca } from '../curso/exemplos';
+import type { Lacuna } from '../curso/exercicios';
+import type { PerguntaDeForma } from '../curso/formas';
+import { FORMAS } from '../curso/formas';
+import { cartaDoPonto } from '../curso/motor';
+import { deItem, type Questao } from '../curso/prova';
+
+/** Um erro pronto para explicar: o detalhe e o item (`g:desu`, `w:名前`, `k:山`). */
+export type ErroParaExplicar = DetalheResposta & { item: string };
+
+const juntar = (ps: readonly Peca[]) => ps.map((p) => p.t).join('');
+const itemDoPonto = (ponto: string) => `g:${ponto}`;
+
+export function erroDoCompletar(l: Lacuna, dada: string): ErroParaExplicar {
+  return {
+    item: itemDoPonto(l.exemplo.ponto),
+    exercicio: 'completar',
+    enunciado: `Qual peça falta? ${juntar(l.antes)}＿${juntar(l.depois)}${l.exemplo.jp.slice(-1)} (“${l.exemplo.pt}”)`,
+    dada,
+    certa: l.resposta.t,
+    unidade: l.exemplo.unidade.id,
+  };
+}
+
+export function erroDaForma(q: PerguntaDeForma, dada: string, unidade: string): ErroParaExplicar {
+  return {
+    item: itemDoPonto(q.ponto),
+    exercicio: 'formas',
+    enunciado: `Passe ${q.de.jp} (${q.de.kana}, “${q.palavra.pt}”) para a forma ${FORMAS[q.para.forma]}`,
+    dada,
+    certa: q.para.kana,
+    unidade,
+  };
+}
+
+/** Montar: a peça posta fora de ordem. `postas` é o que já estava montado. */
+export function erroDoMontar(e: Exemplo, postas: string, dada: string, certa: string): ErroParaExplicar {
+  return {
+    item: itemDoPonto(e.ponto),
+    exercicio: 'montar',
+    enunciado: `Monte em japonês: “${e.pt}” (frase certa: ${e.jp}). Já tinha montado: ${postas || 'nada'}`,
+    dada,
+    certa,
+    unidade: e.unidade.id,
+  };
+}
+
+export function erroDoDitado(e: Exemplo, escrito: string): ErroParaExplicar {
+  return { item: itemDoPonto(e.ponto), exercicio: 'ditado', enunciado: `Ditado: ouvir a frase e escrever em kana (“${e.pt}”)`, dada: escrito, certa: e.kana, unidade: e.unidade.id };
+}
+
+/** A questão da prova errada. O enunciado leva o japonês que estava em destaque. */
+export function erroDaQuestao(q: Questao, dada: string | undefined, unidade: string): ErroParaExplicar {
+  const marcou = dada ?? '(sem resposta)';
+  if (deItem(q)) {
+    const it = q.item;
+    const destaque = q.tipo === 'palavra' ? '' : ` ${it.jp}${it.jp !== it.kana ? ` (${it.kana})` : ''}`;
+    return { item: it.id.startsWith('k:') ? it.id.split(':').slice(0, 2).join(':') : it.id, exercicio: 'prova', enunciado: `${q.enunciado}${destaque}`, dada: marcou, certa: q.certa, unidade };
+  }
+  const frase = q.tipo === 'completar' && q.antes && q.depois ? `${juntar(q.antes)}＿${juntar(q.depois)}${q.frase.jp.slice(-1)}` : q.tipo === 'escuta' ? `(só no áudio) ${q.frase.jp}` : q.frase.jp;
+  return { item: itemDoPonto(q.frase.ponto), exercicio: 'prova', enunciado: `${q.enunciado} ${frase}`, dada: marcou, certa: q.certa, unidade };
+}
+
+/**
+ * As questões de frase da prova não passam pelo `avaliar()` (não têm carta própria): o erro delas
+ * vai direto para os erros recentes.
+ */
+export function registrarErrosDeFrase(questoes: readonly Questao[], respostas: readonly (string | undefined)[], unidade: string, agora: number): void {
+  questoes.forEach((q, n) => {
+    if (deItem(q) || respostas[n] === q.certa) return;
+    registrarErro(cartaDoPonto(q.frase.ponto), erroDaQuestao(q, respostas[n], unidade), agora);
+  });
+}
+
+/** A unidade em que o item é ensinado: a palavra, o kanji ou o ponto de gramática. */
+export function unidadeDoItem(item: string): Unidade | undefined {
+  const i = item.indexOf(':');
+  const tipo = item.slice(0, i);
+  const resto = item.slice(i + 1);
+  if (tipo === 'g') return UNIDADES.find((u) => u.gramatica.includes(resto));
+  if (tipo === 'k') {
+    const k = resto.split(':')[0];
+    return UNIDADES.find((u) => u.kanji.some((x) => x.k === k));
+  }
+  if (tipo === 'w') return UNIDADES.find((u) => palavrasDa(u).some((p) => p.jp === resto));
+  return undefined;
+}
