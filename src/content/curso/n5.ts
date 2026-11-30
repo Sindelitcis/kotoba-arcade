@@ -62,7 +62,7 @@ export const GRAMATICA_N5: Readonly<Record<string, string>> = {
   'nai-kei': 'forma ない',
   casual: 'fala casual: だ e as formas simples',
   'yo-ne': 'よ e ね no fim da frase',
-  josuushi: 'contadores: こ, まい, 本, ひき',
+  josuushi: 'contadores: こ, まい, ほん, ひき',
   'ga-contraste': 'が: mas',
   'ta-kei': 'forma た',
   'ta-koto-ga-aru': '〜たことがあります: já fiz',

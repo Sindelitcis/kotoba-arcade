@@ -10,6 +10,7 @@
  * Só a resposta do modelo na Conversa é dita na hora, pelo servidor local; sem ele,
  * pela voz do navegador.
  */
+import { frasesDasPartesNovas } from '../src/curso/partes-novas';
 import { KANA, KANJI, WORDS, type Word } from '../src/content';
 import { KANA_IMAGENS, PALAVRAS_KATAKANA } from '../src/content/kana';
 import { DAILY_WORDS } from '../src/content/vida';
@@ -383,6 +384,7 @@ function exemplosDoCurso(): Fala[] {
     ...(leituraDa(u)?.frases ?? []).map((e) => falaDoExemploDoCurso(e, `curso/${u.id}/leitura`)),
     ...(dialogoDa(u)?.falas ?? []).map((e) => falaDoExemploDoCurso(e, `curso/${u.id}/dialogo`)),
     ...usoDa(u).map((e) => falaDoExemploDoCurso(e, `curso/${u.id}/uso`)),
+    ...frasesDasPartesNovas(u).map((e) => falaDoExemploDoCurso(e, `curso/${u.id}/partes-novas`)),
   ]);
 }
 
