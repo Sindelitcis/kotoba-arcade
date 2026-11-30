@@ -26,6 +26,11 @@ test('professor: a coruja começa a conversa, responde e guarda o recado para o 
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('prof-diretor')).toContainText('Unidade a1-03');
   expect(pedidos[1]!.mensagens.at(-1)!.content).toBe('Você viu alguma falha no curso?');
+  // O recado só vai para a lista do diretor depois de confirmado.
+  await expect(page.getByTestId('prof-lista-diretor')).toHaveCount(0);
+  await page.getByTestId('prof-diretor-confirmar').click();
+  await expect(page.getByTestId('prof-diretor-guardado')).toBeVisible();
+  await expect(page.getByTestId('prof-lista-diretor')).toContainText('(1)');
   // A conversa fica no save: voltar e abrir de novo não perde nada nem pergunta de novo.
   await page.keyboard.press('Escape');
   await page.keyboard.press('f');

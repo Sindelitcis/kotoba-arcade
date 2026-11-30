@@ -19,10 +19,13 @@ import { romajiToHiragana } from '../core/kana';
 import { tocarSequencia } from '../core/sequencia';
 import { confereDitado, lacunasDa, type Lacuna } from './exercicios';
 import { app, commit } from '../core/app';
-import { avaliarPonto } from './motor';
+import { avaliarPonto, cartaDoPonto } from './motor';
 import { FORMAS, NOME_DO_TIPO, perguntasDeForma } from './formas';
 import { exemplosDoPonto, falaDoExemplo, falaEscrita, pecasParaMontar, trechosDoQuadro, type Exemplo, type Leitura } from './exemplos';
 import { useTeclado } from './teclado';
+import { erroDaForma, erroDoCompletar, erroDoDitado, erroDoMontar } from '../professor/erros';
+import { registrarErro } from '../core/ensino';
+import { PorQueErrei } from '../professor/PorQueErrei';
 
 function ExemploNaTela({ e }: { e: Exemplo }) {
   return (
@@ -104,6 +107,7 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
   const [postas, setPostas] = useState<number[]>([]);
   const [errou, setErrou] = useState<number | null>(null);
   const [erros, setErros] = useState(0);
+  const [ultimoErro, setUltimoErro] = useState<ReturnType<typeof erroDoMontar> | null>(null);
   const [acertos, setAcertos] = useState(0);
   const pronta = postas.length === pecas.length && pecas.length > 0;
 
@@ -127,6 +131,10 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
     } else {
       setErrou(k);
       setErros((x) => x + 1);
+      // Só o primeiro erro da frase vai para a professora: os outros seriam o mesmo engano.
+      const erro = erroDoMontar(e as Exemplo, postas.map((j) => pecas[j]!.t).join(''), p.t, proxima?.t ?? '');
+      setUltimoErro(erro);
+      if (erros === 0) registrarErro(cartaDoPonto((e as Exemplo).ponto), erro, Date.now());
     }
   };
 
@@ -137,6 +145,7 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
       setPostas([]);
       setErrou(null);
       setErros(0);
+      setUltimoErro(null);
     } else onFim(acertos);
   };
 
@@ -200,6 +209,7 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
             Essa peça vem depois. Pense na ordem do japonês: o que fecha a frase, como です, fica no fim.
           </p>
         )}
+        {ultimoErro && <PorQueErrei erro={ultimoErro} />}
         {pronta && (
           <p class={erros === 0 ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
             {erros === 0 ? 'Isso, de primeira.' : 'Montada. Ouça e repita em voz alta.'}
@@ -235,7 +245,7 @@ export function FormasView({ unidade, pontos, onFim }: { unidade: Unidade; ponto
   const escolher = (o: string) => {
     if (!q || escolha !== null) return;
     setEscolha(o);
-    avaliarPonto(app.data.cards, q.ponto, o === q.para.kana, Date.now());
+    avaliarPonto(app.data.cards, q.ponto, o === q.para.kana, Date.now(), erroDaForma(q, o, unidade.id));
     commit();
     if (o === q.para.kana) setAcertos((a) => a + 1);
     else if (!voltou.has(i)) {
@@ -297,6 +307,7 @@ export function FormasView({ unidade, pontos, onFim }: { unidade: Unidade; ponto
             {certa ? 'Isso.' : <>É {q.para.kana} (<Furigana texto={q.de.jp} leitura={q.de.kana} /> é {NOME_DO_TIPO[q.palavra.tipo]}). <Misto texto={q.como} />{voltou.has(i) ? '' : ' Esta volta no fim.'}</>}
           </p>
         )}
+        {escolha !== null && !certa && <PorQueErrei erro={erroDaForma(q, escolha, unidade.id)} />}
       </div>
       <div class="actions center">
         <button class="primary" disabled={escolha === null} onClick={seguir} data-testid="cs-seguir">
@@ -320,7 +331,7 @@ export function CompletarView({ unidade, lacunas: dadas, rotulo = 'Completar', o
     if (!l || escolha !== null) return;
     setEscolha(o);
     if (o === l.resposta.t) setAcertos((a) => a + 1);
-    avaliarPonto(app.data.cards, l.exemplo.ponto, o === l.resposta.t, Date.now());
+    avaliarPonto(app.data.cards, l.exemplo.ponto, o === l.resposta.t, Date.now(), erroDoCompletar(l, o));
     commit();
     void tocarSequencia([falaDoExemplo(l.exemplo)]);
   };
@@ -394,6 +405,7 @@ export function CompletarView({ unidade, lacunas: dadas, rotulo = 'Completar', o
             <Misto texto={REGRAS[l.exemplo.ponto]!.regra} />
           </p>
         )}
+        {escolha !== null && !certa && <PorQueErrei erro={erroDoCompletar(l, escolha)} />}
       </div>
       <div class="actions center">
         <button class="primary" disabled={escolha === null} onClick={seguir} data-testid="cs-seguir">
@@ -433,6 +445,7 @@ export function DitadoView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
     // Só a primeira tentativa conta na nota; a segunda é para fixar.
     if (ok && !deNovo) setAcertos((a) => a + 1);
     if (!ok && !deNovo) setFila((f) => [...f, f[i]!]);
+    if (!ok && !deNovo) registrarErro(cartaDoPonto(e.ponto), erroDoDitado(e, kana), Date.now());
   };
   const seguir = () => {
     if (conferido === null) return conferir();
