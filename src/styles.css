@@ -1245,6 +1245,8 @@ input[type='text'], input:not([type]) { color: var(--text); }
    esticava até a altura natural e perdia o topo e o pé (e2e/apresentacao-arte.spec.ts). */
 .ap-visual:has(> img) { display: block; aspect-ratio: auto; }
 .ap-visual img { display: block; width: 100%; height: auto; max-height: min(380px, 55vh); object-fit: contain; }
+/* Esqueleto: o lugar da figura já fica reservado e pintado enquanto ela carrega (antes o cartão abria vazio e pulava). */
+.ap-visual img { aspect-ratio: 1; background: var(--surface-2); }
 .ap-texto { display: grid; gap: 8px; justify-items: start; }
 .ap-corpo:not(:has(.ap-visual)) .ap-texto { justify-items: center; }
 .ap-grande { font: 700 3.4rem/1.5 var(--f-jp); color: var(--text); }
@@ -1562,6 +1564,12 @@ a.button[aria-disabled='true'] { pointer-events: none; opacity: 0.7; }
   .fliperama .jornada-faixa { min-height: 190px; }
   .stat-mini { display: none; }
 }
+/* No celular os números com rótulo não cabem com as bolinhas dos dias e a barra: fica o texto. */
+@media (max-width: 560px) {
+  .stats .week-dias, .stats .stat-toque .bar { display: none; }
+  .stats { flex-wrap: wrap; }
+  .stat { padding: 0 10px; }
+}
 
 /* Recompensa de cada parte (src/curso/ganho.ts): entra uma vez, curta; no modo calmo, só aparece. */
 .cs-ganho { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; margin: 0 0 4px; font-weight: 800; animation: ganho-entra var(--d-3) var(--mola) both; }
@@ -1570,3 +1578,27 @@ a.button[aria-disabled='true'] { pointer-events: none; opacity: 0.7; }
 @keyframes ganho-entra { from { opacity: 0; transform: translateY(6px) scale(0.96); } to { opacity: 1; transform: none; } }
 [data-calma] .cs-ganho { animation: none; }
 @media (prefers-reduced-motion: reduce) { .cs-ganho { animation: none; } }
+
+/* ───────── Celular (auditoria de 29/11) ───────── */
+@media (max-width: 760px) {
+  /* Na lição e com um diálogo aberto, os botões redondos (livro e ?) cobriam o Seguir e as opções. */
+  body:has(.lc-quadro) .ajuda-botao, body:has(.lc-quadro) .apr-botao, body:has(.lc-quadro) .apr-oferta,
+  body:has(.modal) .ajuda-botao, body:has(.modal) .apr-botao, body:has(.modal) .apr-oferta { display: none; }
+  /* Cabeçalho da lição compacto: uma linha, o título cortado (a coluna da página não cresce com ele). */
+  .lc { grid-template-columns: minmax(0, 1fr); }
+  .lc-topo { flex-wrap: nowrap; gap: 8px; padding: 6px 10px; }
+  .lc-topo > div { min-width: 0; }
+  .lc-topo h1 { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lc-topo small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.78rem; }
+  .lc-topo > button { padding-inline: 8px; white-space: nowrap; }
+  /* Abas do mapa numa linha só, com rolagem para o lado dentro da faixa. */
+  .cs-abas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .cs-aba { flex: none; white-space: nowrap; }
+  /* Peças do montar: a leitura em cima do kanji maior no toque. */
+  .cs-peca rt, .cs-montada rt { font-size: max(0.6em, 12px); }
+}
+
+/* Ajustes: o liga e desliga da voz junto do volume dela. */
+.som-voz { display: inline-flex; align-items: center; gap: 6px; }
+.som-voz input { width: 18px; height: 18px; margin: 0; }
+.check > span { line-height: 1.3; }

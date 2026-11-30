@@ -11,6 +11,7 @@
  *   R               ouvir de novo
  *   Esc             parar aqui (no mapa: voltar ao fliperama)
  */
+import { ilustracao } from '../games/kanaimagens/Imagem';
 import { classeDaOpcao } from './opcao';
 import { useRetornoAVista } from './rolar';
 import { signal } from '@preact/signals';
@@ -190,6 +191,9 @@ export function CursoTela() {
 
 /* ───────── Mapa ───────── */
 
+/** A cena do Módulo 0 no Continuar: uma figura de kana (a mesma da tela inicial), não o aeroporto. */
+const CENA_DO_KANA = ilustracao('surfista');
+
 /** As lições do Módulo 0, antes do A1. Não trancam nada: quem já lê kana pode pular. */
 function ModuloZeroNoMapa({ feitos }: { feitos: number }) {
   const melhor = cursoSave().testeKana;
@@ -290,7 +294,13 @@ function Mapa() {
       </header>
 
       {passo && passo.tipo !== 'unidade' ? (
-        <button class="koma jornada-faixa cs-continuar" style={cenaStyle('aventura-narita')} onClick={ir} data-testid="cs-continuar" data-passo={passo.tipo}>
+        <button
+          class={`koma jornada-faixa cs-continuar${passo.tipo === 'revisao' ? '' : ' hub-curso-kana'}`}
+          style={passo.tipo === 'revisao' || !CENA_DO_KANA ? cenaStyle('aventura-narita') : { '--cena': `url("${CENA_DO_KANA}")` }}
+          onClick={ir}
+          data-testid="cs-continuar"
+          data-passo={passo.tipo}
+        >
           <span class="hub-rotulo">
             <Icone nome="play" /> {nada ? 'Começar' : 'Continuar'} <kbd>Enter</kbd>
           </span>

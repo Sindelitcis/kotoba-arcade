@@ -472,12 +472,12 @@ export function Hub() {
             <h2 id="ajustes-titulo">Ajustes</h2>
             <AjustesSom />
             <label class="check">
-              <input type="checkbox" checked={settings.voice} onChange={() => toggle('voice')} /> Voz
-            </label>
-            <label class="check">
-              <input type="checkbox" checked={settings.calm} onChange={() => toggle('calm')} /> Modo calmo (menos movimento e faíscas)
+              <input type="checkbox" checked={settings.calm} onChange={() => toggle('calm')} data-testid="ajuste-calmo" />
+              <span>Modo calmo</span>
+              <small>Menos movimento e faíscas. A informação continua toda na tela.</small>
             </label>
             <h3 id="ritmo-titulo">Ritmo de estudo</h3>
+            <p class="muted">Quanto o site oferece sozinho a ficha completa (o Aprofundar) do que você errou ou acabou de ver.</p>
             <div class="segmento" role="group" aria-labelledby="ritmo-titulo">
               {RITMOS.map((r) => (
                 <button key={r} aria-pressed={settings.ritmo === r} onClick={() => escolherRitmo(r)} data-testid={`ritmo-${r}`}>
@@ -509,11 +509,22 @@ export function Hub() {
                 </button>
               ))}
             </div>
-            <h3>Save</h3>
-            <p class="muted">O progresso fica neste navegador. Guarde um backup de vez em quando.</p>
+            <h3 id="progresso-titulo">Seu progresso</h3>
+            <p class="muted" data-testid="ajustes-progresso">
+              O progresso fica guardado só neste navegador. Limpar os dados do navegador ou trocar de aparelho apaga tudo, então exporte um backup de vez em quando: é
+              um arquivo que você guarda e importa aqui depois.
+            </p>
+            <p class="muted">
+              Também existe uma cópia automática na nuvem, mas ela só funciona depois de entrar com a senha (a mesma da Conversa por voz e da Fuku-sensei). Sem a senha,
+              vale só o backup.
+            </p>
             <div class="actions">
-              <button onClick={download}>Exportar backup</button>
-              <button onClick={() => fileRef.current?.click()}>Importar backup</button>
+              <button onClick={download} data-testid="exportar-backup">
+                Exportar backup
+              </button>
+              <button onClick={() => fileRef.current?.click()} data-testid="importar-backup">
+                Importar backup
+              </button>
               <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => void upload((e.target as HTMLInputElement).files?.[0])} />
             </div>
             {message && <p class="notice">{message}</p>}
