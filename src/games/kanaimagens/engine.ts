@@ -565,12 +565,29 @@ export class TesteEntrada {
     return (BLOCOS[this.bloco] as { titulo: string }).titulo;
   }
 
+  /** Recorte do curso: o teste só mostra kana que o Módulo 0 já ensinou. */
+  private dentro(id: string): boolean {
+    return !this.deps.so || this.deps.so.includes(id);
+  }
+
+  /** O bloco tem kana que o curso ainda não ensinou: depois dele o teste para (o resto é aprender). */
+  private blocoPelaMetade(): boolean {
+    const b = BLOCOS[this.bloco] as { lotes: number[] };
+    return b.lotes.some((i) => (LOTES[i] as { ids: string[] }).ids.some((id) => !this.dentro(id)));
+  }
+
   private montarBloco(): void {
     const { rng } = this.deps;
     const b = BLOCOS[this.bloco] as { lotes: number[] };
-    const ids = b.lotes.flatMap((i) => (LOTES[i] as { ids: string[] }).ids).map(kanaItem).filter((k) => !dentroDePalavra(k));
+    const ids = b.lotes.flatMap((i) => (LOTES[i] as { ids: string[] }).ids).filter((id) => this.dentro(id)).map(kanaItem).filter((k) => !dentroDePalavra(k));
+    if (ids.length === 0) {
+      this.perguntas = [];
+      this.encerrar();
+      return;
+    }
     const escolhidos = shuffle(rng, ids).slice(0, TESTE_POR_BLOCO);
-    const vistos = new Set(ids.map((k) => k.id));
+    // As erradas também saem do que o curso ensinou (com o recorte, de todos os blocos já ensinados).
+    const vistos = new Set(this.deps.so ? this.deps.so.map(kanaItem).filter((k) => !dentroDePalavra(k)).map((k) => k.id) : ids.map((k) => k.id));
     this.perguntas = escolhidos.map((k) => perguntaDe('leitura', k, vistos, rng));
     this.i = 0;
     this.acertosBloco = 0;
@@ -598,10 +615,13 @@ export class TesteEntrada {
     this.i++;
     this.mostradaEm = this.deps.now();
     if (this.i < this.perguntas.length) return null;
-    if (this.acertosBloco >= TESTE_POR_BLOCO - 1) {
+    // Com 4 perguntas pode errar uma; com menos (recorte do curso), tem de acertar todas.
+    const minimo = this.perguntas.length >= TESTE_POR_BLOCO ? TESTE_POR_BLOCO - 1 : this.perguntas.length;
+    if (this.acertosBloco >= minimo) {
+      const pelaMetade = this.blocoPelaMetade();
       this.marcarSabido();
       this.bloco++;
-      if (this.bloco < BLOCOS.length) {
+      if (this.bloco < BLOCOS.length && !pelaMetade) {
         this.montarBloco();
         return null;
       }
@@ -620,6 +640,7 @@ export class TesteEntrada {
     this.sabe.push(b.titulo);
     for (const li of b.lotes) {
       for (const id of (LOTES[li] as { ids: string[] }).ids) {
+        if (!this.dentro(id)) continue;
         const k = kanaItem(id);
         // Quem já sabe não precisa da apresentação nem da prática: a carta entra como fácil,
         // direto na cobrança (ms 0 vira Easy no FSRS).
@@ -631,7 +652,8 @@ export class TesteEntrada {
         save.acertos[id] = ACERTOS_PARA_ABRIR;
       }
     }
-    save.abertos = Math.max(save.abertos, Math.min(LOTES.length, Math.max(...b.lotes) + 2));
+    const inteiros = b.lotes.filter((li) => (LOTES[li] as { ids: string[] }).ids.every((id) => this.dentro(id)));
+    if (inteiros.length > 0) save.abertos = Math.max(save.abertos, Math.min(LOTES.length, Math.max(...inteiros) + 2));
   }
 
   private encerrar(): ResultadoTeste {

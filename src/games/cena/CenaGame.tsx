@@ -33,6 +33,7 @@ import {
   type Direcao,
   type Evento,
   type CenaSave,
+  type Etapa,
   type Lugar,
   type Resumo,
   type Seg,
@@ -176,6 +177,8 @@ function lugarDaVez(save: CenaSave): Lugar {
 }
 
 /** No recorte do que o curso ensinou, só os lugares com metade das palavras já ensinadas (o jogo apresenta o resto). */
+/** As etapas que o curso já ensinou (recorte do fliperama); sem recorte, todas. */
+const etapasDoCurso = (): Etapa[] | undefined => foco.value?.etapasCena?.filter((e): e is Etapa => (ETAPAS as readonly string[]).includes(e));
 const lugarPermitido = (l: Lugar | undefined): boolean => !!l && (!foco.value?.lugares || foco.value.lugares.includes(l.id));
 
 export function CenaGame() {
@@ -208,7 +211,7 @@ export function CenaGame() {
   const comecar = (l: Lugar = lugarRef.current) => {
     zerar();
     lugarRef.current = l;
-    rodadaRef.current = new CenaRound({ lugar: l, cards: app.data.cards, profile: app.data.profile, save, now: () => Date.now(), rng: Math.random });
+    rodadaRef.current = new CenaRound({ lugar: l, cards: app.data.cards, profile: app.data.profile, save, now: () => Date.now(), rng: Math.random, so: etapasDoCurso() });
     cursorRef.current = null;
     setMostrados({});
     setDeNovo(null);
@@ -592,13 +595,15 @@ export function CenaGame() {
         </ol>
         <ol class="gr-points" data-testid="cn-etapas">
           {ETAPAS.map((e, i) => {
-            const aberta = i < save.etapas;
+            const doCurso = etapasDoCurso();
+            const esperaCurso = !!doCurso && !doCurso.includes(e);
+            const aberta = i < save.etapas && !esperaCurso;
             const info = ETAPA_INFO[e];
             return (
               <li key={e} class={`gr-point ${aberta ? (save.licoes.includes(e) ? 'seen' : 'next') : 'locked'}`}>
                 <span class="gr-point-blocks">{info.nivel}</span>
                 <span class="gr-point-title">
-                  {aberta ? info.titulo : i === save.etapas ? `Abre com ${ACERTOS_PARA_ABRIR} acertos de primeira na etapa anterior` : 'Mais adiante'}
+                  {aberta ? info.titulo : esperaCurso && i < save.etapas ? `${info.titulo}: abre quando o curso ensinar` : i === save.etapas ? `Abre com ${ACERTOS_PARA_ABRIR} acertos de primeira na etapa anterior` : 'Mais adiante'}
                 </span>
                 {aberta && <span class="gr-stars">{save.acertos[e] ?? 0} acertos</span>}
               </li>

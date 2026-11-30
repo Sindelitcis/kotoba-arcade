@@ -10,7 +10,7 @@ import { antesDeAbrir, foco } from '../core/foco';
 import { Icone } from '../core/Icone';
 import { teclaDe } from '../core/teclas';
 import { continuarCurso } from '../curso/CursoTela';
-import { cursoTerminado, ehJogoDoFliperama, recorteDoJogo, type JogoDoFliperama, type Recorte } from '../curso/ensinado';
+import { cursoTerminado, ehJogoDoFliperama, recorteDaMissao, recorteDoJogo, type JogoDoFliperama, type Recorte } from '../curso/ensinado';
 import { focoDeTeclado } from '../curso/teclado';
 
 const NOMES: Readonly<Record<JogoDoFliperama, string>> = {
@@ -41,8 +41,16 @@ export function ligarRecorteDoCurso(): void {
     }
     const f = foco.value;
     const save = cursoSave();
-    if ((f && !f.ensinado) || cursoTerminado(save)) {
-      if (f?.ensinado) foco.value = null;
+    const terminado = cursoTerminado(save);
+    // Missão da Jornada: o foco dela continua, só sem o que o curso ainda não ensinou.
+    if (f?.missao && !terminado) {
+      const r = recorteDaMissao(tela, f, save);
+      foco.value = r.foco;
+      foraDoCurso.value = r.tem < r.precisa ? { ...r, tela } : null;
+      return;
+    }
+    if ((f && !f.ensinado) || f?.missao || terminado) {
+      if (f?.ensinado && !f.missao) foco.value = null;
       foraDoCurso.value = null;
       return;
     }

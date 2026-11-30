@@ -29,6 +29,8 @@ export interface FocoJogo {
   cenas?: readonly string[];
   /** Só estes lugares da Cena Viva podem abrir. */
   lugares?: readonly string[];
+  /** Só estas etapas da Cena Viva entram na rodada: as que o curso já ensinou. */
+  etapasCena?: readonly string[];
 }
 
 export interface Foco extends FocoJogo {
