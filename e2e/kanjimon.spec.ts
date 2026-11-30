@@ -1,6 +1,9 @@
 import { expect, test, type Page } from './base';
 import { chavesDosKanji, firmarCartas, passarApresentacao, seguir } from './apoio';
 
+// O jogo inteiro: com o curso aprovado, o fliperama não recorta pelo que o curso ensinou.
+test.use({ cursoFeito: true });
+
 test.beforeEach(async ({ page }) => {
   // As artes vêm de outro site; nos testes ficam de fora para não depender de rede.
   await page.route('https://kanjimon.online/**', (route) => route.abort());

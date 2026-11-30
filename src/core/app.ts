@@ -17,7 +17,7 @@ import { espelharLeitura, migrarLeiturasPorPar } from '../curso/leituras-por-par
 import { anotarErro, anotarPassos, anotarResposta, ensureDiarioSave, type DiarioSave } from '../professor/diario';
 import { passosFeitos } from '../professor/ritmo';
 import { ouvintesDeAvaliacao, ouvintesDeErro } from './ensino';
-import { foco } from './foco';
+import { antesDeAbrir, foco } from './foco';
 import { markPlayed } from './progress';
 import { importSave, loadSave, writeSave, type SaveData } from './save';
 
@@ -81,6 +81,7 @@ export function go(next: Screen): void {
     markPlayed(app.data, Date.now());
     commit();
   } else if (next === 'jornada') commit();
+  for (const fn of antesDeAbrir) fn(next);
   screen.value = next;
 }
 

@@ -68,7 +68,7 @@ export function erroDaQuestao(q: Questao, dada: string | undefined, unidade: str
   if (deProducao(q)) {
     const alvo = q.alvo;
     const item = alvo ? alvo.id : q.frase ? itemDoPonto(q.frase.ponto) : 'producao';
-    const base = q.tipo === 'ditado' ? `(só no áudio) ${alvo?.jp ?? ''}` : q.tipo === 'montar' ? `“${q.frase?.pt ?? ''}”` : (alvo?.pt ?? '');
+    const base = q.tipo === 'ditado' ? `(só no áudio) ${alvo?.jp ?? ''}` : q.tipo === 'montar' ? `“${q.frase?.pt ?? ''}”` : (alvo?.certa ?? '');
     return { item, exercicio: 'prova', enunciado: `${q.enunciado} ${base}`.trim(), dada: marcou, certa: q.aceitas[0] ?? q.certa, unidade };
   }
   const frase = q.tipo === 'completar' && q.antes && q.depois ? `${juntar(q.antes)}＿${juntar(q.depois)}${q.frase.jp.slice(-1)}` : q.tipo === 'escuta' ? `(só no áudio) ${q.frase.jp}` : q.frase.jp;

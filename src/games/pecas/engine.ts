@@ -185,6 +185,8 @@ export interface Deps {
   elementos: (kanji: string) => readonly string[];
   /** Modo fixo, ou misto (a rodada escolhe pelo que você já sabe). */
   modo?: Modo | 'misto';
+  /** Recorte do curso: só estes kanji (o caractere) entram como pergunta. */
+  so?: readonly string[];
 }
 
 const contar = <T>(lista: readonly T[], p: (x: T) => boolean) => lista.reduce((n, x) => n + (p(x) ? 1 : 0), 0);
@@ -216,6 +218,11 @@ export class PecasRound {
   }
 
   // ------------------------------------------------ escolha do kanji e do modo
+
+  /** Dentro do recorte do curso (sem recorte, todos). */
+  private dentro(k: KanjiPeca): boolean {
+    return !this.deps.so || this.deps.so.includes(k.kanji);
+  }
 
   private visto(k: KanjiPeca): boolean {
     return !!this.deps.cards[cartaPecas(k)];
@@ -281,8 +288,9 @@ export class PecasRound {
 
   private escolherKanji(filtro: (k: KanjiPeca) => boolean): KanjiPeca {
     const { cards, now, rng } = this.deps;
-    const lista = KANJI_PECAS.filter(filtro);
-    const base = lista.length > 0 ? lista : KANJI_PECAS;
+    const doRecorte = KANJI_PECAS.filter((k) => this.dentro(k));
+    const lista = doRecorte.filter(filtro);
+    const base = lista.length > 0 ? lista : doRecorte.length > 0 ? doRecorte : KANJI_PECAS;
     const pool = base.map(cartaPecas);
     const pick = pickNext(pool, cards, now(), rng, { recent: this.recentes, maxYoung: MAX_JOVENS });
     // Kanji novo (com lição) quando não há o que praticar, quando só sobrou o que acabou de
@@ -305,7 +313,7 @@ export class PecasRound {
     if (modo === 'composto') return this.perguntaComposto();
     if (modo === 'adivinhar') {
       // Kanji ainda não visto, de preferência com todas as peças conhecidas.
-      const ineditos = KANJI_PECAS.filter((k) => !this.visto(k) && pecasDoKanji(k).length >= 2);
+      const ineditos = KANJI_PECAS.filter((k) => this.dentro(k) && !this.visto(k) && pecasDoKanji(k).length >= 2);
       const conhecidas = this.conhecidas();
       const bons = ineditos.filter((k) => this.adivinhavelCom(k, conhecidas));
       const lista = bons.length > 0 ? bons : ineditos;
@@ -417,7 +425,7 @@ export class PecasRound {
 
   private perguntaComposto(k?: KanjiPeca): void {
     const { cards, now, rng } = this.deps;
-    const todos = (k ? COMPOSTOS.filter((c) => c.kanji.includes(k)) : COMPOSTOS).filter((c) => this.compostoPronto(c));
+    const todos = (k ? COMPOSTOS.filter((c) => c.kanji.includes(k)) : COMPOSTOS).filter((c) => this.compostoPronto(c) && c.kanji.every((x) => this.dentro(x)));
     // Nenhuma palavra pronta ainda (treino de compostos logo no começo): fica no kanji.
     if (todos.length === 0) return this.abrir(k ?? this.escolherKanji((x) => this.viavel('peca', x)), 'peca');
     const lista = todos;

@@ -1,5 +1,8 @@
 import { expect, test } from './base';
 
+// Os jogos só abrem com o que o curso já ensinou; aqui o curso está todo aprovado.
+test.use({ cursoFeito: true });
+
 // Em 22/11/2026 a arte do kanji no cartão "Antes de caçar: conheça os novos" aparecia cortada em cima
 // e embaixo: a caixa era quadrada e a imagem vertical esticava até a altura natural.
 // Aqui a arte é trocada por uma imagem do mesmo formato das do KanjiMon (384×688), feita na hora.

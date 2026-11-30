@@ -1,6 +1,9 @@
 import { expect, test, type Page } from './base';
 import { chavesDosKana, chavesDosKanji, firmarCartas, passarApresentacao } from './apoio';
 
+// Os jogos só abrem com o que o curso já ensinou; aqui o curso está todo aprovado.
+test.use({ cursoFeito: true });
+
 const SHOTS = process.env.SHOTS_DIR;
 
 test.beforeEach(async ({ page }) => {

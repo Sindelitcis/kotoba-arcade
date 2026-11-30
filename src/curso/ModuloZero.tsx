@@ -3,6 +3,8 @@
  * a apresentação dos kana (com o desenho do Kana em imagens) e um treino curto. Enquanto ela está
  * aberta, a legenda da voz mostra o romaji: o kana ainda é novo.
  */
+import { classeDaOpcao } from './opcao';
+import { contador } from './contador';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { kanaItem } from '../content/kana';
 import { app, commit, cursoAberto, cursoSave } from '../core/app';
@@ -125,7 +127,7 @@ export function TreinoKana({
     <div class="koma lc-quadro" data-testid="m0-treino" data-i={i} data-tipo={q.tipo}>
       <div class="lc-conteudo">
         <span class="gr-tag">
-          {rotulo} · {i + 1} de {perguntas.length}
+          {rotulo} · {contador(i, perguntas.length, total)}
         </span>
         {ouvindo ? (
           <>
@@ -146,7 +148,7 @@ export function TreinoKana({
           {q.p.opcoes.map((o, n) => (
             <button
               key={o}
-              class={`lc-opcao${escolha !== null && o === q.p.certa ? ' certa' : ''}${escolha === o && !certa ? ' errada' : ''}`}
+              class={`lc-opcao${classeDaOpcao(o)}${escolha !== null && o === q.p.certa ? ' certa' : ''}${escolha === o && !certa ? ' errada' : ''}`}
               disabled={escolha !== null}
               onClick={() => escolher(o)}
               data-testid="m0-opcao"

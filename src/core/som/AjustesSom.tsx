@@ -28,6 +28,11 @@ export function AjustesSom() {
     commit();
     sfx.click();
   };
+  const ligarVoz = () => {
+    settings.voice = !settings.voice;
+    commit();
+    sfx.click();
+  };
   const mudar = (qual: Volume, valor: number) => {
     settings[qual] = valor / 100;
     commit();
@@ -45,14 +50,22 @@ export function AjustesSom() {
       <div class="som-volumes">
         {VOLUMES.map(([qual, nome]) => (
           <label key={qual}>
-            <span>{nome}</span>
+            {/* A voz tem o liga e desliga dela aqui mesmo: antes havia dois "Voz" nos Ajustes. */}
+            {qual === 'volVoz' ? (
+              <span class="som-voz">
+                <input type="checkbox" checked={settings.voice} onChange={ligarVoz} aria-label="Falas ligadas" data-testid="som-voz-ligada" />
+                {nome}
+              </span>
+            ) : (
+              <span>{nome}</span>
+            )}
             <input
               type="range"
               min={0}
               max={100}
               step={5}
               value={Math.round(settings[qual] * 100)}
-              disabled={!settings.sound}
+              disabled={!settings.sound || (qual === 'volVoz' && !settings.voice)}
               onInput={(e) => mudar(qual, Number((e.target as HTMLInputElement).value))}
               onChange={() => soltar(qual)}
               data-testid={`som-${qual}`}

@@ -1,6 +1,9 @@
 import { expect, test, type Page } from './base';
 import { chavesDosKana, chavesDosKanji, firmarCartas, passarApresentacao } from './apoio';
 
+// O jogo inteiro: com o curso aprovado, o fliperama não recorta pelo que o curso ensinou.
+test.use({ cursoFeito: true });
+
 const SHOTS = process.env.SHOTS_DIR;
 
 /**

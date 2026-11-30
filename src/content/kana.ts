@@ -74,7 +74,7 @@ export interface KanaItem {
 type Base = [char: string, objeto: string, mnemonico: string, pecas: string, exemplo: [jp: string, kana: string, pt: string], soa?: string];
 
 const HIRAGANA: Base[] = [
-  ['あ', 'boca aberta', 'A volta de baixo é uma boca bem aberta no dentista: "Aaa".', 'dente 100 24; estrela 20 28 .7', ['朝', 'あさ', 'manhã']],
+  ['あ', 'boca aberta', 'A volta de baixo é uma boca bem aberta dizendo "Aaa".', 'dente 100 24; estrela 20 28 .7', ['朝', 'あさ', 'manhã']],
   ['い', 'ilha', 'Uma ilha com dois coqueiros, um maior que o outro. "I" de ilha.', 'sol 100 22; onda 60 110', ['犬', 'いぬ', 'cachorro']],
   ['う', 'orelha', 'Uma orelha de brinco ouvindo o lobo uivar para a lua: "Uuu".', 'lua 22 24; som 100 60', ['海', 'うみ', 'mar'], 'u com os lábios quase sem arredondar'],
   ['え', 'ema', 'Uma ema correndo, com uma pena espetada na cabeça. "E" de ema.', 'grama 60 108; fumaca 104 96 .7', ['駅', 'えき', 'estação']],

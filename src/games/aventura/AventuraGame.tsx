@@ -8,7 +8,7 @@ import { CENA_AVENTURA, cenaStyle, pessoaUrl } from '../../core/arte';
 import { sfx, speak, speakWord } from '../../core/audio';
 import { vozDaAventura } from '../../core/vozes';
 import { onomato } from '../../core/fx';
-import { foco } from '../../core/foco';
+import { foco, focoComVolta } from '../../core/foco';
 import { tocarSequencia } from '../../core/sequencia';
 import { teclaDe } from '../../core/teclas';
 import { Apresentacao } from '../../core/Apresentacao';
@@ -19,6 +19,9 @@ import { figuraUrl } from '../../core/figuras';
 import { SCENES, SPEAKERS } from './cenas';
 import { diaryEntries, isUnlocked, PLAYER, ScenePlay, suggestScene, type PlayEvent, type Scene, type SceneSummary, type Shown, type TokenView } from './engine';
 import { Furigana } from '../../core/Furigana';
+
+/** No recorte do que o curso ensinou, só abrem as cenas com metade das palavras já ensinadas (o jogo apresenta o resto). */
+const permitida = (s: { id: string } | undefined): boolean => !!s && (!foco.value?.cenas || foco.value.cenas.includes(s.id));
 
 /** A narração vai na voz em português; as falas, na voz de quem fala. */
 function falarQuadro(shown: Shown): void {
@@ -128,7 +131,7 @@ export function AventuraGame() {
   );
 
   // Missão da Jornada: o Enter abre a cena da missão, mesmo antes de a história chegar nela.
-  const sugerida = () => SCENES.find((s) => s.id === foco.value?.cena) ?? suggestScene(SCENES, save, app.data.cards, Date.now());
+  const sugerida = () => SCENES.find((s) => s.id === foco.value?.cena) ?? suggestScene(SCENES.filter(permitida), save, app.data.cards, Date.now());
   const suggested = sugerida();
   const allDone = SCENES.every((s) => save.done.includes(s.id));
   const diary = mode === 'diary' ? diaryEntries(SCENES, save, app.data.cards, findWord) : [];
@@ -222,7 +225,7 @@ export function AventuraGame() {
         if (tecla === 'Escape') go('hub');
         else if (confirm) start(sugerida());
         else if (key === 'd' && save.diary.length > 0) openDiary();
-        else if (digit && isUnlocked(SCENES, save, digit - 1)) start(SCENES[digit - 1]);
+        else if (digit && isUnlocked(SCENES, save, digit - 1) && permitida(SCENES[digit - 1])) start(SCENES[digit - 1]);
       } else if (mode === 'play') {
         const p = playRef.current;
         if (!p) return;
@@ -242,11 +245,11 @@ export function AventuraGame() {
         } else if (confirm) advance();
       } else if (mode === 'summary') {
         if (tecla === 'Escape') setMode('menu');
-        else if (confirm && foco.value) go('hub');
+        else if (confirm && focoComVolta(foco.value)) go('hub');
         else if (confirm) {
           const index = summary ? SCENES.indexOf(summary.scene) : -1;
           const next = SCENES[index + 1];
-          if (next) start(next);
+          if (next && permitida(next)) start(next);
           else setMode('menu');
         } else if (key === 'd') openDiary();
       } else if (mode === 'diary') {
@@ -371,7 +374,8 @@ export function AventuraGame() {
 
   if (mode === 'summary' && summary) {
     const index = SCENES.indexOf(summary.scene);
-    const next = SCENES[index + 1];
+    const seguinte = SCENES[index + 1];
+    const next = permitida(seguinte) ? seguinte : undefined;
     return (
       <main class="av">
         <section class="av-panel" data-testid="av-summary">
@@ -420,7 +424,7 @@ export function AventuraGame() {
             </p>
           )}
           <div class="actions center">
-            {foco.value ? (
+            {focoComVolta(foco.value) ? (
               <button class="primary" onClick={() => go('hub')}>
                 Voltar à Jornada <kbd>Enter</kbd>
               </button>
@@ -512,7 +516,8 @@ export function AventuraGame() {
         </button>
         <div class="av-scenes">
           {SCENES.map((scene, i) => {
-            const open = isUnlocked(SCENES, save, i);
+            const ensinada = permitida(scene);
+            const open = isUnlocked(SCENES, save, i) && ensinada;
             const done = save.done.includes(scene.id);
             return (
               <button
@@ -528,7 +533,7 @@ export function AventuraGame() {
                   {scene.title}
                   {open && <kbd>{i + 1}</kbd>}
                 </span>
-                <span class="tile-blurb">{done ? `${scene.place} · concluída` : open ? scene.place : 'Abre depois da cena anterior'}</span>
+                <span class="tile-blurb">{done ? `${scene.place} · concluída` : open ? scene.place : ensinada ? 'Abre depois da cena anterior' : 'Abre quando o curso ensinar as palavras dela'}</span>
               </button>
             );
           })}

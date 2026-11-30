@@ -191,7 +191,7 @@ export function KanaImagensGame() {
   );
 
 
-  const deps = () => ({ cards: app.data.cards, profile: app.data.profile, save, rng: Math.random, now: () => Date.now(), escrita: foco.value?.kana });
+  const deps = () => ({ cards: app.data.cards, profile: app.data.profile, save, rng: Math.random, now: () => Date.now(), escrita: foco.value?.kana, so: foco.value?.kanaIds });
 
   const comecar = (modo?: ModoTreino) => {
     if (modo && !disponiveis.has(modo)) return;
@@ -217,9 +217,16 @@ export function KanaImagensGame() {
   const comecarTeste = () => {
     testeRef.current = new TesteEntrada(deps());
     zerar();
+    sfx.click();
+    // Recorte do curso sem nenhum kana para testar: o teste acaba antes de começar.
+    if (testeRef.current.fim) {
+      setResultado(testeRef.current.parar());
+      commit();
+      setFase('teste-fim');
+      return;
+    }
     setResultado(null);
     setFase('teste');
-    sfx.click();
   };
 
   /** Apresentação, "só pelo som" e pares falam logo que aparecem. */

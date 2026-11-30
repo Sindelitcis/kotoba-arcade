@@ -519,6 +519,8 @@ export interface Deps {
   save: CenaSave;
   now: () => number;
   rng: Rng;
+  /** Só estas etapas entram na rodada (as que o curso já ensinou); sem isto, todas as abertas. */
+  so?: readonly Etapa[];
 }
 
 /** apresenta: as coisas novas da cena; licao: a estrutura da etapa nova; pergunta; feita; fim. */
@@ -582,7 +584,8 @@ export class CenaRound {
   }
 
   private get etapasDoSave(): Etapa[] {
-    return ETAPAS.slice(0, this.deps.save.etapas);
+    const so = this.deps.so;
+    return ETAPAS.slice(0, this.deps.save.etapas).filter((e) => !so || so.includes(e));
   }
 
   get etapasAbertas(): Etapa[] {

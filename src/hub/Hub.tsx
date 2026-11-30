@@ -21,8 +21,8 @@ import { etapaDa, proximaMissao } from '../jornada/etapas';
 import { abrirNivelamento, comecarPeloA1, continuarCurso } from '../curso/CursoTela';
 import { focoDeTeclado } from '../curso/teclado';
 import { podeNivelar, proximoPasso } from '../curso/hoje';
-import { blocosDa, NOME_BLOCO } from '../curso/motor';
-import { NomeDaUnidade } from '../content/curso';
+import { CARTAS_DO_KANJIMON, contagemDoCurso, cenaDoJogarAgora, cursoNovo, destaqueDoCurso } from './destaque';
+import { ilustracao } from '../games/kanaimagens/Imagem';
 
 interface Tile {
   id: string;
@@ -50,6 +50,16 @@ const TILES: Tile[] = [
   { id: 'conversa', title: 'Conversa por voz', jp: '会話', blurb: 'Fale japonês com personagens. A IA fica na nuvem, com senha.', screen: 'conversa', tecla: 'V', cena: 'conversa-cafe' },
 ];
 
+/** A cena de kana do destaque do Módulo 0: o surfista do さ, uma figura aberta e calma. */
+const CENA_DO_KANA = ilustracao('surfista');
+
+/** O que cada número do cabeçalho quer dizer (o `title` não aparece no celular: tocar mostra). */
+const EXPLICA_STAT = {
+  nivel: 'Nível: sobe com o XP que cada parte do curso, cada prova e cada jogo dão.',
+  moedas: 'Moedas: vêm de cada parte feita, da primeira aprovação em cada prova e dos jogos. Abrem pacotes de cartas no KanjiMon (Booster).',
+  dias: 'Dias em que você estudou nos últimos 7. Faltar um dia não apaga nada.',
+} as const;
+
 /** Frases cujo kanji o jogador já encontrou: prova concreta de que dá para ler mais que ontem. */
 function readableSentences(): Sentence[] {
   const seen = new Set(KANJI.filter((k) => app.data.cards[`${k.id}#meaning`]).map((k) => k.kanji));
@@ -67,6 +77,7 @@ function readableSentences(): Sentence[] {
 export function Hub() {
   void tick.value;
   const [showSettings, setShowSettings] = useState(false);
+  const [explica, setExplica] = useState<keyof typeof EXPLICA_STAT | null>(null);
   useSubtelaAjuda(showSettings ? 'ajustes' : null);
   const [message, setMessage] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
@@ -92,9 +103,12 @@ export function Hub() {
   const etapaProx = proxima ? etapaDa(proxima.id) : undefined;
   // Curso: a próxima lição, o caminho principal.
   const passo = proximoPasso(cursoSave(), app.data.cards, Date.now());
-  const licao = passo?.tipo === 'unidade' ? passo.lugar : null;
-  const cursoNovo = (cursoSave().modulo0 ?? 0) === 0 && Object.keys(cursoSave().feitos).length === 0 && Object.keys(cursoSave().provas).length === 0;
-  const parteLicao = licao ? blocosDa(licao.unidade)[licao.bloco] : undefined;
+  const destaque = destaqueDoCurso(cursoSave(), app.data.cards, Date.now());
+  // Primeiro acesso: as boas-vindas ficam até a primeira coisa feita (ou o "Já leio kana").
+  const boasVindas = cursoNovo(cursoSave()) && !cursoSave().pulouKana;
+  // O Módulo 0 com uma cena de kana, não o aeroporto.
+  const estiloDoDestaque = destaque.rotulo === 'Módulo 0' && CENA_DO_KANA ? { '--cena': `url("${CENA_DO_KANA}")` } : cenaStyle('aventura-narita');
+  const conta = contagemDoCurso(cursoSave());
 
   // Ligado junto com o desenho da tela: tecla apertada logo que a tela aparece não se perde.
   useLayoutEffect(() => {
@@ -196,24 +210,35 @@ export function Hub() {
           </div>
         </div>
         <div class="stats">
-          <div class="stat" title="Nível">
-            <span class="stat-label">Nível {lv.level}</span>
-            <div class="bar">
+          <button class="stat stat-toque" aria-expanded={explica === 'nivel'} onClick={() => setExplica(explica === 'nivel' ? null : 'nivel')} data-testid="stat-nivel">
+            <span class="stat-label">
+              Nível {lv.level} · {lv.into}/{lv.need}
+            </span>
+            <span class="bar" aria-hidden="true">
               <i style={{ width: `${(lv.into / lv.need) * 100}%` }} />
-            </div>
-          </div>
-          <div class="stat" title="Moedas">
+            </span>
+          </button>
+          <button class="stat stat-toque" aria-expanded={explica === 'moedas'} onClick={() => setExplica(explica === 'moedas' ? null : 'moedas')} data-testid="stat-moedas">
             <span class="coin">●</span> <b data-testid="coins">{profile.coins}</b>
-          </div>
-          <div class="stat week" title="Dias jogados nos últimos 7. Faltar um dia não apaga nada.">
-            {days.map((on, i) => (
-              <span key={i} class={on ? 'day on' : 'day'} />
-            ))}
-          </div>
+            <span class="stat-mini">moedas</span>
+          </button>
+          <button class="stat stat-toque week" aria-expanded={explica === 'dias'} onClick={() => setExplica(explica === 'dias' ? null : 'dias')} data-testid="stat-dias">
+            <span class="stat-label">{days.filter(Boolean).length}/7 dias</span>
+            <span class="week-dias" aria-hidden="true">
+              {days.map((on, i) => (
+                <span key={i} class={on ? 'day on' : 'day'} />
+              ))}
+            </span>
+          </button>
           <button class="icon" onClick={() => setShowSettings(true)} aria-label="Ajustes" title="Ajustes">
             <Icone nome="settings" />
           </button>
         </div>
+        {explica && (
+          <p class="stat-explica" role="status" data-testid="stat-explica">
+            {EXPLICA_STAT[explica]}
+          </p>
+        )}
       </header>
 
       {!saved.value && (
@@ -222,50 +247,79 @@ export function Hub() {
         </p>
       )}
 
-      <button class="koma jornada-faixa hub-curso" style={cenaStyle('aventura-narita')} onClick={continuarCurso} data-testid="hub-curso">
+      {boasVindas && (
+        <section class="panel boas-vindas" aria-labelledby="bv-titulo" data-testid="boas-vindas">
+          <h2 id="bv-titulo">Que bom ter você aqui</h2>
+          <ol class="bv-passos">
+            <li>
+              <b>O que é</b>
+              <span>
+                Um curso de japonês do zero até o A2 (o N4 do JLPT), em partes curtas de uns 5 minutos: palavras com figura, kanji, gramática, frases para montar e
+                diálogos. Os jogos ficam mais embaixo, para praticar o que o curso já ensinou.
+              </span>
+            </li>
+            <li>
+              <b>Por onde começar</b>
+              <span>Se você ainda não lê hiragana e katakana, comece pelo kana. Se já lê, vá direto para a unidade 1.</span>
+              <span class="bv-botoes">
+                <button class="primary" onClick={continuarCurso} data-testid="bv-kana">
+                  Comece pelo kana
+                </button>
+                <button onClick={comecarPeloA1} data-testid="bv-ja-leio">
+                  Já leio kana
+                </button>
+              </span>
+            </li>
+            <li>
+              <b>Quanto tempo e como funciona</b>
+              <span>
+                Uns 15 a 20 minutos por dia bastam; a página de cada unidade diz quanto ela leva. Cada unidade termina numa prova, e com 80% de acerto a seguinte
+                abre. Uma vez por dia entra uma revisão curta do que está na hora de lembrar. Cada parte feita dá XP, que sobe o seu nível, e moedas, que abrem
+                pacotes de cartas no KanjiMon.
+              </span>
+            </li>
+          </ol>
+        </section>
+      )}
+
+      <button class={`koma jornada-faixa hub-curso${destaque.rotulo === 'Módulo 0' ? ' hub-curso-kana' : ''}`} style={estiloDoDestaque} onClick={continuarCurso} data-testid="hub-curso">
         <span class="hub-rotulo">
-          <Icone nome="book-open" /> Curso · {licao ? licao.unidade.nivel : passo?.tipo === 'kana' || passo?.tipo === 'teste-kana' ? 'Módulo 0' : passo?.tipo === 'revisao' ? 'Revisão' : 'A1 e A2'} <kbd>Enter</kbd>
+          <Icone nome="book-open" /> Curso · {destaque.rotulo} <kbd>Enter</kbd>
         </span>
         <span class="jornada-faixa-txt">
-          {passo?.tipo === 'revisao' ? (
-            <>
-              <b>Revisão de hoje</b>
-              <span>Uns minutos com o que está na hora de lembrar. Depois, o curso segue de onde parou.</span>
-              <span class="jornada-faixa-prox">
-                <Icone nome="play" /> Começar a revisão
-              </span>
-            </>
-          ) : passo?.tipo === 'kana' ? (
-            <>
-              <b>Módulo 0 · {passo.licao.titulo}</b>
-              <span>Primeiro o kana: a escrita que o curso inteiro usa.</span>
-              <span class="jornada-faixa-prox">
-                <Icone nome="play" /> {cursoNovo ? 'Começar o Módulo 0' : 'Continuar o Módulo 0'}
-              </span>
-            </>
-          ) : passo?.tipo === 'teste-kana' ? (
-            <>
-              <b>Módulo 0 · teste</b>
-              <span>As lições de kana estão feitas. Um teste curto antes da unidade 1; dá para pular.</span>
-              <span class="jornada-faixa-prox">
-                <Icone nome="play" /> Fazer o teste
-              </span>
-            </>
-          ) : licao ? (
-            <>
-              <b>
-                {NomeDaUnidade(licao.unidade)} · {licao.unidade.titulo}
-              </b>
-              <span>Ao final: “Consigo {licao.unidade.consigo}.”</span>
-              <span class="jornada-faixa-prox">
-                <Icone nome="play" /> Continuar o curso · {licao.prova ? 'Falta a prova da unidade' : `Parte ${licao.bloco + 1} de ${blocosDa(licao.unidade).length}: ${parteLicao ? NOME_BLOCO[parteLicao.tipo] : ''}`}
-              </span>
-            </>
-          ) : (
-            <b>O curso está feito, do A1 ao A2. Abra o curso para refazer uma unidade.</b>
+          <b>{destaque.titulo}</b>
+          <span>{destaque.linha}</span>
+          <span class="hub-onde">
+            <span class="hub-onde-txt">{destaque.onde}</span>
+            <span class="bar hub-onde-barra" aria-hidden="true">
+              <i style={{ width: `${Math.round((destaque.feitos / Math.max(1, destaque.total)) * 100)}%` }} />
+            </span>
+          </span>
+          {destaque.revisao && (
+            <span class="hub-selo" data-testid="hub-selo-revisao">
+              <Icone nome="sparkles" /> Antes, a revisão de hoje: uns minutos com o que está na hora de lembrar
+            </span>
           )}
+          <span class="jornada-faixa-prox">
+            <Icone nome="play" /> {destaque.botao}
+          </span>
         </span>
       </button>
+      <div class="hub-secundarios">
+        <button class="hub-curso-mapa" onClick={() => go('curso')} data-testid="hub-curso-mapa">
+          <Icone nome="map" /> Ver as unidades <kbd>U</kbd>
+        </button>
+        {passo?.tipo === 'kana' && !boasVindas && (
+          <button class="hub-curso-mapa" onClick={comecarPeloA1} data-testid="hub-ja-sei-kana">
+            Já sei ler kana: começar pela unidade 1
+          </button>
+        )}
+        {podeNivelar(cursoSave()) && (
+          <button class="hub-curso-mapa" onClick={abrirNivelamento} data-testid="hub-nivelamento">
+            Já estudou japonês? Fazer o nivelamento
+          </button>
+        )}
+      </div>
       <button class="koma hub-coruja" onClick={() => go('professor')} data-testid="hub-professor">
         <span class="prof-coruja" lang="ja" aria-hidden="true">
           先
@@ -277,145 +331,139 @@ export function Hub() {
           <span data-testid="hub-recado">{recadoDaCoruja(calcularRitmo(cursoSave(), diarioSave(), profile.daysPlayed, Date.now()))}</span>
         </span>
       </button>
-      <button class="ghost hub-curso-mapa" onClick={() => go('curso')} data-testid="hub-curso-mapa">
-        Ver as unidades <kbd>U</kbd>
-      </button>
-      {passo?.tipo === 'kana' && (
-        <button class="ghost hub-curso-mapa" onClick={comecarPeloA1} data-testid="hub-ja-sei-kana">
-          Já sei ler kana: começar pela unidade 1
-        </button>
-      )}
-      {podeNivelar(cursoSave()) && (
-        <button class="ghost hub-curso-mapa" onClick={abrirNivelamento} data-testid="hub-nivelamento">
-          Já estudou japonês? Fazer o nivelamento
-        </button>
-      )}
 
-      <div class="secao-titulo">
-        <h2>Para praticar além do curso</h2>
-        <span>Usam o que o curso já ensinou</span>
-      </div>
+      <section class="fliperama" aria-labelledby="fliperama-titulo">
+        <div class="secao-titulo">
+          <h2 id="fliperama-titulo">Fliperama</h2>
+          <span>Para praticar além do curso. Os jogos usam só o que o curso já ensinou.</span>
+        </div>
 
-      <section class="hub-hero">
-        <button class="koma jornada-faixa" style={cenaStyle(etapaProx?.cena ?? 'hub-shibuya')} onClick={() => go('jornada')} data-testid="hub-jornada">
-          <span class="hub-rotulo">
-            <Icone nome="map" /> Jornada <kbd>J</kbd>
-          </span>
-          <span class="jornada-faixa-txt">
-            <b>Missões no Japão</b>
-            <span>Situações de 3 a 10 minutos para pôr em uso o que o curso ensina. Não substituem as unidades.</span>
-            {proxima && (
-              <span class="jornada-faixa-prox">
-                <Icone nome="play" /> {proxima.titulo} · {proxima.minutos} min
-              </span>
-            )}
-          </span>
-        </button>
-
-        <div class="hub-lado">
-          <button class="play-now" style={cenaStyle('hub-shibuya')} onClick={() => go(nextGame)} data-testid="play-now">
+        <section class="hub-hero">
+          <button class="koma jornada-faixa" style={cenaStyle(etapaProx?.cena ?? 'hub-shibuya')} onClick={() => go('jornada')} data-testid="hub-jornada">
             <span class="hub-rotulo">
-              <Icone nome="sparkles" /> Jogar agora
-            </span>
-            <span class="play-now-main">{nextLabel.split(' · ')[0]}</span>
-            <span class="play-now-sub">
-              {nextLabel.split(' · ')[1]}
-            </span>
-          </button>
-
-          <button class="koma ouvir-faixa" onClick={() => go('ouvir')} data-testid="hub-ouvir">
-            <span class="jornada-faixa-jp" lang="ja">
-              <Furigana texto="聞" />
+              <Icone nome="map" /> Jornada <kbd>J</kbd>
             </span>
             <span class="jornada-faixa-txt">
-              <b>
-                Ouvir <kbd>O</kbd>
-              </b>
-              <span>Aulas de um a três minutos, sem olhar a tela.</span>
+              <b>Missões no Japão</b>
+              <span>Situações de 3 a 10 minutos para pôr em uso o que o curso ensina. Não substituem as unidades.</span>
+              {proxima && (
+                <span class="jornada-faixa-prox">
+                  <Icone nome="play" /> {proxima.titulo} · {proxima.minutos} min
+                </span>
+              )}
             </span>
           </button>
-        </div>
-      </section>
 
-      <div class="secao-titulo">
-        <h2>Jogos</h2>
-        <span>
-          {Object.values(jogados).filter(Boolean).length} de {TILES.length} já jogados
-        </span>
-      </div>
-
-      <section class="tiles">
-        {TILES.map((t) => (
-          <button
-            key={t.id}
-            class={`${t.screen ? 'tile' : 'tile soon'}${jogados[t.id as keyof Saves] ? ' jogado' : ''}`}
-            style={t.figura ? { '--cena': `url("${figuraUrl(t.figura)}")` } : cenaStyle(t.cena)}
-            data-testid={`tile-${t.id}`}
-            disabled={!t.screen}
-            onClick={() => t.screen && go(t.screen)}
-          >
-            <span class="tile-jp" lang="ja">
-              <Furigana texto={t.jp} />
-            </span>
-            <span class="tile-title">
-              {t.title}
-              <kbd>{t.tecla}</kbd>
-            </span>
-            <span class="tile-blurb">{t.blurb}</span>
-          </button>
-        ))}
-      </section>
-
-      <section class="row">
-        <div class="panel">
-          <h2>O que você já lê</h2>
-          <div class="meter">
-            <div>
-              <b data-testid="kanji-seen">{meter.kanjiSeen}</b> de {meter.kanjiTotal} kanji encontrados
-              <div class="bar">
-                <i class="soft" style={{ width: `${(meter.kanjiSeen / meter.kanjiTotal) * 100}%` }} />
-                <i style={{ width: `${(meter.kanjiKnown / meter.kanjiTotal) * 100}%` }} />
-              </div>
-              <small>{meter.kanjiKnown} já firmes na memória</small>
-            </div>
-            <div>
-              <b>{meter.wordsSeen}</b> de {meter.wordsTotal} palavras
-              <div class="bar">
-                <i class="soft" style={{ width: `${(meter.wordsSeen / meter.wordsTotal) * 100}%` }} />
-                <i style={{ width: `${(meter.wordsKnown / meter.wordsTotal) * 100}%` }} />
-              </div>
-              <small>{meter.wordsKnown} já firmes na memória</small>
-            </div>
-          </div>
-          {sentence ? (
-            <button class="sentence" onClick={() => speak(sentence.jp)} title="Ouvir">
-              <span class="sentence-count">{sentences.length} {sentences.length === 1 ? 'frase' : 'frases'} que você já consegue ler. A mais recente:</span>
-              <span class="sentence-jp" lang="ja">
-                <Furigana texto={sentence.jp} />
+          <div class="hub-lado">
+            <button class="play-now" style={cenaStyle(cenaDoJogarAgora(TILES.find((x) => x.screen === nextGame)?.cena, etapaProx?.cena ?? 'hub-shibuya'))} onClick={() => go(nextGame)} data-testid="play-now">
+              <span class="hub-rotulo">
+                <Icone nome="sparkles" /> Jogar agora
               </span>
-              <span class="sentence-pt">{sentence.romaji} · {sentence.pt}</span>
+              <span class="play-now-main">{nextLabel.split(' · ')[0]}</span>
+              <span class="play-now-sub">{nextLabel.split(' · ')[1]}</span>
             </button>
-          ) : (
-            <p class="muted">Capture seus primeiros KanjiMon e as frases que você consegue ler aparecem aqui.</p>
-          )}
-        </div>
 
-        <div class="panel">
-          <h2>KanjiMon</h2>
-          <p class="muted">
-            {km.captures} capturas · {Object.keys(km.dex).length} de {KANJI.length * 4} cartas · melhor combo {km.bestCombo}
-          </p>
-          <div class="actions">
-            <button onClick={() => go('kanjimon')}>Caçar</button>
-            <button onClick={() => go('kanjidex')}>
-              KanjiDex <kbd>D</kbd>
-            </button>
-            <button disabled={booster !== 'ok'} onClick={() => go('booster')}>
-              Booster {km.boosters > 0 ? `(${km.boosters} grátis)` : `(${BOOSTER_COST} moedas)`} <kbd>B</kbd>
+            <button class="koma ouvir-faixa" onClick={() => go('ouvir')} data-testid="hub-ouvir">
+              <span class="jornada-faixa-jp" lang="ja">
+                <Furigana texto="聞" />
+              </span>
+              <span class="jornada-faixa-txt">
+                <b>
+                  Ouvir <kbd>O</kbd>
+                </b>
+                <span>Aulas de um a três minutos, sem olhar a tela.</span>
+              </span>
             </button>
           </div>
-          {booster === 'sem-kanji' && <small class="muted">O booster abre depois que você encontrar 3 kanji.</small>}
+        </section>
+
+        <div class="secao-titulo">
+          <h3>Jogos</h3>
+          <span>
+            {Object.values(jogados).filter(Boolean).length} de {TILES.length} já jogados
+          </span>
         </div>
+
+        <section class="tiles">
+          {TILES.map((t) => (
+            <button
+              key={t.id}
+              class={`${t.screen ? 'tile' : 'tile soon'}${jogados[t.id as keyof Saves] ? ' jogado' : ''}`}
+              style={t.figura ? { '--cena': `url("${figuraUrl(t.figura)}")` } : cenaStyle(t.cena)}
+              data-testid={`tile-${t.id}`}
+              disabled={!t.screen}
+              onClick={() => t.screen && go(t.screen)}
+            >
+              <span class="tile-jp" lang="ja">
+                <Furigana texto={t.jp} />
+              </span>
+              <span class="tile-title">
+                {t.title}
+                <kbd>{t.tecla}</kbd>
+              </span>
+              <span class="tile-blurb">{t.blurb}</span>
+            </button>
+          ))}
+        </section>
+
+        <section class="row">
+          <div class="panel">
+            <h2>O que você já lê</h2>
+            <div class="meter">
+              <div>
+                <b data-testid="curso-palavras">{conta.palavras}</b> de {conta.palavrasTotal} palavras do {conta.nivel}
+                <div class="bar">
+                  <i style={{ width: `${(conta.palavras / Math.max(1, conta.palavrasTotal)) * 100}%` }} />
+                </div>
+                <small>ensinadas pelo curso até aqui</small>
+              </div>
+              <div>
+                <b data-testid="curso-kanji">{conta.kanji}</b> de {conta.kanjiTotal} kanji do {conta.nivel}
+                <div class="bar">
+                  <i style={{ width: `${(conta.kanji / Math.max(1, conta.kanjiTotal)) * 100}%` }} />
+                </div>
+                <small>ensinados pelo curso até aqui</small>
+              </div>
+            </div>
+            <p class="muted hub-nos-jogos">
+              Nos jogos você já encontrou <b data-testid="kanji-seen">{meter.kanjiSeen}</b> kanji e <b data-testid="words-seen">{meter.wordsSeen}</b> palavras, e{' '}
+              {meter.kanjiKnown + meter.wordsKnown} já estão firmes na memória.
+            </p>
+            {sentence ? (
+              <button class="sentence" onClick={() => speak(sentence.jp)} title="Ouvir">
+                <span class="sentence-count">
+                  {sentences.length} {sentences.length === 1 ? 'frase' : 'frases'} que você já consegue ler. A mais recente:
+                </span>
+                <span class="sentence-jp" lang="ja">
+                  <Furigana texto={sentence.jp} />
+                </span>
+                <span class="sentence-pt">
+                  {sentence.romaji} · {sentence.pt}
+                </span>
+              </button>
+            ) : (
+              <p class="muted">Capture seus primeiros KanjiMon e as frases que você consegue ler aparecem aqui.</p>
+            )}
+          </div>
+
+          <div class="panel">
+            <h2>KanjiMon</h2>
+            <p class="muted">
+              {km.captures} capturas · coleção do KanjiMon: {Object.keys(km.dex).length} de {CARTAS_DO_KANJIMON} cartas · melhor combo {km.bestCombo}
+            </p>
+            <div class="actions">
+              <button onClick={() => go('kanjimon')}>Caçar</button>
+              <button onClick={() => go('kanjidex')}>
+                KanjiDex <kbd>D</kbd>
+              </button>
+              <button disabled={booster !== 'ok'} onClick={() => go('booster')}>
+                Booster {km.boosters > 0 ? `(${km.boosters} grátis)` : `(${BOOSTER_COST} moedas)`} <kbd>B</kbd>
+              </button>
+            </div>
+            <small class="muted">Moedas vêm de cada parte feita no curso, da primeira aprovação em cada prova e dos jogos.</small>
+            {booster === 'sem-kanji' && <small class="muted">O booster abre depois que você encontrar 3 kanji.</small>}
+          </div>
+        </section>
       </section>
 
       {showSettings && (
@@ -424,12 +472,12 @@ export function Hub() {
             <h2 id="ajustes-titulo">Ajustes</h2>
             <AjustesSom />
             <label class="check">
-              <input type="checkbox" checked={settings.voice} onChange={() => toggle('voice')} /> Voz
-            </label>
-            <label class="check">
-              <input type="checkbox" checked={settings.calm} onChange={() => toggle('calm')} /> Modo calmo (menos movimento e faíscas)
+              <input type="checkbox" checked={settings.calm} onChange={() => toggle('calm')} data-testid="ajuste-calmo" />
+              <span>Modo calmo</span>
+              <small>Menos movimento e faíscas. A informação continua toda na tela.</small>
             </label>
             <h3 id="ritmo-titulo">Ritmo de estudo</h3>
+            <p class="muted">Quanto o site oferece sozinho a ficha completa (o Aprofundar) do que você errou ou acabou de ver.</p>
             <div class="segmento" role="group" aria-labelledby="ritmo-titulo">
               {RITMOS.map((r) => (
                 <button key={r} aria-pressed={settings.ritmo === r} onClick={() => escolherRitmo(r)} data-testid={`ritmo-${r}`}>
@@ -461,11 +509,22 @@ export function Hub() {
                 </button>
               ))}
             </div>
-            <h3>Save</h3>
-            <p class="muted">O progresso fica neste navegador. Guarde um backup de vez em quando.</p>
+            <h3 id="progresso-titulo">Seu progresso</h3>
+            <p class="muted" data-testid="ajustes-progresso">
+              O progresso fica guardado só neste navegador. Limpar os dados do navegador ou trocar de aparelho apaga tudo, então exporte um backup de vez em quando: é
+              um arquivo que você guarda e importa aqui depois.
+            </p>
+            <p class="muted">
+              Também existe uma cópia automática na nuvem, mas ela só funciona depois de entrar com a senha (a mesma da Conversa por voz e da Fuku-sensei). Sem a senha,
+              vale só o backup.
+            </p>
             <div class="actions">
-              <button onClick={download}>Exportar backup</button>
-              <button onClick={() => fileRef.current?.click()}>Importar backup</button>
+              <button onClick={download} data-testid="exportar-backup">
+                Exportar backup
+              </button>
+              <button onClick={() => fileRef.current?.click()} data-testid="importar-backup">
+                Importar backup
+              </button>
               <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => void upload((e.target as HTMLInputElement).files?.[0])} />
             </div>
             {message && <p class="notice">{message}</p>}

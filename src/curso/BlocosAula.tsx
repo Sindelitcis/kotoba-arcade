@@ -8,6 +8,7 @@
  * - leitura graduada: o texto inteiro e, depois, o shadowing frase por frase.
  * Nada passa sozinho: Enter segue, R repete (docs/ensino.md, "Calma").
  */
+import { contador } from './contador';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Unidade } from '../content/curso';
 import type { QuadroAula } from '../content/curso/aulas';
@@ -236,6 +237,7 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
  */
 export function FormasView({ unidade, pontos, onFim }: { unidade: Unidade; pontos: readonly string[]; onFim: (acertos: number) => void }) {
   const [fila, setFila] = useState(() => perguntasDeForma(unidade, Math.random, 8, pontos));
+  const [base] = useState(fila.length);
   const [i, setI] = useState(0);
   const [escolha, setEscolha] = useState<string | null>(null);
   const [acertos, setAcertos] = useState(0);
@@ -279,7 +281,7 @@ export function FormasView({ unidade, pontos, onFim }: { unidade: Unidade; ponto
     <div class="koma lc-quadro" data-testid="cs-formas" data-i={i}>
       <div class="lc-conteudo">
         <span class="gr-tag">
-          Formas · {i + 1} de {fila.length}
+          Formas · {contador(i, fila.length, base)}
         </span>
         <p class="lc-enunciado">
           Passe para a forma <b lang={/[぀-ヿ]/u.test(FORMAS[q.para.forma]) ? 'ja' : 'pt-BR'}>{FORMAS[q.para.forma]}</b>:
@@ -394,16 +396,16 @@ export function CompletarView({ unidade, lacunas: dadas, rotulo = 'Completar', o
             </button>
           ))}
         </div>
+        {/* Um retorno só: a peça certa e, no erro, a regra do ponto (só dizer a peça não ensina por quê). */}
         {escolha !== null && (
-          <p class={certa ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
-            {certa ? 'Isso.' : `A peça é ${l.resposta.t}. Ouça a frase inteira e repita.`}
-          </p>
-        )}
-        {/* No erro, a regra do ponto volta: só dizer a peça certa não ensina por quê. */}
-        {escolha !== null && !certa && REGRAS[l.exemplo.ponto] && (
-          <p class="lc-retorno" data-testid="cs-explica-erro" lang="pt">
-            <Misto texto={REGRAS[l.exemplo.ponto]!.regra} />
-          </p>
+          <div class={certa ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
+            <p>{certa ? 'Isso.' : `A peça é ${l.resposta.t}. Ouça a frase inteira e repita.`}</p>
+            {!certa && REGRAS[l.exemplo.ponto] && (
+              <p class="lc-explica" data-testid="cs-explica-erro" lang="pt">
+                <Misto texto={REGRAS[l.exemplo.ponto]!.regra} />
+              </p>
+            )}
+          </div>
         )}
         {escolha !== null && !certa && <PorQueErrei erro={erroDoCompletar(l, escolha)} />}
       </div>
@@ -474,8 +476,7 @@ export function DitadoView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
     <div class="koma lc-quadro" data-testid="cs-ditado" data-i={i} data-de-novo={deNovo ? 'sim' : undefined}>
       <div class="lc-conteudo">
         <span class="gr-tag">
-          Ditado · {i + 1} de {fila.length}
-          {deNovo && ' · de novo'}
+          Ditado · {contador(i, fila.length, exemplos.length)}
         </span>
         <p class="lc-enunciado">Ouça e escreva a frase em kana. Digite em romaji (watashi) ou use o teclado japonês.</p>
         <input

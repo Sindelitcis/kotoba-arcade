@@ -1,6 +1,9 @@
 import { firmarCartas } from './apoio';
 import { expect, test, type Page } from './base';
 
+// O jogo inteiro: com o curso aprovado, o fliperama não recorta pelo que o curso ensinou.
+test.use({ cursoFeito: true });
+
 test.beforeEach(async ({ page }) => {
   await page.route('https://kanjimon.online/**', (route) => route.abort());
   await page.goto('/');

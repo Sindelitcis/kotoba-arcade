@@ -479,8 +479,33 @@ A segunda rodada do aluno do zero (28/11/2026) pediu um curso em que dê para re
 - **Kana:** a unidade 1 avisa enquanto o Módulo 0 está no caminho (`licaoKanaPendente`), com "Ir para o
   Módulo 0", o teste e "Já sei ler kana". Entrar na unidade 1 por curiosidade não tira mais o Módulo 0 do
   Continuar.
-- **Tela inicial:** "Começar o Módulo 0" para quem nunca começou; a Jornada e os jogos ficam sob
-  "Para praticar além do curso".
+- **Tela inicial:** no primeiro acesso, um quadro de boas-vindas em 3 passos (o que é o curso,
+  "Comece pelo kana" ou "Já leio kana", quanto tempo leva) vem antes do destaque. O destaque diz onde
+  o aluno está ("Unidade 1 · Parte 6 de 34", com barra; `destaqueDoCurso` em src/hub/destaque.ts), a
+  revisão aparece como selo e o Módulo 0 tem cena de kana. "Ver as unidades" e o nivelamento são
+  botões secundários. A Jornada, os jogos, o KanjiMon e o pacote ficam na seção **Fliperama**, abaixo
+  e com menos peso. Os números são do curso (palavras e kanji já ensinados no nível); os dos jogos
+  vêm escritos como tais. Nível, moedas e dias no topo têm rótulo e explicam o que são ao toque.
+- **Fliperama só com o que o curso ensinou:** cada jogo recebe o recorte do curso (`recorteDoJogo` em
+  src/curso/ensinado.ts, aplicado em `go()`): palavras, kanji, pontos e kana das partes feitas.
+  Jogo sem material suficiente mostra "Este jogo abre mais adiante no curso" (src/hub/AindaNoCurso.tsx).
+  Aventura e Cena Viva abrem a cena quando metade das palavras dela já foi ensinada; na Cena Viva só
+  entram as etapas cuja gramática o curso já ensinou (`PONTOS_DA_ETAPA`). O teste de entrada do Kana
+  em imagens só mostra kana já ensinados e para no bloco que o curso ainda não terminou. As missões da
+  Jornada mantêm o foco delas, sem o que o curso ainda não ensinou (`recorteDaMissao`); se não sobra o
+  bastante, mostram a mesma tela. Com o curso todo aprovado, o fliperama fica livre.
+- **Página da unidade:** as partes vêm em etapas de até 8 (`gruposDePartes`), cada uma com "x de y
+  feitas" e barra; a parte trancada mostra só o que traz ("Vocabulário · 4 palavras: がっこう…",
+  `previaDaParte`). O aviso do nivelamento some depois da primeira parte (fica o link discreto da prova).
+- **Módulo 0 no mapa:** as lições de kana são cartões como os do A1 e A2 (número, "0 de 3", barra).
+- **Recompensa por parte:** o intervalo mostra "+XP" e "+1 moeda" (`ganhoDaParte`), com uma entrada
+  curta que o Modo calmo desliga. Rever não dá moeda.
+- **Erro sem castigo:** o contador não cresce no erro ("3 de 10 · +1 para rever", `contador`); o
+  retorno e a explicação ficam num quadro só, e o "Seguir" rola para a vista (`useRetornoAVista`).
+  Alternativas só em kana ficam maiores (`classeDaOpcao`).
+- **Celular:** sem atalhos de teclado em tela de toque, abas do mapa numa linha com rolagem, topo da
+  lição compacto, botões flutuantes escondidos durante a lição e os modais, furigana maior no montar.
+  Furigana nunca abaixo de 11px.
 
 Os outros itens da rodada também foram resolvidos: o objetivo da unidade 1 explica kanji e furigana,
 a aula avisa que は soa わ, a historinha do kanji fica sem a peça ainda não ensinada (`historiaDoKanji`),

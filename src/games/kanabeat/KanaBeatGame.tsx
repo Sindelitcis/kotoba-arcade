@@ -12,7 +12,7 @@ import { kanaToRomaji } from '../../core/kana';
 import { Apresentacao } from '../../core/Apresentacao';
 import { parseCardKey } from '../../content';
 import { itemDaPalavra, itemNovoDe, type ItemNovo } from '../../content/ensino';
-import { MODE_NAMES, modeForPlay, Stage, type BeatEvent, type Judge, type Mode, type StageResult } from './engine';
+import { MODE_NAMES, modeForPlay, modoTemNotas, Stage, type BeatEvent, type Judge, type Mode, type StageResult } from './engine';
 import { startMusic, type Music } from './music';
 import { LICENCA_URL, TRACKS } from './tracks';
 
@@ -46,8 +46,11 @@ function newRun(mode?: Mode): Run {
   const save = kanaBeatSave();
   // Missão da Jornada: o modo vem dela (hiragana, katakana ou as palavras do tema).
   const f = foco.value;
-  const doFoco: Mode | undefined = f?.kana ?? (f?.palavras ? 'palavras' : undefined);
-  const chosen = mode ?? doFoco ?? modeForPlay(save.plays);
+  // O recorte do que o curso ensinou não escolhe modo: só tira de cada um o que ainda não foi ensinado.
+  const doFoco: Mode | undefined = f?.ensinado ? undefined : (f?.kana ?? (f?.palavras ? 'palavras' : undefined));
+  const pedido = mode ?? doFoco ?? modeForPlay(save.plays);
+  // Modo sem nada ensinado ainda (o katakana antes do Módulo 0 chegar nele): vai para um que tenha.
+  const chosen = modoTemNotas(pedido) ? pedido : ((['hiragana', 'palavras', 'katakana'] as const).find(modoTemNotas) ?? pedido);
   const stage = new Stage(
     { cards: app.data.cards, profile: app.data.profile, save, rng: Math.random, now: () => Date.now() },
     chosen,

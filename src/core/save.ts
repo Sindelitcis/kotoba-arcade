@@ -210,9 +210,9 @@ export const NOME_RITMO: Record<Ritmo, string> = {
 };
 
 export const EXPLICA_RITMO: Record<Ritmo, string> = {
-  jogo: 'O Aprofundar só abre quando você pedir (F4 ou o botão do livro).',
-  equilibrado: 'Errou a mesma coisa duas vezes? O jogo oferece o Aprofundar dela, num cantinho. Ignore e a oferta some.',
-  estudo: 'Depois de cada erro e de cada palavra nova, o jogo oferece o Aprofundar dela. Ignore e a oferta some.',
+  jogo: 'A ficha só abre quando você pede: tecla F4 ou o botão do livro, no canto de baixo.',
+  equilibrado: 'Errou a mesma coisa duas vezes? Um convite para abrir a ficha aparece no canto. Se não quiser, é só seguir.',
+  estudo: 'Depois de cada erro e de cada palavra nova aparece o convite para abrir a ficha. Se não quiser, é só seguir.',
 };
 
 export const NOME_FURIGANA: Record<ModoFurigana, string> = {

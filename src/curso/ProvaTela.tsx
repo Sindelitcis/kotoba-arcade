@@ -71,7 +71,7 @@ import { falaDaPalavra } from './cartoes';
 import { Icone } from '../core/Icone';
 import { useSemLegenda } from '../core/LegendaVoz';
 import { useTeclado } from './teclado';
-import { palavrasDa } from '../content/curso';
+import { classeDaOpcao } from './opcao';
 import { erroDaQuestao, registrarErrosDeFrase } from '../professor/erros';
 import { PlanoDaProva, PorQueErrei } from '../professor/PorQueErrei';
 import { marcarComoSabida as marcarSabida } from './sabida';
@@ -218,7 +218,7 @@ function Resposta({ q, valor, onResposta, testid, mostrarCerta }: { q: Questao; 
       {q.opcoes.map((o, n) => (
         <button
           key={o}
-          class={`lc-opcao${valor === o ? ' escolhida' : ''}${mostrarCerta && o === q.certa ? ' certa' : ''}`}
+          class={`lc-opcao${classeDaOpcao(o)}${valor === o ? ' escolhida' : ''}${mostrarCerta && o === q.certa ? ' certa' : ''}`}
           aria-pressed={valor === o}
           onClick={() => onResposta(o)}
           data-testid={`${testid}-opcao`}
@@ -955,7 +955,7 @@ export function NivelamentoTela({ onSair }: { onSair: () => void }) {
         <Destaque q={q} />
         <div class="lc-opcoes">
           {q.opcoes.map((o, n) => (
-            <button key={o} class="lc-opcao" onClick={() => responder(o)} data-testid="nv-opcao" data-certa={o === q.certa ? '1' : undefined}>
+            <button key={o} class={`lc-opcao${classeDaOpcao(o)}`} onClick={() => responder(o)} data-testid="nv-opcao" data-certa={o === q.certa ? '1' : undefined}>
               <kbd>{n + 1}</kbd> <TextoOpcao q={q} o={o} />
             </button>
           ))}

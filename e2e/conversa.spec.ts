@@ -1,6 +1,9 @@
 import { expect, test, type Page, type Route } from './base';
 import { passarApresentacao } from './apoio';
 
+// O jogo inteiro: com o curso aprovado, o fliperama não recorta pelo que o curso ensinou.
+test.use({ cursoFeito: true });
+
 const SERVIDOR = 'http://127.0.0.1:8791';
 const SHOTS = process.env.SHOTS_DIR;
 
@@ -173,7 +176,7 @@ test('uma conversa digitada completa, do pedido ao resumo', async ({ page }) => 
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('coins')).not.toHaveText('0');
   await page.reload();
-  expect(Number(await page.locator('.meter b').nth(1).innerText())).toBeGreaterThan(0);
+  expect(Number(await page.getByTestId('words-seen').innerText())).toBeGreaterThan(0);
 });
 
 test('a dica vem em dois degraus: primeiro a ideia, depois respostas prontas', async ({ page }) => {
