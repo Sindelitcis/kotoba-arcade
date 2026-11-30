@@ -187,6 +187,19 @@ async function responderProva(page: Page, certas: number): Promise<number> {
   for (let n = 0; n < total; n++) {
     const q = page.getByTestId('pv-questao');
     await expect(q).toHaveAttribute('data-n', String(n + 1));
+    const tipo = await q.getAttribute('data-tipo');
+    const resposta = (await q.getAttribute('data-resposta')) ?? '';
+    if (tipo === 'ditado' || tipo === 'escrever') {
+      // Digitar: em kana direto (o campo também aceita romaji).
+      await page.getByTestId('pv-campo').fill(n < certas ? resposta : 'ん');
+      await page.getByTestId('pv-proxima').click();
+      continue;
+    }
+    if (tipo === 'montar') {
+      for (const t of n < certas ? resposta.split(' ') : [resposta.split(' ')[1]!]) await page.locator(`[data-testid="pv-peca"][data-t="${t}"]:not([disabled])`).first().click();
+      await page.getByTestId('pv-proxima').click();
+      continue;
+    }
     const opcoes = page.getByTestId('pv-opcao');
     await expect(opcoes).toHaveCount(4);
     const marcas = await opcoes.evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
@@ -199,6 +212,19 @@ async function responderProva(page: Page, certas: number): Promise<number> {
     await page.keyboard.press('Enter');
   }
   return total;
+}
+
+/** A prática do que errou, antes da tentativa seguinte: acerta cada uma até o fim. */
+async function praticarErros(page: Page): Promise<void> {
+  const pratica = page.getByTestId('pv-pratica');
+  await expect(pratica).toBeVisible();
+  for (let n = 0; n < 80 && (await pratica.isVisible()); n++) {
+    const i = await pratica.getAttribute('data-i');
+    await page.locator('[data-testid="pv-pratica-opcao"][data-certa="1"]').click();
+    await expect(page.getByTestId('pv-pratica-retorno')).toBeVisible();
+    await page.getByTestId('pv-pratica-seguir').click();
+    if (await pratica.isVisible()) await expect(pratica).not.toHaveAttribute('data-i', i ?? '');
+  }
 }
 
 test('com as partes feitas, falta a prova: passando com 80%, a unidade 2 abre', async ({ page }) => {
@@ -221,7 +247,7 @@ test('com as partes feitas, falta a prova: passando com 80%, a unidade 2 abre', 
   await expect(page.getByTestId('hub-curso')).toContainText('Unidade 2');
 });
 
-test('reprovou: mostra o que errou, revê os cartões e faz outra prova; a unidade 2 continua trancada', async ({ page }) => {
+test('reprovou: mostra o que errou, revê os cartões, pratica e faz outra prova; a unidade 2 continua trancada', async ({ page }) => {
   await comCurso(page, { feitos: { 'a1-01': 99 }, concluidas: { 'a1-01': 1 } });
   await page.keyboard.press('Enter');
   const codigo = await page.getByTestId('pv-codigo').textContent();
@@ -232,6 +258,8 @@ test('reprovou: mostra o que errou, revê os cartões e faz outra prova; a unida
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('apresentacao')).toHaveAttribute('data-modo', 'de-novo');
   await passarApresentacao(page);
+  // Antes da segunda tentativa, pratica o que errou; só então vem a prova nova.
+  await praticarErros(page);
   await expect(page.getByTestId('pv-inicio')).toBeVisible();
   await expect(page.getByTestId('pv-codigo')).not.toHaveText(codigo ?? '');
   await page.keyboard.press('Escape');
@@ -269,7 +297,7 @@ test('nivelamento: "Não sei" na unidade 1 começa o curso nela, sem pular nada'
   await page.keyboard.press('u');
   await page.getByTestId('cs-nivelamento').click();
   await page.keyboard.press('Enter');
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 6; i++) {
     await expect(page.getByTestId('nv-questao')).toHaveAttribute('data-unidade', 'a1-01');
     await page.keyboard.press('0');
   }
@@ -282,7 +310,7 @@ test('nivelamento: quem acerta a unidade 1 pula para a 2', async ({ page }) => {
   await page.keyboard.press('u');
   await page.getByTestId('cs-nivelamento').click();
   await page.keyboard.press('Enter');
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 6; i++) {
     await expect(page.getByTestId('nv-questao')).toHaveAttribute('data-unidade', 'a1-01');
     const marcas = await page.getByTestId('nv-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
     await page.keyboard.press(String(marcas.indexOf(true) + 1));
@@ -986,13 +1014,13 @@ test('nivelamento à mão até a primeira unidade; a pulada leva a gramática e 
   await page.getByTestId('cs-nivelamento-unidade').click();
   await page.getByTestId('nv-comecar').click();
   // Unidade 1: acerta tudo menos o kanji. Unidade 2: não sabe.
-  for (let n = 0; n < 4; n++) {
+  for (let n = 0; n < 6; n++) {
     const q = page.getByTestId('nv-questao');
     await expect(q).toHaveAttribute('data-unidade', 'a1-01');
     if ((await q.getAttribute('data-tipo')) === 'leitura') await page.getByTestId('nv-nao-sei').click();
     else await page.locator('[data-testid="nv-opcao"][data-certa="1"]').click();
   }
-  for (let n = 0; n < 4 && (await page.getByTestId('nv-questao').isVisible()); n++) await page.getByTestId('nv-nao-sei').click();
+  for (let n = 0; n < 6 && (await page.getByTestId('nv-questao').isVisible()); n++) await page.getByTestId('nv-nao-sei').click();
   await expect(page.getByTestId('nv-fim')).toContainText('A unidade 1 ficou marcada como feita.');
   await expect(page.getByTestId('nv-sem-kanji')).toBeVisible();
   const save = await page.evaluate((chave) => JSON.parse(localStorage.getItem(chave) ?? '{}'), SAVE_KEY);

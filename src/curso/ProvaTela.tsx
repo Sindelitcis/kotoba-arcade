@@ -558,7 +558,7 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
   if (!q) return null;
   const valor = respostas[i];
   return (
-    <div class="koma lc-quadro" data-testid="pv-questao" data-n={q.n} data-tipo={q.tipo}>
+    <div class="koma lc-quadro" data-testid="pv-questao" data-n={q.n} data-tipo={q.tipo} data-resposta={deProducao(q) ? q.certa : undefined}>
       <div class="lc-conteudo">
         <span class="gr-tag">
           Questão {q.n} de {prova.questoes.length}
