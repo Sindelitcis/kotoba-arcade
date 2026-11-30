@@ -37,6 +37,8 @@ import {
 import { diasDaSabida, marcarComoSabida } from '../src/curso/sabida';
 import { ensureTentativas, esperaAmanha, praticou, devePratica, registrarAprovacao, registrarReprova } from '../src/curso/tentativas';
 import { migrarLeiturasPorPar, espelharLeitura } from '../src/curso/leituras-por-par';
+import { compreensaoDo } from '../src/curso/compreensao';
+import { leituraDa } from '../src/curso/exemplos';
 
 const DIA = 24 * 3600 * 1000;
 const T0 = Date.UTC(2026, 10, 1, 12);
@@ -380,5 +382,38 @@ describe('carta de leitura por par', () => {
     expect(cards[doKanji]!.reps).toBe(1);
     espelharLeitura(cards, 'w:水#meaning', true, T0);
     expect(Object.keys(cards)).toEqual([doKanji]);
+  });
+});
+
+describe('leitura do simulado', () => {
+  // A pergunta era sempre "qual destas frases o texto diz": dava para responder caçando a frase.
+  it('cada texto tem duas perguntas de compreensão, com a frase que responde', () => {
+    for (const u of UNIDADES) {
+      const t = leituraDa(u);
+      const ps = compreensaoDo(u.id);
+      if (!t) {
+        expect(ps, u.id).toHaveLength(0);
+        continue;
+      }
+      expect(ps, u.id).toHaveLength(2);
+      for (const p of ps) {
+        expect(t.frases[p.apoio], `${u.id}: ${p.pergunta}`).toBeDefined();
+        expect(new Set([p.certa, ...p.erradas]).size).toBe(4);
+        expect(p.pergunta).toMatch(/\?$/u);
+        // Em português: nada que precise de furigana.
+        expect(`${p.pergunta}${p.certa}${p.erradas.join('')}`).not.toMatch(/[぀-ヿ一-鿿]/u);
+      }
+    }
+  });
+
+  it('o simulado pergunta sobre os textos, sem furigana no kanji já ensinado', () => {
+    const sim = UNIDADES.find((x) => x.revisao)!;
+    const p = montarProva(sim, 'K7QH');
+    const leitura = p.questoes.filter((q) => q.secao === 'leitura');
+    expect(leitura).toHaveLength(SIMULADO.leitura);
+    for (const q of leitura) {
+      expect(q.tipo).toBe('compreensao');
+      if (deFrase(q)) expect(q.semFurigana!.length).toBeGreaterThan(0);
+    }
   });
 });
