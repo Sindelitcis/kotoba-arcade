@@ -13,6 +13,7 @@ import { ensureRoguelikeSave, type RoguelikeSave } from '../games/roguelike/engi
 import { ensureOuvirSave, type OuvirSave } from '../ouvir/save';
 import { ensureJornadaSave, registrarMissao, type JornadaSave } from '../jornada/etapas';
 import { ensureCursoSave, type CursoSave } from '../curso/motor';
+import { espelharLeitura, migrarLeiturasPorPar } from '../curso/leituras-por-par';
 import { anotarPassos, anotarResposta, ensureDiarioSave, type DiarioSave } from '../professor/diario';
 import { passosFeitos } from '../professor/ritmo';
 import { ouvintesDeAvaliacao } from './ensino';
@@ -41,6 +42,11 @@ export function commit(): void {
 
 /** Quem quer saber de cada gravação (a cópia na nuvem, `src/professor/nuvem.ts`). */
 export const depoisDeGravar = new Set<(data: SaveData, agora: number) => void>();
+
+// A carta de leitura agora é uma por par kanji e leitura: o save antigo ganha as do par, e cada
+// resposta nelas vale também para a carta do kanji, que os jogos e a furigana usam.
+migrarLeiturasPorPar(app.data.cards, ensureCursoSave(app.data.games));
+ouvintesDeAvaliacao.add((chave, certa, agora) => espelharLeitura(app.data.cards, chave, certa, agora));
 
 // Toda resposta de qualquer parte do site entra no diário do professor.
 ouvintesDeAvaliacao.add((chave, certa, agora) => anotarResposta(ensureDiarioSave(app.data.games, agora), chave, certa, agora));

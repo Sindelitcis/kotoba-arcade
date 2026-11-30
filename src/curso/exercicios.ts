@@ -46,7 +46,8 @@ function cabeAli(x: string, noFim: boolean, resposta: string): boolean {
 /** Peças que não viram lacuna: a vírgula e o さん (não é o que a unidade ensina). */
 const NAO_APAGA = new Set(['、', 'さん']);
 
-const grupoDe = (t: string): readonly string[] => PARECIDAS.find((g) => g.includes(t)) ?? [t];
+/** As peças que se trocam com `t` (ele mesmo incluído). */
+export const grupoDe = (t: string): readonly string[] => PARECIDAS.find((g) => g.includes(t)) ?? [t];
 
 /**
  * A classe da peça: partícula no meio da frase, fim de frase, ligação entre partes. A errada sai da
@@ -159,4 +160,10 @@ export function respostasDoDitado(e: Exemplo): string[] {
 export function confereDitado(digitado: string, e: Exemplo): boolean {
   const d = soSom(digitado);
   return d.length > 0 && respostasDoDitado(e).includes(d);
+}
+
+/** A palavra digitada em kana bate com `kana`, só pelo som (katakana como hiragana, sem pontuação). */
+export function confereKana(digitado: string, kana: string): boolean {
+  const d = soSom(digitado);
+  return d.length > 0 && d === soSom(kana);
 }

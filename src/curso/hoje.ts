@@ -20,21 +20,45 @@ import { NIVEIS, UNIDADES, type Nivel } from '../content/curso';
 import { foiApresentado } from '../core/ensino';
 import { isDue, retrievability, State, type CardState } from '../core/srs';
 import { kanaDaLicao, kanaFeitos, LOTES_DO_MODULO, licaoKanaPendente, licaoPelaMetade, type LicaoKana } from './modulo0';
-import { cartaDoPonto, itensAte, proximaLicao, type CursoSave, type ItemPratica, type Lugar } from './motor';
+import { blocosDa, cartaDoPonto, itensAte, proximaLicao, type CursoSave, type ItemPratica, type Lugar } from './motor';
 import { exemplosDoPonto } from './exemplos';
 import { lacunaDo, type Lacuna } from './exercicios';
 import { seededRng, shuffle, type Rng } from '../core/rng';
 
 /** Teto da revisão de hoje: uns poucos minutos, nunca uma pilha. */
 export const KANA_DE_HOJE = 6;
+/** Palavras e kanji por rodada: de 10 a 30, a metade do que venceu (`tetoDeHoje`). */
 export const ITENS_DE_HOJE = 10;
+export const ITENS_NO_MAXIMO = 30;
 export const PONTOS_DE_HOJE = 3;
+
+/**
+ * Quantas palavras e kanji a rodada de hoje leva: metade do que venceu, entre 10 e 30. Com o teto
+ * fixo em 10, quem tinha 80 vencidas levava oito dias só para alcançar, e a fila crescia mais rápido.
+ */
+export function tetoDeHoje(vencidas: number): number {
+  return Math.min(ITENS_NO_MAXIMO, Math.max(ITENS_DE_HOJE, Math.ceil(vencidas / 2)));
+}
+
+/**
+ * O freio das palavras novas: com mais de 60 coisas vencidas, o Continuar não abre parte nova de
+ * palavras (a gramática, a leitura e o resto seguem) até a fila baixar de 30. Palavra nova em cima
+ * de fila grande vira esquecimento; a tela explica isso com calma (`freio` na revisão).
+ */
+export const FREIO_LIGA = 60;
+export const FREIO_SOLTA = 30;
 
 export interface RevisaoDeHoje {
   kana: KanaItem[];
   itens: ItemPratica[];
   /** Pontos de gramática vencidos: cada um volta numa frase para completar. */
   pontos: string[];
+  /** Tudo o que venceu (kana, palavras, kanji, pontos), dentro ou fora desta rodada. */
+  vencidos: number;
+  /** O que venceu e fica para a próxima rodada. */
+  faltam: number;
+  /** A rodada veio porque o freio está ligado: há palavras novas esperando a fila baixar. */
+  freio?: true;
 }
 
 /** Os pontos que dão frase para completar (todo ponto com exemplo que tem peça de gramática). */
@@ -61,12 +85,11 @@ export function venceuParaRevisao(c: CardState | undefined, now: number): boolea
   return c.state === State.Review || c.due <= now - HORA;
 }
 
-/** O que venceu, do mais esquecido para o menos, até o teto. */
-function vencidos<T>(xs: readonly T[], carta: (x: T) => string, cards: Cards, now: number, teto: number): T[] {
+/** O que venceu, do mais esquecido para o menos. */
+function vencidos<T>(xs: readonly T[], carta: (x: T) => string, cards: Cards, now: number): T[] {
   return xs
     .filter((x) => foiApresentado(cards, carta(x)) && venceuParaRevisao(cards[carta(x)], now))
-    .sort((a, b) => retrievability(cards[carta(a)], now) - retrievability(cards[carta(b)], now))
-    .slice(0, teto);
+    .sort((a, b) => retrievability(cards[carta(a)], now) - retrievability(cards[carta(b)], now));
 }
 
 /** A unidade mais adiantada que a pessoa já começou ou aprovou (0 se nenhuma). */
@@ -100,11 +123,12 @@ export function revisouHaPouco(save: CursoSave, now: number): boolean {
 
 export function revisaoDeHoje(save: CursoSave, cards: Cards, now: number): RevisaoDeHoje {
   const ate = ateOndeFoi(save);
-  return {
-    kana: vencidos(kanaDaRevisao(save, cards), (k) => k.carta, cards, now, KANA_DE_HOJE),
-    itens: ate > 0 ? vencidos(itensAte(ate), (i) => i.carta, cards, now, ITENS_DE_HOJE) : [],
-    pontos: ate > 0 ? vencidos(pontosAte(ate), cartaDoPonto, cards, now, PONTOS_DE_HOJE) : [],
-  };
+  const kana = vencidos(kanaDaRevisao(save, cards), (k) => k.carta, cards, now);
+  const itens = ate > 0 ? vencidos(itensAte(ate), (i) => i.carta, cards, now) : [];
+  const pontos = ate > 0 ? vencidos(pontosAte(ate), cartaDoPonto, cards, now) : [];
+  const rodada = { kana: kana.slice(0, KANA_DE_HOJE), itens: itens.slice(0, tetoDeHoje(itens.length)), pontos: pontos.slice(0, PONTOS_DE_HOJE) };
+  const total = kana.length + itens.length + pontos.length;
+  return { ...rodada, vencidos: total, faltam: total - rodada.kana.length - rodada.itens.length - rodada.pontos.length };
 }
 
 export type Passo = { tipo: 'revisao'; revisao: RevisaoDeHoje } | { tipo: 'kana'; licao: LicaoKana } | { tipo: 'teste-kana' } | { tipo: 'unidade'; lugar: Lugar } | null;
@@ -143,6 +167,10 @@ export function proximoPasso(save: CursoSave, cards: Cards, now: number): Passo 
   if (licao) return { tipo: 'kana', licao };
   if (testeNoCaminho(save)) return { tipo: 'teste-kana' };
   const lugar = proximaLicao(save);
+  // O freio: com a fila grande, parte nova de palavras espera; a revisão vem de novo, sem pausa.
+  if (revisao.vencidos > FREIO_LIGA) save.freio = true;
+  else if (revisao.vencidos < FREIO_SOLTA) delete save.freio;
+  if (save.freio && lugar && !lugar.prova && blocosDa(lugar.unidade)[lugar.bloco]?.tipo === 'palavras' && revisao.vencidos > 0) return { tipo: 'revisao', revisao: { ...revisao, freio: true } };
   return lugar ? { tipo: 'unidade', lugar } : null;
 }
 

@@ -36,7 +36,7 @@ import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
 import { ditadoDa, gramaticaAte, lacunasDa } from './exercicios';
 import { avaliar, emPratica, foiApresentado, itemDe, itensApresentados, notaDaPratica } from '../core/ensino';
 import { shuffle, type Rng } from '../core/rng';
-import type { CardState } from '../core/srs';
+import { retrievability, type CardState } from '../core/srs';
 
 /* ───────── Blocos ───────── */
 
@@ -440,9 +440,14 @@ export function unidadePorId(id: string): Unidade | undefined {
 /** A carta da palavra: a mesma dos jogos (`w:<como se escreve>#meaning`). */
 export const cartaDaPalavra = (p: Palavra): string => cardKey(`w:${p.jp}`, 'meaning');
 
-/** As cartas do kanji: o significado (o KanjiMon usa) e a leitura, que a prática do curso cobra. */
-export const cartasDoKanji = (k: KanjiDaUnidade): string[] => [cardKey(`k:${k.k}`, 'meaning'), cardKey(`k:${k.k}`, 'reading')];
-export const cartaDaLeitura = (k: KanjiDaUnidade): string => cardKey(`k:${k.k}`, 'reading');
+/**
+ * As cartas do kanji: a desta leitura (`k:人:ひと#reading`, uma por par kanji e leitura, a que o curso
+ * cobra e agenda) e a do kanji (`k:人#reading`), que os jogos e a furigana dos Ajustes usam e que
+ * acompanha a do par (`leituras-por-par.ts`). Antes era uma carta só por kanji: acertar じん contava
+ * como saber ひと. A de significado (`#meaning`) o curso deixou de criar, porque nunca a cobrava.
+ */
+export const cartasDoKanji = (k: KanjiDaUnidade): string[] => [cartaDaLeitura(k), cardKey(`k:${k.k}`, 'reading')];
+export const cartaDaLeitura = (k: KanjiDaUnidade): string => cardKey(`k:${k.k}:${k.leitura}`, 'reading');
 
 /**
  * As outras leituras do kanji no curso e onde entram, para o cartão avisar:
@@ -556,6 +561,8 @@ export interface CursoSave {
   viuTeste?: true;
   /** Quando a última revisão de hoje terminou (ms): a seguinte espera `PAUSA_DA_REVISAO`. */
   revisouEm?: number;
+  /** O freio das palavras novas está ligado (hoje.ts, `FREIO_LIGA`): a fila de revisão passou de 60. */
+  freio?: true;
   /** Unidades puladas (nivelamento ou prova direta) sem acertar o kanji: os kanji delas não foram vistos. */
   semKanji?: string[];
   /** A ordem das partes com que `feitos` foi contado (VERSAO_DAS_PARTES). */
@@ -712,7 +719,7 @@ export function ensureCursoSave(games: Record<string, unknown>): CursoSave {
   const semKanji = Array.isArray(raw?.semKanji) ? [...new Set(raw.semKanji.filter((x): x is string => typeof x === 'string' && !!unidadePorId(x)))] : [];
   const revisouEm = typeof raw?.revisouEm === 'number' && Number.isFinite(raw.revisouEm) && raw.revisouEm > 0 ? raw.revisouEm : 0;
   const teste = typeof raw?.testeKana === 'number' && raw.testeKana > 0 ? Math.min(1, raw.testeKana) : 0;
-  const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), ...(teste ? { testeKana: teste } : {}), ...(raw?.pulouKana === true ? { pulouKana: true as const } : {}), ...(raw?.viuTeste === true ? { viuTeste: true as const } : {}), ...(revisouEm ? { revisouEm } : {}), ...(semKanji.length > 0 ? { semKanji } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
+  const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), ...(teste ? { testeKana: teste } : {}), ...(raw?.pulouKana === true ? { pulouKana: true as const } : {}), ...(raw?.viuTeste === true ? { viuTeste: true as const } : {}), ...(revisouEm ? { revisouEm } : {}), ...(semKanji.length > 0 ? { semKanji } : {}), ...(raw?.freio === true ? { freio: true as const } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
   games.curso = save;
   return save;
 }
@@ -933,7 +940,7 @@ export function itensAte(ate: number, nivel?: Nivel): readonly ItemPratica[] {
 /**
  * As leituras de kanji já ensinadas: as das partes feitas (e a da parte `agora`, que acabou de
  * apresentar), e todas as das unidades aprovadas, menos as puladas sem os kanji. A carta da leitura
- * é uma por kanji (k:人#reading serve a じん e a ひと): só pela carta, ひと caía como alternativa
+ * era uma por kanji (k:人#reading servia a じん e a ひと; hoje cada par tem a sua): só pela carta, ひと caía como alternativa
  * errada antes do cartão de 人 = ひと (o aluno metódico, perfil 3).
  */
 export function leiturasVistas(save: CursoSave, agora?: { unidade: Unidade; bloco: number }): Set<string> {
@@ -992,14 +999,16 @@ export function itensDaRevisao(u: Unidade, cards: Readonly<Record<string, CardSt
 export const PERGUNTAS_DO_AQUECIMENTO = 3;
 
 /**
- * O aquecimento antes da unidade: perguntas da unidade anterior, das mais fracas. Antes era uma
- * lista para ler, sempre as cinco primeiras palavras; lembrar respondendo fixa mais que reler.
+ * O aquecimento antes da unidade: perguntas do que já foi visto nas unidades anteriores, das com
+ * menor chance de lembrar agora (retrievability do FSRS). Antes era só a unidade anterior e pela
+ * estabilidade: a palavra fraca da unidade 2 nunca voltava no aquecimento da 5.
  */
-export function aquecimentoDa(u: Unidade, cards: Readonly<Record<string, CardState>>, rng: Rng): ItemPratica[] {
-  const anterior = UNIDADES[u.ordem - 2];
-  if (!anterior) return [];
-  const itens: ItemPratica[] = [...palavrasDa(anterior).map(itemDaPalavra), ...anterior.kanji.map(itemDoKanji)];
-  return maisFracos(itens, cards, rng, PERGUNTAS_DO_AQUECIMENTO);
+export function aquecimentoDa(u: Unidade, cards: Readonly<Record<string, CardState>>, rng: Rng, now = Date.now()): ItemPratica[] {
+  if (u.ordem <= 1) return [];
+  const vistos = itensAte(u.ordem - 1).filter((i) => foiApresentado(cards, i.carta));
+  return shuffle(rng, vistos)
+    .sort((a, b) => retrievability(cards[a.carta], now) - retrievability(cards[b.carta], now))
+    .slice(0, PERGUNTAS_DO_AQUECIMENTO);
 }
 
 export interface Pergunta {
