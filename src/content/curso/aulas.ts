@@ -50,6 +50,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Para perguntar o preço: {いくらですか}. A resposta vem em ienes, com {えん} depois do número.', ex: 'ikura' },
     { fala: 'E para pedir: a coisa, a partícula {を}, e {ください}. É educado e serve em qualquer loja.', tela: '〜をください。 (を soa お)', ex: 'wo-kudasai' },
     { fala: 'Duas pontinhas mudam o tom da frase. {ね} no fim pede concordância, como o nosso né. {よ} traz uma informação nova para quem ouve, como viu. Provando um onigiri: {おいしいですね}. Avisando um amigo do preço: {やすいですよ}.', tela: 'おいしいですね。 (né?) · 安いですよ。 (viu?)', ex: 'yo-ne' },
+    { fala: 'Para dizer quantos, o número vem com um contador, que depende da forma da coisa: {こ} para coisa pequena e redonda, {まい} para coisa fina, {ほん} para coisa comprida. Dois onigiris: {おにぎりをにこください}. Com um, três, seis, oito e dez o som muda: {いっぽん}, {さんぼん}.', tela: 'おにぎりを 二こ · きってを 三まい · お水を 一本 (いっぽん)', ex: 'josuushi' },
   ],
   'a1-05': [
     { fala: 'Unidade cinco: comida e bebida. Agora entram os verbos, e com eles a frase ganha ação.' },
@@ -72,6 +73,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Para dizer para onde vai, use {へ}, ou então {に} depois do lugar. As duas servem. A primeira se escreve com a letra {へ}, mas, como partícula, soa {え}.', tela: '駅へ (へ soa え) · 駅に', ex: 'he-ni-destino' },
     { fala: 'A partícula {で}, que já marcava o lugar da ação, também marca o meio: de trem, de ônibus, de carro.', ex: 'de-meio' },
     { fala: 'Três verbos de movimento: {いく}, ir. {くる}, vir. {かえる}, voltar para casa. Este último é voltar para o lugar a que você pertence: a sua casa, o seu país.', ex: 'iku-kuru-kaeru' },
+    { fala: 'Para dizer o que vai fazer lá: o verbo sem o {ます}, mais {に}, mais ir. Comprar é {かいます}; vou comprar o bilhete é {きっぷをかいにいきます}.', tela: 'かいます → かいに 行きます · 見ます → 見に 行きます', ex: 'ni-iku-mokuteki' },
   ],
   'a1-08': [
     { fala: 'Unidade oito: onde fica. Você vai perguntar por lugares e coisas, e entender a resposta.' },
@@ -92,6 +94,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'O primeiro tipo termina em {い}, como {たかい}, caro, e {おいしい}, gostoso. Ele vai direto antes da coisa, ou no fim da frase, com {です}.', tela: '高い パン · パンは 高いです。', ex: 'adj-i' },
     { fala: 'O segundo tipo precisa de {な} para ficar antes da coisa. No fim da frase, fica sem ele: {しずかです}.', tela: 'ゆうめいな 先生 · 先生は ゆうめいです。', ex: 'adj-na' },
     { fala: 'O adjetivo do primeiro tipo muda a própria ponta: caro vira {たかくない}, não é caro, e {たかかった}, era caro. O do segundo tipo não muda: quem muda é o final da frase.', tela: '高くないです · 高かったです · しずかじゃありません', ex: 'adj-negativo-passado' },
+    { fala: 'Para juntar duas qualidades, como espaçoso e claro, o primeiro adjetivo muda: o do primeiro tipo troca o {い} por {くて}, {ひろくて}; o do segundo ganha {で}, {しずかで}. O último fica como sempre: {ひろくてあかるいです}.', tela: 'ひろい → ひろくて · しずか → しずかで · いい → よくて', ex: 'adj-te' },
     { fala: 'Uma exceção que todo mundo usa: {いい}, bom, vira {よくない} e {よかった}. A raiz antiga da palavra é {よい}.', tela: 'いい → よくない · よかった' },
   ],
   'a1-11': [

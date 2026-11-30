@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { REGRAS } from '../src/content/curso/regras';
 import { AULAS_DO_CURSO } from '../src/content/curso/aulas';
 import { exemplosDoPonto } from '../src/curso/exemplos';
+import { conjugar, tabelaDoPonto } from '../src/curso/formas';
+import { UNIDADES } from '../src/content/curso';
 
 // A auditoria de 29/11/2026 (revisor pedagógico, anexo B): regras que ensinavam errado ou pela metade.
 describe('regras dos pontos de gramática', () => {
@@ -52,5 +54,27 @@ describe('regras dos pontos de gramática', () => {
 
   it('o みる de 〜てみる é o auxiliar (tentar), não 見る (ver)', () => {
     for (const e of exemplosDoPonto('te-miru')) for (const p of e.pecas) expect(p.base, e.jp).not.toBe('見る');
+  });
+
+  it('pontos novos da auditoria nas unidades pedidas, com 4 a 6 exemplos', () => {
+    const onde: Record<string, string> = { josuushi: 'a1-04', 'ni-iku-mokuteki': 'a1-07', 'adj-te': 'a1-10' };
+    for (const [ponto, id] of Object.entries(onde)) {
+      expect(UNIDADES.find((u) => u.id === id)!.gramatica, ponto).toContain(ponto);
+      const n = exemplosDoPonto(ponto).length;
+      expect(n, ponto).toBeGreaterThanOrEqual(4);
+      expect(n, ponto).toBeLessThanOrEqual(6);
+      expect(regra(ponto).length, ponto).toBeGreaterThan(80);
+    }
+  });
+
+  it('adjetivo na forma て: たかくて, よくて, しずかで, com tabela', () => {
+    expect(conjugar({ jp: '高い', kana: 'たかい', tipo: 'adj-i' }, 'adj-te')).toBe('たかくて');
+    expect(conjugar({ jp: 'いい', kana: 'いい', tipo: 'adj-i' }, 'adj-te')).toBe('よくて');
+    expect(conjugar({ jp: 'しずか', kana: 'しずか', tipo: 'adj-na' }, 'adj-te')).toBe('しずかで');
+    expect(tabelaDoPonto('adj-te', UNIDADES.find((u) => u.id === 'a1-10')!)).toBeDefined();
+  });
+
+  it('contadores: a regra traz a mudança de som (いっぽん, さんぼん, いっぷん)', () => {
+    for (const s of ['いっぽん', 'さんぼん', 'いっぷん', 'いっぴき']) expect(regra('josuushi')).toContain(s);
   });
 });

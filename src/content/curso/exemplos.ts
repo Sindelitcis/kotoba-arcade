@@ -172,6 +172,14 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['あの', 'おべんとう', 'は', '高い', 'です', 'ね'], pt: 'Aquele bentô é caro, né?' },
     { pecas: ['これ', 'は', 'お水', 'じゃありません', 'よ'], pt: 'Isto não é água, viu?' },
   ],
+  josuushi: [
+    { pecas: ['おにぎり', 'を', '二こ=にこ<こ', 'ください'], pt: 'Dois onigiris, por favor.' },
+    { pecas: ['お水', 'を', '一本', 'ください'], pt: 'Uma garrafa de água, por favor.' },
+    { pecas: ['きって', 'を', '三まい=さんまい<まい', 'ください'], pt: 'Três selos, por favor.' },
+    { pecas: ['お水', 'を', '三本', 'ください'], pt: 'Três garrafas de água, por favor.' },
+    { pecas: ['ふうとう', 'は', '一まい=いちまい<まい', '百円', 'です'], pt: 'O envelope custa cem ienes cada um.' },
+    { pecas: ['パン', 'を', '一こ=いっこ<こ', 'ください'], pt: 'Um pão, por favor.' },
+  ],
 
   /* Unidade 5 */
   masu: [
@@ -264,6 +272,13 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['何時', 'に', 'かえります<かえる', 'か'], pt: 'A que horas você volta para casa?' },
     { pecas: ['たなか', 'さん', 'は', '日曜日', 'に', '来ました=きました<来る'], pt: 'O Tanaka veio no domingo.' },
   ],
+  'ni-iku-mokuteki': [
+    { pecas: ['駅', 'へ', 'きっぷ', 'を', 'かい<かう', 'に', '行きます=いきます<行く'], pt: 'Vou à estação comprar o bilhete.' },
+    { pecas: ['電車', 'を', '見=み<見る', 'に', '行きます=いきます<行く'], pt: 'Vou ver os trens passarem.' },
+    { pecas: ['うち', 'へ', 'ごはん', 'を', '食べ=たべ<食べる', 'に', 'かえります<かえる'], pt: 'Volto para casa para comer.' },
+    { pecas: ['たなか', 'さん', 'は', 'コーヒー', 'を', '飲み=のみ<飲む', 'に', '来ました=きました<来る'], pt: 'O Tanaka veio tomar um café.' },
+    { pecas: ['コンビニ', 'へ', 'パン', 'を', 'かい<かう', 'に', '行きました=いきました<行く'], pt: 'Fui à konbini comprar pão.' },
+  ],
 
   /* Unidade 8 */
   'aru-iru': [
@@ -355,6 +370,14 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['きのう', 'の', 'ばんごはん', 'は', 'おいしかった<おいしい', 'です'], pt: 'O jantar de ontem estava gostoso.' },
     { pecas: ['この', 'まち', 'は', 'しずか', 'じゃありません'], pt: 'Este bairro não é tranquilo.' },
     { pecas: ['その', 'まち', 'は', 'きれい', 'でした'], pt: 'Essa cidade era bonita.' },
+  ],
+  'adj-te': [
+    { pecas: ['この', 'へや', 'は', 'ひろくて<ひろい', 'あかるい', 'です'], pt: 'Este quarto é espaçoso e claro.' },
+    { pecas: ['この', 'まち', 'は', 'しずかで<しずか', 'きれい', 'です'], pt: 'Este bairro é tranquilo e bonito.' },
+    { pecas: ['この', '車', 'は', '小さくて=ちいさくて<小さい', 'べんり', 'です'], pt: 'Este carro é pequeno e prático.' },
+    { pecas: ['この', 'パン', 'は', '安くて=やすくて<安い', 'おいしい', 'です'], pt: 'Este pão é barato e gostoso.' },
+    { pecas: ['たなか', 'さん', 'は', 'げんきで<げんき', 'おもしろい', '先生', 'です'], pt: 'O Tanaka é um professor animado e divertido.' },
+    { pecas: ['この', 'かばん', 'は', 'よくて<いい', '安い', 'です'], pt: 'Esta bolsa é boa e barata.' },
   ],
 
   /* Unidade 11 */

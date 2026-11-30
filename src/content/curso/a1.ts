@@ -266,7 +266,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 4,
     titulo: 'Na konbini',
     consigo: 'comprar numa loja de conveniência: perguntar o preço, pedir e pagar',
-    gramatica: ['kosoado', 'kono-sono', 'ikura', 'wo-kudasai', 'yo-ne'],
+    gramatica: ['kosoado', 'kono-sono', 'ikura', 'wo-kudasai', 'yo-ne', 'josuushi'],
     kanji: [
       { k: '円', leitura: 'えん', em: '百円' },
       {
@@ -321,6 +321,8 @@ export const A1: readonly UnidadeEscrita[] = [
       'ぜんぶ|ぜんぶ|tudo',
       'だけ|だけ|só, apenas|これだけ: só isto.',
       'おいしい|おいしい|gostoso',
+      '一本|いっぽん|um (coisa comprida: garrafa, caneta)|本 (ほん) conta coisa comprida, e o som muda: いっぽん, にほん, さんぼん, ろっぽん, はっぽん, じゅっぽん.',
+      '三本|さんぼん|três (coisas compridas)',
     ],
     notas: [
       {
@@ -467,7 +469,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 7,
     titulo: 'Trem e estação',
     consigo: 'pegar o trem, achar a saída certa e dizer aonde vou',
-    gramatica: ['he-ni-destino', 'de-meio', 'iku-kuru-kaeru'],
+    gramatica: ['he-ni-destino', 'de-meio', 'iku-kuru-kaeru', 'ni-iku-mokuteki'],
     kanji: [
       { k: '行', leitura: 'い', em: '行く' },
       { k: '来', leitura: 'く', em: '来る' },
@@ -702,7 +704,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 10,
     titulo: 'Como é?',
     consigo: 'descrever pessoas, coisas e lugares',
-    gramatica: ['adj-i', 'adj-na', 'adj-negativo-passado'],
+    gramatica: ['adj-i', 'adj-na', 'adj-negativo-passado', 'adj-te'],
     kanji: [
       {
         k: '大',

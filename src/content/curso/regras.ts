@@ -123,6 +123,10 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   'de-meio': {
     regra: 'で também marca o meio, com o quê: でんしゃで (de trem), バスで (de ônibus). É a mesma で do lugar da ação.',
   },
+  'ni-iku-mokuteki': {
+    pt: 'ir fazer algo',
+    regra: 'Para dizer o que você vai fazer lá: o verbo na forma ます sem o ます, mais に, mais いく, くる ou かえる. かいます → かい: きっぷを かいに いきます (vou comprar o bilhete). 見ます → 見: でんしゃを 見に いきます (vou ver os trens). O lugar continua com へ ou に: 駅へ きっぷを かいに いきます.',
+  },
   'iku-kuru-kaeru': {
     pt: 'ir, vir, voltar para casa',
     regra: 'いく é ir; くる é vir; かえる é voltar para o lugar a que você pertence, a sua casa, o seu país. Na forma educada: いきます, きます, かえります. かえる parece do grupo 2, mas é do grupo 1.',
@@ -172,6 +176,10 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   'adj-na': {
     pt: 'adjetivo que leva な',
     regra: 'O segundo tipo de adjetivo, como しずか e ゆうめい, precisa de な para ficar antes da coisa: ゆうめいな せんせい. No fim da frase, fica sem な: しずかです.',
+  },
+  'adj-te': {
+    pt: 'e (ligando adjetivos)',
+    regra: 'Para juntar duas qualidades, o primeiro adjetivo vai para a forma て, e o último fica como sempre. Adjetivo い: tire o い e ponha くて: たかい → たかくて (この 車は 小さくて べんりです). いい vira よくて. Adjetivo な e palavra de coisa: ponha で: しずか → しずかで (この まちは しずかで きれいです). Não use と para isso: と liga coisas, não qualidades.',
   },
   'adj-negativo-passado': {
     pt: 'não é, era, não era (com adjetivo)',
@@ -245,6 +253,10 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   },
   casual: {
     regra: 'Entre amigos, o です e o ます saem. Depois de adjetivo い, o です só cai: たかいです vira たかい (nunca たかいだ). Depois de palavra de coisa e de adjetivo な, ele vira だ: やすみだ, しずかだ. Os verbos vão na forma do dicionário ou na ない. A pergunta perde o か e o だ: basta subir a voz no fim. この えいが、おもしろい？ あした、やすみ？',
+  },
+  josuushi: {
+    pt: 'contar coisas',
+    regra: 'Em japonês, o número vem com um contador, que muda conforme a forma da coisa: こ para coisa pequena e redonda (おにぎりを 二こ), まい para coisa fina, como papel e selo (きってを 三まい), 本 (ほん) para coisa comprida, como garrafa e caneta (お水を 一本), ひき para bicho pequeno. Número e contador ficam depois da partícula, logo antes do verbo: パンを 二こ ください. Com 1, 3, 6, 8 e 10, o som pode mudar: いっこ, いっぽん, さんぼん, ろっぽん, はっぽん, じゅっぽん; いっぴき, さんびき. O minuto faz igual: いっぷん, さんぷん. Quando não sabe o contador, use ひとつ, ふたつ, みっつ.',
   },
   'yo-ne': {
     pt: 'né? e viu?',
