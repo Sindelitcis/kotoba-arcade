@@ -229,6 +229,9 @@ describe('cartões', () => {
   });
 });
 
+// O primeiro sentido, sem o que vem entre parênteses; "(contador de livros)" vira "contador de livros".
+const sentido = (s: string) => (s.split(/[,;(]/)[0]!.trim() || s.replace(/[()]/g, '').split(/[,;:]/)[0]!.trim()).toLowerCase();
+
 describe('prática: só cobra o que já foi apresentado', () => {
   /**
    * Percorre o curso inteiro (A1 e A2) com um save zerado, como a tela faz: apresenta o bloco e pratica,
@@ -272,7 +275,7 @@ describe('prática: só cobra o que já foi apresentado', () => {
             expect(dono, `${b.id}: "${o}" em ${p.item.id}`).toBeDefined();
             expect(p.item.evitar, `${b.id}: ${o} também é leitura de ${p.item.destaque}`).not.toContain(o);
             // Na inversa, nenhuma errada quer dizer o mesmo que a certa.
-            if (p.inversa) expect(dono!.certa.split(/[,;(]/)[0]!.trim().toLowerCase()).not.toBe(p.item.certa.split(/[,;(]/)[0]!.trim().toLowerCase());
+            if (p.inversa) expect(sentido(dono!.certa)).not.toBe(sentido(p.item.certa));
           }
           const errar = rng() < 0.2;
           pr.responder(errar ? (p.opcoes.find((o) => o !== p.certa) ?? p.certa) : p.certa);

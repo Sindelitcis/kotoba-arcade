@@ -143,7 +143,17 @@ export const deProducao = (q: Questao): q is QuestaoDeProducao => q.tipo === 'di
 /** A resposta é digitada (ditado e escrever). */
 export const digitada = (q: Questao): boolean => q.tipo === 'ditado' || q.tipo === 'escrever';
 /** Questão de escolher entre alternativas. */
-export const deEscolher = (q: Questao): boolean => !deProducao(q);
+export const deEscolher = (q: Questao): q is Exclude<Questao, QuestaoDeProducao> => !deProducao(q);
+
+/** Os números das peças (contando de 1) que montam a resposta, na ordem; peça repetida usa a próxima. */
+export function numerosDasPecas(pecas: readonly { t: string }[], resposta: string): number[] {
+  const usadas = new Set<number>();
+  return resposta.split(' ').map((t) => {
+    const i = pecas.findIndex((p, j) => p.t === t && !usadas.has(j));
+    usadas.add(i);
+    return i + 1;
+  });
+}
 
 /** As peças escolhidas no montar viram uma resposta só, nesta forma. */
 export const juntarPecas = (pecas: readonly string[]): string => pecas.join(' ');
@@ -332,7 +342,7 @@ export function montarProva(u: Unidade, semente: string, ctx: ContextoDaProva = 
   const escutaAntes = frasesDaqui.filter((e) => voltar.has(`f:${e.jp}`) && !usadas.has(e.jp));
   const escuta = questoesDeEscuta([...escutaAntes, ...shuffle(rng, frasesDaqui.filter((e) => !escutaAntes.includes(e)))], frasesDaqui, doNivel, usadas, FRASES_DA_UNIDADE.escuta, rng, false);
   const producao = questoesDeProducao(daUnidade, ate, frasesDaqui, gramaticaAte(u.ordem), ['ditado', 'escrever', 'montar'], rng, usadas, voltar);
-  const extra = acumulado ? questoesDoAcumulado(u, rng, usadas, new Set(vocab.map((q) => q.item.id))) : [];
+  const extra = acumulado ? questoesDoAcumulado(u, rng, usadas, new Set(vocab.map((q) => q.item.id)), new Set(gramatica.map((q) => q.certa))) : [];
   return { codigo, unidade: u, questoes: numerar([...vocab, ...revisao, ...gramatica, ...escuta, ...producao, ...extra]) };
 }
 
@@ -594,7 +604,7 @@ function questoesDeProducao(
  * A revisão do nível até aqui: 20 questões de todas as unidades do nível até esta (14 de palavra e
  * kanji, um pouco de cada unidade, 3 de completar e 3 de escuta). Substitui as 4 de revisão da prova.
  */
-function questoesDoAcumulado(u: Unidade, rng: Rng, frasesUsadas: Set<string>, itensUsados: ReadonlySet<string>): Questao[] {
+function questoesDoAcumulado(u: Unidade, rng: Rng, frasesUsadas: Set<string>, itensUsados: ReadonlySet<string>, certasUsadas: ReadonlySet<string>): Questao[] {
   const pool = itensAte(u.ordem, u.nivel);
   const unidades = UNIDADES.filter((x) => x.nivel === u.nivel && x.ordem <= u.ordem && !x.revisao);
   const itens: QuestaoDeItem[] = [];
@@ -613,14 +623,18 @@ function questoesDoAcumulado(u: Unidade, rng: Rng, frasesUsadas: Set<string>, it
   const frases = unidades.flatMap(exemplosDaUnidade).filter((e) => !frasesUsadas.has(e.jp));
   const conhecidas = gramaticaAte(u.ordem);
   const completar: QuestaoDeFrase[] = [];
-  for (const e of shuffle(rng, frases)) {
-    if (completar.length >= 3) break;
-    const q = questaoDeCompletar(e, rng, conhecidas, new Set(), false);
-    if (q && !completar.some((x) => x.certa === q.certa)) {
-      completar.push({ ...q, secao: 'acumulado' });
-      frasesUsadas.add(e.jp);
+  // A peça que já caiu na gramática desta prova só volta se não houver outra.
+  const embaralhadas = shuffle(rng, frases);
+  for (const repetir of [false, true])
+    for (const e of embaralhadas) {
+      if (completar.length >= 3) break;
+      if (frasesUsadas.has(e.jp)) continue;
+      const q = questaoDeCompletar(e, rng, conhecidas, new Set(), false);
+      if (q && !completar.some((x) => x.certa === q.certa) && (repetir || !certasUsadas.has(q.certa))) {
+        completar.push({ ...q, secao: 'acumulado' });
+        frasesUsadas.add(e.jp);
+      }
     }
-  }
   const escuta = questoesDeEscuta(frases, [], frases, frasesUsadas, 3, rng).map((q) => ({ ...q, secao: 'acumulado' as const }));
   return [...itens, ...completar, ...escuta].slice(0, ACUMULADO);
 }

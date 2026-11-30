@@ -2,8 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { apresentar, avaliar } from '../src/core/ensino';
 import { newCard, State, type CardState } from '../src/core/srs';
-import { abaInicial, ITENS_DE_HOJE, KANA_DE_HOJE, lacunasDaRevisao, PAUSA_DA_REVISAO, PONTOS_DE_HOJE, proximoPasso, revisaoDeHoje, venceuParaRevisao } from '../src/curso/hoje';
-import { avaliarPonto, cartaDoPonto } from '../src/curso/motor';
+import { abaInicial, FREIO_LIGA, FREIO_SOLTA, ITENS_DE_HOJE, ITENS_NO_MAXIMO, KANA_DE_HOJE, lacunasDaRevisao, PAUSA_DA_REVISAO, PONTOS_DE_HOJE, proximoPasso, revisaoDeHoje, tetoDeHoje, venceuParaRevisao } from '../src/curso/hoje';
+import { avaliarPonto, blocosDa, cartaDoPonto, registrarProva } from '../src/curso/motor';
 import { UNIDADES } from '../src/content/curso';
 import { kanaFeitos, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana } from '../src/curso/modulo0';
 import { ensureCursoSave, itensAte } from '../src/curso/motor';
@@ -122,7 +122,8 @@ describe('o que o Continuar abre hoje', () => {
     expect(passo?.tipo).toBe('revisao');
     const rev = revisaoDeHoje(save, cards, depois);
     expect(rev.kana.length).toBe(KANA_DE_HOJE);
-    expect(rev.itens.length).toBe(ITENS_DE_HOJE);
+    expect(rev.itens.length).toBe(tetoDeHoje(itens.length));
+    expect(rev.faltam).toBe(rev.vencidos - rev.kana.length - rev.itens.length - rev.pontos.length);
     // Só o que foi visto: nada de unidade que a pessoa ainda não começou.
     const ate2 = new Set(itens);
     for (const i of rev.itens) expect(ate2.has(i.carta)).toBe(true);
@@ -176,3 +177,41 @@ describe('o que o Continuar abre hoje', () => {
   });
 });
 
+
+// Com o teto fixo em 10, quem voltava com 80 vencidas levava oito dias só para alcançar.
+describe('o tamanho da revisão acompanha a fila', () => {
+  it('a rodada leva metade do que venceu, entre 10 e 30', () => {
+    expect(tetoDeHoje(0)).toBe(ITENS_DE_HOJE);
+    expect(tetoDeHoje(15)).toBe(ITENS_DE_HOJE);
+    expect(tetoDeHoje(41)).toBe(21);
+    expect(tetoDeHoje(200)).toBe(ITENS_NO_MAXIMO);
+  });
+
+  it('com fila grande, parte nova de palavras espera; a fila baixando, solta', () => {
+    const u = UNIDADES.find((x) => !x.revisao && x.ordem >= 6 && blocosDa(x).some((b, i) => i > 0 && b.tipo === 'palavras'))!;
+    const bloco = blocosDa(u).findIndex((b, i) => i > 0 && b.tipo === 'palavras');
+    const save = ensureCursoSave({});
+    save.modulo0 = LOTES_DO_MODULO.length;
+    save.viuTeste = true;
+    for (const x of UNIDADES.filter((y) => y.ordem < u.ordem)) {
+      save.feitos[x.id] = blocosDa(x).length;
+      registrarProva(save, x.id, 1, true, T0);
+    }
+    save.feitos[u.id] = bloco;
+    const itens = itensAte(u.ordem - 1).map((i) => i.carta);
+    expect(itens.length).toBeGreaterThan(FREIO_LIGA);
+    const cards = vistas(itens);
+    const depois = T0 + 60 * DIA;
+    // Acabou de revisar: sem o freio, o Continuar abriria a parte de palavras.
+    save.revisouEm = depois - 1000;
+    const passo = proximoPasso(save, cards, depois);
+    expect(passo?.tipo).toBe('revisao');
+    expect(passo?.tipo === 'revisao' && passo.revisao.freio).toBe(true);
+    expect(save.freio).toBe(true);
+    // A fila baixou de 30: o curso segue.
+    for (const c of itens.slice(FREIO_SOLTA - 5)) cards[c]!.due = depois + 30 * DIA;
+    const seguir = proximoPasso(save, cards, depois);
+    expect(seguir?.tipo).toBe('unidade');
+    expect(save.freio).toBeUndefined();
+  });
+});

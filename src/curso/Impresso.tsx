@@ -27,7 +27,7 @@ import { palavraAte, significadoDoKanji } from './cartoes';
 import { imagemDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
 import { outrasLeituras, palavraDoCurso, paraMontarDo, partesDoPonto } from './motor';
-import { deForma, deFrase, deItem, deProducao, NOME_SECAO, NOTA_MINIMA, provaDoCodigo, type Prova, type Questao } from './prova';
+import { deForma, deFrase, deItem, deProducao, NOME_SECAO, NOTA_MINIMA, numerosDasPecas, provaDoCodigo, type Prova, type Questao } from './prova';
 import { FORMAS } from './formas';
 import { falaDaPalavra } from './cartoes';
 import { FraseDaQuestao, OpcaoDeFrase } from './QuestaoFrase';
@@ -308,7 +308,7 @@ function Gabarito({ prova }: { prova: Prova }) {
           <li key={q.n} data-testid="im-resposta">
             <b>
               {deProducao(q) && q.pecas ? (
-                <>{q.aceitas.length > 1 ? 'Por exemplo, ' : ''}{q.certa.split(' ').map((t) => q.pecas!.findIndex((p) => p.t === t) + 1).join(' ')}</>
+                <>{q.aceitas.length > 1 ? 'Por exemplo, ' : ''}{numerosDasPecas(q.pecas, q.certa).join(' ')}</>
               ) : deProducao(q) ? (
                 <span lang="ja">{q.certa}</span>
               ) : (
