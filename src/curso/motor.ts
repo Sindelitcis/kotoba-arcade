@@ -43,6 +43,7 @@ import { shuffle, type Rng } from '../core/rng';
 import type { CardState } from '../core/srs';
 import RETRATO_V9 from './retratos/partes-v9.json';
 import RETRATO_V10 from './retratos/partes-v10.json';
+import ESCRITA_ANTES_DA_V11 from './retratos/escrita-antes-da-v11.json';
 
 /* ───────── Blocos ───────── */
 
@@ -607,10 +608,16 @@ function fnv(t: string): number {
   for (const c of t) x = Math.imul(x ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
   return x;
 }
-export function chavesDoRetrato(b: Bloco): string[] {
+export function chavesDoRetrato(b: Bloco, antigas: Readonly<Record<string, string>> = {}): string[] {
   const ks = b.tipo === 'aula' ? b.quadros.map((q) => `q:${fnv(q.fala).toString(16)}`) : conteudoDo(b);
-  return ks.map((k) => fnv(k).toString(36));
+  return ks.map((k) => fnv(antigas[k] ?? k).toString(36));
 }
+
+/**
+ * Na versão 11, seis kanji das unidades 3, 8 e 12 (今 年 毎 半 午 後) passaram para a 17: antes dela,
+ * a palavra e a frase de uso vão em kana. Para o retrato, é a mesma coisa que a pessoa já viu com kanji.
+ */
+const ESCRITA_ANTIGA: Readonly<Record<string, string>> = ESCRITA_ANTES_DA_V11;
 
 /** O retrato da ordem das partes numa versão antiga: unidade → partes → chaves. */
 const RETRATOS: Readonly<Record<number, Readonly<Record<string, string>>>> = { 8: RETRATO_V9, 9: RETRATO_V9, 10: RETRATO_V10 };
@@ -700,7 +707,7 @@ function migrarPartes(feitos: Record<string, number>, concluidas: Record<string,
     const retrato = versao === undefined ? undefined : partesDoRetrato(versao, id);
     if (retrato) {
       const feito = new Set(retrato.slice(0, f).flat());
-      const nova = bs.findIndex((b, i) => i > 0 && chavesDoRetrato(b).some((x) => !feito.has(x)));
+      const nova = bs.findIndex((b, i) => i > 0 && chavesDoRetrato(b, ESCRITA_ANTIGA).some((x) => !feito.has(x)));
       feitos[id] = nova >= 0 ? nova : Math.min(f, bs.length);
       continue;
     }

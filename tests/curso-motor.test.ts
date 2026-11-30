@@ -43,6 +43,9 @@ import {
 } from '../src/curso/motor';
 import PARTES_V9 from './fixtures/partes-v9.json';
 import PARTES_V10 from './fixtures/partes-v10.json';
+import ESCRITA_ANTIGA from '../src/curso/retratos/escrita-antes-da-v11.json';
+// A palavra que perdeu o kanji (versão 11) é a mesma que a pessoa viu com kanji.
+const antiga = (x: string): string => (ESCRITA_ANTIGA as Record<string, string>)[x] ?? x;
 import { GRAMATICA_EM_KANA } from '../src/content/curso/exemplos';
 import { Pratica } from '../src/curso/pratica';
 
@@ -523,7 +526,7 @@ describe('progresso e liberação', () => {
     ).join('|');
     let h = 0x811c9dc5;
     for (const c of texto) h = Math.imul(h ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
-    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 11, impressao: '7113fa98' });
+    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 11, impressao: 'ca4b748c' });
   });
 
   // O aluno do zero, terceira rodada: na unidade 1, seis pontos de gramática seguidos, sem pausa, e
@@ -580,7 +583,7 @@ describe('progresso e liberação', () => {
         for (let f = 1; f < antigos!.length; f++) {
           const feito = new Set(antigos!.slice(0, f).flat());
           const migrado = ensureCursoSave({ curso: { feitos: { [u.id]: f }, partes: versao } }).feitos[u.id] ?? 0;
-          for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(x), `${u.id} v${versao} f=${f}: ${x} ficou para trás`).toBe(true);
+          for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(antiga(x)), `${u.id} v${versao} f=${f}: ${x} ficou para trás`).toBe(true);
           expect(migrado, `${u.id} f=${f}`).toBeLessThan(bs.length);
           if (migrado < f) voltas++;
         }
@@ -615,7 +618,7 @@ describe('progresso e liberação', () => {
       for (let f = 1; f < antigos!.length; f++) {
         const feito = new Set(antigos!.slice(0, f).flat());
         const migrado = ensureCursoSave({ curso: { feitos: { [u.id]: f }, partes: 10 } }).feitos[u.id] ?? 0;
-        for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(x), `${u.id} f=${f}: ${x} ficou para trás`).toBe(true);
+        for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(antiga(x)), `${u.id} f=${f}: ${x} ficou para trás`).toBe(true);
         expect(migrado, `${u.id} f=${f}`).toBeLessThan(bs.length);
       }
     }
@@ -641,7 +644,7 @@ describe('progresso e liberação', () => {
         const feito = new Set(antigos.slice(0, f).flatMap(chave));
         const migrado = ensureCursoSave({ curso: { feitos: { [u.id]: f }, partes: 7 } }).feitos[u.id] ?? 0;
         // Nada antes do ponto de volta ficou sem fazer, e a parte de volta tem algo novo.
-        for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(x), `${u.id} f=${f} ${x}`).toBe(true);
+        for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(antiga(x)), `${u.id} f=${f} ${x}`).toBe(true);
         expect(chave(bs[migrado]!).some((x) => !feito.has(x)), `${u.id} f=${f}`).toBe(true);
       }
     }

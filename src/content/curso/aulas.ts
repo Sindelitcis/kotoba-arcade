@@ -39,7 +39,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
   ],
   'a1-03': [
     { fala: 'Unidade três: horas e dias. Aqui aparece mais uma troca de leitura, como a de {なに} e {なん}: o mesmo kanji lido de jeitos diferentes conforme a palavra.' },
-    { fala: 'A hora é o número com {じ} no fim. O minuto é {ふん}, ou então {ぷん}, conforme o número, e a meia hora é {はん}. Antes do meio-dia é {ごぜん}, depois é {ごご}.', tela: '午後四時半 = quatro e meia da tarde · nas horas, 4, 7 e 9 são よじ, しちじ e くじ', ex: 'horas' },
+    { fala: 'A hora é o número com {じ} no fim. O minuto é {ふん}, ou então {ぷん}, conforme o número, e a meia hora é {はん}. Antes do meio-dia é {ごぜん}, depois é {ごご}.', tela: 'ごご四時はん = quatro e meia da tarde · nas horas, 4, 7 e 9 são よじ, しちじ e くじ', ex: 'horas' },
     { fala: 'A palavra {から} quer dizer a partir de. A palavra {まで} quer dizer até. Servem para horário, para dias e, mais tarde, para lugares.', ex: 'kara-made' },
     { fala: 'Os dias da semana são todos dia de alguma coisa: da lua, do fogo, da água, da árvore, do metal, da terra e do sol. Sexta-feira é o dia do metal, e o kanji do metal, que também quer dizer ouro, aparece ali, lido {きん}.', tela: '月曜日 火曜日 水曜日 木曜日 金曜日 土曜日 日曜日', ex: 'youbi' },
   ],
@@ -64,7 +64,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Unidade seis: a rotina. Você vai dizer o que faz, o que não faz e o que já fez.' },
     { fala: 'A forma educada do verbo tem quatro pontas. {ます}: faço. {ません}: não faço. {ました}: fiz. {ませんでした}: não fiz. O começo do verbo não muda.', tela: '食べます · 食べません · 食べました · 食べませんでした', ex: 'masu-negativo-passado' },
     { fala: 'Sem verbo, quem muda é o {です}. O passado dele é {でした}: era, foi. E não era fica {じゃありませんでした}.', tela: '休みです → 休みでした · 休みじゃありませんでした', ex: 'deshita' },
-    { fala: 'A partícula {に} marca o momento exato: às seis, no domingo. Palavras como hoje, amanhã e todo dia não levam essa partícula.', tela: '六時に ✓ · 毎日 (sem に)', ex: 'ni-tempo' },
+    { fala: 'A partícula {に} marca o momento exato: às seis, no domingo. Palavras como hoje, amanhã e todo dia não levam essa partícula.', tela: '六時に ✓ · まいにち (sem に)', ex: 'ni-tempo' },
     { fala: 'Palavras de frequência vão antes do verbo. Atenção: {あまり} e {ぜんぜん} só aparecem com o verbo no negativo. A primeira é não muito, a segunda é nada.', ex: 'frequencia' },
     { fala: 'A partícula {で} marca onde a ação acontece: em casa, na escola, na loja.', tela: 'うち で べんきょうします。', ex: 'de-lugar' },
   ],

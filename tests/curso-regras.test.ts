@@ -105,3 +105,16 @@ describe('A2: unidade 5 mais leve e keigo junto na entrevista', () => {
     for (const s of ['いらっしゃいますか', 'ともうします', 'ございます']) expect(texto).toContain(s);
   });
 });
+
+describe('kanji redistribuídos (auditoria, anexo B)', () => {
+  it('今 年 毎 半 午 後 saem das unidades 3, 8 e 12 e entram na 17, com as palavras de volta com kanji', async () => {
+    const { UNIDADES } = await import('../src/content/curso');
+    const movidos = [...'今年毎半午後'];
+    for (const u of UNIDADES.filter((x) => x.nivel === 'A1' && x.numero < 17)) {
+      for (const k of u.kanji) expect(movidos, `${u.id} ${k.k}`).not.toContain(k.k);
+    }
+    const a17 = UNIDADES.find((u) => u.id === 'a1-17')!;
+    for (const k of movidos) expect(a17.kanji.map((x) => x.k), k).toContain(k);
+    for (const w of ['今|いま', '毎日|まいにち', '午後|ごご', '来年|らいねん', '後ろ|うしろ']) expect(a17.palavras.some((p) => p.startsWith(w + '|')), w).toBe(true);
+  });
+});

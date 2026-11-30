@@ -66,8 +66,8 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
     titulo: 'Que dia é hoje?',
     contexto: 'Antes da aula, o Rafael confere a hora e o dia com a Yamada.',
     falas: [
-      { quem: 'Rafael', pecas: ['やまだ', 'さん', '、', '今', '何時', 'です', 'か'], fim: '？', pt: 'Yamada, que horas são agora?' },
-      { quem: 'Yamada', pecas: ['午前', '八時=はちじ<八', '半', 'です'], pt: 'São oito e meia da manhã.' },
+      { quem: 'Rafael', pecas: ['やまだ', 'さん', '、', 'いま', '何時', 'です', 'か'], fim: '？', pt: 'Yamada, que horas são agora?' },
+      { quem: 'Yamada', pecas: ['ごぜん', '八時=はちじ<八', 'はん', 'です'], pt: 'São oito e meia da manhã.' },
       { quem: 'Rafael', pecas: ['きょう', 'は', '何曜日', 'です', 'か'], fim: '？', pt: 'Que dia da semana é hoje?' },
       { quem: 'Yamada', pecas: ['金曜日', 'です'], pt: 'Sexta-feira.' },
       { quem: 'Rafael', pecas: ['あした', 'は', '土曜日', 'です', 'か'], fim: '？', pt: 'Então amanhã é sábado?' },
@@ -108,7 +108,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
     titulo: 'E ontem?',
     contexto: 'Na segunda de manhã, o Tanaka pergunta da rotina do Rafael.',
     falas: [
-      { quem: 'Tanaka', pecas: ['ラファエル', 'さん', 'は', '毎日', '何時', 'に', 'おきます<おきる', 'か'], fim: '？', pt: 'Rafael, a que horas você acorda todo dia?' },
+      { quem: 'Tanaka', pecas: ['ラファエル', 'さん', 'は', 'まいにち', '何時', 'に', 'おきます<おきる', 'か'], fim: '？', pt: 'Rafael, a que horas você acorda todo dia?' },
       { quem: 'Rafael', pecas: ['六時=ろくじ<六', 'に', 'おきます<おきる'], pt: 'Acordo às seis.' },
       { quem: 'Rafael', pecas: ['そして', '、', 'シャワー', 'を', 'あびます<あびる'], pt: 'E tomo uma ducha.' },
       { quem: 'Tanaka', pecas: ['きのう', 'は', '何', 'を', 'しました<する', 'か'], fim: '？', pt: 'O que você fez ontem?' },
