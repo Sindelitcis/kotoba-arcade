@@ -34,7 +34,7 @@ import { perguntasDeForma, tabelaDoPonto } from './formas';
 import { dialogoDa, exemplosDaUnidade, exemplosDoPonto, leituraDa, partesDaFala, usoDa, type Dialogo, type Exemplo, type Leitura } from './exemplos';
 import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
 import { ditadoDa, gramaticaAte, lacunasDa } from './exercicios';
-import { avaliar, emPratica, foiApresentado, itemDe, itensApresentados, notaDaPratica } from '../core/ensino';
+import { avaliar, emPratica, foiApresentado, itemDe, itensApresentados, notaDaPratica, registrarErro, type DetalheResposta } from '../core/ensino';
 import { shuffle, type Rng } from '../core/rng';
 import type { CardState } from '../core/srs';
 
@@ -484,10 +484,14 @@ export function palavraDoCurso(jp: string): Palavra | undefined {
 export const cartaDoPonto = (ponto: string): string => `g:${ponto}#recall`;
 
 /** Dá a nota da carta do ponto, se ele já foi apresentado (a frase da leitura não é de um ponto). */
-export function avaliarPonto(cards: Record<string, CardState>, ponto: string, certa: boolean, now: number): void {
+export function avaliarPonto(cards: Record<string, CardState>, ponto: string, certa: boolean, now: number, detalhe?: DetalheResposta): void {
   const carta = cartaDoPonto(ponto);
-  if (!cards[carta]) return;
-  avaliar(cards, carta, emPratica(cards, carta) ? notaDaPratica(certa) : { correct: certa }, now);
+  // Ponto ainda sem carta não ganha nota, mas o erro vai para a professora do mesmo jeito.
+  if (!cards[carta]) {
+    if (!certa && detalhe) registrarErro(carta, detalhe, now);
+    return;
+  }
+  avaliar(cards, carta, emPratica(cards, carta) ? notaDaPratica(certa) : { correct: certa }, now, detalhe);
 }
 
 /** Ponto do N5 → ficha que já existe no site (Kumitate ou lição da escola), para a regra e o Aprofundar. */

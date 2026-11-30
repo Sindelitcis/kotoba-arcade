@@ -4,19 +4,20 @@
  * - `estruturaDoCurso()`: o curso inteiro, unidade por unidade (partes, gramática, kanji, palavras).
  *   Não muda entre pedidos, então vai primeiro e a DeepSeek cobra quase nada por ele (cache);
  * - `retratoDoAluno()`: o desempenho de verdade: unidades, provas, ritmo, previsão, dias de estudo,
- *   o que está firme e o que precisa de reforço, com acertos, erros e datas.
+ *   o que está firme e o que precisa de reforço, com acertos, erros e datas, o que já foi ensinado
+ *   (`ensinadoAteAgora`, o teto dos exemplos dela) e os erros recentes com a pergunta e as respostas.
  *
  * Funções puras: os testes montam um save e conferem o texto.
  */
-import { GRAMATICA, nomeDaUnidade, palavrasDa, UNIDADES } from '../content/curso';
+import { GRAMATICA, nomeDaUnidade, palavrasDa, UNIDADES, type Unidade } from '../content/curso';
 import { dayKey } from '../core/progress';
 import { State, type CardState } from '../core/srs';
 import { itemDe } from '../core/ensino';
 import type { SaveData } from '../core/save';
 import { LICOES_KANA, LOTES_DO_MODULO } from '../curso/modulo0';
 import { proximoPasso } from '../curso/hoje';
-import { blocosDa, NOME_BLOCO, venceu, type CursoSave } from '../curso/motor';
-import { ensureDiarioSave, type DiarioSave, type ItemDoDiario } from './diario';
+import { blocosDa, NOME_BLOCO, proximaLicao, venceu, type CursoSave } from '../curso/motor';
+import { ensureDiarioSave, ERROS_GUARDADOS, type DiarioSave, type ErroRecente, type ItemDoDiario } from './diario';
 import { calcularRitmo, type Ritmo } from './ritmo';
 
 const DIA_MS = 86_400_000;
@@ -64,6 +65,70 @@ export function nomeDoItem(item: string): string {
 }
 
 const data = (ms: number) => dayKey(ms);
+
+/* ───────── Ensinado até agora ───────── */
+
+/**
+ * A unidade em que o aluno está: a primeira liberada e ainda não aprovada (a mesma do Continuar).
+ * `pelo menos`: a unidade de um erro ou de uma tela aberta, quando vem depois (a prova direta).
+ */
+export function unidadeAtual(curso: CursoSave, peloMenos?: Unidade): Unidade {
+  const u = proximaLicao(curso)?.unidade ?? (UNIDADES[UNIDADES.length - 1] as Unidade);
+  return peloMenos && peloMenos.ordem > u.ordem ? peloMenos : u;
+}
+
+const palavraComLeitura = (p: { jp: string; kana: string }) => (p.jp === p.kana ? p.jp : `${p.jp}(${p.kana})`);
+
+function conteudoDe(us: readonly Unidade[], recuo: string): string[] {
+  const l: string[] = [];
+  const pontos = us.flatMap((u) => u.gramatica);
+  const kanji = us.flatMap((u) => u.kanji.map((k) => `${k.k}(${k.leitura})`));
+  const palavras = us.flatMap((u) => palavrasDa(u).map(palavraComLeitura));
+  l.push(`${recuo}Gramática (${pontos.length}): ${pontos.length ? pontos.map((g) => `${g} = ${GRAMATICA[g] ?? '?'}`).join('; ') : 'nenhuma'}`);
+  l.push(`${recuo}Kanji (${kanji.length}): ${kanji.length ? kanji.join(' ') : 'nenhum'}`);
+  l.push(`${recuo}Palavras (${palavras.length}): ${palavras.length ? palavras.join('、') : 'nenhuma'}`);
+  return l;
+}
+
+/**
+ * O teto dos exemplos da professora: o que as unidades já aprovadas liberaram e o que a unidade
+ * atual tem. Vai no retrato e em todo contexto local ("Por que errei?", três frases, etc.).
+ */
+export function ensinadoAteAgora(curso: CursoSave, peloMenos?: Unidade): string {
+  const atual = unidadeAtual(curso, peloMenos);
+  const antes = UNIDADES.filter((u) => u.ordem < atual.ordem);
+  const l: string[] = ['ENSINADO ATÉ AGORA (exemplos em japonês só com isto; o resto ainda não foi ensinado)'];
+  const m0 = curso.pulouKana ? 'disse que já lê kana e pulou o Módulo 0' : `Módulo 0: ${Math.min(curso.modulo0 ?? 0, LOTES_DO_MODULO.length)} de ${LOTES_DO_MODULO.length} lotes`;
+  l.push(`- Kana: ${m0}.`);
+  if (antes.length) {
+    l.push(`- Liberado pelas unidades ${antes[0]!.id} a ${antes[antes.length - 1]!.id}:`);
+    l.push(...conteudoDe(antes, '  '));
+  } else l.push('- Nenhuma unidade concluída ainda.');
+  const total = blocosDa(atual).length;
+  const feitas = venceu(curso, atual.id) ? total : Math.min(curso.feitos[atual.id] ?? 0, total);
+  l.push(`- A unidade atual, [${atual.id}] ${atual.titulo} (${feitas} de ${total} partes feitas), tem:`);
+  l.push(...conteudoDe([atual], '  '));
+  const depois = UNIDADES.find((u) => u.ordem === atual.ordem + 1);
+  if (depois) l.push(`- Da ${depois.id} em diante, nada foi ensinado: se precisar, diga "isso vem na unidade ${depois.id} ou depois" e não cobre.`);
+  return l.join('\n');
+}
+
+/* ───────── Erros recentes ───────── */
+
+const NOME_DO_EXERCICIO: Readonly<Record<ErroRecente['exercicio'], string>> = { pratica: 'prática', completar: 'completar', formas: 'formas', montar: 'montar frases', ditado: 'ditado', prova: 'prova' };
+
+/** Um erro numa linha: data, exercício, unidade, item, pergunta, o que marcou e o certo. */
+export function linhaDoErro(e: Omit<ErroRecente, 'em'> & { em?: number }): string {
+  const onde = [e.em !== undefined ? data(e.em) : '', NOME_DO_EXERCICIO[e.exercicio], e.unidade ?? '', nomeDoItem(e.item)].filter(Boolean).join(' · ');
+  return `- ${onde}: "${e.enunciado}" → marcou ${e.dada || '(nada)'}; a certa é ${e.certa}`;
+}
+
+export function errosRecentes(d: DiarioSave): string {
+  const l = [`ERROS RECENTES (do mais novo ao mais velho; até ${ERROS_GUARDADOS})`];
+  if (!d.erros.length) l.push('- nenhum registrado ainda');
+  for (const e of [...d.erros].reverse()) l.push(linhaDoErro(e));
+  return l.join('\n');
+}
 
 interface SituacaoDoItem {
   item: string;
@@ -164,6 +229,8 @@ export function retratoDoAluno(save: SaveData, curso: CursoSave, agora: number, 
     if (linha) l.push(linha);
   }
   l.push('');
+  l.push(ensinadoAteAgora(curso));
+  l.push('');
   l.push('DOMÍNIO');
   l.push(`- Itens apresentados: ${dom.apresentados}; ainda em prática: ${dom.emPratica}; firmes (memória de ${ESTAVEL_DIAS}+ dias, sem erro na última semana): ${dom.firmes.length}.`);
   if (dom.fracos.length) {
@@ -171,6 +238,8 @@ export function retratoDoAluno(save: SaveData, curso: CursoSave, agora: number, 
     for (const f of dom.fracos) l.push(`  · ${f.nome}: ${f.certas}✓ ${f.erradas}✗${f.lapsos ? `, esqueceu ${f.lapsos}x depois de saber` : ''}${f.ultimoErro ? `, último erro ${f.ultimoErro}` : ''}`);
   } else l.push('- Nenhum item com erro registrado ainda.');
   if (dom.firmes.length) l.push(`- Firmes: ${dom.firmes.slice(0, MAX_FIRMES).map(nomeDoItem).join(', ')}${dom.firmes.length > MAX_FIRMES ? ' …' : ''}`);
+  l.push('');
+  l.push(errosRecentes(diario));
   l.push('');
   l.push(`DIAS DE ESTUDO (últimos ${DIAS_NO_RETRATO}; data: respostas, % de acerto, minutos, passos do curso ao fim do dia)`);
   const dias = new Set(save.profile.daysPlayed.filter((d) => d >= data(agora - (DIAS_NO_RETRATO - 1) * DIA_MS)));

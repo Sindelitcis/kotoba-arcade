@@ -1,0 +1,151 @@
+/**
+ * Os contextos locais da professora: em vez do curso inteiro (uns 32 mil tokens), só o que o
+ * momento pede. Cada um leva o ENSINADO ATÉ AGORA (o teto dos exemplos) e, quando há, a AULA do
+ * ponto, do jeito que o curso ensinou (regra de content/curso/regras.ts e exemplos do curso).
+ *
+ * - `contextoDoErro`: o "Por que errei?" do retorno de erro (modo Tutora);
+ * - `contextoDaProva`: o plano de 10 minutos depois da prova reprovada (Coach);
+ * - `contextoDasTresFrases`: as 3 frases do fim da unidade (Correção);
+ * - `contextoDosExemplos`: o "Mais exemplos" do cartão de gramática (Tutora);
+ * - `contextoDaVolta`: a sessão de volta depois de 3 dias ou mais sem estudar (Coach).
+ *
+ * Funções puras: os testes montam um save e conferem o texto (tests/professor-local.test.ts).
+ */
+import { GRAMATICA, palavrasDa, UNIDADES, type Unidade } from '../content/curso';
+import { REGRAS } from '../content/curso/regras';
+import type { SaveData } from '../core/save';
+import { exemplosDoPonto } from '../curso/exemplos';
+import { proximoPasso } from '../curso/hoje';
+import type { CursoSave } from '../curso/motor';
+import { dominio, ensinadoAteAgora, errosRecentes, linhaDoErro, nomeDoItem } from './contexto';
+import { ensureDiarioSave } from './diario';
+import { unidadeDoItem, type ErroParaExplicar } from './erros';
+import { calcularRitmo } from './ritmo';
+
+/** Os modos da persona (nuvem/professor.ts). */
+export type ModoDaProfessora = 'tutora' | 'correcao' | 'coach';
+
+export interface PedidoLocal {
+  modo: ModoDaProfessora;
+  /** O contexto em texto (vai como dado, depois da persona). */
+  local: string;
+  /** A primeira mensagem do aluno, já escrita (o painel manda sozinho). Sem ela, o aluno escreve. */
+  abertura?: string;
+}
+
+/** Limite do contexto local (o servidor recusa acima de `MAX_LOCAL` em nuvem/professor.ts). */
+export const MAX_LOCAL_CLIENTE = 24_000;
+const EXEMPLOS_NA_AULA = 4;
+
+const corta = (s: string) => (s.length > MAX_LOCAL_CLIENTE ? `${s.slice(0, MAX_LOCAL_CLIENTE - 2)} …` : s);
+
+const unidadePorId = (id?: string) => (id ? UNIDADES.find((u) => u.id === id) : undefined);
+
+/** Como o curso ensina o item: a regra e os exemplos do ponto, ou a palavra e o kanji. */
+export function aulaDoItem(item: string): string {
+  const i = item.indexOf(':');
+  const tipo = item.slice(0, i);
+  const resto = item.slice(i + 1);
+  const u = unidadeDoItem(item);
+  const l: string[] = [`AULA (como o curso ensinou ${nomeDoItem(item)}${u ? `, na unidade ${u.id}` : ''}; siga esta explicação e estes termos)`];
+  if (tipo === 'g') {
+    const r = REGRAS[resto];
+    l.push(`- Ponto: ${resto} = ${r?.pt ?? GRAMATICA[resto] ?? '?'}`);
+    if (r) l.push(`- Regra do curso: ${r.regra}`);
+    const ex = exemplosDoPonto(resto).slice(0, EXEMPLOS_NA_AULA);
+    if (ex.length) {
+      l.push('- Exemplos do curso:');
+      for (const e of ex) l.push(`  · ${e.jp} (${e.kana}) = ${e.pt}`);
+    }
+  } else if (tipo === 'w') {
+    const p = UNIDADES.flatMap(palavrasDa).find((x) => x.jp === resto);
+    if (p) l.push(`- Palavra: ${p.jp}${p.jp !== p.kana ? ` (${p.kana})` : ''} = ${p.pt}${p.nota ? `. ${p.nota}` : ''}`);
+  } else if (tipo === 'k') {
+    const k = resto.split(':')[0];
+    for (const un of UNIDADES) for (const x of un.kanji) if (x.k === k) l.push(`- Kanji ${x.k}: leitura ${x.leitura} em ${x.em} (unidade ${un.id})`);
+  }
+  if (l.length === 1) l.push('- O curso não tem uma aula separada deste item.');
+  return l.join('\n');
+}
+
+/** "Por que errei?": o erro, a aula do ponto e o teto. Modo Tutora. */
+export function contextoDoErro(erro: ErroParaExplicar, curso: CursoSave): PedidoLocal {
+  const u = unidadePorId(erro.unidade) ?? unidadeDoItem(erro.item);
+  const local = ['ERRO (o aluno acabou de errar esta pergunta e ainda está nela)', linhaDoErro(erro), '', aulaDoItem(erro.item), '', ensinadoAteAgora(curso, u)].join('\n');
+  return { modo: 'tutora', local: corta(local), abertura: aberturaDoErro(erro) };
+}
+
+/** A pergunta que aparece como do aluno: diz o que errou, para a conversa guardada fazer sentido. */
+export function aberturaDoErro(e: ErroParaExplicar): string {
+  return `Por que errei? Em "${e.enunciado}" eu marquei ${e.dada || '(nada)'}, e a certa era ${e.certa}.`;
+}
+
+/** Prova reprovada: os itens errados, a melhor nota e as tentativas. Modo Coach. */
+export function contextoDaProva(unidade: Unidade, erradas: readonly ErroParaExplicar[], curso: CursoSave): PedidoLocal {
+  const p = curso.provas[unidade.id];
+  const l: string[] = [`PROVA REPROVADA da unidade ${unidade.id} (${unidade.titulo})`];
+  l.push(`- Melhor nota até agora: ${Math.round((p?.melhor ?? 0) * 100)}%. Tentativas: ${p?.tentativas ?? 0}. Para passar: 80%.`);
+  l.push(`- Errou ${erradas.length} questão(ões) nesta tentativa:`);
+  for (const e of erradas) l.push(`  ${linhaDoErro(e)}`);
+  // A aula dos pontos de gramática que mais caíram, no máximo três: o resto o plano cobre pelo nome.
+  const itens = [...new Set(erradas.map((e) => e.item))];
+  const pontos = itens.filter((i) => i.startsWith('g:')).slice(0, 3);
+  for (const i of pontos) l.push('', aulaDoItem(i));
+  l.push('', ensinadoAteAgora(curso, unidade));
+  return {
+    modo: 'coach',
+    local: corta(l.join('\n')),
+    abertura: `Não passei na prova da unidade ${unidade.numero}. Me monta um plano de 10 minutos com o que eu errei antes de eu tentar de novo?`,
+  };
+}
+
+/** Fim da unidade: o aluno escreve 3 frases com a gramática dela e a professora corrige. Modo Correção. */
+export function contextoDasTresFrases(unidade: Unidade, curso: CursoSave): PedidoLocal {
+  const l: string[] = [`TAREFA DE PRODUÇÃO do fim da unidade ${unidade.id} (${unidade.titulo}): o aluno escreve 3 frases suas usando a gramática da unidade. Corrija cada uma.`];
+  l.push(`- Objetivo da unidade: "Consigo ${unidade.consigo}."`);
+  for (const g of unidade.gramatica) {
+    const r = REGRAS[g];
+    l.push(`- ${g} = ${r?.pt ?? GRAMATICA[g] ?? '?'}${r ? `. Regra do curso: ${r.regra}` : ''}`);
+    const ex = exemplosDoPonto(g)[0];
+    if (ex) l.push(`  · exemplo do curso: ${ex.jp} (${ex.kana}) = ${ex.pt}`);
+  }
+  l.push('', ensinadoAteAgora(curso, unidade));
+  return { modo: 'correcao', local: corta(l.join('\n')) };
+}
+
+/** Pedido escrito do aluno para as 3 frases (o que ele digitou vai junto). */
+export const aberturaDasTresFrases = (frases: string) => `Escrevi minhas 3 frases. Corrige?\n${frases.trim()}`;
+
+/** "Mais exemplos" no cartão de gramática. Modo Tutora. */
+export function contextoDosExemplos(ponto: string, unidade: Unidade, curso: CursoSave): PedidoLocal {
+  const local = [`CARTÃO DE GRAMÁTICA aberto agora: ${ponto}`, '', aulaDoItem(`g:${ponto}`), '', ensinadoAteAgora(curso, unidade)].join('\n');
+  return { modo: 'tutora', local: corta(local), abertura: `Me dá mais 3 exemplos de ${ponto} (${REGRAS[ponto]?.pt ?? GRAMATICA[ponto] ?? ponto}), diferentes dos do cartão.` };
+}
+
+/** Volta depois de dias sem estudar: o ritmo, o próximo passo, os erros e os itens mais fracos. Modo Coach. */
+export function contextoDaVolta(save: SaveData, curso: CursoSave, agora: number): PedidoLocal {
+  const diario = ensureDiarioSave(save.games, agora);
+  const r = calcularRitmo(curso, diario, save.profile.daysPlayed, agora);
+  const dom = dominio(save.cards, diario, agora);
+  const passo = proximoPasso(curso, save.cards, agora);
+  const l: string[] = ['VOLTA DEPOIS DE UMA PAUSA'];
+  l.push(`- Dias sem estudar: ${r.diasSemEstudar ?? 'nunca estudou'}. Curso: ${r.feitos} de ${r.total} passos. Previsão de término: ${r.previsao ?? 'sem ritmo para prever'}.`);
+  const proximo =
+    passo?.tipo === 'revisao'
+      ? `a revisão de hoje (${passo.revisao.kana.length + passo.revisao.itens.length} itens e ${passo.revisao.pontos.length} pontos vencidos)`
+      : passo?.tipo === 'unidade'
+        ? `[${passo.lugar.unidade.id}] ${passo.lugar.unidade.titulo}${passo.lugar.prova ? ', a prova' : `, parte ${passo.lugar.bloco + 1}`}`
+        : passo?.tipo === 'kana'
+          ? `Módulo 0, lição ${passo.licao.id}`
+          : passo?.tipo === 'teste-kana'
+            ? 'o teste do Módulo 0'
+            : 'o curso está feito';
+  l.push(`- Próximo passo no site (o botão Continuar): ${proximo}.`);
+  if (dom.fracos.length) l.push(`- Mais fracos: ${dom.fracos.slice(0, 10).map((f) => `${f.nome} (${f.certas}✓ ${f.erradas}✗)`).join('; ')}`);
+  l.push('', errosRecentes(diario), '', ensinadoAteAgora(curso));
+  return {
+    modo: 'coach',
+    local: corta(l.join('\n')),
+    abertura: '(O aluno voltou depois de dias sem estudar e abriu a conversa. Cumprimente, cobre com humor de coruja e monte uma sessão de volta de 10 minutos, passo a passo, começando pelo botão Continuar.)',
+  };
+}

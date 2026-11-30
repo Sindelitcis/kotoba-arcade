@@ -70,22 +70,53 @@ export function apresentar(cards: Record<string, CardState>, chaves: readonly st
   for (const k of chaves) cards[k] ??= newCard(now);
 }
 
+/** Que exercício deu a resposta (o diário guarda nos erros recentes, para a professora). */
+export type ExercicioDoCurso = 'pratica' | 'completar' | 'formas' | 'montar' | 'ditado' | 'prova';
+
+/**
+ * O que a pessoa viu e respondeu: sem isso o diário só sabe que errou, não por quê. Opcional: os
+ * jogos não mandam; o curso manda em cada ponto de chamada (prática, completar, formas, montar,
+ * ditado, prova).
+ */
+export interface DetalheResposta {
+  exercicio: ExercicioDoCurso;
+  /** A pergunta como apareceu ("Qual peça falta? わたし＿がくせいです"). */
+  enunciado: string;
+  dada: string;
+  certa: string;
+  /** Id da unidade em que a pergunta apareceu, quando quem chama sabe. */
+  unidade?: string;
+}
+
 /**
  * Dá a nota de uma resposta. Recusa (lança `ItemNaoApresentado`) item que nunca foi
  * apresentado. Habilidade nova de um item já apresentado (o significado de 山 já foi visto,
- * a leitura ainda não) começa numa carta vazia.
+ * a leitura ainda não) começa numa carta vazia. Com `detalhe`, o erro entra nos erros recentes.
  */
-export function avaliar(cards: Record<string, CardState>, chave: string, outcome: Outcome, now: number): CardState {
+export function avaliar(cards: Record<string, CardState>, chave: string, outcome: Outcome, now: number, detalhe?: DetalheResposta): CardState {
   if (!foiApresentado(cards, chave)) throw new ItemNaoApresentado(chave);
   const depois = review(cards[chave] ?? newCard(now), outcome, now);
   cards[chave] = depois;
   for (const fn of ouvintesDeAvaliacao) fn(chave, outcome.correct, now);
+  if (!outcome.correct && detalhe) registrarErro(chave, detalhe, now);
   return depois;
 }
 
 /** Quem quer saber de cada resposta com a chave dela (o diário do professor, `src/professor/diario.ts`). */
 export type OuvinteAvaliacao = (chave: string, certa: boolean, now: number) => void;
 export const ouvintesDeAvaliacao = new Set<OuvinteAvaliacao>();
+
+/** Quem guarda os erros com o que foi perguntado e respondido (os erros recentes do diário). */
+export type OuvinteErro = (chave: string, detalhe: DetalheResposta, now: number) => void;
+export const ouvintesDeErro = new Set<OuvinteErro>();
+
+/**
+ * Um erro de exercício que não dá nota (montar, ditado, frase da prova): não mexe na carta, só
+ * vai para os erros recentes. `avaliar()` chama isto sozinho quando recebe o detalhe.
+ */
+export function registrarErro(chave: string, detalhe: DetalheResposta, now: number): void {
+  for (const fn of ouvintesDeErro) fn(chave, detalhe, now);
+}
 
 /** Nota de uma resposta na prática: a dica já faz parte da pergunta, então acerto conta como bom. */
 export function notaDaPratica(correct: boolean, ms?: number): Outcome {

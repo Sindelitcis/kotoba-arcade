@@ -13,9 +13,9 @@ import { ensureRoguelikeSave, type RoguelikeSave } from '../games/roguelike/engi
 import { ensureOuvirSave, type OuvirSave } from '../ouvir/save';
 import { ensureJornadaSave, registrarMissao, type JornadaSave } from '../jornada/etapas';
 import { ensureCursoSave, type CursoSave } from '../curso/motor';
-import { anotarPassos, anotarResposta, ensureDiarioSave, type DiarioSave } from '../professor/diario';
+import { anotarErro, anotarPassos, anotarResposta, ensureDiarioSave, type DiarioSave } from '../professor/diario';
 import { passosFeitos } from '../professor/ritmo';
-import { ouvintesDeAvaliacao } from './ensino';
+import { ouvintesDeAvaliacao, ouvintesDeErro } from './ensino';
 import { foco } from './foco';
 import { markPlayed } from './progress';
 import { importSave, loadSave, writeSave, type SaveData } from './save';
@@ -44,6 +44,8 @@ export const depoisDeGravar = new Set<(data: SaveData, agora: number) => void>()
 
 // Toda resposta de qualquer parte do site entra no diário do professor.
 ouvintesDeAvaliacao.add((chave, certa, agora) => anotarResposta(ensureDiarioSave(app.data.games, agora), chave, certa, agora));
+// E o erro do curso, com a pergunta e as respostas, entra nos erros recentes (a professora lê).
+ouvintesDeErro.add((chave, detalhe, agora) => anotarErro(ensureDiarioSave(app.data.games, agora), chave, detalhe, agora));
 
 export function diarioSave(): DiarioSave {
   return ensureDiarioSave(app.data.games);

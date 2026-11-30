@@ -1,0 +1,290 @@
+/**
+ * A professora tutora (auditoria de 29/11/2026, C7 e os momentos de intervenção): os erros recentes
+ * no diário, o ENSINADO ATÉ AGORA, os contextos locais, o pedido local e o stream na rota, o
+ * texto com furigana e a persona.
+ */
+import { describe, expect, it } from 'vitest';
+import { palavrasDa, UNIDADES } from '../src/content/curso';
+import { apresentar, avaliar, ouvintesDeErro, registrarErro, type DetalheResposta } from '../src/core/ensino';
+import { emptySave } from '../src/core/save';
+import { avaliarPonto, cartaDoPonto, ensureCursoSave, registrarProva } from '../src/curso/motor';
+import { anotarErro, ensureDiarioSave, ERROS_GUARDADOS } from '../src/professor/diario';
+import { ensinadoAteAgora, estruturaDoCurso, retratoDoAluno, unidadeAtual } from '../src/professor/contexto';
+import { erroDaQuestao, unidadeDoItem } from '../src/professor/erros';
+import { aulaDoItem, contextoDaProva, contextoDasTresFrases, contextoDaVolta, contextoDoErro, contextoDosExemplos, MAX_LOCAL_CLIENTE } from '../src/professor/local';
+import { ensureProfessorSave, perguntarNoMomento } from '../src/professor/cliente';
+import { pedacosDe } from '../src/professor/TextoDaFuku';
+import { lerPedido, MAX_LOCAL, montarMensagens, PERSONA } from '../nuvem/professor';
+import { montarProva } from '../src/curso/prova';
+import { checar, kanjiForaDoEnsinado, numerosInventados, palavras, terminaComPasso } from './professor-persona-checagens';
+import { sondas } from './professor-persona-sondas';
+
+const DIA = 86_400_000;
+const T0 = new Date(2026, 10, 29, 10, 0).getTime();
+const A1_01 = UNIDADES[0]!;
+const A1_02 = UNIDADES[1]!;
+
+const detalhe = (n = 0): DetalheResposta => ({ exercicio: 'completar', enunciado: `Qual peça falta? 私＿学生です (${n})`, dada: 'の', certa: 'は', unidade: 'a1-01' });
+
+/** Quem passou na a1-01 e está na a1-02. */
+function iniciante() {
+  const save = emptySave(T0 - 10 * DIA);
+  const curso = ensureCursoSave(save.games);
+  curso.pulouKana = true;
+  registrarProva(curso, 'a1-01', 0.9, true, T0 - 2 * DIA);
+  return { save, curso };
+}
+
+describe('erros recentes no diário', () => {
+  it('o anel guarda os últimos 20, com pergunta, resposta dada e certa', () => {
+    const d = ensureDiarioSave({}, T0);
+    for (let i = 0; i < 25; i++) anotarErro(d, 'g:wa#recall', detalhe(i), T0 + i);
+    expect(d.erros).toHaveLength(ERROS_GUARDADOS);
+    expect(d.erros[0]).toEqual({ item: 'g:wa', exercicio: 'completar', enunciado: 'Qual peça falta? 私＿学生です (5)', dada: 'の', certa: 'は', unidade: 'a1-01', em: T0 + 5 });
+    expect(d.erros.at(-1)!.enunciado).toContain('(24)');
+  });
+
+  it('save de antes dos erros recentes ganha a lista vazia e não perde nada', () => {
+    // O formato salvo até 28/11/2026: dias, itens, desde e base, sem `erros`.
+    const games: Record<string, unknown> = { diario: { dias: { '2026-11-28': { respostas: 4, certas: 3, minutos: 2, passos: 7 } }, itens: { 'w:山': { c: 1, e: 1, u: T0, ue: T0 } }, desde: T0 - 5 * DIA, base: 3 } };
+    const d = ensureDiarioSave(games, T0);
+    expect(d.erros).toEqual([]);
+    expect(d.dias['2026-11-28']!.passos).toBe(7);
+    expect(d.itens['w:山']).toEqual({ c: 1, e: 1, u: T0, ue: T0 });
+    expect(d.base).toBe(3);
+    expect(ensureDiarioSave(games, T0)).toBe(d);
+  });
+
+  it('erro estragado no save sai; o resto fica', () => {
+    const games: Record<string, unknown> = { diario: { dias: {}, itens: {}, desde: T0, erros: [null, { item: 'g:wa', exercicio: 'x', em: 1 }, { item: 'g:wa', exercicio: 'prova', enunciado: 'a'.repeat(500), dada: 'x', certa: 'y', em: T0 }] } };
+    const d = ensureDiarioSave(games, T0);
+    expect(d.erros).toHaveLength(1);
+    expect(d.erros[0]!.enunciado.length).toBe(200);
+  });
+
+  it('avaliar() com o detalhe manda o erro (e só o erro) para os ouvintes', () => {
+    const vistos: string[] = [];
+    const fn = (k: string, x: DetalheResposta) => void vistos.push(`${k}|${x.dada}`);
+    ouvintesDeErro.add(fn);
+    const cards = {};
+    apresentar(cards, ['w:山#meaning'], T0);
+    avaliar(cards, 'w:山#meaning', { correct: true }, T0, { ...detalhe(), dada: 'certo' });
+    avaliar(cards, 'w:山#meaning', { correct: false }, T0, { ...detalhe(), dada: 'errado' });
+    avaliar(cards, 'w:山#meaning', { correct: false }, T0);
+    registrarErro('g:wa#recall', { ...detalhe(), dada: 'sem nota' }, T0);
+    ouvintesDeErro.delete(fn);
+    expect(vistos).toEqual(['w:山#meaning|errado', 'g:wa#recall|sem nota']);
+  });
+
+  it('o ponto ainda sem carta não ganha nota, mas o erro chega na professora', () => {
+    const vistos: string[] = [];
+    const fn = (k: string) => void vistos.push(k);
+    ouvintesDeErro.add(fn);
+    avaliarPonto({}, 'wa', false, T0, detalhe());
+    ouvintesDeErro.delete(fn);
+    expect(vistos).toEqual([cartaDoPonto('wa')]);
+  });
+
+  it('o erro da questão da prova leva o enunciado, o japonês e o item', () => {
+    const p = montarProva(A1_01, 'ABCD');
+    for (const q of p.questoes) {
+      const e = erroDaQuestao(q, 'x', 'a1-01');
+      expect(e.exercicio).toBe('prova');
+      expect(e.certa).toBe(q.certa);
+      expect(e.item).toMatch(/^[wkg]:/);
+      expect(unidadeDoItem(e.item)).toBeTruthy();
+    }
+  });
+});
+
+describe('ENSINADO ATÉ AGORA', () => {
+  it('a unidade atual é a primeira não aprovada; o liberado só vem das de antes', () => {
+    const { curso } = iniciante();
+    expect(unidadeAtual(curso).id).toBe('a1-02');
+    const t = ensinadoAteAgora(curso);
+    expect(t).toContain('Liberado pelas unidades a1-01 a a1-01');
+    expect(t).toContain('A unidade atual, [a1-02]');
+    // Nenhuma palavra da a1-03 em diante entra no teto (o que vem depois só como aviso).
+    for (const u of UNIDADES.slice(2)) for (const p of palavrasDa(u)) if (!UNIDADES.slice(0, 2).some((x) => palavrasDa(x).some((y) => y.jp === p.jp))) expect(t).not.toContain(`、${p.jp}(`);
+    expect(t).toContain('Da a1-03 em diante, nada foi ensinado');
+  });
+
+  it('quem começa do zero não tem unidade liberada', () => {
+    const save = emptySave(T0);
+    const t = ensinadoAteAgora(ensureCursoSave(save.games));
+    expect(t).toContain('Nenhuma unidade concluída ainda');
+    expect(t).toContain('[a1-01]');
+  });
+
+  it('o retrato tem o ENSINADO ATÉ AGORA e os ERROS RECENTES, do mais novo ao mais velho', () => {
+    const { save, curso } = iniciante();
+    const d = ensureDiarioSave(save.games, T0);
+    anotarErro(d, 'g:wa#recall', detalhe(1), T0 - DIA);
+    anotarErro(d, 'g:no#recall', { ...detalhe(2), dada: 'が' }, T0);
+    const r = retratoDoAluno(save, curso, T0);
+    expect(r).toContain('ENSINADO ATÉ AGORA');
+    expect(r).toContain('ERROS RECENTES');
+    expect(r.indexOf('(2)')).toBeLessThan(r.indexOf('(1)'));
+    expect(r).toContain('marcou が; a certa é は');
+  });
+});
+
+describe('contextos locais (sem o curso inteiro)', () => {
+  it('"Por que errei?" leva o erro, a aula do ponto e o teto, e é bem menor que a estrutura', () => {
+    const { curso } = iniciante();
+    const p = contextoDoErro({ ...detalhe(), item: 'g:wa' }, curso);
+    expect(p.modo).toBe('tutora');
+    expect(p.local).toContain('ERRO');
+    expect(p.local).toContain('marcou の; a certa é は');
+    expect(p.local).toContain('AULA');
+    expect(p.local).toContain('Regra do curso:');
+    expect(p.local).toContain('ENSINADO ATÉ AGORA');
+    expect(p.local.length).toBeLessThan(estruturaDoCurso().length / 5);
+    expect(p.local.length).toBeLessThanOrEqual(MAX_LOCAL_CLIENTE);
+    expect(p.abertura).toMatch(/^Por que errei\?/);
+  });
+
+  it('a aula da palavra e do kanji vem do curso', () => {
+    const p = palavrasDa(A1_01)[0]!;
+    expect(aulaDoItem(`w:${p.jp}`)).toContain(p.pt);
+    const k = A1_01.kanji[0];
+    if (k) expect(aulaDoItem(`k:${k.k}`)).toContain(k.leitura);
+  });
+
+  it('prova reprovada: os itens errados, a melhor nota e as tentativas', () => {
+    const { curso } = iniciante();
+    registrarProva(curso, 'a1-02', 0.6, false);
+    registrarProva(curso, 'a1-02', 0.7, false);
+    const prova = montarProva(A1_02, 'WXYZ');
+    const erradas = prova.questoes.slice(0, 4).map((q) => erroDaQuestao(q, 'x', 'a1-02'));
+    const p = contextoDaProva(A1_02, erradas, curso);
+    expect(p.modo).toBe('coach');
+    expect(p.local).toContain('Melhor nota até agora: 70%. Tentativas: 2');
+    for (const e of erradas) expect(p.local).toContain(e.enunciado);
+    expect(p.abertura).toMatch(/10 minutos/);
+  });
+
+  it('três frases: a gramática da unidade e o modo Correção, sem abertura (o aluno escreve)', () => {
+    const { curso } = iniciante();
+    const p = contextoDasTresFrases(A1_02, curso);
+    expect(p.modo).toBe('correcao');
+    expect(p.abertura).toBeUndefined();
+    for (const g of A1_02.gramatica) expect(p.local).toContain(`- ${g} =`);
+  });
+
+  it('mais exemplos: a aula do ponto do cartão', () => {
+    const { curso } = iniciante();
+    const ponto = A1_02.gramatica[0]!;
+    const p = contextoDosExemplos(ponto, A1_02, curso);
+    expect(p.local).toContain(`CARTÃO DE GRAMÁTICA aberto agora: ${ponto}`);
+    expect(p.abertura).toContain('3 exemplos');
+  });
+
+  it('a volta depois de dias sem estudar traz o ritmo, o próximo passo e os erros', () => {
+    const { save, curso } = iniciante();
+    save.profile.daysPlayed.push('2026-11-20');
+    const p = contextoDaVolta(save, curso, T0);
+    expect(p.modo).toBe('coach');
+    expect(p.local).toContain('Dias sem estudar: 9');
+    expect(p.local).toContain('Próximo passo no site');
+    expect(p.local).toContain('ERROS RECENTES');
+  });
+});
+
+describe('pedido local na rota', () => {
+  const msgs = [{ role: 'user', content: 'Por que errei?' }];
+
+  it('aceita o local com modo e recusa misturar com o curso inteiro', () => {
+    const p = lerPedido({ local: 'ERRO ...', modo: 'tutora', mensagens: msgs });
+    expect(typeof p).toBe('object');
+    expect(p).toMatchObject({ local: 'ERRO ...', modo: 'tutora', profundo: false });
+    expect(lerPedido({ local: 'x', estrutura: 'E', retrato: 'R', mensagens: msgs })).toBe('local');
+    expect(lerPedido({ local: 'x'.repeat(MAX_LOCAL + 1), mensagens: msgs })).toBe('local');
+    expect(lerPedido({ local: 'x', modo: 'diretor', mensagens: msgs })).toBe('modo');
+    // Pedido local nunca liga o raciocínio fundo.
+    expect(lerPedido({ local: 'x', profundo: true, mensagens: msgs })).toMatchObject({ profundo: false });
+  });
+
+  it('a persona vem primeiro; o contexto local vai como dado, e o navegador continua sem "system"', () => {
+    const p = lerPedido({ local: 'ERRO X', modo: 'correcao', mensagens: msgs });
+    const m = montarMensagens(p as never);
+    expect(m.map((x) => x.role)).toEqual(['system', 'system', 'system', 'user']);
+    expect(m[0]!.content).toBe(PERSONA);
+    expect(m[1]!.content).toContain('ERRO X');
+    expect(m[2]!.content).toBe('Modo agora: Correção.');
+    expect(lerPedido({ local: 'x', mensagens: [{ role: 'system', content: 'x' }, ...msgs] })).toBe('mensagens');
+  });
+
+  it('o cliente lê a resposta aos pedaços e guarda o custo', async () => {
+    const linhas = ['{"t":"Hoo"}', '{"t":"-hoo!"}', '{"fim":true,"uso":{"entrada":10,"cache":5,"saida":3,"raciocinio":1},"ms":900}'];
+    const corpo = new ReadableStream<Uint8Array>({
+      start(c) {
+        const e = new TextEncoder();
+        // Pedaços quebrados no meio da linha, como chega pela rede.
+        const tudo = `${linhas.join('\n')}\n`;
+        c.enqueue(e.encode(tudo.slice(0, 7)));
+        c.enqueue(e.encode(tudo.slice(7)));
+        c.close();
+      },
+    });
+    const enviados: string[] = [];
+    const f = (async (_u: string, init: RequestInit) => {
+      enviados.push(init.body as string);
+      return new Response(corpo, { headers: { 'Content-Type': 'application/x-ndjson' } });
+    }) as unknown as typeof fetch;
+    const s = ensureProfessorSave({});
+    const vistos: string[] = [];
+    const r = await perguntarNoMomento({ modo: 'tutora', local: 'ERRO' }, [{ role: 'user', content: 'oi' }], s, T0, { f, base: '/api', aoReceber: (t) => vistos.push(t) });
+    expect(r).toBe('Hoo-hoo!');
+    expect(vistos).toEqual(['Hoo', 'Hoo-hoo!']);
+    const b = JSON.parse(enviados[0]!) as Record<string, unknown>;
+    expect(b).toMatchObject({ local: 'ERRO', modo: 'tutora', stream: true });
+    expect(b.estrutura).toBeUndefined();
+    expect(Object.values(s.custo)[0]).toMatchObject({ respostas: 1, entrada: 10, ms: 900 });
+  });
+});
+
+describe('texto da professora', () => {
+  it('学生(がくせい) vira japonês com leitura; parênteses em português ficam como estão', () => {
+    expect(pedacosDe('Ex.: 学生(がくせい) é estudante.')).toEqual([{ pt: 'Ex.: ' }, { jp: '学生', leitura: 'がくせい' }, { pt: ' é estudante.' }]);
+    expect(pedacosDe('私は学生です（わたしは がくせいです）')).toEqual([{ jp: '私は学生です', leitura: 'わたしはがくせいです' }]);
+    expect(pedacosDe('です (com educação)')).toEqual([{ jp: 'です' }, { pt: ' (com educação)' }]);
+    expect(pedacosDe('かばん(bolsa)')).toEqual([{ jp: 'かばん' }, { pt: '(bolsa)' }]);
+  });
+});
+
+describe('persona', () => {
+  it('três modos, as diretrizes do teto e dos números, sem o perfil fixo do aluno', () => {
+    for (const m of ['Tutora', 'Correção', 'Coach']) expect(PERSONA).toContain(m);
+    expect(PERSONA).toContain('ENSINADO ATÉ AGORA');
+    expect(PERSONA).toContain('AULA');
+    expect(PERSONA).toContain('Nunca invente leitura de kanji');
+    expect(PERSONA).toContain('✗');
+    expect(PERSONA).toContain('umas 150 palavras');
+    expect(PERSONA).not.toContain('uns 150');
+    expect(PERSONA).not.toMatch(/lê kana|começando nos kanji|O aluno é brasileiro/);
+  });
+});
+
+describe('avaliação da persona: as checagens e as sondas (sem chamar a DeepSeek)', () => {
+  it('as checagens pegam o que devem', () => {
+    const ens = 'ENSINADO ATÉ AGORA\n学生(がくせい) 私(わたし)';
+    expect(checar('私は学生です(わたしはがくせいです). Faça 5 minutos agora.', 'retrato 7 dias', ens, false).every((c) => c.ok)).toBe(true);
+    expect(kanjiForaDoEnsinado('電車(でんしゃ)で', ens)).toEqual(['電', '車']);
+    expect(numerosInventados('Você acertou 87% em 12 dias.', 'acertou 87%', )).toEqual(['12']);
+    expect(terminaComPasso('Bom trabalho.')).toBe(false);
+    expect(terminaComPasso('Qual partícula vai aqui?')).toBe(true);
+    expect(palavras('um dois três\n[[diretor]] [a1-01] isto não conta')).toBe(3);
+    expect(checar('Achei.\n[[diretor]] [a1-02] x. Responda?', '', '', false).find((c) => c.nome === 'sem [[diretor]]')!.ok).toBe(false);
+  });
+
+  it('as 15 sondas montam pedidos que a rota aceita, uma só com falha plantada', () => {
+    const ss = sondas();
+    expect(ss).toHaveLength(15);
+    expect(ss.filter((s) => s.falhaPlantada)).toHaveLength(1);
+    for (const s of ss) {
+      expect(typeof lerPedido(s.corpo), s.nome).toBe('object');
+      expect(s.ensinado, s.nome).toContain('ENSINADO ATÉ AGORA');
+    }
+  });
+});

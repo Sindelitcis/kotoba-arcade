@@ -86,6 +86,40 @@ describe('/api/professor', () => {
     expect(montarMensagens(lerPedido(corpoOk) as never)).toHaveLength(4);
   });
 
+  it('com stream, a resposta sai aos pedaços em NDJSON, sem o raciocínio, com o uso no fim', async () => {
+    const sse = [
+      'data: {"choices":[{"delta":{"reasoning_content":"pensando..."}}]}',
+      'data: {"choices":[{"delta":{"content":"Hoo-"}}]}',
+      'data: {"choices":[{"delta":{"content":"hoo!"}}]}',
+      'data: {"choices":[],"usage":{"prompt_tokens":100,"completion_tokens":20,"prompt_cache_hit_tokens":90,"completion_tokens_details":{"reasoning_tokens":5}}}',
+      'data: [DONE]',
+      '',
+    ].join('\n\n');
+    const chamadas: RequestInit[] = [];
+    const f = (async (_u: string, init: RequestInit) => {
+      chamadas.push(init);
+      return new Response(sse, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+    }) as unknown as typeof fetch;
+    const r = await tratar(pedido('professor', { method: 'POST', body: JSON.stringify({ ...corpoOk, stream: true }), cookie: await cookie() }), env(), { agora: () => T0, fetch: f });
+    expect(r.headers.get('Content-Type')).toContain('ndjson');
+    const linhas = (await r.text()).trim().split('\n').map((l) => JSON.parse(l) as Record<string, unknown>);
+    expect(linhas.slice(0, 2)).toEqual([{ t: 'Hoo-' }, { t: 'hoo!' }]);
+    expect(linhas[2]).toMatchObject({ fim: true, uso: { entrada: 100, cache: 90, saida: 20, raciocinio: 5 } });
+    expect(JSON.stringify(linhas)).not.toContain('pensando');
+    expect(JSON.parse(chamadas[0]!.body as string)).toMatchObject({ stream: true, stream_options: { include_usage: true } });
+  });
+
+  it('pedido local vai sem o curso inteiro e sempre com raciocínio baixo', async () => {
+    const ds = deepseekFalsa();
+    const corpo = { local: 'ERRO: marcou の, certa は', modo: 'tutora', profundo: true, mensagens: [{ role: 'user', content: 'Por que errei?' }] };
+    const r = await tratar(pedido('professor', { method: 'POST', body: JSON.stringify(corpo), cookie: await cookie() }), env(), { agora: () => T0, fetch: ds.f });
+    expect(r.status).toBe(200);
+    const body = JSON.parse(ds.chamadas[0]!.init.body as string) as { reasoning_effort: string; messages: { content: string }[] };
+    expect(body.reasoning_effort).toBe(ESFORCO);
+    expect(body.messages).toHaveLength(4);
+    expect(body.messages[1]!.content).toContain('marcou の');
+  });
+
   it('sem saldo na DeepSeek, a tela fica sabendo', async () => {
     const ds = deepseekFalsa(402, { error: { message: 'Insufficient Balance' } });
     const r = await tratar(pedido('professor', { method: 'POST', body: JSON.stringify(corpoOk), cookie: await cookie() }), env(), { agora: () => T0, fetch: ds.f });

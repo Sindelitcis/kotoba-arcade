@@ -17,7 +17,8 @@
     "vozes": "python -I scripts/placa.py --nome vozes --vram 4 -- node scripts/gravar-vozes.mjs",
     "comparar-kana": "python -I scripts/comparar-kana.py",
     "vozes-pt": "python -I scripts/placa.py --nome vozes-pt --vram 11 -- node scripts/gravar-vozes-pt.mjs",
-    "furigana": "node scripts/furigana.mjs"
+    "furigana": "node scripts/furigana.mjs",
+    "avaliar-professora": "vitest run --config vitest.persona.config.ts"
   },
   "dependencies": {
     "@preact/signals": "^2.11.4",
