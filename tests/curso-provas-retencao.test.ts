@@ -486,3 +486,31 @@ describe('a prova da tela é a do código', () => {
     expect(provaDoCodigo(tela.codigo)!.questoes).toEqual(tela.questoes);
   });
 });
+
+// 日本語の先生です。 caiu na escuta do simulado com 母は日本語の先生です。 no texto da leitura: a
+// resposta estava escrita na folha.
+describe('a frase da escuta não está escrita na prova', () => {
+  const limpa = (s: string) => s.replace(/[。、？！?!「」\s]/gu, '');
+  it('nem num texto da leitura nem numa frase da gramática', () => {
+    for (const u of UNIDADES.filter((x) => x.revisao || x.ordem % 3 === 0))
+      for (const s of SEMENTES) {
+        const p = montarProva(u, s);
+        const escritas = p.questoes.filter((q) => deFrase(q) && q.tipo !== 'escuta').flatMap((q) => (deFrase(q) && q.texto ? q.texto.frases.map((f) => f.jp) : deFrase(q) ? [q.frase.jp] : [])).map(limpa);
+        for (const q of p.questoes) if (deFrase(q) && q.tipo === 'escuta') expect(escritas.some((t) => t.includes(limpa(q.frase.jp))), `${p.codigo}: ${q.frase.jp}`).toBe(false);
+      }
+  });
+});
+
+// Na revisão do nível (unidades 5, 10 e 15), o que a pessoa errou não voltava: a prova nova da
+// unidade 10 trazia 6 de 13.
+describe('a prova nova das unidades com revisão do nível volta ao que errou', () => {
+  it('pelo menos metade, com várias sementes', () => {
+    for (const u of CONTEUDO.filter(temAcumulado))
+      for (const [a, b] of [['AAAA', 'BCDE'], ['K7QH', 'ZZ22'], ['M3N4', 'P9QR'], ['QQQQ', 'RRRR']] as const) {
+        const erros = montarProva(u, a).questoes.filter((_, i) => i % 3 === 0).map(chaveDoErro);
+        const chaves = montarProva(u, b, planoDaProva(u, { reaproveitar: erros })).questoes.map(chaveDoErro);
+        const voltaram = erros.filter((e) => chaves.some((c) => semFormato(c) === semFormato(e)));
+        expect(voltaram.length, `${u.id} ${a}`).toBeGreaterThanOrEqual(Math.ceil(erros.length / 2));
+      }
+  });
+});

@@ -446,10 +446,11 @@ export function montarProva(u: Unidade, semente: string, planoPedido: Partial<Pl
   const doNivel = UNIDADES.filter((x) => x.nivel === u.nivel && x.ordem <= u.ordem && !x.revisao).flatMap(exemplosDaUnidade);
   const gramatica = questoesDeGramatica(u, rng, voltar);
   const usadas = new Set(gramatica.filter(deFrase).map((q) => q.frase.jp));
-  const escutaAntes = frasesDaqui.filter((e) => voltar.has(`f:${e.jp}`) && !usadas.has(e.jp));
-  const escuta = questoesDeEscuta([...escutaAntes, ...shuffle(rng, frasesDaqui.filter((e) => !escutaAntes.includes(e)))], frasesDaqui, doNivel, usadas, FRASES_DA_UNIDADE.escuta, rng, false);
+  const ouvir = frasesDaqui.filter(naoEstaEscrita(gramatica.filter(deFrase).map((q) => q.frase.jp)));
+  const escutaAntes = ouvir.filter((e) => voltar.has(`f:${e.jp}`) && !usadas.has(e.jp));
+  const escuta = questoesDeEscuta([...escutaAntes, ...shuffle(rng, ouvir.filter((e) => !escutaAntes.includes(e)))], frasesDaqui, doNivel, usadas, FRASES_DA_UNIDADE.escuta, rng, false);
   const producao = questoesDeProducao(daUnidade, ate, frasesDaqui, gramaticaAte(u.ordem), ['ditado', 'escrever', 'montar'], rng, usadas, voltar);
-  const extra = acumulado ? questoesDoAcumulado(u, rng, usadas, new Set(vocab.map((q) => q.item.id)), new Set(gramatica.map((q) => q.certa))) : [];
+  const extra = acumulado ? questoesDoAcumulado(u, rng, usadas, new Set(vocab.map((q) => q.item.id)), new Set(gramatica.map((q) => q.certa)), voltar) : [];
   return { codigo, unidade: u, questoes: numerar([...vocab, ...revisao, ...gramatica, ...escuta, ...producao, ...extra]) };
 }
 
@@ -568,6 +569,20 @@ function completarAte<T extends Questao>(out: (T | QuestaoDeFrase)[], n: number,
 }
 
 /* ───────── Escuta ───────── */
+
+const semPontuacao = (s: string): string => s.replace(/[。、？！?!「」\s]/gu, '');
+
+/**
+ * A frase da escuta não pode estar escrita em outro lugar da mesma prova: 日本語の先生です。 ia para
+ * a escuta do simulado com 母は日本語の先生です。 no texto da leitura, e a resposta estava na folha.
+ */
+function naoEstaEscrita(escritas: readonly string[]): (e: Exemplo) => boolean {
+  const textos = escritas.map(semPontuacao);
+  return (e) => {
+    const jp = semPontuacao(e.jp);
+    return !textos.some((t) => t.includes(jp));
+  };
+}
 
 /** Frase que diz algo (não "Obrigado."), para a pergunta de leitura, a escuta e as opções erradas. */
 const fraseQueConta = (e: Exemplo) => e.pt.length >= 14;
@@ -725,14 +740,29 @@ function questoesDeProducao(
  * A revisão do nível até aqui: 20 questões de todas as unidades do nível até esta (14 de palavra e
  * kanji, um pouco de cada unidade, 3 de completar e 3 de escuta). Substitui as 4 de revisão da prova.
  */
-function questoesDoAcumulado(u: Unidade, rng: Rng, frasesUsadas: Set<string>, itensUsados: ReadonlySet<string>, certasUsadas: ReadonlySet<string>): Questao[] {
+/**
+ * A revisão do nível (unidades 5, 10 e 15), no lugar das 4 de revisão. O que a pessoa errou da última
+ * vez (`voltar`) vem antes, em outro formato: antes ela não olhava para isso, e a prova nova dessas
+ * unidades voltava a menos da metade do que tinha errado.
+ */
+function questoesDoAcumulado(u: Unidade, rng: Rng, frasesUsadas: Set<string>, itensUsados: ReadonlySet<string>, certasUsadas: ReadonlySet<string>, voltar: ReadonlyMap<string, string>): Questao[] {
   const pool = itensAte(u.ordem, u.nivel);
   const unidades = UNIDADES.filter((x) => x.nivel === u.nivel && x.ordem <= u.ordem && !x.revisao);
   const itens: QuestaoDeItem[] = [];
+  const jaVieram = new Set(itensUsados);
+  for (const item of pool) {
+    const antes = voltar.get(item.id);
+    if (antes === undefined || jaVieram.has(item.id) || itens.length >= 14) continue;
+    const q = questaoDeItem(item, outroFormato(item, antes, rng), pool, rng, 'acumulado');
+    if (q) {
+      itens.push(q);
+      jaVieram.add(item.id);
+    }
+  }
   const porUnidade = unidades.map((x) => {
     const antes = new Set(itensAte(x.ordem - 1).map((y) => y.id));
     const ate = new Set(itensAte(x.ordem).map((y) => y.id));
-    return shuffle(rng, pool.filter((i) => ate.has(i.id) && !antes.has(i.id) && !itensUsados.has(i.id)));
+    return shuffle(rng, pool.filter((i) => ate.has(i.id) && !antes.has(i.id) && !jaVieram.has(i.id)));
   });
   for (let r = 0; itens.length < 14 && porUnidade.some((xs) => xs.length > r); r++)
     for (const xs of porUnidade) {
@@ -744,19 +774,21 @@ function questoesDoAcumulado(u: Unidade, rng: Rng, frasesUsadas: Set<string>, it
   const frases = unidades.flatMap(exemplosDaUnidade).filter((e) => !frasesUsadas.has(e.jp));
   const conhecidas = gramaticaAte(u.ordem);
   const completar: QuestaoDeFrase[] = [];
-  // A peça que já caiu na gramática desta prova só volta se não houver outra.
-  const embaralhadas = shuffle(rng, frases);
+  // O ponto errado da última vez primeiro; a peça que já caiu na gramática desta prova só volta se não houver outra.
+  const doPonto = (e: Exemplo) => voltar.has(`g:${e.ponto}`);
+  const embaralhadas = [...shuffle(rng, frases.filter(doPonto)), ...shuffle(rng, frases.filter((e) => !doPonto(e)))];
   for (const repetir of [false, true])
     for (const e of embaralhadas) {
       if (completar.length >= 3) break;
       if (frasesUsadas.has(e.jp)) continue;
-      const q = questaoDeCompletar(e, rng, conhecidas, new Set(), false);
+      const q = questaoDeCompletar(e, rng, conhecidas, new Set(doPonto(e) ? pecasDoPonto(e.ponto) : []), false);
       if (q && !completar.some((x) => x.certa === q.certa) && (repetir || !certasUsadas.has(q.certa))) {
         completar.push({ ...q, secao: 'acumulado' });
         frasesUsadas.add(e.jp);
       }
     }
-  const escuta = questoesDeEscuta(frases, [], frases, frasesUsadas, 3, rng).map((q) => ({ ...q, secao: 'acumulado' as const }));
+  const ouvirAntes = frases.filter((e) => voltar.has(`f:${e.jp}`));
+  const escuta = questoesDeEscuta([...shuffle(rng, ouvirAntes), ...shuffle(rng, frases.filter((e) => !ouvirAntes.includes(e)))], [], frases, frasesUsadas, 3, rng, false).map((q) => ({ ...q, secao: 'acumulado' as const }));
   return [...itens, ...completar, ...escuta].slice(0, ACUMULADO);
 }
 
@@ -827,9 +859,11 @@ function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[
 
   const frases = nivel.flatMap(exemplosDaUnidade);
   const usadas = new Set(gramatica.filter(deFrase).map((q) => q.frase.jp));
-  const escuta = questoesDeEscuta(frases, [], frases, usadas, SIMULADO.escuta, rng);
+  const lidas = leitura.slice(0, SIMULADO.leitura);
+  const escritas = [...gramatica.filter(deFrase).map((q) => q.frase.jp), ...lidas.flatMap((q) => (q.texto ? q.texto.frases.map((f) => f.jp) : [q.frase.jp]))];
+  const escuta = questoesDeEscuta(frases.filter(naoEstaEscrita(escritas)), [], frases, usadas, SIMULADO.escuta, rng);
   const producao = questoesDeProducao(anteriores, anteriores, frases, conhecidas, ['ditado', 'escrever', 'montar', 'escrever'], rng, usadas, voltar);
-  return numerar([...vocab, ...gramatica, ...leitura.slice(0, SIMULADO.leitura), ...escuta, ...producao]);
+  return numerar([...vocab, ...gramatica, ...lidas, ...escuta, ...producao]);
 }
 
 function questaoDeCompreensao(t: Leitura, p: PerguntaDeCompreensao, rng: Rng, sem: readonly string[]): QuestaoDeFrase {
