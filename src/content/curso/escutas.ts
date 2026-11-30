@@ -3,7 +3,7 @@
  *
  * - tarefa (課題理解): uma conversa de 6 a 10 falas, só no áudio, e uma pergunta do tipo "o que a
  *   pessoa vai fazer primeiro?". O texto só aparece depois da resposta.
- * - imediatas (即時応答): uma fala só no áudio e três respostas em japonês; a pessoa escolhe a que
+ * - imediatas (そくじおうとう): uma fala só no áudio e três respostas em japonês; a pessoa escolhe a que
  *   cabe. A errada explica por que não serve.
  *
  * Só com o que já foi ensinado até a unidade (tests/curso-partes-novas.test.ts).
