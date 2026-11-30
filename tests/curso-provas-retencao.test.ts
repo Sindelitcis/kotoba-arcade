@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { palavrasDa, UNIDADES } from '../src/content/curso';
 import { apresentar, avaliar, notaDaPratica } from '../src/core/ensino';
 import { seededRng } from '../src/core/rng';
-import { isDue, newCard, State, type CardState } from '../src/core/srs';
-import { cartaDaPalavra, cartaDoPonto, ensureCursoSave, itensAte, registrarProva } from '../src/curso/motor';
+import { cartaSabida, isDue, newCard, State, type CardState } from '../src/core/srs';
+import { aquecimentoDa, cartaDaPalavra, cartaDoPonto, ensureCursoSave, itensAte, registrarProva } from '../src/curso/motor';
 import {
   ACUMULADO,
   acertou,
@@ -415,5 +415,32 @@ describe('leitura do simulado', () => {
       expect(q.tipo).toBe('compreensao');
       if (deFrase(q)) expect(q.semFurigana!.length).toBeGreaterThan(0);
     }
+  });
+});
+
+// O aquecimento só olhava a unidade anterior, e a revisão da prova sorteava: a palavra fraca de
+// unidades atrás nunca voltava.
+describe('o que está fraco volta primeiro', () => {
+  const u = CONTEUDO[6]!;
+  const anteriores = itensAte(u.ordem - 1);
+  // A fraca é da primeira unidade: o aquecimento de antes nem olhava para ela.
+  const fraca = anteriores.find((i) => i.tipo === 'palavra')!;
+  function cartas(): Record<string, CardState> {
+    const cards: Record<string, CardState> = {};
+    for (const i of anteriores) cards[i.carta] = cartaSabida(newCard(T0 - 3 * DIA), T0 - 3 * DIA, 5);
+    // A fraca: firmada há muito tempo e nunca mais vista.
+    cards[fraca.carta] = cartaSabida(newCard(T0 - 300 * DIA), T0 - 300 * DIA, 1);
+    return cards;
+  }
+
+  it('no aquecimento, de qualquer unidade anterior', () => {
+    const itens = aquecimentoDa(u, cartas(), seededRng(1), T0);
+    expect(itens[0]!.id).toBe(fraca.id);
+  });
+
+  it('na revisão da prova', () => {
+    const p = montarProva(u, 'K7QH', { cards: cartas(), now: T0 });
+    const revisao = p.questoes.filter((q) => deItem(q) && q.secao === 'vocabulario' && anteriores.some((i) => i.id === q.item.id));
+    expect(revisao.some((q) => deItem(q) && q.item.id === fraca.id)).toBe(true);
   });
 });
