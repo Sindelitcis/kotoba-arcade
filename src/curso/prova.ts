@@ -423,27 +423,41 @@ function questoesDeGramatica(u: Unidade, rng: Rng, voltar: ReadonlyMap<string, s
     }
     const preferir = new Set(pecasDoPonto(g));
     let q: QuestaoDeFrase | null = null;
-    for (const e of shuffle(rng, exemplosDoPonto(g))) {
-      if (out.some((x) => deFrase(x) && x.frase === e)) continue;
-      const t = questaoDeCompletar(e, rng, conhecidas, preferir, semTraducao > 0);
-      // A mesma peça não cai duas vezes (a unidade 8 tinha três lacunas de が).
-      if (!t || out.some((x) => deFrase(x) && x.certa === t.certa)) continue;
-      q = t;
-      break;
+    // Faltando lacuna sem tradução, procura primeiro uma frase em que ela dá certo; senão, qualquer uma.
+    const exemplos = shuffle(rng, exemplosDoPonto(g));
+    for (const so of semTraducao > 0 ? [true, false] : [false]) {
+      for (const e of exemplos) {
+        if (out.some((x) => deFrase(x) && x.frase === e)) continue;
+        const t = questaoDeCompletar(e, rng, conhecidas, preferir, so);
+        // A mesma peça não cai duas vezes (a unidade 8 tinha três lacunas de が).
+        if (!t || (so && !t.semTraducao) || out.some((x) => deFrase(x) && x.certa === t.certa)) continue;
+        q = t;
+        break;
+      }
+      if (q) break;
     }
     if (q) {
       if (q.semTraducao) semTraducao--;
       out.push(q);
     } else if (f) out.push(questaoDeForma(f));
   }
-  // Unidade com poucos pontos: completa até 3 lacunas com outras frases da unidade.
-  for (const e of shuffle(rng, exemplosDaUnidade(u))) {
-    if (out.length >= Math.min(3, max)) break;
-    if (out.some((x) => deFrase(x) && x.frase === e)) continue;
-    const q = questaoDeCompletar(e, rng, conhecidas, new Set(u.gramatica.flatMap(pecasDoPonto)), false);
-    if (q && !out.some((x) => x.certa === q.certa)) out.push(q);
-  }
+  completarAte(out, Math.min(3, max), exemplosDaUnidade(u), u, conhecidas, rng);
   return out;
+}
+
+/**
+ * Unidade com poucos pontos (ou com as lacunas todas na mesma peça): completa até `n` lacunas com
+ * outras frases da unidade. Peça repetida só quando não há outra (a unidade 1 é quase toda です).
+ */
+function completarAte<T extends Questao>(out: (T | QuestaoDeFrase)[], n: number, frases: readonly Exemplo[], u: Unidade, conhecidas: ReadonlySet<string>, rng: Rng): void {
+  const embaralhadas = shuffle(rng, frases);
+  for (const repetir of [false, true])
+    for (const e of embaralhadas) {
+      if (out.length >= n) return;
+      if (out.some((x) => deFrase(x) && x.frase === e)) continue;
+      const q = questaoDeCompletar(e, rng, conhecidas, new Set(u.gramatica.flatMap(pecasDoPonto)), false);
+      if (q && (repetir || !out.some((x) => x.certa === q.certa))) out.push(q);
+    }
 }
 
 /* ───────── Escuta ───────── */
@@ -964,6 +978,7 @@ function lacunasDePontos(u: Unidade, n: number, rng: Rng): QuestaoDeFrase[] {
       }
     }
   }
+  completarAte(out, n, exemplosDaUnidade(u), u, conhecidas, rng);
   return out;
 }
 
