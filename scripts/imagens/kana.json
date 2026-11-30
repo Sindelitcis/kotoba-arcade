@@ -19,6 +19,7 @@
  ],
  "desde_seed": 10000,
  "escolha": {
+  "boca-aberta": 30004,
   "antena-de-tv": 10002,
   "bandeira-ao-vento": 10001,
   "fumaca-da-sopa": 10001,
@@ -119,8 +120,9 @@
   {
    "id": "boca-aberta",
    "objeto": "boca aberta",
-   "rotulo": "a person with a wide open mouth at the dentist",
-   "prompt": "1boy, sitting in a dentist chair, mouth wide open, saying aaa, small dentist mirror near the mouth",
+   "rotulo": "a close-up of a wide open mouth saying aaa",
+   "prompt": "close-up of a cheerful boy face, mouth wide open saying aaa, big round open mouth, teeth and tongue visible, eyes closed",
+   "seeds": [20001, 20002, 20003, 20004],
    "estilo": "solo, upper body, white background, simple background, black outline, clean lineart, flat color, anime coloring, cel shading, bright colors"
   },
   {

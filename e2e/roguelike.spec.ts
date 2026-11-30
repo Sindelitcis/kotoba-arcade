@@ -184,7 +184,7 @@ test('Esc no meio da run volta ao fliperama sem perder o que foi estudado', asyn
   await expect(page.getByTestId('play-now')).toBeVisible();
   await page.reload();
   const kanji = Number(await page.getByTestId('kanji-seen').innerText());
-  const words = await page.locator('.meter b').nth(1).innerText();
+  const words = await page.getByTestId('words-seen').innerText();
   // O que foi apresentado já conta como visto.
   expect(kanji + Number(words)).toBe(apresentados);
 });

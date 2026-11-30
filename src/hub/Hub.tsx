@@ -21,7 +21,7 @@ import { etapaDa, proximaMissao } from '../jornada/etapas';
 import { abrirNivelamento, comecarPeloA1, continuarCurso } from '../curso/CursoTela';
 import { focoDeTeclado } from '../curso/teclado';
 import { podeNivelar, proximoPasso } from '../curso/hoje';
-import { CARTAS_DO_KANJIMON, contagemDoCurso, cursoNovo, destaqueDoCurso } from './destaque';
+import { CARTAS_DO_KANJIMON, contagemDoCurso, cenaDoJogarAgora, cursoNovo, destaqueDoCurso } from './destaque';
 import { ilustracao } from '../games/kanaimagens/Imagem';
 
 interface Tile {
@@ -355,7 +355,7 @@ export function Hub() {
           </button>
 
           <div class="hub-lado">
-            <button class="play-now" style={cenaStyle('hub-shibuya')} onClick={() => go(nextGame)} data-testid="play-now">
+            <button class="play-now" style={cenaStyle(cenaDoJogarAgora(TILES.find((x) => x.screen === nextGame)?.cena, etapaProx?.cena ?? 'hub-shibuya'))} onClick={() => go(nextGame)} data-testid="play-now">
               <span class="hub-rotulo">
                 <Icone nome="sparkles" /> Jogar agora
               </span>

@@ -9,6 +9,7 @@
 import { KANJI } from '../content';
 import { NomeDaUnidade, palavrasDa, UNIDADES, type Nivel } from '../content/curso';
 import type { CardState } from '../core/srs';
+import type { Cena } from '../core/arte';
 import { ensinado } from '../curso/ensinado';
 import { proximoPasso } from '../curso/hoje';
 import { LICOES_KANA, licaoKanaPendente, LOTES_DO_MODULO } from '../curso/modulo0';
@@ -117,3 +118,9 @@ export function contagemDoCurso(save: CursoSave): ContagemDoCurso {
 
 /** Quantas cartas o KanjiMon tem (cada kanji, quatro raridades). */
 export const CARTAS_DO_KANJIMON = KANJI.length * 4;
+
+/** Fundo do "Jogar agora": a cena do próprio jogo, nunca a mesma da faixa da Jornada ao lado. */
+export function cenaDoJogarAgora(doJogo: Cena | undefined, daJornada: Cena): Cena {
+  const cena = doJogo ?? 'aventura-shinjuku';
+  return cena === daJornada ? (daJornada === 'aventura-shinjuku' ? 'conversa-osaka' : 'aventura-shinjuku') : cena;
+}
