@@ -118,9 +118,24 @@ export function registrarErro(chave: string, detalhe: DetalheResposta, now: numb
   for (const fn of ouvintesDeErro) fn(chave, detalhe, now);
 }
 
-/** Nota de uma resposta na prática: a dica já faz parte da pergunta, então acerto conta como bom. */
-export function notaDaPratica(correct: boolean, ms?: number): Outcome {
-  return correct ? { correct: true, ms: ms !== undefined ? Math.max(ms, 2500) : undefined } : { correct: false };
+/** Como a pergunta foi respondida: escolhendo entre `n` alternativas, ou digitando. */
+export type FormatoDaResposta = number | 'digitado';
+
+/** Digitado em menos que isso (ms) vale "fácil". */
+export const DIGITADO_FACIL_MS = 4000;
+
+/**
+ * Nota de uma resposta na prática. Sem `formato` (os jogos), a dica já faz parte da pergunta e o
+ * acerto conta como bom, nunca fácil. Com `formato` (o curso), a nota segue o quanto a pergunta
+ * ajudou: com 2 ou 3 alternativas, acertar é "difícil" (acertar entre duas é meio sorte); com 4,
+ * "bom"; digitado, "bom", e "fácil" se veio em menos de 4 s. Antes tudo valia "bom", e quem só
+ * acertava entre duas opções ganhava intervalo de quem lembra sozinho.
+ */
+export function notaDaPratica(correct: boolean, ms?: number, formato?: FormatoDaResposta): Outcome {
+  if (!correct) return { correct: false };
+  if (formato === 'digitado') return ms !== undefined && ms < DIGITADO_FACIL_MS ? { correct: true, ms: 0 } : { correct: true };
+  if (typeof formato === 'number') return formato < 4 ? { correct: true, hinted: true } : { correct: true };
+  return { correct: true, ms: ms !== undefined ? Math.max(ms, 2500) : undefined };
 }
 
 /** Quantas alternativas a pergunta mostra: 2 na primeira vez, 3 na prática, `cheio` na cobrança. */

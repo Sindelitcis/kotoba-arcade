@@ -6,7 +6,7 @@ import { seededRng } from '../src/core/rng';
 import type { CardState } from '../src/core/srs';
 import { kanaFeitos, LOTES_DO_MODULO, perguntasDoLote, perguntasDosKana } from '../src/curso/modulo0';
 import { blocosDa, cartaDaPalavra, cartasDoKanji, itensAte, kanjiDoBloco, montarPergunta } from '../src/curso/motor';
-import { montarProva } from '../src/curso/prova';
+import { deEscolher, montarProva } from '../src/curso/prova';
 
 /**
  * Onde cai a resposta certa, contado por número de opções. Com a certa sempre na mesma posição,
@@ -52,7 +52,7 @@ describe('a resposta certa não tem posição preferida', () => {
 
   it('na prova das unidades', () => {
     const qs = [];
-    for (const u of UNIDADES.slice(0, 10)) for (const semente of ['AAAA', 'BCDE', 'K7QH', 'ZZ22', 'M3N4']) qs.push(...montarProva(u, semente).questoes);
+    for (const u of UNIDADES.slice(0, 10)) for (const semente of ['AAAA', 'BCDE', 'K7QH', 'ZZ22', 'M3N4']) qs.push(...montarProva(u, semente).questoes.filter(deEscolher));
     conferir(qs, 'prova');
   });
 });

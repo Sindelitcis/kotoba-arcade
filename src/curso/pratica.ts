@@ -9,7 +9,7 @@
  *   mostrado de novo e a pergunta volta no fim da fila;
  * - o bloco acaba quando cada item foi acertado uma vez.
  */
-import { avaliar, emPratica, notaDaPratica, opcoesPara, type DetalheResposta } from '../core/ensino';
+import { avaliar, notaDaPratica, opcoesPara, type DetalheResposta } from '../core/ensino';
 import type { Rng } from '../core/rng';
 import type { CardState } from '../core/srs';
 import { montarPergunta, type ItemPratica, type Pergunta } from './motor';
@@ -101,7 +101,7 @@ export class Pratica {
     if (certa && !this.errados.has(p.item.id)) this.acertos++;
     const { cards, now } = this.deps;
     this.ultimoErro = certa ? null : { exercicio: 'pratica', enunciado: enunciadoDaPratica(p), dada: opcao, certa: p.certa };
-    avaliar(cards, p.item.carta, emPratica(cards, p.item.carta) ? notaDaPratica(certa) : { correct: certa }, now(), this.ultimoErro ?? undefined);
+    avaliar(cards, p.item.carta, notaDaPratica(certa, undefined, p.opcoes.length), now(), this.ultimoErro ?? undefined);
     if (!certa) {
       this.errados.add(p.item.id);
       const c = this.confundidas.get(p.item.id) ?? [];

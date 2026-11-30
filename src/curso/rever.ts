@@ -3,7 +3,7 @@ import { UNIDADES } from '../content/curso';
 import { cartaoDaPalavra, cartaoDoKanji, cartaoDoPonto } from './cartoes';
 import { pontoDaPeca } from './exercicios';
 import { palavraDoCurso, type ItemPratica } from './motor';
-import { deItem, type Questao } from './prova';
+import { deForma, deItem, deProducao, type Questao } from './prova';
 
 /** O cartão de um item da prova, para rever o que errou. */
 export function cartaoDe(item: ItemPratica) {
@@ -28,8 +28,13 @@ export function cartoesParaRever(erradas: readonly Questao[]) {
       if (c) out.push(c);
       continue;
     }
+    if (deProducao(x) && x.alvo) {
+      const c = cartaoDe(x.alvo);
+      if (c) out.push(c);
+      continue;
+    }
     // Na lacuna, o ponto da peça apagada: errar は abria o cartão de さん, o assunto da frase.
-    const ponto = (x.tipo === 'completar' ? pontoDaPeca(x.certa, x.frase.unidade.ordem) : undefined) ?? x.frase.ponto;
+    const ponto = deForma(x) ? x.forma.ponto : deProducao(x) ? x.frase!.ponto : ((x.tipo === 'completar' ? pontoDaPeca(x.certa, x.frase.unidade.ordem) : undefined) ?? x.frase.ponto);
     const u = UNIDADES.find((un) => un.gramatica.includes(ponto));
     if (!u || pontos.has(ponto)) continue;
     pontos.add(ponto);

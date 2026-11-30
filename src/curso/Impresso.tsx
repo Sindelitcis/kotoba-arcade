@@ -27,7 +27,9 @@ import { palavraAte, significadoDoKanji } from './cartoes';
 import { imagemDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
 import { outrasLeituras, palavraDoCurso, paraMontarDo, partesDoPonto } from './motor';
-import { deItem, NOME_SECAO, provaDoCodigo, type Prova, type Questao } from './prova';
+import { deForma, deFrase, deItem, deProducao, NOME_SECAO, NOTA_MINIMA, numerosDasPecas, provaDoCodigo, type Prova, type Questao } from './prova';
+import { FORMAS } from './formas';
+import { falaDaPalavra } from './cartoes';
 import { FraseDaQuestao, OpcaoDeFrase } from './QuestaoFrase';
 import { cursoSave } from '../core/app';
 import { KANA_IMAGENS } from '../content/kana';
@@ -128,7 +130,26 @@ export function Impresso({ pedido }: { pedido: Pedido }) {
 
 /** O enunciado na folha. No de sentido, a palavra entra no meio, com a leitura em cima. */
 function EnunciadoImpresso({ q }: { q: Questao }) {
-  if (!deItem(q))
+  if (deForma(q))
+    return (
+      <>
+        Passe para a forma <span lang="ja">{FORMAS[q.forma.para.forma]}</span> ({q.forma.palavra.pt}):{' '}
+        <span lang="ja">
+          <Furigana texto={q.forma.de.jp} leitura={q.forma.de.kana} />
+        </span>{' '}
+        → ______
+      </>
+    );
+  if (deProducao(q)) {
+    if (q.tipo === 'ditado') return <>Ouça a palavra desta questão pelo código no alto da folha e escreva em kana: ______________</>;
+    if (q.tipo === 'escrever') return <>{q.enunciado} ______________</>;
+    return (
+      <>
+        {q.enunciado} “{q.frase!.pt}” Escreva os números das peças na ordem: ______________
+      </>
+    );
+  }
+  if (deFrase(q))
     return (
       <>
         {q.tipo === 'escuta' ? 'Ouça a frase desta questão pelo código no alto da folha. O que ela quer dizer?' : q.enunciado}
@@ -148,7 +169,8 @@ function EnunciadoImpresso({ q }: { q: Questao }) {
 }
 
 function OpcaoTexto({ q, o }: { q: Questao; o: string }) {
-  if (!deItem(q)) return <OpcaoDeFrase q={q} o={o} />;
+  if (deFrase(q)) return <OpcaoDeFrase q={q} o={o} />;
+  if (!deItem(q)) return <span lang="ja">{o}</span>;
   if (q.tipo === 'palavra') {
     // Toda alternativa em japonês leva furigana, não só a certa.
     const p = palavraDoCurso(o);
@@ -159,7 +181,7 @@ function OpcaoTexto({ q, o }: { q: Questao; o: string }) {
 
 function ProvaImpressa({ prova }: { prova: Prova }) {
   const u = prova.unidade;
-  const temEscuta = prova.questoes.some((q) => !deItem(q) && q.tipo === 'escuta');
+  const temEscuta = prova.questoes.some((q) => q.tipo === 'escuta' || q.tipo === 'ditado');
   return (
     <main class="im" data-testid="im-prova">
       <Barra titulo={`Prova da ${nomeDaUnidade(u)}`} />
@@ -169,7 +191,7 @@ function ProvaImpressa({ prova }: { prova: Prova }) {
             Kotoba Arcade · {NomeDaUnidade(u)} · {u.titulo}
           </h1>
           <p>
-            Prova · {prova.questoes.length} questões · para passar: {Math.ceil(prova.questoes.length * 0.8)} acertos (80%)
+            Prova · {prova.questoes.length} questões · para passar: {Math.ceil(prova.questoes.length * NOTA_MINIMA - 1e-9)} acertos (80%) e o mínimo de cada seção
           </p>
           <p class="im-linhas">Nome: ______________________ Data: ___/___/_____</p>
         </div>
@@ -185,7 +207,7 @@ function ProvaImpressa({ prova }: { prova: Prova }) {
           <small>gabarito: aponte o celular ou digite o código no curso</small>
         </div>
       </header>
-      <p class="im-instrucao">Marque uma alternativa em cada questão. Sem consulta. Depois confira no gabarito.</p>
+      <p class="im-instrucao">Marque uma alternativa em cada questão; nas de produção, escreva a resposta. Sem consulta. Depois confira no gabarito.</p>
       <ol class="im-questoes">
         {prova.questoes.map((q, i) => (
           <li key={q.n} class="im-questao">
@@ -194,13 +216,23 @@ function ProvaImpressa({ prova }: { prova: Prova }) {
             <div>
               <b class="im-num">{q.n}.</b> <EnunciadoImpresso q={q} />
             </div>
-            <ul class="im-opcoes">
-              {q.opcoes.map((o, i) => (
-                <li key={o}>
-                  <span class="im-bola">{LETRA[i]}</span> <OpcaoTexto q={q} o={o} />
-                </li>
-              ))}
-            </ul>
+            {deProducao(q) && q.pecas ? (
+              <ul class="im-opcoes" lang="ja">
+                {q.pecas.map((p, i) => (
+                  <li key={i}>
+                    <span class="im-bola">{i + 1}</span> <Furigana texto={p.t} leitura={p.kana} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul class="im-opcoes">
+                {q.opcoes.map((o, i) => (
+                  <li key={o}>
+                    <span class="im-bola">{LETRA[i]}</span> <OpcaoTexto q={q} o={o} />
+                  </li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ol>
@@ -210,7 +242,35 @@ function ProvaImpressa({ prova }: { prova: Prova }) {
 
 /** A explicação de cada resposta: a palavra inteira, com leitura e sentido. */
 function Explicacao({ q }: { q: Questao }) {
-  if (!deItem(q))
+  if (deForma(q))
+    return (
+      <span class="im-explica">
+        <span lang="ja">
+          <Furigana texto={q.forma.de.jp} leitura={q.forma.de.kana} /> → <Furigana texto={q.forma.para.jp} leitura={q.forma.para.kana} />
+        </span>{' '}
+        = {q.forma.palavra.pt}
+      </span>
+    );
+  if (deProducao(q)) {
+    if (q.alvo)
+      return (
+        <span class="im-explica">
+          <span lang="ja">
+            <Furigana texto={q.alvo.jp} leitura={q.alvo.kana} />
+          </span>{' '}
+          = {q.alvo.certa}
+        </span>
+      );
+    return (
+      <span class="im-explica">
+        <span lang="ja">
+          <Furigana texto={q.frase!.jp} leitura={q.frase!.kana} />
+        </span>{' '}
+        = {q.frase!.pt}
+      </span>
+    );
+  }
+  if (deFrase(q))
     return (
       <span class="im-explica">
         <span lang="ja">
@@ -239,7 +299,7 @@ function Gabarito({ prova }: { prova: Prova }) {
             Gabarito · {NomeDaUnidade(prova.unidade)} · {prova.unidade.titulo}
           </h1>
           <p>
-            Código {prova.codigo} · {prova.questoes.length} questões · passa com {Math.ceil(prova.questoes.length * 0.8)} acertos
+            Código {prova.codigo} · {prova.questoes.length} questões · passa com {Math.ceil(prova.questoes.length * NOTA_MINIMA - 1e-9)} acertos e o mínimo de cada seção
           </p>
         </div>
       </header>
@@ -247,7 +307,15 @@ function Gabarito({ prova }: { prova: Prova }) {
         {prova.questoes.map((q) => (
           <li key={q.n} data-testid="im-resposta">
             <b>
-              {LETRA[q.opcoes.indexOf(q.certa)]}) <OpcaoTexto q={q} o={q.certa} />
+              {deProducao(q) && q.pecas ? (
+                <>{q.aceitas.length > 1 ? 'Por exemplo, ' : ''}{numerosDasPecas(q.pecas, q.certa).join(' ')}</>
+              ) : deProducao(q) ? (
+                <span lang="ja">{q.certa}</span>
+              ) : (
+                <>
+                  {LETRA[q.opcoes.indexOf(q.certa)]}) <OpcaoTexto q={q} o={q.certa} />
+                </>
+              )}
             </b>{' '}
             <Explicacao q={q} />
           </li>
@@ -544,7 +612,7 @@ function Apostila({ unidade: u }: { unidade: Unidade }) {
 
 /** A página que o QR da prova impressa abre: um botão por questão de escuta. */
 function AudioDaEscuta({ prova }: { prova: Prova }) {
-  const escuta = prova.questoes.filter((q) => !deItem(q) && q.tipo === 'escuta');
+  const escuta = prova.questoes.filter((q) => q.tipo === 'escuta' || q.tipo === 'ditado');
   return (
     <main class="im im-audio" data-testid="im-audio-escuta">
       <h1>Escuta · {prova.codigo}</h1>
@@ -552,7 +620,10 @@ function AudioDaEscuta({ prova }: { prova: Prova }) {
       <ol class="im-lista">
         {escuta.map((q) => (
           <li key={q.n}>
-            <button class="primary" onClick={() => !deItem(q) && void tocarSequencia([falaDoExemplo(q.frase)])} data-testid="im-ouvir">
+            <button class="primary" onClick={() => {
+                if (deFrase(q)) void tocarSequencia([falaDoExemplo(q.frase)]);
+                else if (deProducao(q) && q.alvo) void tocarSequencia([{ tipo: 'jp', fala: falaDaPalavra(q.alvo) }]);
+              }} data-testid="im-ouvir">
               Questão {q.n}
             </button>
           </li>

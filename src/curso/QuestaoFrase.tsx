@@ -1,6 +1,7 @@
 /**
- * As questões de frase do simulado (prova.ts), iguais na tela e no papel: a frase com a lacuna,
- * o texto da leitura e, na escuta, nada escrito (a frase só aparece no gabarito).
+ * As questões de frase da prova (prova.ts), iguais na tela e no papel: a frase com a lacuna (sem a
+ * tradução quando a questão pede), o texto da leitura (sem furigana no kanji do nível) e, na escuta,
+ * nada escrito (a frase só aparece no gabarito).
  */
 import { Furigana } from '../core/Furigana';
 import type { QuestaoDeFrase } from './prova';
@@ -19,10 +20,10 @@ export function FraseDaQuestao({ q }: { q: QuestaoDeFrase }) {
           ))}
           {q.frase.jp.slice(-1)}
         </p>
-        <p class="muted">“{q.frase.pt}”</p>
+        {!q.semTraducao && <p class="muted">“{q.frase.pt}”</p>}
       </>
     );
-  if (q.tipo === 'texto' && q.texto)
+  if ((q.tipo === 'texto' || q.tipo === 'compreensao') && q.texto)
     return (
       <div class="pv-texto" lang="ja" data-testid="pv-texto">
         <p class="pv-texto-titulo" lang="pt-BR">
@@ -30,7 +31,7 @@ export function FraseDaQuestao({ q }: { q: QuestaoDeFrase }) {
         </p>
         <p>
           {q.texto.frases.map((f) => (
-            <Furigana key={f.jp} texto={f.jp} leitura={f.kana} />
+            <Furigana key={f.jp} texto={f.jp} leitura={f.kana} sem={q.semFurigana} />
           ))}
         </p>
       </div>

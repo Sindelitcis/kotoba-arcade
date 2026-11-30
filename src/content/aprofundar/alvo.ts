@@ -40,7 +40,8 @@ export function mesmoAlvo(a: Alvo, b: Alvo): boolean {
 export function alvoDaCarta(chave: string): Alvo | null {
   if (!chave.includes('#')) return null;
   const { itemId } = parseCardKey(chave);
-  if (itemId.startsWith('k:')) return { t: 'kanji', c: itemId.slice(2) };
+  // A carta do par kanji e leitura (k:人:ひと) é do mesmo kanji.
+  if (itemId.startsWith('k:')) return { t: 'kanji', c: itemId.slice(2).split(':')[0]! };
   if (itemId.startsWith('w:')) return { t: 'palavra', id: itemId };
   if (itemId.startsWith('a:') || itemId.startsWith('ak:')) return { t: 'kana', id: itemId };
   if (itemId.startsWith('g:')) return { t: 'gramatica', id: itemId.slice(2) };

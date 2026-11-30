@@ -10,7 +10,7 @@ import type { Lacuna } from '../curso/exercicios';
 import type { PerguntaDeForma } from '../curso/formas';
 import { FORMAS } from '../curso/formas';
 import { cartaDoPonto } from '../curso/motor';
-import { deItem, type Questao } from '../curso/prova';
+import { acertou, deForma, deFrase, deItem, deProducao, type Questao } from '../curso/prova';
 
 /** Um erro pronto para explicar: o detalhe e o item (`g:desu`, `w:名前`, `k:山`). */
 export type ErroParaExplicar = DetalheResposta & { item: string };
@@ -64,6 +64,13 @@ export function erroDaQuestao(q: Questao, dada: string | undefined, unidade: str
     const destaque = q.tipo === 'palavra' ? '' : ` ${it.jp}${it.jp !== it.kana ? ` (${it.kana})` : ''}`;
     return { item: it.id.startsWith('k:') ? it.id.split(':').slice(0, 2).join(':') : it.id, exercicio: 'prova', enunciado: `${q.enunciado}${destaque}`, dada: marcou, certa: q.certa, unidade };
   }
+  if (deForma(q)) return { item: itemDoPonto(q.forma.ponto), exercicio: 'prova', enunciado: `${q.enunciado} ${q.forma.de.jp} → ?`, dada: marcou, certa: q.certa, unidade };
+  if (deProducao(q)) {
+    const alvo = q.alvo;
+    const item = alvo ? alvo.id : q.frase ? itemDoPonto(q.frase.ponto) : 'producao';
+    const base = q.tipo === 'ditado' ? `(só no áudio) ${alvo?.jp ?? ''}` : q.tipo === 'montar' ? `“${q.frase?.pt ?? ''}”` : (alvo?.pt ?? '');
+    return { item, exercicio: 'prova', enunciado: `${q.enunciado} ${base}`.trim(), dada: marcou, certa: q.aceitas[0] ?? q.certa, unidade };
+  }
   const frase = q.tipo === 'completar' && q.antes && q.depois ? `${juntar(q.antes)}＿${juntar(q.depois)}${q.frase.jp.slice(-1)}` : q.tipo === 'escuta' ? `(só no áudio) ${q.frase.jp}` : q.frase.jp;
   return { item: itemDoPonto(q.frase.ponto), exercicio: 'prova', enunciado: `${q.enunciado} ${frase}`, dada: marcou, certa: q.certa, unidade };
 }
@@ -74,8 +81,11 @@ export function erroDaQuestao(q: Questao, dada: string | undefined, unidade: str
  */
 export function registrarErrosDeFrase(questoes: readonly Questao[], respostas: readonly (string | undefined)[], unidade: string, agora: number): void {
   questoes.forEach((q, n) => {
-    if (deItem(q) || respostas[n] === q.certa) return;
-    registrarErro(cartaDoPonto(q.frase.ponto), erroDaQuestao(q, respostas[n], unidade), agora);
+    // As de item e de produção com palavra passam pelo avaliar(); aqui só as que não têm carta.
+    if (deItem(q) || (deProducao(q) && q.alvo) || acertou(q, respostas[n])) return;
+    const ponto = deFrase(q) ? q.frase.ponto : deForma(q) ? q.forma.ponto : deProducao(q) ? q.frase?.ponto : undefined;
+    if (!ponto) return;
+    registrarErro(cartaDoPonto(ponto), erroDaQuestao(q, respostas[n], unidade), agora);
   });
 }
 

@@ -2,7 +2,7 @@ import { render } from 'preact';
 import { afterEach, describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { enderecoDe, Impresso, pedidoDoEndereco, type Pedido } from '../src/curso/Impresso';
-import { deItem, montarProva } from '../src/curso/prova';
+import { chaveDoErro, deItem, deProducao, montarProva, NOME_SECAO, numerosDasPecas, planoDaProva } from '../src/curso/prova';
 import { app } from '../src/core/app';
 import { ensureCursoSave, registrarProva } from '../src/curso/motor';
 
@@ -47,7 +47,29 @@ describe('material impresso', () => {
       c?.querySelectorAll('rt').forEach((rt) => rt.remove());
       return c?.textContent ?? '';
     };
-    prova.questoes.forEach((q, i) => expect(semLeitura(respostas[i])).toContain(q.certa));
+    // No montar, o gabarito dá os números das peças e a frase inteira.
+    prova.questoes.forEach((q, i) => expect(semLeitura(respostas[i])).toContain(q.tipo === 'montar' ? q.certa.replaceAll(' ', '') : q.certa));
+    const montar = prova.questoes.findIndex((q) => q.tipo === 'montar');
+    const q = prova.questoes[montar]!;
+    if (deProducao(q) && q.pecas) expect(respostas[montar]!.textContent).toContain(numerosDasPecas(q.pecas, q.certa).join(' '));
+  });
+
+  // A folha impressa de dentro da prova saía diferente da prova da tela, que usa o save.
+  it('a folha e o gabarito do código da tela são a prova da tela, com o save no meio', () => {
+    const u = UNIDADES[6]!;
+    const erros = montarProva(u, 'AAAA').questoes.filter((_, i) => i % 3 === 0).map(chaveDoErro);
+    const tela = montarProva(u, 'K7QH', planoDaProva(u, { reaproveitar: erros }));
+    abrir({ tipo: 'prova', codigo: tela.codigo });
+    expect(document.querySelector('[data-testid="im-codigo"]')?.textContent).toBe(tela.codigo);
+    const enunciados = [...document.querySelectorAll('.im-questao')];
+    expect(enunciados).toHaveLength(tela.questoes.length);
+    abrir({ tipo: 'gabarito', codigo: tela.codigo });
+    const respostas = [...document.querySelectorAll('[data-testid="im-resposta"]')].map((el) => {
+      const c = el.cloneNode(true) as Element;
+      c.querySelectorAll('rt').forEach((rt) => rt.remove());
+      return c.textContent ?? '';
+    });
+    tela.questoes.forEach((q, i) => expect(respostas[i]).toContain(q.tipo === 'montar' ? q.certa.replaceAll(' ', '') : q.certa));
   });
 
   it('código que não existe avisa, em vez de mostrar outra prova', () => {
@@ -69,15 +91,15 @@ describe('material impresso', () => {
     expect(respostas).toContain('これはパンです');
   });
 
-  it('o simulado impresso tem as quatro partes, o QR da escuta e a escuta sem a frase escrita', () => {
+  it('o simulado impresso tem as cinco partes, o QR da escuta e a escuta sem a frase escrita', () => {
     const p = montarProva(UNIDADES.find((u) => u.revisao)!, 'K7QH');
     abrir({ tipo: 'prova', codigo: p.codigo });
-    expect([...document.querySelectorAll('.im-secao')].map((h) => h.textContent)).toEqual(['Vocabulário · 文字・語彙', 'Gramática · 文法', 'Leitura · 読解', 'Escuta · 聴解']);
+    expect([...document.querySelectorAll('.im-secao')].map((h) => h.textContent)).toEqual(['Vocabulário · 文字・語彙', 'Gramática · 文法', 'Leitura · 読解', 'Escuta · 聴解', NOME_SECAO.producao]);
     expect(document.querySelector('[data-testid=im-qr-escuta] svg')).not.toBeNull();
     const folha = document.body.textContent!;
     for (const q of p.questoes) if (!deItem(q) && q.tipo === 'escuta') expect(folha).not.toContain(q.frase.jp);
     abrir({ tipo: 'escuta', codigo: p.codigo });
-    expect(document.querySelectorAll('[data-testid=im-ouvir]').length).toBe(p.questoes.filter((q) => q.secao === 'escuta').length);
+    expect(document.querySelectorAll('[data-testid=im-ouvir]').length).toBe(p.questoes.filter((q) => q.secao === 'escuta' || q.tipo === 'ditado').length);
     abrir({ tipo: 'gabarito', codigo: p.codigo });
     expect(document.querySelectorAll('[data-testid=im-resposta]').length).toBe(p.questoes.length);
   });

@@ -6,6 +6,8 @@ import { blocosDa, itensAte, sentidosDe } from '../src/curso/motor';
 import { exemplosDaUnidade } from '../src/curso/exemplos';
 import {
   codigoDaProva,
+  deEscolher,
+  deFrase,
   deItem,
   notaJlpt,
   MINIMOS_JLPT,
@@ -28,7 +30,7 @@ import {
 
 const SEMENTES = ['K7QH', 'AAAA', '2Z9M', 'PQRS', 'HJ34'];
 
-const chave = (q: Questao) => (deItem(q) ? q.item.id : q.frase.jp);
+const chave = (q: Questao) => (deItem(q) ? q.item.id : deFrase(q) ? q.frase.jp : 'forma' in q ? q.forma.de.jp : (q.alvo?.id ?? q.frase?.jp ?? ''));
 
 describe('código da prova', () => {
   it('ida e volta: o código guarda a unidade e a semente', () => {
@@ -77,6 +79,7 @@ describe('montagem da prova', () => {
         expect(p.questoes.length, u.id).toBeGreaterThanOrEqual(10);
         p.questoes.forEach((q, i) => {
           expect(q.n).toBe(i + 1);
+          if (!deEscolher(q)) return;
           expect(q.opcoes).toHaveLength(OPCOES_PROVA);
           expect(new Set(q.opcoes).size).toBe(OPCOES_PROVA);
           expect(q.opcoes.filter((o) => o === q.certa)).toHaveLength(1);
@@ -117,7 +120,7 @@ describe('montagem da prova', () => {
   });
 
   it('unidade de conteúdo: a maior parte é dela, e há revisão das anteriores', () => {
-    const u = UNIDADES.find((x) => x.numero === 5 && !x.revisao)!;
+    const u = UNIDADES.find((x) => x.numero === 4 && !x.revisao)!;
     const anteriores = new Set(itensAte(u.ordem - 1).map((i) => i.id));
     const p = montarProva(u, 'K7QH');
     const daUnidade = p.questoes.filter((q) => deItem(q) && !anteriores.has(q.item.id)).length;
@@ -156,9 +159,9 @@ describe('montagem da prova', () => {
     const doNivel = new Set(UNIDADES.filter((x) => x.nivel === u.nivel && x.ordem < u.ordem).flatMap(exemplosDaUnidade).map((e) => e.jp));
     for (const s of SEMENTES) {
       const frases = montarProva(u, s).questoes.filter((q) => !deItem(q));
-      for (const q of frases) if (!deItem(q) && q.tipo !== 'texto') expect(doNivel.has(q.frase.jp), q.frase.jp).toBe(true);
-      const gram = new Set(frases.filter((q) => q.secao === 'gramatica').map((q) => !deItem(q) && q.frase.jp));
-      for (const q of frases.filter((x) => x.secao === 'escuta')) expect(gram.has(!deItem(q) && q.frase.jp)).toBe(false);
+      for (const q of frases.filter(deFrase)) if (q.tipo !== 'texto' && q.tipo !== 'compreensao') expect(doNivel.has(q.frase.jp), q.frase.jp).toBe(true);
+      const gram = new Set(frases.filter(deFrase).filter((q) => q.secao === 'gramatica').map((q) => q.frase.jp));
+      for (const q of frases.filter(deFrase).filter((x) => x.secao === 'escuta')) expect(gram.has(q.frase.jp)).toBe(false);
     }
     }
   });
@@ -234,12 +237,13 @@ describe('nivelamento', () => {
       const anteriores = new Set(itensAte(u.ordem - 1).map((i) => i.id));
       const qs = questoesDeNivelamento(u, seededRng(3));
       expect(qs.length, u.id).toBe(NIVEL_POR_UNIDADE);
-      // A mesma mistura sempre: palavras, uma frase de gramática (quando a unidade tem) e um kanji
-      // (quando tem). Antes era sorte: quem não lia kanji às vezes pulava, às vezes não.
+      // A mesma mistura sempre: 2 do japonês para o português, 1 ao contrário, 2 frases de gramática
+      // (quando a unidade tem) e um kanji (quando tem). Antes eram 4, com uma frase só.
       if (u.kanji.length > 0) expect(qs.filter((q) => deItem(q) && q.tipo === 'leitura').length, u.id).toBe(1);
-      expect(qs.filter((q) => !deItem(q)).length, u.id).toBeLessThanOrEqual(1);
-      if (u.ordem === 1) expect(qs.filter((q) => !deItem(q) && q.tipo === 'completar').length).toBe(1);
+      expect(qs.filter((q) => !deItem(q)).length, u.id).toBeLessThanOrEqual(2);
+      if (u.ordem === 1) expect(qs.filter((q) => q.tipo === 'completar').length).toBe(2);
       expect(qs.filter((q) => deItem(q) && q.tipo === 'significado').length, u.id).toBeGreaterThanOrEqual(2);
+      expect(qs.filter((q) => deItem(q) && q.tipo === 'palavra').length, u.id).toBeGreaterThanOrEqual(1);
       for (const q of qs) {
         if (deItem(q)) expect(anteriores.has(q.item.id)).toBe(false);
         expect(new Set(q.opcoes).size).toBe(OPCOES_PROVA);
@@ -262,7 +266,7 @@ describe('prova da unidade: além do vocabulário', () => {
         const frases = p.questoes.filter((q) => !deItem(q));
         const daqui = new Set(exemplosDaUnidade(u).map((e) => e.jp));
         expect(frases.some((q) => q.tipo === 'completar') || frases.some((q) => q.tipo === 'escuta'), u.id).toBe(true);
-        for (const q of frases) expect(daqui.has(!deItem(q) ? q.frase.jp : ''), `${u.id} ${q.tipo}`).toBe(true);
+        for (const q of frases.filter(deFrase).filter((x) => x.secao !== 'acumulado')) expect(daqui.has(q.frase.jp), `${u.id} ${q.tipo}`).toBe(true);
         expect(p.questoes.map((q) => q.n)).toEqual(p.questoes.map((_, i) => i + 1));
       }
   });

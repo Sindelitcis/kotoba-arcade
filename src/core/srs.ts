@@ -96,6 +96,18 @@ export function retrievability(card: CardState | undefined, now: number): number
   return scheduler.get_retrievability(toCard(card), new Date(now), false);
 }
 
+/**
+ * A carta de algo que a pessoa mostrou que já sabe sem passar pelas partes (unidade pulada no
+ * nivelamento ou na prova direta): uma nota "difícil" e o vencimento daqui a `dias` dias, já em
+ * revisão. Antes ela ficava no estado New, que `isDue` ignora, e nunca voltava na revisão diária.
+ * Não avisa os ouvintes: não é uma resposta, é a entrada da carta.
+ */
+export function cartaSabida(card: CardState, now: number, dias: number): CardState {
+  const c = fromCard(scheduler.next(toCard(card), new Date(Math.max(now, card.last_review ?? now)), Rating.Hard).card);
+  const d = Math.max(1, Math.round(dias));
+  return { ...c, state: State.Review, learning_steps: 0, scheduled_days: d, stability: Math.max(c.stability, d), due: now + d * DAY };
+}
+
 export function isLearning(card: CardState): boolean {
   return card.state === State.Learning || card.state === State.Relearning;
 }

@@ -576,7 +576,7 @@ function Gabarito() {
       </div>
       {erro && (
         <p class="lc-retorno" role="status">
-          Esse código não existe. Ele tem a unidade e quatro letras, como U04-K7QH.
+          Esse código não existe. Ele começa com a unidade e quatro letras, como U04-K7QH, e às vezes tem mais letras depois. Confira cada uma.
         </p>
       )}
     </form>
@@ -1153,6 +1153,7 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
         <span class="gr-tag">Revisão de hoje</span>
         <h2 class="cs-titulo">Revisão feita.</h2>
         <p class="lc-linha">O que você acabou de lembrar volta mais tarde, cada coisa no seu tempo. Agora o curso segue de onde parou.</p>
+        <FilaDaRevisao />
       </div>
       <div class="actions center">
         <button class="primary" onClick={seguir} data-testid="cs-revisao-seguir">
@@ -1160,6 +1161,29 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
         </button>
       </div>
     </div>
+  );
+}
+
+/**
+ * Quanto falta na fila de revisão e, com o freio ligado (hoje.ts), por que as palavras novas esperam.
+ * Sem castigo: é para o que já foi aprendido não escapar.
+ */
+function FilaDaRevisao() {
+  const faltam = revisaoDeHoje(cursoSave(), app.data.cards, Date.now()).faltam;
+  return (
+    <>
+      {faltam > 0 && (
+        <p class="lc-linha" data-testid="cs-revisao-faltam">
+          Faltam {faltam} para rever. Ficam para a próxima rodada.
+        </p>
+      )}
+      {cursoSave().freio && (
+        <p class="lc-linha" data-testid="cs-revisao-freio">
+          Por enquanto, as palavras novas esperam um pouco. Quando a fila passa de 60, palavra nova em cima vira esquecimento; com ela abaixo de 30, as palavras novas voltam. Gramática, leitura e o resto
+          da unidade continuam abertos, e cada rodada de revisão já ajuda.
+        </p>
+      )}
+    </>
   );
 }
 

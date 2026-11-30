@@ -22,14 +22,19 @@ function jaLe(trecho: string): boolean {
   return ks.length > 0 && ks.every((c) => isKnown(app.data.cards[cardKey(`k:${c}`, 'reading')]));
 }
 
-export function Furigana({ texto, leitura }: { texto: string; leitura?: string }) {
+/**
+ * `sem`: kanji que ficam sem leitura de propósito (no simulado, os do nível, como no JLPT, que só
+ * dá a leitura do kanji acima do nível).
+ */
+export function Furigana({ texto, leitura, sem }: { texto: string; leitura?: string; sem?: readonly string[] }) {
   const partes = partesDe(texto, leitura);
   if (partes.some((p) => !p.r && KANJI.test(p.t)) && !FORMAS_SEM_LEITURA.has(texto)) avisarSemLeitura(texto);
   const esconder = app.data.settings.furigana === 'aprendendo';
+  const semLeitura = (t: string) => !!sem && [...t].filter((c) => KANJI.test(c)).every((c) => sem.includes(c));
   return (
     <>
       {partes.map((p, i) =>
-        p.r && !(esconder && jaLe(p.t)) ? (
+        p.r && !(esconder && jaLe(p.t)) && !semLeitura(p.t) ? (
           <ruby key={i}>
             {p.t}
             <rt>{p.r}</rt>
