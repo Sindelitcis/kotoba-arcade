@@ -37,10 +37,9 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Se a dúvida tem palavra de pergunta, como onde ou quando, basta {か} no fim dela, e a frase continua.', tela: 'どこにならぶか分かりません。', ex: 'pergunta-dentro' },
   ],
   'a2-05': [
-    { fala: 'Unidade cinco: banco e correio. Aqui entram as quatro formas de dizer se, cada uma com o seu jeito.' },
+    { fala: 'Unidade cinco: banco e correio. Aqui entram três formas de dizer se, cada uma com o seu jeito. A quarta, com {と}, fica para a próxima unidade.' },
     { fala: 'A mais usada é {たら}: a forma ta com {ら} no fim. Serve para se e para quando, e funciona em quase tudo.', tela: '着いたら · あったら', ex: 'tara' },
     { fala: 'A forma {ば} é a condição pura: se isto, então aquilo. A última vogal do verbo vira e, mais {ば}: {おす} vira {おせば}. O verbo {ある} vira {あれば}.', tela: 'おす → おせば · ある → あれば · いい → よければ', ex: 'ba' },
-    { fala: 'Com {と} depois da forma de dicionário, o resultado vem sempre, quase sem querer: virando à direita, tem um banco; chegando a primavera, as flores abrem. Não serve para pedido nem para vontade.', tela: '右にまがると、銀行があります。', ex: 'to-condicao' },
     { fala: 'E {なら} pega o que o outro falou e responde a partir dele: se é selo que você quer, então compre na konbini.', tela: '切手なら、コンビニでもかえます。', ex: 'nara' },
   ],
 
@@ -50,6 +49,7 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'A palavra {のに} quer dizer apesar de, e carrega um pouco de queixa ou de surpresa: é novo, e mesmo assim quebrou.', tela: '新しいのに、もうこわれました。', ex: 'noni' },
     { fala: 'Já {ので} dá o motivo, como {から}, mas soa mais suave e educado. É a escolha certa para explicar um pedido.', tela: 'きついので、こうかんしたいです。', ex: 'node' },
     { fala: 'Para dizer só, há dois jeitos. {だけ} é neutro: só um. {しか} pede o verbo no negativo e reforça a falta: só aceita dinheiro vivo, e mais nada.', tela: '一つだけ買いました · げんきんしか使えません', ex: 'dake-shika' },
+    { fala: 'A quarta forma de se: {と} depois da forma de dicionário. O resultado vem sempre, quase sem querer: apertando este botão, liga; virando à direita, tem um banco. É o se dos manuais e das explicações. Não serve para pedido nem para vontade.', tela: 'このボタンをおすと、つきます。 · 右にまがると、銀行があります。', ex: 'to-condicao' },
   ],
   'a2-07': [
     { fala: 'Unidade sete: procurar um bico. Aqui você aprende a contar decisões e a dizer para que faz cada coisa.' },
@@ -62,13 +62,13 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Unidade oito: a entrevista. Chegou a hora do keigo, a linguagem de respeito. Ele parece difícil, mas no começo é um punhado de verbos especiais.' },
     { fala: 'O keigo de respeito eleva o que o outro faz. Alguns verbos trocam inteiros: estar, ir e vir viram {いらっしゃる}; dizer vira {おっしゃる}; comer e beber viram {めしあがる}.', tela: 'いる・行く・来る → いらっしゃる · 言う → おっしゃる · 食べる → めしあがる', ex: 'sonkeigo' },
     { fala: 'Para os outros verbos, há um molde: {お}, o verbo na forma educada sem a ponta {ます}, e {になる}. Ler vira {お読みになる|およみになる}.', tela: 'お + 読み + になる' },
+    { fala: 'O keigo de humildade faz o contrário: abaixa o que eu faço pelo outro. Alguns verbos humildes também trocam inteiros: ir e vir viram {まいる}; fazer vira {いたす}; dizer e se chamar viram {もうす}; estar vira {おる}.', tela: '行く・来る → まいる · する → いたす · 言う → もうす · いる → おる', ex: 'kenjougo' },
+    { fala: 'E há um molde: {お}, o verbo na forma educada sem a ponta {ます}, e {する}. Levar a bagagem para o cliente é {お持ちします|おもちします}.', tela: 'お + 持ち + します' },
     { fala: 'Em loja e em atendimento, {あります} vira {ございます}, e {です} vira {でございます}. É o tom do balcão.', tela: 'あちらでございます · サイズもございます', ex: 'gozaimasu' },
     { fala: 'Para pedir algo com muito cuidado, troque o {ください} por {いただけませんか}: poderia, por favor?', tela: 'もう一度言っていただけませんか。', ex: 'itadakemasenka' },
   ],
   'a2-09': [
-    { fala: 'Unidade nove: o primeiro dia de trabalho. Se o keigo de respeito eleva o outro, o de humildade abaixa o que eu faço por ele.' },
-    { fala: 'Alguns verbos humildes também trocam inteiros: ir e vir viram {まいる}; fazer vira {いたす}; dizer e se chamar viram {もうす}; estar vira {おる}.', tela: '行く・来る → まいる · する → いたす · 言う → もうす · いる → おる', ex: 'kenjougo' },
-    { fala: 'E há um molde: {お}, o verbo na forma educada sem a ponta {ます}, e {する}. Levar a bagagem para o cliente é {お持ちします|おもちします}.', tela: 'お + 持ち + します' },
+    { fala: 'Unidade nove: o primeiro dia de trabalho. O keigo da unidade oito vai para o balcão: respeito para o cliente, humildade para você.' },
     { fala: 'A forma causativa, que vem na próxima unidade, tem um uso educado já agora: {させてください} quer dizer deixe que eu faça.', tela: 'やらせてください · 休ませてください', ex: 'sasete-kudasai' },
     { fala: 'A forma te mais {しまう} quer dizer acabar fazendo, quase sempre sem querer, com um tom de lamento: acabei esquecendo.', tela: 'わすれてしまいました。', ex: 'te-shimau' },
   ],

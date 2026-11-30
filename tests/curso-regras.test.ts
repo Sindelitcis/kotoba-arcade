@@ -88,3 +88,20 @@ describe('par de verbos antes do てある', () => {
     for (const s of ['あく × あける', 'しまる × しめる', 'つく × つける', 'きえる × けす', 'こわれる × こわす', 'はじまる × はじめる', 'あいて います', 'あけて あります']) expect(r).toContain(s);
   });
 });
+
+describe('A2: unidade 5 mais leve e keigo junto na entrevista', () => {
+  it('a unidade 5 fica com três formas de se; と vai para a 6; o humilde vem na 8 com o de respeito', async () => {
+    const { UNIDADES } = await import('../src/content/curso');
+    const g = (id: string) => UNIDADES.find((u) => u.id === id)!.gramatica;
+    expect(g('a2-05')).toEqual(['tara', 'ba', 'nara']);
+    expect(g('a2-06')).toContain('to-condicao');
+    expect(g('a2-08')).toEqual(expect.arrayContaining(['sonkeigo', 'kenjougo']));
+    expect(g('a2-09')).not.toContain('kenjougo');
+  });
+
+  it('o diálogo da entrevista usa keigo de verdade: いらっしゃいますか, と もうします, ございます', async () => {
+    const { DIALOGOS } = await import('../src/content/curso/dialogos');
+    const texto = DIALOGOS['a2-08']!.falas.map((f) => f.pecas.map((p) => p.split(/[=<]/)[0]).join('')).join('|');
+    for (const s of ['いらっしゃいますか', 'ともうします', 'ございます']) expect(texto).toContain(s);
+  });
+});
