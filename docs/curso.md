@@ -310,11 +310,14 @@ Feitas na fase 3 e refeitas na auditoria de provas (29/11/2026). A lógica está
   na produção (`minimoDaSecao`). Antes só o total contava, e dava para passar zerando a gramática. O
   resultado mostra a nota de cada seção e diz por que não passou; em cada erro, "você marcou X, que
   é Y" (`explicarErro`).
+- **A escuta não está escrita:** a frase da escuta nunca está contida num texto da leitura ou numa
+  frase da gramática da mesma prova (`naoEstaEscrita`).
 - **Erradas da própria unidade:** no vocabulário e na escuta, pelo menos 2 das 3 alternativas
   erradas vêm da unidade da prova (`erradasPara`). Com as erradas todas de unidades anteriores,
   bastava marcar a palavra nova; o teste confere que essa pista acerta menos de 15% das vezes.
 - **Revisão do nível nas unidades 5, 10 e 15:** no lugar das 4 de revisão, 20 questões de todas as
   unidades do nível até ali (palavras, completar e escuta), na seção própria. Não há unidade nova.
+  Na prova nova depois de reprovar, o que a pessoa errou vem primeiro também nessa seção.
 - **Memória:** cada resposta conta como revisão no FSRS (digitar vale como digitado, em
   `notaDaPratica`), e o erro de gramática reabre o cartão do ponto (`avaliarPonto`).
 - **Reprovou (`tentativas.ts`, `games.cursoTentativas` no save):** a pessoa vê o que errou, revê os
