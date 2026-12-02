@@ -18,6 +18,7 @@ import { Furigana } from '../core/Furigana';
 import { teclaDe } from '../core/teclas';
 import { BOOSTER_COST, canOpenBooster } from '../games/kanjimon/engine';
 import { etapaDa, proximaMissao } from '../jornada/etapas';
+import { licoesAbertas, missaoAbre } from '../jornada/recorte';
 import { abrirNivelamento, comecarPeloA1, continuarCurso } from '../curso/CursoTela';
 import { focoDeTeclado } from '../curso/teclado';
 import { podeNivelar, proximoPasso } from '../curso/hoje';
@@ -99,7 +100,9 @@ export function Hub() {
   const jogados = visitados({ kanjimon: km, kanabeat: kanaBeatSave(), roguelike: roguelikeSave(), aventura: aventuraSave(), gramatica: gramaticaSave(), conversa: conversaSave(), pecas: pecasSave(), kanaimagens: kanaImagensSave(), memoria: memoriaSave(), cena: cenaSave() });
   // Jornada: o caminho principal, com a próxima missão à vista.
   const jornada = jornadaSave();
-  const proxima = proximaMissao(jornada);
+  const curso = cursoSave();
+  const licoes = licoesAbertas(curso);
+  const proxima = proximaMissao(jornada, undefined, (m) => missaoAbre(m, curso, licoes));
   const etapaProx = proxima ? etapaDa(proxima.id) : undefined;
   // Curso: a próxima lição, o caminho principal.
   const passo = proximoPasso(cursoSave(), app.data.cards, Date.now());

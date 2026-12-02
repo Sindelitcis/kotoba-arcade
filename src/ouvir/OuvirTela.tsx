@@ -3,16 +3,19 @@
  * pulam, e no fim de uma aula a próxima começa sozinha. Os botões do fone também mandam
  * (Media Session). O texto da aula aparece só se você quiser.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { alvosDaLicaoPorId, useAprofundar } from '../core/aprofundar/estado';
 import { useAoAbrirAjuda, useAoFecharCamada } from '../core/help/ajuda';
 import { hasKanji } from '../core/kana';
 import { AULAS, duracao, type Aula } from '../aulas';
-import { app, commit, go, ouvirSave, screen, tick } from '../core/app';
+import { app, commit, cursoSave, go, ouvirSave, screen, tick } from '../core/app';
 import { sfx } from '../core/audio';
 import { tocarSequencia, type Tocador, type Trecho } from '../core/sequencia';
 import { teclaDe } from '../core/teclas';
+import { Icone } from '../core/Icone';
+import { textoQuandoAbre } from '../curso/quando-abre';
 import { ETAPAS, missoesDa } from '../jornada/etapas';
+import { licoesAbertas, quandoAbreALicao } from '../jornada/recorte';
 import { registrarOuvida } from './save';
 
 interface Grupo {
@@ -33,6 +36,15 @@ export const GRUPOS: readonly Grupo[] = [
 
 /** Lista corrida, na ordem em que uma aula puxa a outra. */
 export const FILA: readonly Aula[] = GRUPOS.flatMap((g) => g.aulas);
+
+/**
+ * As aulas que o curso já permite: a mesma lição da Jornada, com o mesmo recorte (`jornada/recorte.ts`).
+ * "Como ouvir" fica sempre aberta. Com o curso terminado, todas.
+ */
+export function filaAberta(save = cursoSave()): Aula[] {
+  const abre = licoesAbertas(save);
+  return abre ? FILA.filter((a) => a.id === 'ouvir:como' || abre(a.id)) : [...FILA];
+}
 
 /** Começo do bloco anterior ou do seguinte: um bloco é uma explicação em português e o que vem até a próxima. */
 export function pular(trechos: readonly Trecho[], atual: number, d: 1 | -1): number {
@@ -58,13 +70,15 @@ export function OuvirTela() {
   void tick.value;
   const save = ouvirSave();
   const { settings } = app.data;
-  const [idx, setIdx] = useState(() => Math.max(0, FILA.findIndex((a) => a.id === save.ultima)));
+  // O curso não anda enquanto o Ouvir está aberto: o recorte se calcula uma vez.
+  const fila = useMemo(() => filaAberta(), []);
+  const [idx, setIdx] = useState(() => Math.max(0, fila.findIndex((a) => a.id === save.ultima)));
   const [trecho, setTrecho] = useState(0);
   const [tocando, setTocando] = useState(false);
   const [texto, setTexto] = useState(false);
   const tocador = useRef<Tocador | null>(null);
   const listaEl = useRef<HTMLOListElement>(null);
-  const aula = FILA[idx] as Aula;
+  const aula = fila[idx] as Aula;
 
   const parar = () => {
     tocador.current?.parar();
@@ -74,7 +88,7 @@ export function OuvirTela() {
 
   const tocar = (i: number, desde: number) => {
     tocador.current?.parar();
-    const a = FILA[i];
+    const a = fila[i];
     if (!a) return;
     setIdx(i);
     setTrecho(desde);
@@ -92,7 +106,7 @@ export function OuvirTela() {
       registrarOuvida(ouvirSave(), a.id);
       commit();
       // A próxima aula começa sozinha: dá para seguir sem olhar a tela.
-      if (i + 1 < FILA.length && screen.value === 'ouvir') tocar(i + 1, 0);
+      if (i + 1 < fila.length && screen.value === 'ouvir') tocar(i + 1, 0);
     });
   };
 
@@ -120,14 +134,14 @@ export function OuvirTela() {
   const pularBloco = (d: 1 | -1) => {
     const alvo = pular(aula.trechos, trecho, d);
     if (alvo >= aula.trechos.length) {
-      if (idx + 1 < FILA.length) tocar(idx + 1, 0);
+      if (idx + 1 < fila.length) tocar(idx + 1, 0);
       return;
     }
     if (tocando) tocar(idx, alvo);
     else setTrecho(alvo);
   };
   const escolher = (i: number) => {
-    const n = Math.min(Math.max(0, i), FILA.length - 1);
+    const n = Math.min(Math.max(0, i), fila.length - 1);
     if (tocando) tocar(n, 0);
     else {
       setIdx(n);
@@ -207,7 +221,6 @@ export function OuvirTela() {
     sfx.click();
   };
 
-  let n = 0;
   return (
     <main class="jn ouvir">
       <header class="jn-topo">
@@ -269,7 +282,18 @@ export function OuvirTela() {
             <h2>{g.titulo}</h2>
             <ol>
               {g.aulas.map((a) => {
-                const i = n++;
+                const i = fila.indexOf(a);
+                if (i < 0)
+                  return (
+                    <li key={a.id}>
+                      <button class="jn-missao trancada" disabled data-testid="ouvir-aula" data-trancada="sim">
+                        <span class="jn-missao-titulo">
+                          <Icone nome="lock" /> {a.titulo}
+                        </span>
+                        <span class="jn-missao-tipo">{textoQuandoAbre(quandoAbreALicao(a.id))}</span>
+                      </button>
+                    </li>
+                  );
                 const vezes = save.ouvidas[a.id] ?? 0;
                 return (
                   <li key={a.id}>

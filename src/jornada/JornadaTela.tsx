@@ -1,15 +1,20 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { alvosDaLicaoPorId, useAprofundar } from '../core/aprofundar/estado';
-import { commit, go, jornadaSave, licaoAberta, screen, tick } from '../core/app';
+import { commit, cursoSave, go, jornadaSave, licaoAberta, screen, tick } from '../core/app';
 import { cenaStyle } from '../core/arte';
 import { sfx } from '../core/audio';
 import { foco } from '../core/foco';
 import { Furigana } from '../core/Furigana';
+import { Icone } from '../core/Icone';
 import { teclaDe } from '../core/teclas';
+import { textoQuandoAbre } from '../curso/quando-abre';
+import { licoesAbertas, missaoAbre, quandoAbreAMissao } from './recorte';
 import { andamento, ETAPAS, etapaDa, missoesDa, NOME_JOGO, proximaMissao, type Etapa, type Missao } from './etapas';
 
 /** Abre a missão: a lição em quadrinhos ou o jogo já recortado no conteúdo dela. */
 export function iniciarMissao(m: Missao): void {
+  // A missão que o curso ainda não ensinou não abre (o cartão já diz quando abre).
+  if (!missaoAbre(m, cursoSave())) return;
   const save = jornadaSave();
   const etapa = etapaDa(m.id);
   if (etapa) save.etapa = etapa.id;
@@ -61,8 +66,11 @@ function EtapaQuadro({ e, n, onAbrir }: { e: Etapa; n: number; onAbrir: () => vo
 export function JornadaTela() {
   void tick.value;
   const save = jornadaSave();
+  const curso = cursoSave();
+  const licoes = licoesAbertas(curso);
+  const abre = (m: Missao) => missaoAbre(m, curso, licoes);
   const [aberta, setAberta] = useState<Etapa | null>(() => ETAPAS.find((e) => e.id === save.etapa) ?? null);
-  const proxima = proximaMissao(save, aberta && missoesDa(aberta).length > 0 ? aberta : undefined);
+  const proxima = proximaMissao(save, aberta && missoesDa(aberta).length > 0 ? aberta : undefined, abre);
   const lista = aberta ? missoesDa(aberta) : [];
   const [sel, setSel] = useState(() => (proxima ? Math.max(0, lista.indexOf(proxima)) : 0));
   const listaEl = useRef<HTMLOListElement>(null);
@@ -77,7 +85,7 @@ export function JornadaTela() {
     commit();
     setAberta(e);
     const ms = e ? missoesDa(e) : [];
-    const p = e ? proximaMissao(s, ms.length > 0 ? e : undefined) : undefined;
+    const p = e ? proximaMissao(s, ms.length > 0 ? e : undefined, abre) : undefined;
     setSel(p ? Math.max(0, ms.indexOf(p)) : 0);
     sfx.page();
   };
@@ -139,7 +147,10 @@ export function JornadaTela() {
         </header>
         {lista.length > 0 ? (
           <p class="muted jn-dica">
-            Escolha com <kbd>↑</kbd> <kbd>↓</kbd> e comece com <kbd>Enter</kbd>. Qualquer missão pode ser feita a qualquer hora, em qualquer ordem.
+            <span class="so-teclado">
+              Escolha com <kbd>↑</kbd> <kbd>↓</kbd> e comece com <kbd>Enter</kbd>.{' '}
+            </span>
+            As missões abertas podem ser feitas em qualquer ordem. As de cadeado abrem quando o curso ensinar o que elas usam.
           </p>
         ) : (
           <p class="notice">Esta etapa ainda não tem missões. Abaixo está o que ela vai cobrir.</p>
@@ -152,17 +163,22 @@ export function JornadaTela() {
                 {t.missoes.map((m) => {
                   const idx = i++;
                   const vezes = save.feitas[m.id] ?? 0;
+                  const livre = abre(m);
                   return (
                     <li key={m.id}>
                       <button
-                        class={`jn-missao${idx === sel ? ' sel' : ''}${vezes > 0 ? ' feita' : ''}`}
+                        class={`jn-missao${idx === sel ? ' sel' : ''}${vezes > 0 ? ' feita' : ''}${livre ? '' : ' trancada'}`}
                         onClick={() => iniciarMissao(m)}
                         onMouseEnter={() => setSel(idx)}
+                        disabled={!livre}
                         data-testid="jn-missao"
+                        data-trancada={livre ? undefined : 'sim'}
                       >
-                        <span class="jn-missao-titulo">{m.titulo}</span>
+                        <span class="jn-missao-titulo">
+                          {!livre && <Icone nome="lock" />} {m.titulo}
+                        </span>
                         <span class="jn-missao-tipo">
-                          {tipoDa(m)} · {m.minutos} min{vezes > 0 ? ` · feita ${vezes}×` : ''}
+                          {livre ? `${tipoDa(m)} · ${m.minutos} min${vezes > 0 ? ` · feita ${vezes}×` : ''}` : textoQuandoAbre(quandoAbreAMissao(m))}
                         </span>
                       </button>
                     </li>
@@ -200,7 +216,7 @@ export function JornadaTela() {
           <h1>
             <span class="jn-topo-jp">旅</span> Jornada
           </h1>
-          <p class="muted">Do zero até trabalhar no Japão. Nada fica trancado: veja tudo, comece por onde quiser.</p>
+          <p class="muted">Do zero até trabalhar no Japão. O caminho inteiro fica à vista, e cada missão abre quando o curso já ensinou o que ela usa.</p>
         </div>
         <button class="ghost jn-ouvir" onClick={() => go('ouvir')} data-testid="jn-ouvir">
           Ouvir as aulas, sem olhar a tela

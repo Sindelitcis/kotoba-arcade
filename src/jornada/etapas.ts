@@ -8,7 +8,8 @@
  * `depois`, com o tema e de onde ele vem (JLPT, JF Standard/Marugoto), para a pessoa
  * ver o caminho inteiro sem achar que já está tudo pronto.
  *
- * Regras de TDAH: nada fica trancado, o tempo de cada missão aparece antes, não existe
+ * Regras de TDAH: o caminho inteiro fica à vista (a missão que o curso ainda não ensinou mostra
+ * quando abre, `recorte.ts`), o tempo de cada missão aparece antes, não existe
  * contador de atraso e faltar não zera nada. O save só guarda quantas vezes cada missão
  * foi feita.
  */
@@ -352,11 +353,12 @@ export function andamento(etapa: Etapa, save: JornadaSave): number {
 
 /**
  * Próxima missão sugerida: a primeira ainda não feita, na ordem do mapa (ou da etapa
- * pedida). Com tudo feito, a que foi feita menos vezes. Nunca depende de data: quem
+ * pedida), entre as que `abre` deixa (as que o curso já ensinou). Com tudo feito, a que foi
+ * feita menos vezes. Nunca depende de data: quem
  * some por uma semana volta para o mesmo ponto, sem nada atrasado.
  */
-export function proximaMissao(save: JornadaSave, etapa?: Etapa): Missao | undefined {
-  const lista = etapa ? missoesDa(etapa) : MISSOES;
+export function proximaMissao(save: JornadaSave, etapa?: Etapa, abre: (m: Missao) => boolean = () => true): Missao | undefined {
+  const lista = (etapa ? missoesDa(etapa) : MISSOES).filter(abre);
   const nova = lista.find((m) => !save.feitas[m.id]);
   if (nova) return nova;
   return lista.slice().sort((a, b) => (save.feitas[a.id] ?? 0) - (save.feitas[b.id] ?? 0))[0];
