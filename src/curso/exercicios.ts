@@ -37,7 +37,7 @@ const PARECIDAS: readonly (readonly string[])[] = [
  * Opção errada que ficaria certa no lugar: の no fim (安いの。), よ e ね no meio (あしたね、), e は ou
  * も no lugar de uma partícula de lugar (日本は行きたいです e 日本も行きたいです também se dizem).
  */
-function cabeAli(x: string, noFim: boolean, resposta: string): boolean {
+export function cabeAli(x: string, noFim: boolean, resposta: string): boolean {
   if (noFim) return x === 'の';
   if (['に', 'へ', 'で'].includes(resposta) && (x === 'は' || x === 'も')) return true;
   return x === 'よ' || x === 'ね';

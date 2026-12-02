@@ -18,11 +18,12 @@
  * quem chegou ali pelo caminho normal, e nunca são outra resposta certa.
  */
 import { jlptDo, UNIDADES, type Unidade } from '../content/curso';
+import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
 import { foiApresentado } from '../core/ensino';
 import { hashString, seededRng, shuffle, type Rng } from '../core/rng';
 import { retrievability, type CardState } from '../core/srs';
 import { exemplosDaUnidade, exemplosDoPonto, leituraDa, type Exemplo, type Leitura, type Peca } from './exemplos';
-import { classeDaPeca, confereKana, gramaticaAte, grupoDe, lacunaDo, pecasDoPonto, pontoDaPeca, type Lacuna } from './exercicios';
+import { cabeAli, classeDaPeca, confereKana, gramaticaAte, grupoDe, lacunaDo, pecasDoPonto, pontoDaPeca, type Lacuna } from './exercicios';
 import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { compreensaoDo, type PerguntaDeCompreensao } from './compreensao';
 import { algumSentidoEm, explicacaoDoErro, itensAte, parecenca, sentidosDe, type ItemPratica } from './motor';
@@ -103,7 +104,7 @@ export interface QuestaoDeFrase extends QuestaoBase {
   depois?: Peca[];
   leituras?: Record<string, string>;
   texto?: Leitura;
-  /** Completar sem a tradução embaixo: as erradas só fecham frase, para nunca caber duas. */
+  /** Completar sem a tradução embaixo: as erradas são partículas que ali não cabem (lacunaSemTraducao). */
   semTraducao?: true;
   /** Na escuta, a frase de cada alternativa errada. */
   origemFrase?: Readonly<Record<string, Exemplo>>;
@@ -467,18 +468,53 @@ function leiturasDasOpcoes(opcoes: readonly string[], frases: readonly Exemplo[]
 let todasAsFrases: Exemplo[] | null = null;
 const frasesDoCurso = () => (todasAsFrases ??= UNIDADES.flatMap(exemplosDaUnidade));
 
-/** Formas que só fecham a frase: no meio dela, depois de uma palavra, nenhuma cabe. */
-const SO_NO_FIM: ReadonlySet<string> = new Set(['です', 'でした', 'じゃありません', 'じゃありませんでした', 'でしょう', 'かもしれません', 'ようです', 'そうです', 'らしい', 'んです', 'だ', 'ございます', 'でございます']);
+/** Os pares de peças vizinhas em todas as frases do curso (電車|で, で|行きます), para saber o que já se disse junto. */
+let paresDoCurso: Set<string> | null = null;
+function juntas(a: string, b: string): boolean {
+  if (!paresDoCurso) {
+    paresDoCurso = new Set();
+    for (const f of frasesDoCurso()) for (let i = 0; i + 1 < f.pecas.length; i++) paresDoCurso.add(`${f.pecas[i]!.t}|${f.pecas[i + 1]!.t}`);
+  }
+  return paresDoCurso.has(`${a}|${b}`);
+}
+
+/** Partículas que cabem depois de quase tudo (と "com", より, しか, ほど, ぐらい): sem tradução, nunca são a errada. */
+const CABEM_QUASE_SEMPRE: ReadonlySet<string> = new Set(['と', 'より', 'しか', 'ほど', 'ぐらい']);
+/** Ligam um nome ao seguinte (へやの ねこ, へややねこ): sem tradução, não são a errada antes de um nome. */
+const LIGAM_NOMES: ReadonlySet<string> = new Set(['の', 'や']);
+/** As partículas que podem ser a lacuna sem tradução. */
+const SEM_TRADUCAO_CERTA: ReadonlySet<string> = new Set(['は', 'が', 'を', 'に', 'で', 'へ', 'も', 'までに']);
 
 /**
- * A lacuna sem a tradução embaixo. Sem o sentido, outra partícula pode caber (電車で e 電車が), então
- * só a lacuna de partícula no meio da frase, e as erradas são formas que só fecham a frase (です,
- * でしょう): no meio, nenhuma cabe. Mede se a pessoa lê a estrutura sem apoio.
+ * A lacuna sem a tradução embaixo: só de partícula no meio da frase, e as erradas também são
+ * partículas já vistas (antes eram です e でしょう, que no meio não cabem, e marcar a única partícula
+ * acertava sempre). Sem o sentido, outra partícula poderia caber (電車で e 電車が), então fica de
+ * fora a que troca com a certa (`grupoDe`), a que cabe ali (は ou も no lugar de に), a que o exemplo
+ * diz que também vale (`tambem`), a que o curso já usou entre as duas palavras vizinhas, a que cabe
+ * depois de quase tudo (と, より) e, antes de um nome, の e や. A lacuna é só de partícula de caso
+ * (は, が, を, に, で, へ, も), antes de uma palavra (não de uma vírgula). Sem três erradas assim, a
+ * questão leva a tradução.
  */
 function lacunaSemTraducao(l: Lacuna, conhecidas: ReadonlySet<string>, rng: Rng): string[] | null {
-  if (classeDaPeca(l.resposta.t) !== 0 || l.depois.length === 0) return null;
-  const erradas = shuffle(rng, [...conhecidas].filter((x) => SO_NO_FIM.has(x) && !l.exemplo.pecas.some((p) => p.t === x))).slice(0, OPCOES_PROVA - 1);
-  return erradas.length < OPCOES_PROVA - 1 ? null : shuffle(rng, [l.resposta.t, ...erradas]);
+  const certa = l.resposta.t;
+  const antes = l.antes[l.antes.length - 1]?.t;
+  const seguinte = l.depois[0];
+  // Só a partícula de caso: com と, や, の ou より na lacuna, は e が também fecham a frase (たなかさんは ごはんを).
+  if (!SEM_TRADUCAO_CERTA.has(certa) || !antes || !seguinte || seguinte.t === '、') return null;
+  const depois = seguinte.t;
+  const nomeDepois = !seguinte.base && !GRAMATICA_EM_KANA.has(depois);
+  const grupo = grupoDe(certa);
+  const fica = (x: string) =>
+    classeDaPeca(x) === 0 &&
+    !grupo.includes(x) &&
+    !CABEM_QUASE_SEMPRE.has(x) &&
+    !(nomeDepois && LIGAM_NOMES.has(x)) &&
+    !cabeAli(x, false, certa) &&
+    !l.exemplo.tambem?.includes(x) &&
+    !l.exemplo.pecas.some((p) => p.t === x) &&
+    !(juntas(antes, x) && juntas(x, depois));
+  const erradas = shuffle(rng, [...conhecidas].filter(fica)).slice(0, OPCOES_PROVA - 1);
+  return erradas.length < OPCOES_PROVA - 1 ? null : shuffle(rng, [certa, ...erradas]);
 }
 
 function questaoDeCompletar(e: Exemplo, rng: Rng, conhecidas: ReadonlySet<string>, preferir: ReadonlySet<string>, semTraducao: boolean): QuestaoDeFrase | null {
