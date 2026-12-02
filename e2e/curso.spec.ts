@@ -145,6 +145,9 @@ test('a unidade 2 só libera depois da prova da 1; com ela aprovada, abre', asyn
   await page.locator('[data-testid="cs-aba"][data-aba="A1"]').press('ArrowRight');
   await expect(page.getByTestId('cs-nivel')).toHaveAttribute('data-nivel', 'A2');
   await expect(page.locator('[data-testid="cs-unidade"][data-unidade="a2-02"]')).toContainText('Libera depois da unidade 1 do A2');
+  // No fim do A2, o plano para seguir sozinho (não é unidade).
+  await page.getByTestId('cs-depois-a2').locator('summary').click();
+  await expect(page.getByTestId('cs-depois-a2')).toContainText('N3');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-mapa.png` });
 
   await page.evaluate((chave) => {

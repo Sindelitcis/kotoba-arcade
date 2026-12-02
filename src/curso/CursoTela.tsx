@@ -45,6 +45,7 @@ import { MaisExemplos, PorQueErrei, TresFrases } from '../professor/PorQueErrei'
 import { NumerosView } from './NumerosView';
 import { licaoKanaPendente, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana, posicaoDoLote } from './modulo0';
 import { LICAO_SONS } from './sons';
+import { DEPOIS_DO_A2 } from '../content/curso/depois-do-a2';
 import { SonsTela } from './SonsTela';
 import { ModuloZeroTela, TesteDoModulo, TreinoKana } from './ModuloZero';
 import { abaInicial, ateOndeFoi, kanaDaRevisao, lacunasDaRevisao, podeNivelar, proximoPasso, revisaoDeHoje, revisouHaPouco, type AbaDoMapa } from './hoje';
@@ -434,6 +435,19 @@ function Mapa() {
                 );
               })}
             </ol>
+            {aba === 'A2' && (
+              <details class="cs-depois" data-testid="cs-depois-a2">
+                <summary>{DEPOIS_DO_A2.titulo}: o plano para seguir sozinho</summary>
+                <p class="muted">{DEPOIS_DO_A2.resumo}</p>
+                <ol>
+                  {DEPOIS_DO_A2.passos.map((p) => (
+                    <li key={p.titulo}>
+                      <b>{p.titulo}.</b> {p.texto}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
           </section>
         )}
       </div>
