@@ -10,7 +10,7 @@ export const PROFESSOR: Ajuda = {
     'Ela também cobra quando você some. E, se achar algum problema no curso, sugere levar ao diretor.',
   ],
   passos: [
-    'Na primeira vez, digite a senha da nuvem (a mesma da Conversa). O navegador lembra por 30 dias.',
+    'Se ela pedir senha, é a senha da nuvem, a mesma da cópia do progresso. O navegador lembra por 30 dias.',
     'Na primeira visita do dia, ela começa a conversa sozinha, com o que fazer hoje.',
     'Pergunte o que quiser ou use um dos botões de pergunta pronta.',
     'Quando ela aponta uma falha do curso, aparece um quadro "Para levar ao diretor", com botão de copiar.',

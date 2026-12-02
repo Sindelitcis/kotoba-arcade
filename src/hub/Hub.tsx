@@ -48,7 +48,7 @@ const TILES: Tile[] = [
   { id: 'pecas', title: 'Kanji em peças', jp: '漢字パズル', blurb: 'Veja o kanji como desenho feito de peças. Monte, ache e adivinhe.', screen: 'pecas', tecla: 'P', cena: 'pecas-ryoanji' },
   { id: 'memoria', title: 'Memória', jp: '絵合わせ', blurb: 'Ligue imagem e palavra. Do kana ao kanji, e depois só pelo som.', screen: 'memoria', tecla: 'M', figura: 'heya' },
   { id: 'cena', title: 'Cena Viva', jp: '生きた場面', blurb: 'Lugares do Japão cheios de coisas. Ache o que a frase pede.', screen: 'cena', tecla: 'L', figura: 'konbini' },
-  { id: 'conversa', title: 'Conversa por voz', jp: '会話', blurb: 'Fale japonês com personagens. A IA fica na nuvem, com senha.', screen: 'conversa', tecla: 'V', cena: 'conversa-cafe' },
+  { id: 'conversa', title: 'Conversa por voz', jp: '会話', blurb: 'Fale japonês com personagens. A IA fica na nuvem.', screen: 'conversa', tecla: 'V', cena: 'conversa-cafe' },
 ];
 
 /** A cena de kana do destaque do Módulo 0: o surfista do さ, uma figura aberta e calma. */
@@ -518,8 +518,8 @@ export function Hub() {
               um arquivo que você guarda e importa aqui depois.
             </p>
             <p class="muted">
-              Também existe uma cópia automática na nuvem, mas ela só funciona depois de entrar com a senha (a mesma da Conversa por voz e da Fuku-sensei). Sem a senha,
-              vale só o backup.
+              Também existe uma cópia automática na nuvem, que só funciona depois de entrar com a senha da nuvem. Se a Conversa por voz ou a Fuku-sensei pedirem
+              senha, é essa mesma. Sem ela, vale só o backup.
             </p>
             <div class="actions">
               <button onClick={download} data-testid="exportar-backup">
