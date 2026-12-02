@@ -426,7 +426,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
       { quem: 'Rafael', pecas: ['じきゅう', 'は', 'いくら', 'でしょう', 'か'], fim: '？', pt: 'Quanto seria o pagamento por hora?' },
       { quem: 'Gerente', pecas: ['千円=せんえん<千', 'です'], pt: 'São mil ienes.' },
       { quem: 'Rafael', pecas: ['ありがとうございます'], pt: 'Muito obrigado.' },
-      { quem: 'Rafael', pecas: ['しつれいします'], pt: 'Com licença (ao sair).' },
+      { quem: 'Rafael', pecas: ['しつれいします'], pt: 'Com licença.', nota: 'Dito ao sair da sala, como despedida educada.' },
     ],
     pergunta: { pt: 'Qual é o passatempo do Rafael?', certa: 'Cozinhar.', erradas: ['Ver filmes.', 'Cantar.'], fala: 7 },
   },
