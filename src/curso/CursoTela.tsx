@@ -50,6 +50,7 @@ import { SonsTela } from './SonsTela';
 import { ModuloZeroTela, TesteDoModulo, TreinoKana } from './ModuloZero';
 import { abaInicial, ateOndeFoi, kanaDaRevisao, lacunasDaRevisao, podeNivelar, proximoPasso, revisaoDeHoje, revisouHaPouco, type AbaDoMapa } from './hoje';
 import { AulaView, CompletarView, DitadoView, FormasView, LeituraView, MontarView } from './BlocosAula';
+import { contador } from './contador';
 import { Pratica } from './pratica';
 import { BlocoNovo } from './PartesNovas';
 import './curso.css';
@@ -1190,7 +1191,7 @@ function PraticaView({
     <div class="koma lc-quadro" data-testid="cs-pergunta" data-item={item.id} data-inversa={p.inversa ? '1' : undefined}>
       <div class="lc-conteudo">
         <span class="gr-tag">
-          {rotulo} · faltam {pr.faltam}
+          {rotulo} · {pr.contador}
         </span>
         <p class="lc-enunciado">{enunciado}</p>
         <div class="lc-grande cs-pergunta-jp" lang="ja">
@@ -1419,6 +1420,8 @@ function Notas({ bloco, onFim }: { bloco: Extract<Bloco, { tipo: 'notas' }>; onF
  */
 function UsoView({ unidade, exemplos, onFim }: { unidade: Unidade; exemplos: readonly Exemplo[]; onFim: (acertos: number) => void }) {
   const [fila, setFila] = useState(() => perguntasDeUso(unidade, exemplos, Math.random));
+  const [base] = useState(fila.length);
+  const [voltas, setVoltas] = useState(0);
   const [escolha, setEscolha] = useState<string | null>(null);
   const [acertos, setAcertos] = useState(0);
   const [vistas, setVistas] = useState(0);
@@ -1431,6 +1434,7 @@ function UsoView({ unidade, exemplos, onFim }: { unidade: Unidade; exemplos: rea
     if (!q || escolha !== null) return;
     setEscolha(o);
     if (o === q.exemplo.pt) setAcertos((a) => a + 1);
+    else setVoltas((v) => v + 1);
   };
   const seguir = () => {
     if (!q || escolha === null) return;
@@ -1464,7 +1468,7 @@ function UsoView({ unidade, exemplos, onFim }: { unidade: Unidade; exemplos: rea
     <div class="koma lc-quadro" data-testid="cs-uso" data-i={vistas}>
       <div class="lc-conteudo">
         <span class="gr-tag">
-          Palavras em uso · faltam {fila.length}
+          Palavras em uso · {contador(vistas, base + voltas, base)}
         </span>
         <p class="lc-enunciado">O que quer dizer esta frase?</p>
         <p class="cs-montada" lang="ja">

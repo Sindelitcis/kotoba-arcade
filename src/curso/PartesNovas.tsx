@@ -14,6 +14,7 @@ import { Icone } from '../core/Icone';
 import { useSemLegenda } from '../core/LegendaVoz';
 import { shuffle } from '../core/rng';
 import { tocarSequencia, type Trecho } from '../core/sequencia';
+import { contador } from './contador';
 import { falaDoExemplo, type Exemplo } from './exemplos';
 import type { Bloco } from './motor';
 import type { Contraste, Escuta, ItemDeContrasteMontado, LeituraAplicada } from './partes-novas';
@@ -56,6 +57,7 @@ const Frase = ({ e }: { e: Exemplo }) => <Furigana texto={e.jp} leitura={e.kana}
 
 function ContrasteView({ contraste, onFim }: { contraste: Contraste; onFim: Fim }) {
   const [fila, setFila] = useState<ItemDeContrasteMontado[]>(() => [...contraste.itens]);
+  const [voltas, setVoltas] = useState(0);
   const [escolha, setEscolha] = useState<string | null>(null);
   const [acertos, setAcertos] = useState(0);
   const [vistas, setVistas] = useState(0);
@@ -65,6 +67,7 @@ function ContrasteView({ contraste, onFim }: { contraste: Contraste; onFim: Fim 
     if (!q || escolha !== null) return;
     setEscolha(o);
     if (certa(o)) setAcertos((a) => a + 1);
+    else setVoltas((v) => v + 1);
     void tocarSequencia([falaDoExemplo(q.frase)]);
   };
   const seguir = () => {
@@ -98,7 +101,7 @@ function ContrasteView({ contraste, onFim }: { contraste: Contraste; onFim: Fim 
     <div class="koma lc-quadro" data-testid="cs-contraste" data-i={vistas}>
       <div class="lc-conteudo">
         <span class="gr-tag">
-          Contraste · {contraste.titulo} · faltam {fila.length}
+          Contraste · {contraste.titulo} · {contador(vistas, contraste.itens.length + voltas, contraste.itens.length)}
         </span>
         <p class="muted">{contraste.lembrete}</p>
         <p class="lc-enunciado">Qual partícula dá este sentido? “{q.pt}”</p>
