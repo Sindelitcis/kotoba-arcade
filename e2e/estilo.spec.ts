@@ -298,3 +298,19 @@ test('no celular a dica de teclado some inteira, sem deixar frase quebrada', asy
   expect(await rodape.innerText()).not.toMatch(/a tecla no canto|–/);
   await ctx.close();
 });
+
+test('no celular os botões redondos (livro e ?) não cobrem o cartão de apresentação', async ({ browser }) => {
+  // Re-revisão de 02/12/2026: o CSS só os escondia com .lc-quadro, e o cartão "Novos" não tem essa classe.
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.route('https://kanjimon.online/**', (route) => route.abort());
+  await page.goto('/');
+  await expect(page.locator('.ajuda-botao')).toBeVisible();
+  await page.getByTestId('hub-curso').click();
+  await page.getByTestId('m0-comecar').click();
+  await expect(page.getByTestId('apresentacao')).toBeVisible();
+  await expect(page.locator('.lc-quadro')).toHaveCount(0);
+  await expect(page.locator('.ajuda-botao')).toBeHidden();
+  await expect(page.locator('.apr-botao')).toBeHidden();
+  await ctx.close();
+});

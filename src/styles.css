@@ -1591,8 +1591,12 @@ a.button[aria-disabled='true'] { pointer-events: none; opacity: 0.7; }
 /* ───────── Celular (auditoria de 29/11) ───────── */
 @media (max-width: 760px) {
   /* Na lição e com um diálogo aberto, os botões redondos (livro e ?) cobriam o Seguir e as opções. */
+  /* O mesmo nos cartões de apresentação (os "Novos" do Módulo 0 e das palavras, re-revisão de 02/12). */
   body:has(.lc-quadro) .ajuda-botao, body:has(.lc-quadro) .apr-botao, body:has(.lc-quadro) .apr-oferta,
+  body:has(.ap-cartao) .ajuda-botao, body:has(.ap-cartao) .apr-botao, body:has(.ap-cartao) .apr-oferta,
   body:has(.modal) .ajuda-botao, body:has(.modal) .apr-botao, body:has(.modal) .apr-oferta { display: none; }
+  /* No fim da página, o último cartão (o "Libera depois da unidade 1" do mapa) sobe acima dos botões redondos. */
+  body:has(.ajuda-botao) main { padding-bottom: 72px; }
   /* Cabeçalho da lição compacto: uma linha, o título cortado (a coluna da página não cresce com ele). */
   .lc { grid-template-columns: minmax(0, 1fr); }
   .lc-topo { flex-wrap: nowrap; gap: 8px; padding: 6px 10px; }
