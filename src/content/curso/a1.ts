@@ -231,7 +231,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'おととい|おととい|anteontem',
       'まいあさ|まいあさ|toda manhã',
       'まいばん|まいばん|toda noite',
-      'まいつき|まいつき|todo mês|Aqui 月 é つき, "lua, mês", a leitura japonesa: o mês era contado pela lua.',
+      'まいつき|まいつき|todo mês|Aqui o mês se lê つき, que também quer dizer lua: o mês era contado pela lua.',
       'まいとし|まいとし|todo ano|Também se diz まいねん.',
       '一日|いちにち|um dia (inteiro)|Como data, 一日 é ついたち, "dia primeiro" (unidade 12).',
       'はんぶん|はんぶん|metade',
