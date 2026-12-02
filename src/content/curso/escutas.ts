@@ -230,7 +230,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Rafael', pecas: ['はい', '、', 'これ', 'です'], pt: 'Sim, aqui está.' },
         { quem: 'Vendedora', pecas: ['大きい', 'サイズ', 'は', '一つ', 'しか', 'ありません<あります', 'が', '、', 'いい', 'です', 'か'], fim: '？', pt: 'Do tamanho maior só tem uma, tudo bem?' },
         { quem: 'Rafael', pecas: ['はい', '、', 'しちゃくしつ', 'は', 'どこ', 'です', 'か'], fim: '？', pt: 'Tudo bem. Onde é o provador?' },
-        { quem: 'Vendedora', pecas: ['あの', 'ドア', 'を', '開ける=あける<開ける', 'と', '、', '右', 'に', 'あります'], pt: 'Abrindo aquela porta, fica à direita.' },
+        { quem: 'Vendedora', pecas: ['あの', 'ドア', 'を', '開けたら=あけたら<開ける', '、', '右', 'に', 'あります'], pt: 'Abrindo aquela porta, fica à direita.' },
       ],
       pergunta: { pt: 'Para onde o Rafael vai agora?', certa: 'Para o provador.', erradas: ['Para o caixa, pegar o dinheiro de volta.', 'Para outra loja.'], fala: 5 },
     },

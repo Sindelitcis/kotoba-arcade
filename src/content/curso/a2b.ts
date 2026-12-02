@@ -12,7 +12,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
     numero: 6,
     titulo: 'Compras e trocas',
     consigo: 'comprar, reclamar de um produto e pedir troca',
-    gramatica: ['temo', 'noni', 'node', 'dake-shika', 'to-condicao'],
+    gramatica: ['temo', 'noni', 'node', 'dake-shika'],
     kanji: [
       { k: '売', leitura: 'う', em: '売る' },
       { k: '買', leitura: 'か', em: '買う' },

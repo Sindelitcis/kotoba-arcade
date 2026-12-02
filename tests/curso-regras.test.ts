@@ -90,11 +90,12 @@ describe('par de verbos antes do てある', () => {
 });
 
 describe('A2: unidade 5 mais leve e keigo junto na entrevista', () => {
-  it('a unidade 5 fica com três formas de se; と vai para a 6; o humilde vem na 8 com o de respeito', async () => {
+  it('a unidade 5 fica com três formas de se; と vai para a 16; o humilde vem na 8 com o de respeito', async () => {
     const { UNIDADES } = await import('../src/content/curso');
     const g = (id: string) => UNIDADES.find((u) => u.id === id)!.gramatica;
     expect(g('a2-05')).toEqual(['tara', 'ba', 'nara']);
-    expect(g('a2-06')).toContain('to-condicao');
+    expect(g('a2-06')).not.toContain('to-condicao');
+    expect(g('a2-16')).toContain('to-condicao');
     expect(g('a2-08')).toEqual(expect.arrayContaining(['sonkeigo', 'kenjougo']));
     expect(g('a2-09')).not.toContain('kenjougo');
   });

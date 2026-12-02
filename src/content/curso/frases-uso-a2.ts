@@ -180,7 +180,7 @@ export const FRASES_DE_USO_A2: Readonly<Record<string, readonly ExemploLinha[]>>
     { pecas: ['あとで', 'しらせて<しらせる', 'ください'], pt: 'Me avise depois.' },
     { pecas: ['へんじ', 'を', 'ください'], pt: 'Me responda, por favor.' },
     { pecas: ['たなか', 'さん', 'に', 'つたえて<つたえる', 'ください'], pt: 'Passe o recado ao Tanaka.' },
-    { pecas: ['二', 'に', '三', 'を', 'たす', 'と', '五', 'です'], pt: 'Dois mais três dá cinco.' },
+    { pecas: ['二', 'たす', '三', 'は', '五', 'です'], pt: 'Dois mais três dá cinco.' },
     { pecas: ['ねだん', 'が', 'ばい', 'に', 'なりました<なる'], pt: 'O preço dobrou.' },
     { pecas: ['あの', '人', 'は', 'お金持ち', 'です'], pt: 'Aquela pessoa é rica.' },
     { pecas: ['用', 'が', 'あれば<あります', '、', 'よんで<よぶ', 'ください'], pt: 'Se precisar de algo, me chame.' },

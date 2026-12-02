@@ -49,7 +49,6 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'A palavra {のに} quer dizer apesar de, e carrega um pouco de queixa ou de surpresa: é novo, e mesmo assim quebrou.', tela: '新しいのに、もうこわれました。', ex: 'noni' },
     { fala: 'Já {ので} dá o motivo, como {から}, mas soa mais suave e educado. É a escolha certa para explicar um pedido. Depois de verbo e de adjetivo com {い}, entra direto. Depois de palavra de coisa e de adjetivo com {な}, entra {な} antes: {がくせいなので}.', tela: 'きついので、こうかんしたいです。 · がくせいなので · しずかなので', ex: 'node' },
     { fala: 'Para dizer só, há dois jeitos. {だけ} é neutro: só um. {しか} pede o verbo no negativo e reforça a falta: só aceita dinheiro vivo, e mais nada.', tela: '一つだけ買いました · げんきんしか使えません', ex: 'dake-shika' },
-    { fala: 'A quarta forma de se: {と} depois da forma de dicionário. O resultado vem sempre, quase sem querer: apertando este botão, liga; virando à direita, tem um banco. É o se dos manuais e das explicações. Não serve para pedido nem para vontade.', tela: 'このボタンをおすと、つきます。 · 右にまがると、銀行があります。', ex: 'to-condicao' },
   ],
   'a2-07': [
     { fala: 'Unidade sete: procurar um bico. Aqui você aprende a contar decisões e a dizer para que faz cada coisa.' },
@@ -116,12 +115,13 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
   ],
 
   'a2-16': [
-    { fala: 'Unidade dezesseis: pela cidade. Para explicar caminhos e combinar horários, entram as palavras de tempo: quando, durante, antes que e até.' },
+    { fala: 'Unidade dezesseis: pela cidade. Para explicar caminhos e combinar horários, entram as palavras de tempo: quando, durante, antes que e até. E o {と} de virando à direita, tem um banco.' },
     { fala: 'A forma te mais {いく} ou {くる} mostra movimento ou mudança. Com {くる}, pode ser ir e voltar: vou ali comprar e já volto. Também mostra o que veio mudando até agora: foi esfriando.', tela: '買ってきます · さむくなってきました', ex: 'te-iku-kuru' },
     { fala: 'A palavra {とき} quer dizer quando. Vem depois do verbo, do adjetivo ou de uma palavra de coisa com {の}.', tela: '分からないとき · 行くとき · 子どものとき', ex: 'toki' },
     { fala: 'Com {あいだ}, a ação dura o tempo todo: enquanto eu dirigia, ele dormia. Com {あいだに}, algo acontece em algum ponto desse tempo.', tela: '運転しているあいだ · なつ休みのあいだに', ex: 'aida' },
     { fala: 'A palavra {うちに} é aproveitar enquanto ainda dá: enquanto está claro, antes que chova. Com o negativo, vira antes que.', tela: '明るいうちに · ふらないうちに', ex: 'uchi-ni' },
     { fala: 'Cuidado com a diferença: {まで} é até, de forma contínua, e {までに} é o prazo, até tal hora no máximo.', tela: '四時まで待つ · 四時までに着く', ex: 'made-ni' },
+    { fala: 'Mais uma forma de se, além de {たら}, {ば} e {なら}: {と} depois da forma de dicionário. O resultado vem sempre, quase sem querer: apertando este botão, liga; virando à direita, tem um banco. É o se dos manuais e das explicações. Não serve para pedido nem para vontade.', tela: 'このボタンをおすと、つきます。 · 右にまがると、銀行があります。', ex: 'to-condicao' },
   ],
   'a2-17': [
     { fala: 'Unidade dezessete: as estações do ano. Junto com as festas, entram os jeitos de dizer em que ponto da ação você está.' },

@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Re-revisão pedagógica de 02/12/2026 (Revisor 2): cada achado corrigido tem o caso aqui.
 import { describe, expect, it } from 'vitest';
-import { palavrasDa } from '../src/content/curso';
+import { palavrasDa, UNIDADES } from '../src/content/curso';
 import { unidadePorId } from '../src/curso/motor';
 import { AULAS_DO_CURSO } from '../src/content/curso/aulas';
 import { DIALOGOS } from '../src/content/curso/dialogos';
@@ -215,5 +215,23 @@ describe('re-revisão de 02/12/2026', () => {
   it('a a1-16 ganha 今 e 半', () => {
     expect(unidadePorId('a1-16')!.kanji.map((k) => k.k)).toEqual(['今', '半']);
     expect(unidadePorId('a1-17')!.kanji.some((k) => k.k === '半')).toBe(false);
+  });
+
+  // A a2-06 tinha 47 partes; o と condicional (virando à direita, tem) foi para a a2-16, de caminhos.
+  it('o と condicional mora na a2-16 e nada antes dela o usa', () => {
+    expect(unidadePorId('a2-06')!.gramatica).not.toContain('to-condicao');
+    expect(unidadePorId('a2-16')!.gramatica).toContain('to-condicao');
+    expect(AULAS_DO_CURSO['a2-16']!.some((q) => q.ex === 'to-condicao')).toBe(true);
+    const unidadeDoPonto: Record<string, string> = {};
+    for (const u of UNIDADES) for (const g of u.gramatica) unidadeDoPonto[g] = u.id;
+    const antes = (id: string) => id.startsWith('a1-') || (id.startsWith('a2-') && id < 'a2-16');
+    const erradas = todasAsLinhas().filter(({ onde, l }) => {
+      const [tipo, chave] = onde.split(' ');
+      const id = tipo === 'exemplo' ? unidadeDoPonto[chave!] : chave;
+      if (!id || !antes(id)) return false;
+      const ps = l.pecas.map((p) => p.split('=')[0]!.split('<')[0]!);
+      return ps.some((p, k) => p === 'と' && ps[k + 1] === '、' && /[うくぐすつぬぶむる]$/.test(ps[k - 1] ?? ''));
+    });
+    expect(erradas.map(({ onde, l }) => `${onde}: ${l.pt}`)).toEqual([]);
   });
 });
