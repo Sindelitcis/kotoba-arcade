@@ -26,7 +26,7 @@ export function pedacosDe(linha: string): Pedaco[] {
     // Só é leitura se for kana e o trecho tiver kanji; senão os parênteses voltam para o texto.
     if (leitura && KANJI.test(jp) && SO_KANA.test(leitura)) {
       const l = leitura.replace(/\s/g, '');
-      // O trecho pode trazer kana e pontuação antes do kanji ("飲(の)む、学(がく)せい"): a leitura é
+      // O trecho pode trazer kana e pontuação antes do kanji (o kana que sobrou da palavra anterior): a leitura é
       // só do pedaço que começa no kanji, a não ser que ela comece com esse kana (お茶(おちゃ)).
       const k = jp.search(KANJI);
       const antes = jp.slice(0, k);

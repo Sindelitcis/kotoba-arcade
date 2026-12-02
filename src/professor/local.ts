@@ -72,7 +72,7 @@ export function aulaDoItem(item: string): string {
 
 /**
  * As regras dos outros pontos da unidade. O cartão de `numeros` mandava só a regra dele, e a
- * professora inventou "二十さい" para 20 anos; a regra de `nansai`, da mesma unidade, diz はたち.
+ * professora inventou "にじゅうさい" para 20 anos; a regra de `nansai`, da mesma unidade, diz はたち.
  */
 export function regrasDaUnidade(u: Unidade | undefined, menos?: string): string {
   const pontos = (u?.gramatica ?? []).filter((g) => g !== menos);
