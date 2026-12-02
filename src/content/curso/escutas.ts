@@ -650,11 +650,11 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         quem: 'Amigo',
         fala: { pecas: ['今', '何', 'を', 'して<する', 'いる', 'んです', 'か'], fim: '？', pt: 'O que você está fazendo agora?' },
         respostas: [
-          { pecas: ['今', '昼ご飯', 'を', '食べた=たべた<食べる', 'ところ', 'です'], pt: 'Acabei de almoçar.' },
+          { pecas: ['今', '昼ご飯', 'を', '食べている=たべている<食べる', 'ところ', 'です'], pt: 'Estou almoçando.' },
           { pecas: ['昼ご飯', 'を', '食べましょう=たべましょう<食べる'], pt: 'Vamos almoçar.' },
-          { pecas: ['今', 'から', 'です'], pt: 'É a partir de agora.' },
+          { pecas: ['はい', '、', 'して<する', 'います'], pt: 'Sim, estou fazendo.' },
         ],
-        porque: 'A pergunta é o que você está fazendo: 〜たところです conta o que acabou de fazer.',
+        porque: 'A pergunta é o que você está fazendo agora: 〜ているところです diz que você está no meio da ação. Com 何 na pergunta, はい não responde nada.',
       },
       {
         quem: 'Mãe',

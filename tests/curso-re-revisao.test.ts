@@ -34,4 +34,11 @@ describe('re-revisão de 02/12/2026', () => {
     const erradas = todasAsLinhas().filter(({ l }) => tem(l, 'かぜ') && /gripe/i.test(l.pt));
     expect(erradas.map(({ onde, l }) => `${onde}: ${l.pt}`)).toEqual([]);
   });
+
+  // A resposta certa a 今何をしているんですか era 食べたところです (acabei de comer).
+  it('quem pergunta o que você está fazendo ouve 〜ているところです', () => {
+    const i = ESCUTAS['a2-17']!.imediatas.find((x) => x.fala.pt === 'O que você está fazendo agora?')!;
+    expect(i.respostas[0].pecas.join(' ')).toContain('食べている');
+    expect(i.respostas[0].pecas).toContain('ところ');
+  });
 });
