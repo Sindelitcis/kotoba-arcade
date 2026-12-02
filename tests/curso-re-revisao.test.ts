@@ -148,4 +148,11 @@ describe('re-revisão de 02/12/2026', () => {
     expect(falas[i - 1]!.quem).toBe('Rafael');
     expect(falas[i - 1]!.pecas).toContain('テレビ');
   });
+
+  // Ao elogio じょうずになりましたね, a resposta era いいえ、まだですよ ("ainda não"); o costume é まだまだです.
+  it('o elogio ao japonês se responde com まだまだです, ensinada antes', () => {
+    const i = ESCUTAS['a2-14']!.imediatas.find((x) => tem(x.fala, 'じょうずに'))!;
+    expect(i.respostas[0].pecas).toEqual(['いいえ', '、', 'まだまだ', 'です']);
+    expect(palavrasDa(unidadePorId('a1-17')!).some((p) => p.jp === 'まだまだ')).toBe(true);
+  });
 });

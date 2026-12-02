@@ -466,6 +466,7 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['今月', 'は', 'ひま', 'です'], pt: 'Este mês estou livre.' },
     { pecas: ['毎週', '日曜日', 'に', 'こうえん', 'へ', '行きます=いきます<行く'], pt: 'Todo domingo vou ao parque.' },
     { pecas: ['来年', 'だいがく', 'に', '入ります=はいります<入る'], pt: 'Ano que vem entro na universidade.' },
+    { pecas: ['いいえ', '、', 'まだまだ', 'です'], pt: 'Que nada, ainda falta muito.' },
   ],
   'a1-18': [
     { pecas: ['母', 'は', '元気', 'です'], pt: 'Minha mãe está bem de saúde.' },

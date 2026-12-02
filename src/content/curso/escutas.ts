@@ -549,11 +549,11 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         quem: 'Amigo',
         fala: { pecas: ['日本語', 'が', 'じょうずに<じょうず', 'なりました', 'ね'], pt: 'Seu japonês melhorou, né.' },
         respostas: [
-          { pecas: ['いいえ', '、', 'まだ', 'です', 'よ'], pt: 'Que nada, ainda falta muito.' },
+          { pecas: ['いいえ', '、', 'まだまだ', 'です'], pt: 'Que nada, ainda falta muito.' },
           { pecas: ['はい', '、', 'じょうず', 'です'], pt: 'Sim, eu sou bom.' },
           { pecas: ['日本語', 'が', 'じょうずに<じょうず', 'なりたい<なる', 'です'], pt: 'Quero ficar bom em japonês.' },
         ],
-        porque: 'Diante de um elogio, o costume é responder com modéstia: いいえ、まだですよ.',
+        porque: 'Diante de um elogio, o costume é responder com modéstia: いいえ、まだまだです. Só まだです seria "ainda não", como de uma tarefa por fazer.',
       },
     ],
   },

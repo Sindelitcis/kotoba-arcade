@@ -1220,6 +1220,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'きょねん|きょねん|ano passado',
       'ことし|ことし|este ano|Com kanji é 今年, leitura especial aprendida inteira.',
       'まだ|まだ|ainda (não)',
+      'まだまだ|まだまだ|ainda falta muito|A resposta modesta a um elogio: 日本語がじょうずですね → いいえ、まだまだです. Agradecer e concordar soa convencido; まだまだ é o costume.',
       'もう|もう|já',
       'まえに|まえに|antes de',
       'あとで|あとで|depois',
