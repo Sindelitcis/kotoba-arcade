@@ -339,7 +339,7 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
       'じょせい|じょせい|mulher (formal)',
       'りよう|りよう|uso, utilização',
       '十分|じゅうぶん|suficiente',
-      'いない|いない|dentro de, no máximo',
+      'いない|いない|dentro de, no máximo (um prazo)|Escrito 以内, com o 以 de 以上. Vem sempre depois de um número: 十四日いないに é em até 14 dias. Não é o いない de não estar (いる): o número antes mostra que é prazo.',
       'ふくざつ|ふくざつ|complicado',
       'または|または|ou (nos formulários)',
       'めんきょ|めんきょ|carteira, licença',
