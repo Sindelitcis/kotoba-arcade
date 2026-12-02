@@ -685,26 +685,51 @@ function boaParaProduzir(i: ItemPratica, ate: readonly ItemPratica[]): boolean {
 }
 
 /** Os pedaços da frase que podem trocar de lugar: cada um termina numa partícula de caso. */
-const FECHA_PEDACO: ReadonlySet<string> = new Set(['は', 'が', 'を', 'に', 'で', 'へ', 'も', 'から', 'まで']);
+const FECHA_PEDACO: ReadonlySet<string> = new Set(['は', 'が', 'を', 'に', 'で', 'へ', 'も']);
+/** Dentro de um pedaço que troca de lugar, só nome: estas peças de gramática podem ficar nele (わたしの本を, たなかさんが). */
+const CABE_NO_PEDACO: ReadonlySet<string> = new Set(['の', 'さん', 'と', 'や']);
+/** Peças que ligam uma parte da frase à outra (razão, tempo, limite): com elas, só a ordem do exemplo vale. */
+const LIGA: ReadonlySet<string> = new Set(['から', 'まで', 'けど', 'ながら', 'たり', 'まえ', 'あと', 'ために']);
+/** Palavras de tempo que vão sem partícula (きょう 学校に 行きます): viram um pedaço sozinhas. */
+const TEMPO_SEM_PARTICULA: ReadonlySet<string> = new Set([
+  'きょう', '今日', 'あした', '明日', 'きのう', '昨日', 'けさ', '今朝', 'こんばん', '今晩', 'まいにち', '毎日', 'まいあさ', '毎朝', 'まいばん', '毎晩',
+  'まいしゅう', '毎週', 'まいつき', '毎月', 'まいとし', '毎年', 'いま', '今', 'こんしゅう', '今週', 'らいしゅう', '来週', 'せんしゅう', '先週',
+  'こんげつ', '今月', 'らいげつ', '来月', 'せんげつ', '先月', 'ことし', '今年', 'らいねん', '来年', 'きょねん', '去年', 'いつも', 'ときどき', 'よく',
+]);
+
+/** Peça que só pode estar num pedaço móvel: nome (sem forma de verbo ou adjetivo) ou の, さん, と, や. */
+const nominal = (p: Peca): boolean => !p.base && !LIGA.has(p.t) && (!GRAMATICA_EM_KANA.has(p.t) || CABE_NO_PEDACO.has(p.t));
 
 /**
- * As ordens em que a frase montada continua certa. Os pedaços antes do verbo, fechados por
- * partícula, podem trocar de lugar (学校に きょう行きます também vale); o que vem sem partícula vai
- * junto do pedaço seguinte. Antes do montar entrar na prova, a ordem diferente e certa contaria erro.
+ * As ordens em que a frase montada continua certa. Só troca de lugar quando a frase é simples: sem
+ * vírgula, sem peça de ligação (て, から, ので, こと, ほう, に de finalidade) e com cada pedaço sendo um
+ * nome fechado por は, が, を, に, で, へ ou も (学校に きょう 行きます também vale). A palavra de
+ * tempo sem partícula é um pedaço sozinho. Antes, qualquer pedaço fechado por partícula trocava, e
+ * passavam ordens erradas como 見に電車を行きます e 飲んだほうが薬をいいです.
  */
 export function ordensAceitas(e: Exemplo): string[] {
-  const pecas = e.pecas.filter((p) => p.t !== '、').map((p) => p.t);
+  const certa = juntarPecas(e.pecas.filter((p) => p.t !== '、').map((p) => p.t));
+  if (e.pecas.some((p) => p.t === '、' || LIGA.has(p.t) || classeDaPeca(p.t) === 2)) return [certa];
   const pedacos: string[][] = [];
-  let atual: string[] = [];
-  for (const t of pecas) {
-    atual.push(t);
-    if (FECHA_PEDACO.has(t)) {
-      pedacos.push(atual);
-      atual = [];
+  let atual: Peca[] = [];
+  for (const [i, p] of e.pecas.entries()) {
+    const seguinte = e.pecas[i + 1];
+    if (atual.length === 0 && TEMPO_SEM_PARTICULA.has(p.t) && seguinte && !GRAMATICA_EM_KANA.has(seguinte.t)) {
+      pedacos.push([p.t]);
+      continue;
     }
+    if (FECHA_PEDACO.has(p.t)) {
+      // O pedaço só troca de lugar se for um nome; senão (見に, 行ったことが), a frase fica na ordem dela.
+      if (atual.length === 0 || !atual.every(nominal) || CABE_NO_PEDACO.has(atual[atual.length - 1]!.t)) return [certa];
+      pedacos.push([...atual.map((x) => x.t), p.t]);
+      atual = [];
+      continue;
+    }
+    atual.push(p);
   }
-  const resto = atual;
-  const certa = juntarPecas(pecas);
+  const resto = atual.map((p) => p.t);
+  // と no fim é citação (ないと言いました): o que está dentro dela não sai para fora.
+  if (resto.includes('と')) return [certa];
   if (pedacos.length < 2 || pedacos.length > 4 || resto.length === 0) return [certa];
   const out = new Set<string>([certa]);
   const permutar = (feitos: string[][], sobra: string[][]) => {

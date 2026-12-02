@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { classeDaPeca } from '../src/curso/exercicios';
-import { deFrase, montarProva } from '../src/curso/prova';
+import { exemplosDaUnidade } from '../src/curso/exemplos';
+import { deFrase, montarProva, ordensAceitas } from '../src/curso/prova';
 
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const sementes = (n: number) => Array.from({ length: n }, (_, i) => `${LETRAS[i % 31]}${LETRAS[(i * 3) % 31]}KQ`);
@@ -45,5 +46,37 @@ describe('Crítico 1: a lacuna sem tradução não se resolve sem ler', () => {
           if (['は', 'が', 'も', 'を'].includes(q.certa)) expect(erradas.some((o) => ['は', 'が', 'も', 'を'].includes(o)), q.frase.jp).toBe(false);
           if (['に', 'へ'].includes(q.certa)) expect(erradas.some((o) => ['に', 'へ', 'は', 'も'].includes(o)), q.frase.jp).toBe(false);
         }
+  });
+});
+
+describe('Crítico 2: o montar só aceita ordens certas', () => {
+  const todas = () => {
+    const vistas = new Set<string>();
+    return UNIDADES.flatMap(exemplosDaUnidade).filter((e) => !vistas.has(e.jp) && vistas.add(e.jp));
+  };
+
+  it('recusa as ordens agramaticais que passavam', () => {
+    const aceitas = new Set(todas().flatMap((e) => ordensAceitas(e).map((o) => o.replace(/ /g, ''))));
+    for (const errada of ['コーヒーを仕事を飲んでからします', '見に電車を行きます', '行ったことが日本にありますか', '飲んだほうが薬をいいです', '五日から十日まで休みはです', 'ありますからねつが学校に行きません'])
+      expect(aceitas.has(errada), errada).toBe(false);
+  });
+
+  it('frase com vírgula, から, こと, ほう ou て de ligação fica só na ordem dela', () => {
+    for (const e of todas()) {
+      const liga = e.pecas.some((p) => p.t === '、' || p.t === 'から' || p.t === 'まで' || classeDaPeca(p.t) === 2);
+      if (liga) expect(ordensAceitas(e), e.jp).toHaveLength(1);
+    }
+  });
+
+  it('a palavra de tempo sem partícula troca de lugar sozinha (テレビを きのう 見ました)', () => {
+    const e = todas().find((x) => x.jp === 'きのうテレビを見ました。');
+    expect(e).toBeDefined();
+    expect(ordensAceitas(e!).map((o) => o.replace(/ /g, ''))).toContain('テレビをきのう見ました');
+  });
+
+  it('a palavra de tempo antes de より não vira pedaço (きょうは きのうより さむい)', () => {
+    const e = todas().find((x) => x.jp === 'きょうはきのうよりさむいです。');
+    expect(e).toBeDefined();
+    expect(ordensAceitas(e!)).toHaveLength(1);
   });
 });
