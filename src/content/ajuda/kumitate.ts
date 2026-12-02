@@ -23,7 +23,7 @@ export const KUMITATE: Ajuda = {
     { teclas: ['Enter', 'Espaço'], faz: 'Começar; seguir depois da lição ou da frase pronta; outra rodada' },
     { teclas: ['R'], faz: 'Ouvir a frase (ou o exemplo da lição)' },
     TECLAS_APRESENTA,
-    { teclas: ['Esc'], faz: 'Voltar ao menu; no menu, ao fliperama' },
+    { teclas: ['Esc'], faz: 'Voltar ao menu; no menu, ao início' },
   ],
   elementos: [
     { nome: 'Buraco', texto: 'Onde falta uma peça. No máximo três por frase.' },

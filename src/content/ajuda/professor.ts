@@ -17,7 +17,7 @@ export const PROFESSOR: Ajuda = {
   ],
   teclas: [
     { teclas: ['Enter'], faz: 'Mandar a mensagem (Shift+Enter quebra a linha)' },
-    { teclas: ['Esc'], faz: 'Voltar ao fliperama' },
+    { teclas: ['Esc'], faz: 'Voltar ao início' },
   ],
   elementos: [
     { nome: 'Painel', texto: 'Quanto do curso está feito, quantos dias você estudou nas últimas duas semanas, a sequência e a data em que termina nesse ritmo. Conta feita aqui mesmo, sem IA.' },

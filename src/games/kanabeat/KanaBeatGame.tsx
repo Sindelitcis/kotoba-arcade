@@ -472,7 +472,7 @@ result.grade === 'S' || result.record ? 'overlay win' : 'overlay'}>
               Palavras <kbd>3</kbd>
             </button>
             <button onClick={leave}>
-              Fliperama <kbd>Esc</kbd>
+              Início <kbd>Esc</kbd>
             </button>
             <button class="ghost" onClick={() => setCredits(true)} data-testid="credits">
               Músicas <kbd>C</kbd>

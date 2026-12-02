@@ -479,7 +479,7 @@ export function ConversaGame() {
 
   const voltar = (
     <button class="ghost" onClick={() => go('hub')}>
-      ← Fliperama <kbd>Esc</kbd>
+      ← Início <kbd>Esc</kbd>
     </button>
   );
 

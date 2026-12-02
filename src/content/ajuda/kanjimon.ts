@@ -24,7 +24,7 @@ export const KANJIMON: Ajuda = {
     { teclas: ['Enter'], faz: 'Mandar a resposta digitada; seguir depois de captura, baú ou fim' },
     { teclas: ['Espaço'], faz: 'Seguir depois de captura, baú ou fim' },
     TECLAS_APRESENTA,
-    { teclas: ['Esc'], faz: 'Sair para o fliperama' },
+    { teclas: ['Esc'], faz: 'Sair para o início' },
   ],
   elementos: [
     { nome: 'Corações (♥)', texto: 'Cinco por caçada. Cada erro fora da prática tira um. O baú devolve um.' },
@@ -63,9 +63,9 @@ export const KANJIDEX: Ajuda = {
     'Cada quadro é um kanji. Os que você ainda não encontrou aparecem com ?.',
     'Clique num kanji encontrado para abrir os detalhes.',
     'Nos detalhes, troque a raridade para ver cada carta. Clique numa palavra ou frase para ouvir.',
-    'Esc fecha os detalhes. Outro Esc volta ao fliperama.',
+    'Esc fecha os detalhes. Outro Esc volta ao início.',
   ],
-  teclas: [{ teclas: ['Esc'], faz: 'Fechar os detalhes; voltar ao fliperama' }],
+  teclas: [{ teclas: ['Esc'], faz: 'Fechar os detalhes; voltar ao início' }],
   elementos: [
     { nome: '?', texto: 'Kanji que ainda não apareceu numa caçada.' },
     { nome: 'Estrelas', texto: 'Domínio de 0 a 5. Sobem conforme o kanji (ou a palavra) aguenta mais tempo sem revisão.' },
@@ -96,7 +96,7 @@ export const BOOSTER: Ajuda = {
   ],
   teclas: [
     { teclas: ['Enter', 'Espaço'], faz: 'Revelar a próxima carta; abrir outro pacote' },
-    { teclas: ['Esc'], faz: 'Voltar ao fliperama' },
+    { teclas: ['Esc'], faz: 'Voltar ao início' },
   ],
   elementos: [
     { nome: 'NOVA', texto: 'Carta que você ainda não tinha.' },

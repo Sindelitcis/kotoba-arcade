@@ -19,7 +19,7 @@ export const MEMORIA: Ajuda = {
     { teclas: ['Enter', 'Espaço'], faz: 'Começar; seguir depois das palavras novas e entre os quadros; outra rodada' },
     { teclas: ['R'], faz: 'Ouvir de novo a última palavra (fora do quadro; dentro dele, escolha a carta de novo)' },
     TECLAS_APRESENTA,
-    { teclas: ['Esc'], faz: 'Parar a rodada (vale o que você fez); no menu, voltar ao fliperama' },
+    { teclas: ['Esc'], faz: 'Parar a rodada (vale o que você fez); no menu, voltar ao início' },
   ],
   elementos: [
     { nome: 'Carta de imagem', texto: 'Desenho colorido da palavra. Quando o par fecha, a carta fica verde.' },

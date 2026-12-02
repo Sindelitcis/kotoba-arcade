@@ -25,7 +25,7 @@ export const KANA_IMAGENS: Ajuda = {
     { teclas: ['R'], faz: 'Ouvir de novo (no "só pelo som", antes de responder)' },
     { teclas: ['E'], faz: 'Ouvir a palavra de exemplo' },
     TECLAS_APRESENTA,
-    { teclas: ['Esc'], faz: 'Voltar ao menu; no menu, ao fliperama' },
+    { teclas: ['Esc'], faz: 'Voltar ao menu; no menu, ao início' },
   ],
   elementos: [
     { nome: 'Imagem', texto: 'O desenho do kana. A letra fica por cima, no meio. Sem a letra, é a pergunta.' },

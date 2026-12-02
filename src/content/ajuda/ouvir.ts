@@ -20,7 +20,7 @@ export const OUVIR: Ajuda = {
     { teclas: ['←', '→'], faz: 'Voltar ou pular um pedaço da aula' },
     { teclas: ['↑', '↓'], faz: 'Escolher outra aula' },
     { teclas: ['T'], faz: 'Mostrar ou esconder o texto da aula' },
-    { teclas: ['Esc'], faz: 'Voltar ao fliperama' },
+    { teclas: ['Esc'], faz: 'Voltar ao início' },
   ],
   elementos: [
     { nome: 'Lista', texto: 'As aulas na ordem da Jornada, uma etapa por grupo. A marca 済 diz que você ouviu até o fim.' },

@@ -9,7 +9,7 @@
  *   Enter, Espaço   seguir (no mapa: continuar o curso)
  *   1, 2, 3         responder na prática
  *   R               ouvir de novo
- *   Esc             parar aqui (no mapa: voltar ao fliperama)
+ *   Esc             parar aqui (no mapa: voltar ao início)
  */
 import { ilustracao } from '../games/kanaimagens/Imagem';
 import { classeDaOpcao } from './opcao';
@@ -315,7 +315,7 @@ function Mapa() {
     <main class="lc cs">
       <header class="lc-topo">
         <button class="ghost" onClick={voltarAoHub}>
-          ← Fliperama <kbd>Esc</kbd>
+          ← Início <kbd>Esc</kbd>
         </button>
         <div>
           <h1>Curso · do kana ao {NIVEIS[NIVEIS.length - 1]!.nivel}</h1>

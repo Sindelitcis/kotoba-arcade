@@ -507,7 +507,7 @@ function Cacada({ h, view, setView: setViewOu, setApres, deNovo, setDeNovo, rein
               Nova caçada <kbd>Enter</kbd>
             </button>
             <button onClick={leave}>
-              Voltar ao fliperama <kbd>Esc</kbd>
+              Voltar ao início <kbd>Esc</kbd>
             </button>
           </div>
         </div>

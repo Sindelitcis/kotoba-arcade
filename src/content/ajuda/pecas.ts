@@ -22,7 +22,7 @@ export const PECAS: Ajuda = {
     { teclas: ['1', '2', '3', '4', '5', '6'], faz: 'Responder (no menu, 1 a 5 escolhem o modo)' },
     { teclas: ['R'], faz: 'Ouvir a leitura do kanji ou da palavra' },
     TECLAS_APRESENTA,
-    { teclas: ['Esc'], faz: 'Voltar ao menu; no menu, ao fliperama' },
+    { teclas: ['Esc'], faz: 'Voltar ao menu; no menu, ao início' },
   ],
   elementos: [
     { nome: 'Peça', texto: 'O desenho da parte, uma imagem para lembrar e o nome curto. Ex.: 氵 gotas d’água.' },

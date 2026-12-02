@@ -29,7 +29,7 @@ export const KOTODAMA: Ajuda = {
     { teclas: ['1', '2'], faz: 'Descanso: 1 cura, 2 afia' },
     { teclas: ['Enter'], faz: 'Loja: sair. Fim da run: nova run' },
     TECLAS_APRESENTA,
-    { teclas: ['Esc'], faz: 'Sair para o fliperama' },
+    { teclas: ['Esc'], faz: 'Sair para o início' },
   ],
   elementos: [
     { nome: 'Prática', texto: 'Aparece na pergunta de uma carta que você acabou de conhecer. Errar ali não enfraquece a carta nem zera o combo.' },

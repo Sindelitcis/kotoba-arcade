@@ -19,7 +19,7 @@ export const JORNADA: Ajuda = {
     { teclas: ['Enter', 'Espaço'], faz: 'Começar a missão sugerida (ou a escolhida, dentro da etapa)' },
     { teclas: ['1', '2', '3', '4', '5', '6', '7'], faz: 'Abrir uma etapa do mapa' },
     { teclas: ['↑', '↓'], faz: 'Escolher a missão, dentro da etapa' },
-    { teclas: ['Esc'], faz: 'Voltar ao mapa; no mapa, ao fliperama' },
+    { teclas: ['Esc'], faz: 'Voltar ao mapa; no mapa, ao início' },
   ],
   elementos: [
     { nome: 'Etapas', texto: 'Fundamentos, Kana, Expressões de sobrevivência, N5, N4, Trabalho e dia a dia, N3. Cada quadro diz quantas missões tem e quanto tempo leva no total.' },

@@ -225,7 +225,7 @@ export function OuvirTela() {
     <main class="jn ouvir">
       <header class="jn-topo">
         <button class="ghost" onClick={() => (parar(), go('hub'))}>
-          ← Fliperama <kbd>Esc</kbd>
+          ← Início <kbd>Esc</kbd>
         </button>
         <div>
           <h1>

@@ -25,7 +25,7 @@ export const CENA: Ajuda = {
     { teclas: ['1', '2', '3', '4', '5', '6', '7', '8', '9'], faz: 'No menu, escolher o lugar; em "descrever", escolher a peça da frase' },
     { teclas: ['R'], faz: 'Ouvir o pedido de novo' },
     TECLAS_APRESENTA,
-    { teclas: ['Esc'], faz: 'Parar a rodada (vale o que você fez); no menu, voltar ao fliperama' },
+    { teclas: ['Esc'], faz: 'Parar a rodada (vale o que você fez); no menu, voltar ao início' },
   ],
   elementos: [
     { nome: 'Pedido', texto: 'A frase em japonês, com a leitura em cima dos kanji.' },

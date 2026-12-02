@@ -210,7 +210,7 @@ export function JornadaTela() {
     <main class="jn">
       <header class="jn-topo">
         <button class="ghost" onClick={() => go('hub')}>
-          ← Fliperama <kbd>Esc</kbd>
+          ← Início <kbd>Esc</kbd>
         </button>
         <div>
           <h1>

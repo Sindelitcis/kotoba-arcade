@@ -497,7 +497,7 @@ export function AventuraGame() {
     <main class="av">
       <header class="km-top">
         <button class="ghost" onClick={() => go('hub')}>
-          Fliperama <kbd>Esc</kbd>
+          Início <kbd>Esc</kbd>
         </button>
         <div class="av-place">
           <b>Aventura</b> · um ano no Japão

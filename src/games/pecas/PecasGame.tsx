@@ -435,7 +435,7 @@ export function PecasGame() {
     <main class="pc">
       <header class="km-top">
         <button class="ghost" onClick={() => go('hub')}>
-          Fliperama <kbd>Esc</kbd>
+          Início <kbd>Esc</kbd>
         </button>
         <div class="pc-progresso">
           <b>Kanji em peças</b> · o kanji como desenho
