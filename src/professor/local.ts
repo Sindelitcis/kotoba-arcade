@@ -68,10 +68,28 @@ export function aulaDoItem(item: string): string {
   return l.join('\n');
 }
 
-/** "Por que errei?": o erro, a aula do ponto e o teto. Modo Tutora. */
+/**
+ * As regras dos outros pontos da unidade. O cartão de `numeros` mandava só a regra dele, e a
+ * professora inventou "二十さい" para 20 anos; a regra de `nansai`, da mesma unidade, diz はたち.
+ */
+export function regrasDaUnidade(u: Unidade | undefined, menos?: string): string {
+  const pontos = (u?.gramatica ?? []).filter((g) => g !== menos);
+  if (!u || !pontos.length) return '';
+  const l = [`REGRAS DOS OUTROS PONTOS DA UNIDADE ${u.id} (se um exemplo usar um destes pontos, siga a regra dele)`];
+  for (const g of pontos) {
+    const r = REGRAS[g];
+    l.push(`- ${g} = ${r?.pt ?? GRAMATICA[g] ?? '?'}${r ? `. Regra do curso: ${r.regra}` : ''}`);
+  }
+  return l.join('\n');
+}
+
+const pontoDoItem = (item: string) => (item.startsWith('g:') ? item.slice(2) : undefined);
+
+/** "Por que errei?": o erro, a aula do ponto, as regras da unidade e o teto. Modo Tutora. */
 export function contextoDoErro(erro: ErroParaExplicar, curso: CursoSave): PedidoLocal {
   const u = unidadePorId(erro.unidade) ?? unidadeDoItem(erro.item);
-  const local = ['ERRO (o aluno acabou de errar esta pergunta e ainda está nela)', linhaDoErro(erro), '', aulaDoItem(erro.item), '', ensinadoAteAgora(curso, u)].join('\n');
+  const outras = regrasDaUnidade(u, pontoDoItem(erro.item));
+  const local = ['ERRO (o aluno acabou de errar esta pergunta e ainda está nela)', linhaDoErro(erro), '', aulaDoItem(erro.item), ...(outras ? ['', outras] : []), '', ensinadoAteAgora(curso, u)].join('\n');
   return { modo: 'tutora', local: corta(local), abertura: aberturaDoErro(erro) };
 }
 
@@ -118,7 +136,8 @@ export const aberturaDasTresFrases = (frases: string) => `Escrevi minhas 3 frase
 
 /** "Mais exemplos" no cartão de gramática. Modo Tutora. */
 export function contextoDosExemplos(ponto: string, unidade: Unidade, curso: CursoSave): PedidoLocal {
-  const local = [`CARTÃO DE GRAMÁTICA aberto agora: ${ponto}`, '', aulaDoItem(`g:${ponto}`), '', ensinadoAteAgora(curso, unidade)].join('\n');
+  const outras = regrasDaUnidade(unidade, ponto);
+  const local = [`CARTÃO DE GRAMÁTICA aberto agora: ${ponto}`, '', aulaDoItem(`g:${ponto}`), ...(outras ? ['', outras] : []), '', ensinadoAteAgora(curso, unidade)].join('\n');
   return { modo: 'tutora', local: corta(local), abertura: `Me dá mais 3 exemplos de ${ponto} (${REGRAS[ponto]?.pt ?? GRAMATICA[ponto] ?? ponto}), diferentes dos do cartão.` };
 }
 

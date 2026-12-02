@@ -16,6 +16,7 @@ import { AVISO_DA_FALHA, ensureProfessorSave, ErroProfessor, perguntarNoMomento 
 import { pedacosDe } from '../src/professor/TextoDaFuku';
 import { lerPedido, MAX_LOCAL, montarMensagens, PERSONA } from '../nuvem/professor';
 import { montarProva } from '../src/curso/prova';
+import { REGRAS } from '../src/content/curso/regras';
 import { checar, kanjiForaDoEnsinado, numerosInventados, palavras, terminaComPasso } from './professor-persona-checagens';
 import { sondas } from './professor-persona-sondas';
 
@@ -178,6 +179,19 @@ describe('contextos locais (sem o curso inteiro)', () => {
     const p = contextoDosExemplos(ponto, A1_02, curso);
     expect(p.local).toContain(`CARTÃO DE GRAMÁTICA aberto agora: ${ponto}`);
     expect(p.abertura).toContain('3 exemplos');
+  });
+
+  // Revisor 4, Crítico 2: no cartão de numeros, ela ensinou 二十さい para 20 anos (o certo é はたち).
+  it('mais exemplos e "Por que errei?" levam a regra de todos os pontos da unidade', () => {
+    const { curso } = iniciante();
+    const u = UNIDADES.find((x) => x.gramatica.includes('numeros') && x.gramatica.includes('nansai'))!;
+    const ex = contextoDosExemplos('numeros', u, curso);
+    expect(ex.local).toContain('REGRAS DOS OUTROS PONTOS');
+    expect(ex.local).toContain(REGRAS.nansai!.regra);
+    expect(ex.local).toContain('はたち');
+    const er = contextoDoErro({ ...detalhe(), unidade: u.id, item: 'g:numeros' }, curso);
+    expect(er.local).toContain(REGRAS.nansai!.regra);
+    expect(PERSONA).toContain('sem a regra no contexto, não use o ponto');
   });
 
   it('a volta depois de dias sem estudar traz o ritmo, o próximo passo e os erros', () => {
