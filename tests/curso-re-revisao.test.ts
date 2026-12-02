@@ -1,0 +1,37 @@
+// @vitest-environment node
+// Re-revisão pedagógica de 02/12/2026 (Revisor 2): cada achado corrigido tem o caso aqui.
+import { describe, expect, it } from 'vitest';
+import { DIALOGOS } from '../src/content/curso/dialogos';
+import { ESCUTAS } from '../src/content/curso/escutas';
+import { EXEMPLOS, type ExemploLinha } from '../src/content/curso/exemplos';
+import { FRASES_DE_USO } from '../src/content/curso/frases-uso';
+import { LEITURAS } from '../src/content/curso/leituras';
+import { LEITURAS_APLICADAS } from '../src/content/curso/leituras-aplicadas';
+import { MODELOS } from '../src/content/curso/tarefas';
+
+/** Toda frase do conteúdo do curso, com de onde veio. */
+function todasAsLinhas(): { onde: string; l: ExemploLinha }[] {
+  const out: { onde: string; l: ExemploLinha }[] = [];
+  const add = (onde: string, ls: readonly ExemploLinha[]) => ls.forEach((l) => out.push({ onde, l }));
+  for (const [id, ls] of Object.entries(EXEMPLOS)) add(`exemplo ${id}`, ls);
+  for (const [id, ls] of Object.entries(FRASES_DE_USO)) add(`uso ${id}`, ls);
+  for (const [id, d] of Object.entries(DIALOGOS)) add(`diálogo ${id}`, d.falas);
+  for (const [id, l] of Object.entries(LEITURAS)) add(`leitura ${id}`, l.frases);
+  for (const [id, l] of Object.entries(LEITURAS_APLICADAS)) add(`aplicada ${id}`, l.frases);
+  for (const [id, e] of Object.entries(ESCUTAS)) {
+    add(`escuta ${id}`, e.tarefa?.falas ?? []);
+    for (const i of e.imediatas) add(`imediata ${id}`, [i.fala, ...i.respostas]);
+  }
+  for (const [id, ms] of Object.entries(MODELOS)) for (const m of ms) add(`modelo ${id}`, m ?? []);
+  return out;
+}
+
+const tem = (l: ExemploLinha, peca: string) => l.pecas.some((p) => p.split('=')[0]!.split('<')[0] === peca);
+
+describe('re-revisão de 02/12/2026', () => {
+  // escutas.ts e tarefas.ts traduziam かぜ como "gripe"; gripe é インフルエンザ.
+  it('かぜ é resfriado, nunca gripe', () => {
+    const erradas = todasAsLinhas().filter(({ l }) => tem(l, 'かぜ') && /gripe/i.test(l.pt));
+    expect(erradas.map(({ onde, l }) => `${onde}: ${l.pt}`)).toEqual([]);
+  });
+});

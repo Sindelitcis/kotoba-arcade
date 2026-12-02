@@ -235,7 +235,7 @@ export const MODELOS: Readonly<Record<string, readonly (readonly ExemploLinha[] 
     [f('Minha mãe me fazia comer verdura.', '母', 'は', 'わたし', 'に', 'やさい', 'を', '食べさせました=たべさせました<食べる')],
   ],
   'a2-11': [
-    [f('Estou com dor de garganta desde ontem.', 'きのう', 'から', 'のど', 'が', 'いたい', 'んです'), f('Pode ser gripe.', 'かぜ', 'かもしれません')],
+    [f('Estou com dor de garganta desde ontem.', 'きのう', 'から', 'のど', 'が', 'いたい', 'んです'), f('Pode ser resfriado.', 'かぜ', 'かもしれません')],
     [f('Dizem que amanhã chove.', 'あした', 'は', '雨', 'が', 'ふる', 'そうです')],
   ],
   'a2-12': [

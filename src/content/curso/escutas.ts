@@ -857,7 +857,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Médica', pecas: ['どう', 'しました<する', 'か'], fim: '？', pt: 'O que houve?' },
         { quem: 'Rafael', pecas: ['あたま', 'が', 'いたい', 'んです'], pt: 'Estou com dor de cabeça.' },
         { quem: 'Rafael', pecas: ['ねつ', 'も', 'あります'], pt: 'Também estou com febre.' },
-        { quem: 'Médica', pecas: ['かぜ', 'です', 'ね'], pt: 'É gripe.' },
+        { quem: 'Médica', pecas: ['かぜ', 'です', 'ね'], pt: 'É resfriado.' },
         { quem: 'Médica', pecas: ['この', '薬', 'を', '飲んで=のんで<飲む', 'ください'], pt: 'Tome este remédio.' },
         { quem: 'Médica', pecas: ['きょう', 'は', 'ねた<ねる', 'ほう', 'が', 'いい', 'です', 'よ'], pt: 'Hoje é melhor dormir.' },
       ],
