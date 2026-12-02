@@ -9,7 +9,7 @@ import { EXEMPLOS, type ExemploLinha } from '../src/content/curso/exemplos';
 import { FRASES_DE_USO } from '../src/content/curso/frases-uso';
 import { LEITURAS } from '../src/content/curso/leituras';
 import { LEITURAS_APLICADAS } from '../src/content/curso/leituras-aplicadas';
-import { MODELOS } from '../src/content/curso/tarefas';
+import { MODELOS, TAREFAS } from '../src/content/curso/tarefas';
 import { REGRAS } from '../src/content/curso/regras';
 
 /** Toda frase do conteúdo do curso, com de onde veio. */
@@ -154,5 +154,20 @@ describe('re-revisão de 02/12/2026', () => {
     const i = ESCUTAS['a2-14']!.imediatas.find((x) => tem(x.fala, 'じょうずに'))!;
     expect(i.respostas[0].pecas).toEqual(['いいえ', '、', 'まだまだ', 'です']);
     expect(palavrasDa(unidadePorId('a1-17')!).some((p) => p.jp === 'まだまだ')).toBe(true);
+  });
+
+  // O modelo tinha menos frases do que a tarefa pedia (a1-06, a2-12, a2-17, a2-18) e a a2-08 não
+  // tinha o ponto forte.
+  it('a resposta-modelo tem pelo menos as frases que a tarefa pede', () => {
+    const numero: Record<string, number> = { duas: 2, três: 3, quatro: 4, cinco: 5 };
+    const curtas: string[] = [];
+    for (const [id, ts] of Object.entries(TAREFAS))
+      ts.forEach((t, k) => {
+        const m = /(duas|três|quatro|cinco) frases/.exec(t);
+        const modelo = MODELOS[id]?.[k];
+        if (m && modelo && modelo.length < numero[m[1]!]!) curtas.push(`${id} tarefa ${k + 1}: pede ${m[1]}, tem ${modelo.length}`);
+      });
+    expect(curtas).toEqual([]);
+    expect(MODELOS['a2-08']![0]!.some((l) => tem(l, 'ちょうしょ'))).toBe(true);
   });
 });
