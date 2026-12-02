@@ -401,3 +401,27 @@ describe('nota da tentativa e seções', () => {
     expect(ensureDiarioSave({}, T0).ultimaProva).toBeUndefined();
   });
 });
+
+// Revisor 4, Alto 3: "飲(の)む、学(がく)せい" punha a leitura がく em cima de "む、学".
+describe('ruby da professora e o formato do ENSINADO', () => {
+  it('kana e pontuação antes do kanji ficam fora do ruby', () => {
+    expect(pedacosDe('飲(の)む、学(がく)せい、日(に)ほん')).toEqual([
+      { jp: '飲', leitura: 'の' },
+      { jp: 'む、' },
+      { jp: '学', leitura: 'がく' },
+      { jp: 'せい、' },
+      { jp: '日', leitura: 'に' },
+      { jp: 'ほん' },
+    ]);
+    expect(pedacosDe('これは学生(がくせい)')).toEqual([{ jp: 'これは' }, { jp: '学生', leitura: 'がくせい' }]);
+    // A leitura que começa com o kana de antes é da palavra inteira.
+    expect(pedacosDe('お茶(おちゃ)')).toEqual([{ jp: 'お茶', leitura: 'おちゃ' }]);
+  });
+
+  it('o ENSINADO manda o kanji com a palavra, sem 日(に) 本(ほん)', () => {
+    const t = ensinadoAteAgora(iniciante().curso);
+    expect(t).not.toMatch(/[\p{Script=Han}]\([\p{Script=Hiragana}]+\) [\p{Script=Han}]\(/u);
+    expect(t).toContain('日 = に, em 日本');
+    expect(t).toContain('日本(にほん)');
+  });
+});

@@ -82,10 +82,12 @@ const palavraComLeitura = (p: { jp: string; kana: string }) => (p.jp === p.kana 
 function conteudoDe(us: readonly Unidade[], recuo: string): string[] {
   const l: string[] = [];
   const pontos = us.flatMap((u) => u.gramatica);
-  const kanji = us.flatMap((u) => u.kanji.map((k) => `${k.k}(${k.leitura})`));
+  // O kanji com a leitura e a palavra em que ela aparece, sem parênteses colados no kanji solto:
+  // "日(に) 本(ほん)" fazia a professora escrever 日(に)ほん e 三十(さんじゅっさい).
+  const kanji = us.flatMap((u) => u.kanji.map((k) => `${k.k} = ${k.leitura}, em ${k.em}`));
   const palavras = us.flatMap((u) => palavrasDa(u).map(palavraComLeitura));
   l.push(`${recuo}Gramática (${pontos.length}): ${pontos.length ? pontos.map((g) => `${g} = ${GRAMATICA[g] ?? '?'}`).join('; ') : 'nenhuma'}`);
-  l.push(`${recuo}Kanji (${kanji.length}): ${kanji.length ? kanji.join(' ') : 'nenhum'}`);
+  l.push(`${recuo}Kanji (${kanji.length}; nos exemplos, a leitura vai depois da palavra inteira, como nas Palavras): ${kanji.length ? kanji.join('; ') : 'nenhum'}`);
   l.push(`${recuo}Palavras (${palavras.length}): ${palavras.length ? palavras.join('、') : 'nenhuma'}`);
   return l;
 }
