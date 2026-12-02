@@ -60,11 +60,21 @@ export const SONS_TROCADOS: readonly SomTrocado[] = [
   {
     id: 'e-o-final',
     titulo: 'E e O no fim da palavra',
-    explica: 'No fim da palavra, o português fecha o som: "leite" vira "leiti", e "carro" vira "carru". No japonês, o final fica como está escrito. さけ é saquê; さき é a ponta.',
+    explica: 'No fim da palavra, o português fecha o som: "leite" vira "leiti", e "carro" vira "carru". No japonês, o final fica como está escrito. さけ é saquê; さき é a ponta. O て do fim também não vira "tchi": まて é espere, e まち é a cidade.',
     pares: [
       [p('さけ', 'saquê'), p('さき', 'ponta')],
+      [p('まち', 'cidade'), p('まて', 'espere!')],
       [p('いけ', 'lago'), p('いき', 'fôlego')],
       [p('かお', 'rosto'), p('かう', 'comprar')],
+    ],
+  },
+  {
+    id: 'r-inicial',
+    titulo: 'O R no começo da palavra',
+    explica: 'No começo da palavra, o brasileiro fala o R com a garganta, como em "rato": ラーメン sai "hamen". O R japonês é sempre o r de "caro", uma batidinha da língua atrás dos dentes. Com o R da garganta, れい (zero) vira へい (muro).',
+    pares: [
+      [p('れい', 'zero; exemplo'), p('へい', 'muro')],
+      [p('らく', 'fácil, confortável'), p('はく', 'calçar')],
     ],
   },
   {
