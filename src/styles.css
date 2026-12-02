@@ -1611,3 +1611,8 @@ a.button[aria-disabled='true'] { pointer-events: none; opacity: 0.7; }
 .som-voz { display: inline-flex; align-items: center; gap: 6px; }
 .som-voz input { width: 18px; height: 18px; margin: 0; }
 .check > span { line-height: 1.3; }
+
+/* Jogo trancado pelo curso: o cadeado e quando abre ficam no próprio cartão, antes do clique. */
+.tile-abre { display: inline-flex; align-items: center; gap: 6px; justify-self: start; font-size: 0.85rem; font-weight: 700; color: var(--text); background: var(--surface-2); border-radius: var(--r-pill); padding: 4px 10px; margin-top: 4px; }
+.tile.trancado .tile-title kbd { display: none; }
+.play-now-trancado { background: var(--surface-2); color: var(--text); }

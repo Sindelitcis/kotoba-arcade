@@ -24,6 +24,8 @@ import { focoDeTeclado } from '../curso/teclado';
 import { podeNivelar, proximoPasso } from '../curso/hoje';
 import { CARTAS_DO_KANJIMON, contagemDoCurso, cenaDoJogarAgora, cursoNovo, destaqueDoCurso } from './destaque';
 import { ilustracao } from '../games/kanaimagens/Imagem';
+import { textoQuandoAbre } from '../curso/quando-abre';
+import { jogoAberto, quandoAbreOJogo } from './jogo-aberto';
 
 interface Tile {
   id: string;
@@ -50,6 +52,9 @@ const TILES: Tile[] = [
   { id: 'cena', title: 'Cena Viva', jp: '生きた場面', blurb: 'Lugares do Japão cheios de coisas. Ache o que a frase pede.', screen: 'cena', tecla: 'L', figura: 'konbini' },
   { id: 'conversa', title: 'Conversa por voz', jp: '会話', blurb: 'Fale japonês com personagens. A IA fica na nuvem.', screen: 'conversa', tecla: 'V', cena: 'conversa-cafe' },
 ];
+
+/** Para achar o que abre primeiro: kana, depois as unidades em ordem, por fim o fim do curso. */
+const ordemDe = (q: ReturnType<typeof quandoAbreOJogo>): number => (q.tipo === 'kana' ? 0 : q.tipo === 'unidade' ? q.unidade.ordem : 999);
 
 /** A cena de kana do destaque do Módulo 0: o surfista do さ, uma figura aberta e calma. */
 const CENA_DO_KANA = ilustracao('surfista');
@@ -90,11 +95,16 @@ export function Hub() {
   const km = kanjimonSave();
   const sentences = readableSentences();
   const sentence = sentences.length > 0 ? sentences[sentences.length - 1] : undefined;
-  const nextGame: Screen =
+  const ultimoJogo: Screen =
     profile.lastGame === 'kanabeat' || profile.lastGame === 'roguelike' || profile.lastGame === 'aventura' || profile.lastGame === 'gramatica' || profile.lastGame === 'pecas' || profile.lastGame === 'kanaimagens' || profile.lastGame === 'memoria' || profile.lastGame === 'cena'
       ? profile.lastGame
       : 'kanjimon';
-  const nextLabel = { kanabeat: 'Kana Beat · Próxima música', roguelike: 'Kotodama · Nova run', aventura: 'Aventura · Próxima cena', gramatica: 'Kumitate · Nova rodada', pecas: 'Kanji em peças · Nova rodada', kanaimagens: 'Kana em imagens · Nova rodada', memoria: 'Memória · Nova rodada', cena: 'Cena Viva · Nova rodada', kanjimon: 'KanjiMon · Caçada' }[nextGame];
+  // "Jogar agora" só destaca jogo aberto: o último jogado, se abrir; senão o primeiro aberto da lista.
+  const abertos = new Set(TILES.filter((t) => t.screen && jogoAberto(t.screen, cursoSave())).map((t) => t.screen as Screen));
+  const jogaveis: Screen[] = ['kanjimon', 'kanaimagens', 'kanabeat', 'roguelike', 'aventura', 'gramatica', 'pecas', 'memoria', 'cena'];
+  const nextGame: Screen | undefined = abertos.has(ultimoJogo) ? ultimoJogo : jogaveis.find((j) => abertos.has(j));
+  const primeiroAbre = TILES.map((t) => quandoAbreOJogo(t.screen as string)).sort((a, b) => ordemDe(a) - ordemDe(b))[0];
+  const nextLabel = ({ kanabeat: 'Kana Beat · Próxima música', roguelike: 'Kotodama · Nova run', aventura: 'Aventura · Próxima cena', gramatica: 'Kumitate · Nova rodada', pecas: 'Kanji em peças · Nova rodada', kanaimagens: 'Kana em imagens · Nova rodada', memoria: 'Memória · Nova rodada', cena: 'Cena Viva · Nova rodada', kanjimon: 'KanjiMon · Caçada' } as Partial<Record<Screen, string>>)[nextGame ?? 'kanjimon'] ?? '';
   const booster = canOpenBooster(profile, km, cards);
   // Jogos que você já jogou ganham um sinal de visto no cartão.
   const jogados = visitados({ kanjimon: km, kanabeat: kanaBeatSave(), roguelike: roguelikeSave(), aventura: aventuraSave(), gramatica: gramaticaSave(), conversa: conversaSave(), pecas: pecasSave(), kanaimagens: kanaImagensSave(), memoria: memoriaSave(), cena: cenaSave() });
@@ -358,13 +368,23 @@ export function Hub() {
           </button>
 
           <div class="hub-lado">
-            <button class="play-now" style={cenaStyle(cenaDoJogarAgora(TILES.find((x) => x.screen === nextGame)?.cena, etapaProx?.cena ?? 'hub-shibuya'))} onClick={() => go(nextGame)} data-testid="play-now">
-              <span class="hub-rotulo">
-                <Icone nome="sparkles" /> Jogar agora
-              </span>
-              <span class="play-now-main">{nextLabel.split(' · ')[0]}</span>
-              <span class="play-now-sub">{nextLabel.split(' · ')[1]}</span>
-            </button>
+            {nextGame ? (
+              <button class="play-now" style={cenaStyle(cenaDoJogarAgora(TILES.find((x) => x.screen === nextGame)?.cena, etapaProx?.cena ?? 'hub-shibuya'))} onClick={() => go(nextGame)} data-testid="play-now">
+                <span class="hub-rotulo">
+                  <Icone nome="sparkles" /> Jogar agora
+                </span>
+                <span class="play-now-main">{nextLabel.split(' · ')[0]}</span>
+                <span class="play-now-sub">{nextLabel.split(' · ')[1]}</span>
+              </button>
+            ) : (
+              <button class="play-now play-now-trancado" onClick={continuarCurso} data-testid="play-now" data-trancado="sim">
+                <span class="hub-rotulo">
+                  <Icone nome="lock" /> Jogos
+                </span>
+                <span class="play-now-main">Abrem com o curso</span>
+                <span class="play-now-sub">{primeiroAbre ? `O primeiro: ${textoQuandoAbre(primeiroAbre).toLowerCase()}` : ''}</span>
+              </button>
+            )}
 
             <button class="koma ouvir-faixa" onClick={() => go('ouvir')} data-testid="hub-ouvir">
               <span class="jornada-faixa-jp" lang="ja">
@@ -388,10 +408,13 @@ export function Hub() {
         </div>
 
         <section class="tiles">
-          {TILES.map((t) => (
+          {TILES.map((t) => {
+            const livre = !t.screen || abertos.has(t.screen);
+            return (
             <button
               key={t.id}
-              class={`${t.screen ? 'tile' : 'tile soon'}${jogados[t.id as keyof Saves] ? ' jogado' : ''}`}
+              class={`${t.screen ? 'tile' : 'tile soon'}${jogados[t.id as keyof Saves] ? ' jogado' : ''}${livre ? '' : ' trancado'}`}
+              data-trancado={livre ? undefined : 'sim'}
               style={t.figura ? { '--cena': `url("${figuraUrl(t.figura)}")` } : cenaStyle(t.cena)}
               data-testid={`tile-${t.id}`}
               disabled={!t.screen}
@@ -405,8 +428,14 @@ export function Hub() {
                 <kbd>{t.tecla}</kbd>
               </span>
               <span class="tile-blurb">{t.blurb}</span>
+              {!livre && t.screen && (
+                <span class="tile-abre" data-testid={`tile-abre-${t.id}`}>
+                  <Icone nome="lock" /> {textoQuandoAbre(quandoAbreOJogo(t.screen))}
+                </span>
+              )}
             </button>
-          ))}
+            );
+          })}
         </section>
 
         <section class="row">

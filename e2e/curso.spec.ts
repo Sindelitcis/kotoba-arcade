@@ -331,8 +331,11 @@ test('nivelamento: quem acerta a unidade 1 pula para a 2', async ({ page }) => {
   await expect(page.getByTestId('cs-objetivo')).toContainText('números');
 });
 
-test('com o progresso zerado o KanjiMon espera o curso ensinar kanji', async ({ page }) => {
-  await page.getByTestId('play-now').click();
+test('com o progresso zerado o KanjiMon mostra o cadeado no cartão e, aberto, espera o curso ensinar kanji', async ({ page }) => {
+  // O "Jogar agora" não destaca jogo trancado: leva ao curso.
+  await expect(page.getByTestId('play-now')).toHaveAttribute('data-trancado', 'sim');
+  await expect(page.getByTestId('tile-abre-kanjimon')).toContainText(/Abre depois da unidade \d+ do A1/);
+  await page.getByTestId('tile-kanjimon').click();
   await expect(page.getByTestId('ainda-no-curso')).toBeVisible();
   await page.getByTestId('ainda-voltar').click();
   await expect(page.getByTestId('play-now')).toBeVisible();
