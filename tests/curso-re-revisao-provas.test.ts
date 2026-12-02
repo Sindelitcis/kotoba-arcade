@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { classeDaPeca } from '../src/curso/exercicios';
 import { exemplosDaUnidade } from '../src/curso/exemplos';
-import { deFrase, deProducao, montarProva, ordensAceitas } from '../src/curso/prova';
+import { deFrase, deItem, deProducao, montarProva, ordensAceitas } from '../src/curso/prova';
+import { COMPREENSAO } from '../src/curso/compreensao';
 
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const sementes = (n: number) => Array.from({ length: n }, (_, i) => `${LETRAS[i % 31]}${LETRAS[(i * 3) % 31]}KQ`);
@@ -91,5 +92,50 @@ describe('a escuta nunca está escrita na mesma prova', () => {
         const montadas = p.questoes.filter((q) => deProducao(q) && q.tipo === 'montar').map((q) => limpa((q as { frase: { jp: string } }).frase.jp));
         for (const q of p.questoes) if (deFrase(q) && q.tipo === 'escuta') expect(montadas.some((m) => m.includes(limpa(q.frase.jp))), `${p.codigo} ${q.frase.jp}`).toBe(false);
       }
+  });
+});
+
+describe('Alto 3: nenhuma alternativa se destaca', () => {
+  const comuns = (a: string, b: string) => {
+    const sb = new Set(b);
+    let n = 0;
+    for (const c of new Set(a)) if (sb.has(c)) n++;
+    return n;
+  };
+  /** A estratégia "central": a opção que mais divide letras com as outras. */
+  const central = (opcoes: readonly string[]) => {
+    let melhor = opcoes[0]!;
+    let pontos = -1;
+    for (const o of opcoes) {
+      const s = opcoes.reduce((t, x) => t + (x === o ? 0 : comuns(o, x)), 0);
+      if (s > pontos) [pontos, melhor] = [s, o];
+    }
+    return melhor;
+  };
+
+  it('a estratégia "central" acerta menos de 35% em palavra e leitura (era 54% e 48%)', () => {
+    const conta: Record<string, { n: number; hit: number }> = {};
+    for (const u of UNIDADES)
+      for (const s of sementes(8))
+        for (const q of montarProva(u, s).questoes) {
+          if (!deItem(q) || q.tipo === 'significado') continue;
+          const c = (conta[q.tipo] ??= { n: 0, hit: 0 });
+          c.n++;
+          if (central(q.opcoes) === q.certa) c.hit++;
+        }
+    for (const [tipo, c] of Object.entries(conta)) expect(c.hit / c.n, tipo).toBeLessThan(0.35);
+  });
+
+  it('na compreensão, a certa é a mais longa em menos de 30% das perguntas (era 42%)', () => {
+    let n = 0;
+    let longa = 0;
+    for (const ps of Object.values(COMPREENSAO))
+      for (const p of ps) {
+        n++;
+        const ops = [p.certa, ...p.erradas];
+        const max = Math.max(...ops.map((o) => o.length));
+        if (p.certa.length === max) longa += 1 / ops.filter((o) => o.length === max).length;
+      }
+    expect(longa / n).toBeLessThan(0.3);
   });
 });

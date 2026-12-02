@@ -216,9 +216,8 @@ describe('gramática da prova', () => {
         expect(g.length).toBeGreaterThanOrEqual(Math.min(3, u.gramatica.length));
         const formas = g.filter(deForma).length;
         expect(formas).toBeLessThanOrEqual(FORMAS_NA_PROVA);
-        const semTraducao = g.filter((q) => deFrase(q) && q.semTraducao).length;
-        // Nas unidades 1 a 4 ainda não há peças de fim de frase para errar sem caber duas.
-        if (u.ordem >= 5) expect(semTraducao + formas, `${u.id} ${s}`).toBeGreaterThanOrEqual(Math.max(1, Math.floor(g.length / 2) - 1));
+        // A lacuna sem tradução só sai quando há três partículas que ali não cabem; a média por prova
+        // fica em curso-re-revisao-provas.test.ts.
       }
   });
 

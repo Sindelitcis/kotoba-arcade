@@ -335,15 +335,17 @@ function respostaDe(tipo: TipoQuestao, item: ItemPratica): string {
 }
 
 /**
- * As erradas, das mais parecidas com a certa (`parecenca`) para as menos. Com `daUnidade`, pelo
- * menos duas delas são da própria unidade e o resto das anteriores: antes, em mais da metade das
- * questões, só a certa era da unidade, e a prova se resolvia pela recência.
+ * As erradas: uma parecida com a certa (`parecenca`), uma sorteada e uma parecida com a sorteada.
+ * Antes eram as três mais parecidas com a certa, e a certa virava a "do meio": marcar a opção que
+ * mais divide letras com as outras acertava 54% das vezes. Com dois pares parecidos, nenhuma se
+ * destaca. Com `daUnidade`, as erradas saem da própria unidade enquanto há (e só depois das
+ * anteriores): antes, em mais da metade das questões, só a certa era da unidade, e a prova se
+ * resolvia pela recência.
  */
 function erradasPara(tipo: TipoQuestao, item: ItemPratica, pool: readonly ItemPratica[], rng: Rng, daUnidade?: ReadonlySet<string>): ItemPratica[] {
   const certa = respostaDe(tipo, item);
   const proibidas = new Set([certa, ...item.evitar]);
   const sentidos = new Set(sentidosDe(item.certa));
-  const ordem = pool.map((o) => ({ o, peso: parecenca(item, o) + rng() * 2 })).sort((a, b) => b.peso - a.peso);
   const out: ItemPratica[] = [];
   const cabe = (o: ItemPratica): boolean => {
     if (o.tipo !== item.tipo || o.id === item.id) return false;
@@ -361,11 +363,39 @@ function erradasPara(tipo: TipoQuestao, item: ItemPratica, pool: readonly ItemPr
     for (const s of sentidosDe(o.certa)) sentidos.add(s);
   };
   const falta = OPCOES_PROVA - 1;
-  if (daUnidade) {
-    for (const { o } of ordem) if (out.length < 2 && daUnidade.has(o.id) && cabe(o)) por(o);
-    for (const { o } of ordem) if (out.length < falta && !daUnidade.has(o.id) && cabe(o)) por(o);
+  // Primeiro da unidade (quando pedido), depois de qualquer lugar do pool.
+  const filtros: ((o: ItemPratica) => boolean)[] = daUnidade ? [(o) => daUnidade.has(o.id), () => true] : [() => true];
+  const sorteados = shuffle(rng, pool);
+  const parecidaCom = (ref: ItemPratica): ItemPratica | undefined => {
+    for (const f of filtros) {
+      let melhor: { o: ItemPratica; peso: number } | undefined;
+      for (const o of pool) {
+        if (!f(o) || !cabe(o)) continue;
+        const peso = parecenca(ref, o) + rng() * 2;
+        if (!melhor || peso > melhor.peso) melhor = { o, peso };
+      }
+      if (melhor) return melhor.o;
+    }
+    return undefined;
+  };
+  const sorteada = (): ItemPratica | undefined => {
+    for (const f of filtros) {
+      const o = sorteados.find((x) => f(x) && cabe(x));
+      if (o) return o;
+    }
+    return undefined;
+  };
+  const parecida = parecidaCom(item);
+  if (parecida) por(parecida);
+  const outra = sorteada();
+  if (outra) por(outra);
+  const par = outra && parecidaCom(outra);
+  if (par) por(par);
+  while (out.length < falta) {
+    const o = sorteada();
+    if (!o) break;
+    por(o);
   }
-  for (const { o } of ordem) if (out.length < falta && cabe(o)) por(o);
   return out;
 }
 
