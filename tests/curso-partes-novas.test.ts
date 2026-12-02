@@ -67,7 +67,7 @@ describe('partes novas: contraste, escuta e leitura aplicada', () => {
     }
   });
 
-  it.skip('toda unidade do A2 tem leitura aplicada de 150 a 300 caracteres, com 2 ou 3 perguntas', () => {
+  it('toda unidade do A2 tem leitura aplicada de 150 a 300 caracteres, com 2 ou 3 perguntas', () => {
     for (const u of UNIDADES.filter((x) => x.nivel === 'A2' && !x.revisao)) {
       const l = leituraAplicadaDa(u);
       expect(l, u.id).toBeDefined();
@@ -80,7 +80,7 @@ describe('partes novas: contraste, escuta e leitura aplicada', () => {
     }
   });
 
-  it.skip('toda unidade do A2 tem escuta de tarefa (6 a 10 falas) e resposta imediata', () => {
+  it('toda unidade do A2 tem escuta de tarefa (6 a 10 falas) e resposta imediata', () => {
     for (const u of UNIDADES.filter((x) => x.nivel === 'A2' && !x.revisao)) {
       const e = escutaDa(u);
       expect(e?.tarefa, u.id).toBeDefined();

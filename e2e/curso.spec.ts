@@ -145,6 +145,9 @@ test('a unidade 2 só libera depois da prova da 1; com ela aprovada, abre', asyn
   await page.locator('[data-testid="cs-aba"][data-aba="A1"]').press('ArrowRight');
   await expect(page.getByTestId('cs-nivel')).toHaveAttribute('data-nivel', 'A2');
   await expect(page.locator('[data-testid="cs-unidade"][data-unidade="a2-02"]')).toContainText('Libera depois da unidade 1 do A2');
+  // No fim do A2, o plano para seguir sozinho (não é unidade).
+  await page.getByTestId('cs-depois-a2').locator('summary').click();
+  await expect(page.getByTestId('cs-depois-a2')).toContainText('N3');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-mapa.png` });
 
   await page.evaluate((chave) => {
@@ -631,6 +634,28 @@ test('Módulo 0: a lição de kana apresenta, treina e marca o lote como feito',
   await expect(page.locator('[data-testid="m0-treino"]')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-testid="cs-licao-kana"][data-id="m0-1"]')).toContainText('1 de 3');
+});
+
+test('Módulo 0: a lição dos sons que o brasileiro troca explica cada som e treina os pares', async ({ page }) => {
+  await page.keyboard.press('u');
+  await page.getByTestId('cs-licao-sons').click();
+  const tela = page.getByTestId('m0-sons');
+  await expect(tela).toHaveAttribute('data-som', 'longa');
+  await expect(page.getByTestId('m0-sons-par').first()).toContainText('おばあさん');
+  for (let i = 0; i < 5; i++) await page.keyboard.press('Enter');
+  const treino = page.getByTestId('m0-sons-treino');
+  await expect(treino).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-modulo0-sons.png` });
+  const n = Number((await treino.locator('.gr-tag').textContent())?.match(/de (\d+)/)?.[1]);
+  for (let i = 0; i < n; i++) {
+    await expect(treino).toHaveAttribute('data-i', String(i));
+    const marcas = await page.getByTestId('m0-sons-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
+    await page.keyboard.press(String(marcas.indexOf(true) + 1));
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.getByTestId('m0-sons-fim')).toContainText(`${n} de ${n}`);
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('cs-licao-sons')).toBeVisible();
 });
 
 // O aluno pediu: treinar a unidade num jogo, sem cair no conteúdo inteiro do fliperama.

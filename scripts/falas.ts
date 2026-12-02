@@ -39,6 +39,7 @@ import { dialogoDa, exemplosDaUnidade, leituraDa, partesDaFala, usoDa, type Exem
 import { AULAS_DO_CURSO } from '../src/content/curso/aulas';
 import { UNIDADES } from '../src/content/curso';
 import { LICOES_KANA } from '../src/curso/modulo0';
+import { palavrasDosSons, SONS_TROCADOS } from '../src/curso/sons';
 import { falasDosNumeros } from '../src/curso/numeros';
 import { CENAS_DAS_UNIDADES } from '../src/curso/conversa-da-unidade';
 import { trechosDoTextoMisto } from '../src/content/falaMista';
@@ -450,6 +451,9 @@ export function listarFalas(): Fala[] {
     ...falasDosNumeros().map((f) => falaDoQuadro(f, 'curso/numeros')),
     // O kana da introdução de cada lição do Módulo 0.
     ...LICOES_KANA.flatMap((l) => trechosDoTextoMisto(l.intro).flatMap((t) => (t.tipo === 'jp' ? [falaDoQuadro(t.fala, `curso/modulo0/${l.id}`)] : []))),
+    // A lição de pronúncia: o kana da explicação e as palavras dos pares mínimos.
+    ...SONS_TROCADOS.flatMap((x) => trechosDoTextoMisto(x.explica).flatMap((t) => (t.tipo === 'jp' ? [falaDoQuadro(t.fala, `curso/modulo0/sons`)] : []))),
+    ...palavrasDosSons().map((w) => falaDoQuadro({ texto: w.kana, voz: 'palavra', kana: w.kana }, 'curso/modulo0/sons')),
   ];
   const vistas = new Set<string>();
   return todas.filter((f) => {

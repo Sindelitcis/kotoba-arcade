@@ -292,6 +292,13 @@ significado no próprio curso (`significado`, hoje só 菜).
   皆 de みんな, 明日 lido あす, 飛行場 de 空港, 舟 de 船), além de 毛, あ, すっと, パパ, 絹 e 木綿.
 - **Tela:** o mapa do curso separa os níveis ("A1 · JLPT N5", "A2 · JLPT N4"), e os nomes de
   unidade dizem o nível quando não é o A1 ("unidade 4 do A2").
+- **Depois do A2** (`content/curso/depois-do-a2.ts`): não é unidade. No fim da aba A2 do mapa, um
+  plano para seguir sozinho rumo ao B1/N3: revisão de hoje sem parar, leitura graduada, escuta,
+  conversa semanal, um ponto de gramática do N3 por semana, simulado a cada três meses e o ensaio das
+  situações de morar no Japão.
+- **Respostas-modelo das tarefas** (`MODELOS` em `content/curso/tarefas.ts`): um jeito de responder
+  cada tarefa de uso, em peças, só com o que a unidade ensinou (`tests/curso-tarefas.test.ts`). A
+  apostila mostra o modelo embaixo da tarefa; null na tarefa que não pede japonês.
 
 ## Provas
 
@@ -451,6 +458,12 @@ O texto com kana no meio (a introdução da lição, o mnemônico "Parece あ...
 `content/falaMista.ts`: o português na voz em português, o kana na japonesa; o romaji repetido
 logo depois do kana sai, o romaji que é leitura ("ka" vira "ga") e hiragana, katakana, tenten e
 maru são ditos em japonês, e o pequeno solto vira "や pequeno" (`tests/fala-mista.test.ts`).
+
+A lição **Sons que o brasileiro troca** (`curso/sons.ts`, tela `SonsTela.tsx`) fecha o módulo, sem
+lote de kana: vogal longa (おばさん × おばあさん), っ (きて × きって), ん como sílaba (こな × こんな),
+e/o no fim que não viram i/u (さけ × さき) e つ (つき × すき). Cada som tem a explicação falada e os
+pares mínimos para ouvir; no fim, o treino toca uma palavra do par e a pessoa escolhe qual ouviu (a
+errada volta uma vez). Não guarda progresso nem tranca nada (`tests/curso-sons.test.ts`).
 
 ## O que já existe
 
