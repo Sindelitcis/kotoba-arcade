@@ -8,7 +8,7 @@ import { palavrasDa, UNIDADES } from '../src/content/curso';
 import { apresentar, avaliar, ouvintesDeErro, registrarErro, type DetalheResposta } from '../src/core/ensino';
 import { emptySave } from '../src/core/save';
 import { avaliarPonto, cartaDoPonto, ensureCursoSave, registrarProva } from '../src/curso/motor';
-import { anotarErro, ensureDiarioSave, ERROS_GUARDADOS } from '../src/professor/diario';
+import { anotarErro, anotarProva, ensureDiarioSave, ERROS_GUARDADOS } from '../src/professor/diario';
 import { ensinadoAteAgora, estruturaDoCurso, retratoDoAluno, unidadeAtual } from '../src/professor/contexto';
 import { DICA_DO_MONTAR, erroDaQuestao, erroDoMontar, unidadeDoItem } from '../src/professor/erros';
 import { exemplosDoPonto } from '../src/curso/exemplos';
@@ -16,7 +16,7 @@ import { aulaDoItem, contextoDaProva, contextoDasTresFrases, contextoDaVolta, co
 import { AVISO_DA_FALHA, ensureProfessorSave, ErroProfessor, perguntarNoMomento } from '../src/professor/cliente';
 import { pedacosDe } from '../src/professor/TextoDaFuku';
 import { lerPedido, MAX_LOCAL, montarMensagens, PERSONA } from '../nuvem/professor';
-import { deProducao, montarProva } from '../src/curso/prova';
+import { corrigir, deProducao, montarProva } from '../src/curso/prova';
 import { REGRAS } from '../src/content/curso/regras';
 import { checar, kanjiForaDoEnsinado, numerosInventados, palavras, terminaComPasso } from './professor-persona-checagens';
 import { sondas } from './professor-persona-sondas';
@@ -361,5 +361,43 @@ describe('tipo de erro do montar', () => {
     expect(trocada).not.toBe(certa);
     expect(erroDaQuestao(q, trocada, 'a1-02').enunciado).toMatch(/^Tipo de erro: ORDEM/);
     expect(erroDaQuestao(q, 'ばか', 'a1-02').enunciado).not.toContain('ORDEM');
+  });
+});
+
+// Revisor 4: o plano disse "65%, faltam 15 pontinhos" para uma tentativa de 24% com seções abaixo do mínimo.
+describe('nota da tentativa e seções', () => {
+  it('o plano da prova leva a nota desta tentativa, cada seção e o motivo', () => {
+    const { curso } = iniciante();
+    const prova = montarProva(A1_02, 'NOTA');
+    const res = corrigir(prova, prova.questoes.map(() => 'x'));
+    registrarProva(curso, 'a1-02', 0.65, false);
+    registrarProva(curso, 'a1-02', res.nota, false);
+    const p = contextoDaProva(A1_02, res.erradas.map((q) => erroDaQuestao(q, 'x', 'a1-02')), curso, res);
+    expect(p.local).toContain(`Nota desta tentativa: ${Math.round(res.nota * 100)}% (${res.acertos} de ${res.total})`);
+    expect(p.local).toContain('abaixo do mínimo');
+    expect(p.local).toContain('Melhor nota até agora: 65%');
+    expect(p.local).toContain('a prova só vem depois');
+  });
+
+  it('a volta de quem reprovou leva a última tentativa, e o diário guarda e relê a prova', () => {
+    const { save, curso } = iniciante();
+    save.profile.daysPlayed.push('2026-11-20');
+    const prova = montarProva(A1_02, 'VOLTA');
+    const res = corrigir(prova, prova.questoes.map(() => 'x'));
+    registrarProva(curso, 'a1-02', res.nota, false);
+    anotarProva(ensureDiarioSave(save.games, T0), 'a1-02', res, T0 - 9 * DIA);
+    // Ida e volta pelo JSON, como no save de verdade.
+    const games = JSON.parse(JSON.stringify(save.games)) as Record<string, unknown>;
+    const d = ensureDiarioSave(games, T0);
+    expect(d.ultimaProva).toMatchObject({ unidade: 'a1-02', nota: res.nota, total: res.total });
+    save.games = games;
+    const p = contextoDaVolta(save, curso, T0);
+    expect(p.local).toContain('A última tentativa, em 20/11/2026');
+    expect(p.local).toContain(`Nota desta tentativa: ${Math.round(res.nota * 100)}%`);
+  });
+
+  it('diário com a prova estragada ou sem ela continua lendo', () => {
+    expect(ensureDiarioSave({ diario: { dias: {}, itens: {}, desde: T0, ultimaProva: { unidade: 3 } } }, T0).ultimaProva).toBeUndefined();
+    expect(ensureDiarioSave({}, T0).ultimaProva).toBeUndefined();
   });
 });

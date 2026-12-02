@@ -17,8 +17,10 @@ import type { SaveData } from '../core/save';
 import { exemplosDoPonto } from '../curso/exemplos';
 import { proximoPasso } from '../curso/hoje';
 import type { CursoSave } from '../curso/motor';
+import { NOME_CURTO, SECOES, type Resultado } from '../curso/prova';
+import { dayKey } from '../core/progress';
 import { dominio, ensinadoAteAgora, errosRecentes, linhaDoErro, nomeDoItem, unidadeAtual } from './contexto';
-import { ensureDiarioSave } from './diario';
+import { ensureDiarioSave, type TentativaDeProva } from './diario';
 import { unidadeDoItem, type ErroParaExplicar } from './erros';
 import { calcularRitmo, dataBr } from './ritmo';
 
@@ -98,11 +100,33 @@ export function aberturaDoErro(e: ErroParaExplicar): string {
   return `Por que errei? Em "${e.enunciado}" eu marquei ${e.dada || '(nada)'}, e a certa era ${e.certa}.`;
 }
 
-/** Prova reprovada: os itens errados, a melhor nota e as tentativas. Modo Coach. */
-export function contextoDaProva(unidade: Unidade, erradas: readonly ErroParaExplicar[], curso: CursoSave): PedidoLocal {
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+/**
+ * A nota da tentativa e as seções. Antes ia só "Para passar: 80%", e ela disse "65%, faltam 15
+ * pontinhos" para uma tentativa de 24% com três seções abaixo do mínimo.
+ */
+export function linhasDaTentativa(t: Pick<TentativaDeProva, 'acertos' | 'total' | 'nota' | 'corte' | 'secoes' | 'motivos'>, recuo = ''): string[] {
+  const l = [`${recuo}- Nota desta tentativa: ${pct(t.nota)} (${t.acertos} de ${t.total}). Para passar: ${pct(t.corte)} no total e o mínimo de cada seção.`];
+  const secoes = SECOES.filter((s) => t.secoes[s]);
+  if (secoes.length) {
+    l.push(`${recuo}- Seções:`);
+    for (const s of secoes) {
+      const n = t.secoes[s]!;
+      l.push(`${recuo}  · ${NOME_CURTO[s]}: ${n.acertos} de ${n.total}${n.minimo > 0 ? ` (pede ${n.minimo}; ${n.acertos >= n.minimo ? 'passou' : 'abaixo do mínimo'})` : ''}`);
+    }
+  }
+  if (t.motivos.length) l.push(`${recuo}- Por que não passou: ${t.motivos.join(' ')}`);
+  return l;
+}
+
+/** Prova reprovada: a nota e as seções desta tentativa, os itens errados, a melhor nota e as tentativas. Modo Coach. */
+export function contextoDaProva(unidade: Unidade, erradas: readonly ErroParaExplicar[], curso: CursoSave, tentativa?: Resultado): PedidoLocal {
   const p = curso.provas[unidade.id];
   const l: string[] = [`PROVA REPROVADA da unidade ${unidade.id} (${unidade.titulo})`];
-  l.push(`- Melhor nota até agora: ${Math.round((p?.melhor ?? 0) * 100)}%. Tentativas: ${p?.tentativas ?? 0}. Para passar: 80%.`);
+  if (tentativa) l.push(...linhasDaTentativa(tentativa));
+  l.push(`- Melhor nota até agora: ${pct(p?.melhor ?? 0)}. Tentativas: ${p?.tentativas ?? 0}.${tentativa ? '' : ' Para passar: 80% e o mínimo de cada seção.'}`);
+  l.push('- O plano é para praticar o que errou; a prova só vem depois disso.');
   l.push(`- Errou ${erradas.length} questão(ões) nesta tentativa:`);
   for (const e of erradas) l.push(`  ${linhaDoErro(e)}`);
   // A aula dos pontos de gramática que mais caíram, no máximo três: o resto o plano cobre pelo nome.
@@ -165,6 +189,11 @@ export function contextoDaVolta(save: SaveData, curso: CursoSave, agora: number)
   const prova = curso.provas[atual.id];
   if (prova && !prova.aprovada && prova.tentativas > 0) {
     l.push(`- A prova da ${atual.id} foi reprovada (melhor nota ${Math.round(prova.melhor * 100)}%, ${prova.tentativas} tentativa(s)). Antes de refazer, ele pratica o que errou (a revisão de hoje e as partes da unidade com esses pontos). Não mande refazer a prova direto.`);
+    const ult = diario.ultimaProva;
+    if (ult && ult.unidade === atual.id && !ult.aprovada) {
+      l.push(`- A última tentativa, em ${dataBr(dayKey(ult.em))}:`);
+      l.push(...linhasDaTentativa(ult, '  '));
+    }
   }
   if (dom.fracos.length) l.push(`- Mais fracos: ${dom.fracos.slice(0, 10).map((f) => `${f.nome} (${f.certas}✓ ${f.erradas}✗)`).join('; ')}`);
   l.push('', errosRecentes(diario), '', ensinadoAteAgora(curso));

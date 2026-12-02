@@ -73,6 +73,7 @@ import { useSemLegenda } from '../core/LegendaVoz';
 import { useTeclado } from './teclado';
 import { classeDaOpcao } from './opcao';
 import { erroDaQuestao, registrarErrosDeFrase } from '../professor/erros';
+import { anotarProva, ensureDiarioSave } from '../professor/diario';
 import { PlanoDaProva, PorQueErrei } from '../professor/PorQueErrei';
 import { marcarComoSabida as marcarSabida } from './sabida';
 import { devePratica, ensureTentativas, esperaAmanha, praticou, registrarAprovacao, registrarReprova } from './tentativas';
@@ -314,6 +315,7 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
     else if (!antes) registrarReprova(tentativas(), unidade.id, res.erradas.map(chaveDoErro), agora);
     registrarErrosDeFrase(prova.questoes, respostas, unidade.id, agora);
     registrarProva(cursoSave(), unidade.id, res.nota, res.aprovada);
+    anotarProva(ensureDiarioSave(app.data.games, agora), unidade.id, res, agora);
     commit();
     setResultado(res);
     setFase('resultado');
@@ -557,7 +559,7 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
               </ul>
             </>
           )}
-          {!resultado.aprovada && <PlanoDaProva unidade={unidade} erradas={resultado.erradas.map((x) => erroDaQuestao(x, respostas[x.n - 1], unidade.id))} />}
+          {!resultado.aprovada && <PlanoDaProva unidade={unidade} resultado={resultado} erradas={resultado.erradas.map((x) => erroDaQuestao(x, respostas[x.n - 1], unidade.id))} />}
         </div>
         <div class="actions center">
           <button class="ghost" onClick={onSair}>

@@ -11,6 +11,7 @@
  */
 import { itemDe, type DetalheResposta, type ExercicioDoCurso } from '../core/ensino';
 import { dayKey } from '../core/progress';
+import type { NotaDaSecao, Resultado, Secao } from '../curso/prova';
 
 export interface DiaDeEstudo {
   respostas: number;
@@ -55,6 +56,21 @@ export interface DiarioSave {
   desde: number;
   /** Passos do curso que já estavam feitos quando o diário começou. */
   base?: number;
+  /** A última prova entregue: a nota e as seções, que o save do curso não guarda (só a melhor nota). */
+  ultimaProva?: TentativaDeProva;
+}
+
+/** Uma prova entregue, do jeito que a professora precisa: nota, corte, seções e por que não passou. */
+export interface TentativaDeProva {
+  unidade: string;
+  acertos: number;
+  total: number;
+  nota: number;
+  corte: number;
+  aprovada: boolean;
+  secoes: Partial<Record<Secao, NotaDaSecao>>;
+  motivos: string[];
+  em: number;
 }
 
 /** Mais que isso entre duas respostas é pausa, não estudo. */
@@ -94,6 +110,9 @@ export function ensureDiarioSave(games: Record<string, unknown>, agora = Date.no
   if (raw && typeof raw === 'object' && raw.dias && raw.itens && typeof raw.desde === 'number') {
     // Diário de antes dos erros recentes (ou com a lista estragada): ganha a lista, o resto fica.
     raw.erros = lerErros(raw.erros);
+    const t = lerTentativa(raw.ultimaProva);
+    if (t) raw.ultimaProva = t;
+    else delete raw.ultimaProva;
     prontos.add(raw);
     return raw as DiarioSave;
   }
@@ -114,10 +133,40 @@ export function ensureDiarioSave(games: Record<string, unknown>, agora = Date.no
     d.erros = lerErros(raw.erros);
     if (typeof raw.desde === 'number') d.desde = raw.desde;
     if (typeof raw.base === 'number') d.base = num(raw.base);
+    const t = lerTentativa(raw.ultimaProva);
+    if (t) d.ultimaProva = t;
   }
   games.diario = d;
   prontos.add(d);
   return d;
+}
+
+function lerTentativa(raw: unknown): TentativaDeProva | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const x = raw as Partial<TentativaDeProva>;
+  if (typeof x.unidade !== 'string' || typeof x.nota !== 'number' || typeof x.em !== 'number') return undefined;
+  const secoes: Partial<Record<Secao, NotaDaSecao>> = {};
+  for (const [k, v] of Object.entries(x.secoes ?? {})) {
+    if (!v || typeof v !== 'object') continue;
+    const n = v as Partial<NotaDaSecao>;
+    secoes[k as Secao] = { acertos: num(n.acertos), total: num(n.total), minimo: num(n.minimo) };
+  }
+  return {
+    unidade: texto(x.unidade),
+    acertos: num(x.acertos),
+    total: num(x.total),
+    nota: num(x.nota),
+    corte: num(x.corte),
+    aprovada: x.aprovada === true,
+    secoes,
+    motivos: Array.isArray(x.motivos) ? x.motivos.filter((m): m is string => typeof m === 'string').slice(0, 8).map(texto) : [],
+    em: num(x.em),
+  };
+}
+
+/** Guarda a prova que acabou de ser entregue (só a última). */
+export function anotarProva(d: DiarioSave, unidade: string, r: Resultado, agora: number): void {
+  d.ultimaProva = { unidade, acertos: r.acertos, total: r.total, nota: r.nota, corte: r.corte, aprovada: r.aprovada, secoes: r.secoes, motivos: r.motivos.slice(0, 8), em: agora };
 }
 
 /** Guarda um erro do curso no anel: o mais velho sai quando passa de `ERROS_GUARDADOS`. */

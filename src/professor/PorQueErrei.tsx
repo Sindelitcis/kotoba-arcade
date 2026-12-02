@@ -18,6 +18,7 @@ import { app, commit, cursoSave } from '../core/app';
 import { escrevendoNaProfessora } from '../core/help/ajuda';
 import { entrar, procurarNuvem } from '../games/conversa/cliente';
 import { AVISO_DA_FALHA, ensureProfessorSave, ErroProfessor, GUARDADAS, perguntarNoMomento } from './cliente';
+import type { Resultado } from '../curso/prova';
 import type { ErroParaExplicar } from './erros';
 import { aberturaDasTresFrases, contextoDaProva, contextoDasTresFrases, contextoDoErro, contextoDosExemplos, type PedidoLocal } from './local';
 import { TextoDaFuku } from './TextoDaFuku';
@@ -216,9 +217,9 @@ export function PorQueErrei({ erro, compacto, soAberto }: { erro: ErroParaExplic
 }
 
 /** No fim da prova reprovada: o plano de 10 minutos com o que errou, a melhor nota e as tentativas. */
-export function PlanoDaProva({ unidade, erradas }: { unidade: Unidade; erradas: readonly ErroParaExplicar[] }) {
+export function PlanoDaProva({ unidade, erradas, resultado }: { unidade: Unidade; erradas: readonly ErroParaExplicar[]; resultado?: Resultado }) {
   if (!erradas.length) return null;
-  return <PainelFuku rotulo="Plano de 10 minutos com a Fuku" testid="prof-plano" pedido={() => contextoDaProva(unidade, erradas, cursoSave())} />;
+  return <PainelFuku rotulo="Plano de 10 minutos com a Fuku" testid="prof-plano" pedido={() => contextoDaProva(unidade, erradas, cursoSave(), resultado)} />;
 }
 
 /** No fim da unidade: a tarefa de produção livre, corrigida no modo Correção. */
