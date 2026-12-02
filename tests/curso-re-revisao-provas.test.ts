@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { classeDaPeca } from '../src/curso/exercicios';
 import { exemplosDaUnidade } from '../src/curso/exemplos';
-import { kanjiContam, leiturasCertas, leiturasDasQuestoes, podeNivelarHoje, questoesDeNivelamento, chaveDoErro, corrigir, deFrase, deItem, deProducao, errosParaVoltar, montarProva, ordensAceitas, planoDaProva, planoParaImprimir, praticaDosErros, provaDoCodigo, semFormato } from '../src/curso/prova';
+import { deForma, kanjiContam, leiturasCertas, leiturasDasQuestoes, podeNivelarHoje, questoesDeNivelamento, chaveDoErro, corrigir, deFrase, deItem, deProducao, errosParaVoltar, montarProva, ordensAceitas, planoDaProva, planoParaImprimir, praticaDosErros, provaDoCodigo, semFormato } from '../src/curso/prova';
 import { seededRng } from '../src/core/rng';
 import { blocosDa, ensureCursoSave, itensAte } from '../src/curso/motor';
 import { CARTAS_POR_DIA, marcarComoSabida } from '../src/curso/sabida';
@@ -340,5 +340,24 @@ describe('Médio 9: o código tem conferência', () => {
     expect(impresso.fracos.length + impresso.voltar.length).toBeLessThanOrEqual(6);
     // U07-XXXX + 1 + 6×3 a 6×4 letras + 2 de conferência: cabe em umas 30 letras.
     expect(montarProva(u, 'K7QH', impresso).codigo.replace(/-/g, '').length).toBeLessThanOrEqual(36);
+  });
+});
+
+describe('Médio 10: uma questão de gramática por ponto', () => {
+  it('a prova cobre os pontos da unidade (até 6), com montar quando não há lacuna nem forma', () => {
+    let pontos = 0;
+    let cobertos = 0;
+    for (const u of UNIDADES.filter((x) => !x.revisao))
+      for (const s of sementes(6)) {
+        const g = montarProva(u, s).questoes.filter((q) => q.secao === 'gramatica');
+        const vistos = new Set(g.map((q) => (deForma(q) ? q.forma.ponto : deFrase(q) ? q.frase.ponto : deProducao(q) ? q.frase?.ponto : undefined)));
+        const esperado = Math.min(u.gramatica.length, 6);
+        const n = u.gramatica.filter((p) => vistos.has(p)).length;
+        // a1-01 tinha 3 questões para 7 pontos.
+        expect(n, `${u.id} ${s}`).toBeGreaterThanOrEqual(esperado - 1);
+        pontos += esperado;
+        cobertos += Math.min(n, esperado);
+      }
+    expect(cobertos / pontos).toBeGreaterThan(0.95);
   });
 });

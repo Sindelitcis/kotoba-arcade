@@ -189,7 +189,7 @@ describe('C5: produção na prova', () => {
   it('cada prova de unidade tem ditado, escrever e montar com duas peças sobrando', () => {
     for (const u of CONTEUDO.slice(1))
       for (const s of SEMENTES.slice(0, 3)) {
-        const prod = montarProva(u, s).questoes.filter(deProducao);
+        const prod = montarProva(u, s).questoes.filter((q) => deProducao(q) && q.secao === 'producao');
         expect(prod.length, `${u.id} ${s}`).toBe(FRASES_DA_UNIDADE.producao);
         for (const q of prod) {
           expect(q.secao).toBe('producao');
@@ -223,7 +223,7 @@ describe('gramática da prova', () => {
 
   it('o erro de gramática tem a chave do ponto, para a prova avisar a revisão', () => {
     const p = montarProva(CONTEUDO[5]!, 'K7QH');
-    for (const q of p.questoes.filter((x) => x.secao === 'gramatica')) expect(chaveDoErro(q)).toMatch(/^g:.+@(completar|forma)$/u);
+    for (const q of p.questoes.filter((x) => x.secao === 'gramatica')) expect(chaveDoErro(q)).toMatch(/^g:.+@(completar|forma|montar)$/u);
   });
 });
 

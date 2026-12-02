@@ -501,8 +501,9 @@ export function montarProva(u: Unidade, semente: string, planoPedido: Partial<Pl
   const frasesDaqui = exemplosDaUnidade(u);
   const doNivel = UNIDADES.filter((x) => x.nivel === u.nivel && x.ordem <= u.ordem && !x.revisao).flatMap(exemplosDaUnidade);
   const gramatica = questoesDeGramatica(u, rng, voltar);
-  const usadas = new Set(gramatica.filter(deFrase).map((q) => q.frase.jp));
-  const ouvir = frasesDaqui.filter(naoEstaEscrita(gramatica.filter(deFrase).map((q) => q.frase.jp)));
+  const escritasNaGramatica = gramatica.flatMap((q) => fraseDe(q) ?? []);
+  const usadas = new Set(escritasNaGramatica);
+  const ouvir = frasesDaqui.filter(naoEstaEscrita(escritasNaGramatica));
   const escutaAntes = ouvir.filter((e) => voltar.has(`f:${e.jp}`) && !usadas.has(e.jp));
   const escuta = questoesDeEscuta([...escutaAntes, ...shuffle(rng, ouvir.filter((e) => !escutaAntes.includes(e)))], frasesDaqui, doNivel, usadas, FRASES_DA_UNIDADE.escuta, rng, false);
   const producao = questoesDeProducao(daUnidade, ate, frasesDaqui, gramaticaAte(u.ordem), ['ditado', 'escrever', 'montar'], rng, usadas, voltar, escuta.map((q) => q.frase.jp));
@@ -511,6 +512,9 @@ export function montarProva(u: Unidade, semente: string, planoPedido: Partial<Pl
 }
 
 const numerar = (qs: readonly Questao[]): Questao[] => qs.map((q, i) => ({ ...q, n: i + 1 }));
+
+/** A frase em japonês que a questão mostra (completar, montar), se houver. */
+const fraseDe = (q: Questao): string | undefined => (deFrase(q) ? q.frase.jp : deProducao(q) ? q.frase?.jp : undefined);
 
 /* ───────── Gramática ───────── */
 
@@ -601,7 +605,7 @@ function questaoDeForma(f: PerguntaDeForma): QuestaoDeForma {
  * quando o ponto tem tabela, e metade sem a tradução (a de forma já não tem frase para traduzir).
  * O ponto errado da última vez entra primeiro, e no outro formato quando há.
  */
-function questoesDeGramatica(u: Unidade, rng: Rng, voltar: ReadonlyMap<string, string>): (QuestaoDeFrase | QuestaoDeForma)[] {
+function questoesDeGramatica(u: Unidade, rng: Rng, voltar: ReadonlyMap<string, string>): (QuestaoDeFrase | QuestaoDeForma | QuestaoDeProducao)[] {
   const conhecidas = gramaticaAte(u.ordem);
   const max = FRASES_DA_UNIDADE.gramatica;
   const pontos = [...u.gramatica.filter((g) => voltar.has(`g:${g}`)), ...shuffle(rng, u.gramatica.filter((g) => !voltar.has(`g:${g}`)))].slice(0, max);
@@ -612,7 +616,7 @@ function questoesDeGramatica(u: Unidade, rng: Rng, voltar: ReadonlyMap<string, s
   }
   const comForma = [...formas.keys()].sort((a, b) => Number(voltar.get(`g:${b}`) === 'completar') - Number(voltar.get(`g:${a}`) === 'completar'));
   const viraForma = new Set(comForma.slice(0, FORMAS_NA_PROVA));
-  const out: (QuestaoDeFrase | QuestaoDeForma)[] = [];
+  const out: (QuestaoDeFrase | QuestaoDeForma | QuestaoDeProducao)[] = [];
   let semTraducao = Math.max(0, Math.floor(pontos.length / 2) - viraForma.size);
   for (const g of pontos) {
     const f = formas.get(g);
@@ -626,7 +630,7 @@ function questoesDeGramatica(u: Unidade, rng: Rng, voltar: ReadonlyMap<string, s
     const exemplos = shuffle(rng, exemplosDoPonto(g));
     for (const so of semTraducao > 0 ? [true, false] : [false]) {
       for (const e of exemplos) {
-        if (out.some((x) => deFrase(x) && x.frase === e)) continue;
+        if (out.some((x) => fraseDe(x) === e.jp)) continue;
         const t = questaoDeCompletar(e, rng, conhecidas, preferir, so);
         // A mesma peça não cai duas vezes (a unidade 8 tinha três lacunas de が).
         if (!t || (so && !t.semTraducao) || out.some((x) => deFrase(x) && x.certa === t.certa)) continue;
@@ -639,6 +643,29 @@ function questoesDeGramatica(u: Unidade, rng: Rng, voltar: ReadonlyMap<string, s
       if (q.semTraducao) semTraducao--;
       out.push(q);
     } else if (f) out.push(questaoDeForma(f));
+    else if (!montarDoPonto(g)) {
+      // Nem montar: a lacuna com a peça que já caiu, para o ponto não ficar sem questão.
+      for (const e of exemplos) {
+        if (out.some((x) => fraseDe(x) === e.jp)) continue;
+        const t = questaoDeCompletar(e, rng, conhecidas, preferir, false);
+        if (t) {
+          out.push(t);
+          break;
+        }
+      }
+    }
+  }
+  /** Sem lacuna nem forma (a unidade 1 tinha 7 pontos e 3 questões): o ponto vira uma frase para montar. */
+  function montarDoPonto(g: string): boolean {
+    for (const e of shuffle(rng, exemplosDoPonto(g))) {
+      if (out.some((x) => fraseDe(x) === e.jp)) continue;
+      const m = questaoDeMontar(e, conhecidas, rng);
+      if (m) {
+        out.push({ ...m, secao: 'gramatica' });
+        return true;
+      }
+    }
+    return false;
   }
   completarAte(out, Math.min(3, max), exemplosDaUnidade(u), u, conhecidas, rng);
   return out;
@@ -653,7 +680,7 @@ function completarAte<T extends Questao>(out: (T | QuestaoDeFrase)[], n: number,
   for (const repetir of [false, true])
     for (const e of embaralhadas) {
       if (out.length >= n) return;
-      if (out.some((x) => deFrase(x) && x.frase === e)) continue;
+      if (out.some((x) => fraseDe(x) === e.jp)) continue;
       const q = questaoDeCompletar(e, rng, conhecidas, new Set(u.gramatica.flatMap(pecasDoPonto)), false);
       if (q && (repetir || !out.some((x) => x.certa === q.certa))) out.push(q);
     }
