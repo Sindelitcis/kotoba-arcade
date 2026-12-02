@@ -58,4 +58,24 @@ describe('re-revisão de 02/12/2026', () => {
     expect(ESCUTAS['a2-08']!.tarefa!.falas.some((f) => f.quem === 'Recepcionista' && tem(f, 'まいります'))).toBe(true);
     expect(REGRAS.kenjougo!.regra).toMatch(/de fora.*まいります/);
   });
+
+  // Respostas imediatas com errada absurda (いいえ、にもつです; はい、カードです) se eliminavam sem ouvir.
+  // A errada tem de ser um mal-entendido possível, e não a palavra da fala com です.
+  it('resposta imediata: nenhuma errada é só uma palavra da fala com です', () => {
+    const base = (p: string) => p.split('=')[0]!.split('<')[0]!;
+    const absurdas: string[] = [];
+    for (const [id, e] of Object.entries(ESCUTAS))
+      for (const i of e.imediatas) {
+        // As palavras da fala usadas como coisa (com partícula depois): にもつを, サインを, たなかさん.
+        const fp = i.fala.pecas.map(base);
+        const daFala = new Set(fp.filter((_, k) => ['を', 'が', 'は', 'の', 'に', 'で', 'へ', 'しか', 'さん', 'ほど', 'と'].includes(fp[k + 1] ?? '')));
+        for (const r of i.respostas.slice(1)) {
+          const resto = r.pecas.map(base).filter((p) => !['はい', 'いいえ', 'ええ', 'うん', '、'].includes(p));
+          const semFim = resto.at(-1) === 'よ' || resto.at(-1) === 'ね' ? resto.slice(0, -1) : resto;
+          if (semFim.length === 2 && ['です', 'じゃありません', 'でした'].includes(semFim.at(-1) ?? '') && semFim.slice(0, -1).every((p) => daFala.has(p)))
+            absurdas.push(`${id} ${i.fala.pt} → ${r.pt}`);
+        }
+      }
+    expect(absurdas).toEqual([]);
+  });
 });
