@@ -38,12 +38,14 @@ interface PropsPainel {
   pedido: () => PedidoLocal;
   testid: string;
   compacto?: boolean;
+  /** Só o painel já aberto aparece; o botão fechado some (o montar depois de a frase ficar certa). */
+  soAberto?: boolean;
   /** Quando o aluno escreve primeiro (3 frases): o que aparece no campo e como vira mensagem. */
   pedirTexto?: { dica: string; mensagem: (t: string) => string };
 }
 
 /** O painel: abre com um clique, procura a sessão, manda e mostra a resposta chegando. */
-export function PainelFuku({ rotulo, pedido, testid, compacto, pedirTexto }: PropsPainel) {
+export function PainelFuku({ rotulo, pedido, testid, compacto, soAberto, pedirTexto }: PropsPainel) {
   const [fase, setFase] = useState<Fase>('fechado');
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [parcial, setParcial] = useState('');
@@ -112,6 +114,7 @@ export function PainelFuku({ rotulo, pedido, testid, compacto, pedirTexto }: Pro
     setAviso(r.erro === 'senha' ? 'Senha errada.' : r.erro === 'tentativas' ? `Muitas tentativas. Espere ${Math.ceil(r.esperar / 60)} min.` : 'A nuvem não respondeu.');
   };
 
+  if (fase === 'fechado' && soAberto) return null;
   if (fase === 'fechado')
     return (
       <button class={`ghost small prof-momento-botao${compacto ? ' compacto' : ''}`} onClick={() => void abrir()} data-testid={testid}>
@@ -208,8 +211,8 @@ export function PainelFuku({ rotulo, pedido, testid, compacto, pedirTexto }: Pro
 }
 
 /** O botão do retorno de erro. Uma pergunta nova (outro erro) começa um painel novo. */
-export function PorQueErrei({ erro, compacto }: { erro: ErroParaExplicar; compacto?: boolean }) {
-  return <PainelFuku key={`${erro.enunciado}|${erro.dada}`} rotulo="Por que errei?" testid="prof-por-que" compacto={compacto} pedido={() => contextoDoErro(erro, cursoSave())} />;
+export function PorQueErrei({ erro, compacto, soAberto }: { erro: ErroParaExplicar; compacto?: boolean; soAberto?: boolean }) {
+  return <PainelFuku key={`${erro.enunciado}|${erro.dada}`} rotulo="Por que errei?" testid="prof-por-que" compacto={compacto} soAberto={soAberto} pedido={() => contextoDoErro(erro, cursoSave())} />;
 }
 
 /** No fim da prova reprovada: o plano de 10 minutos com o que errou, a melhor nota e as tentativas. */

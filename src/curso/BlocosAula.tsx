@@ -210,7 +210,8 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
             {DICA_DO_MONTAR}
           </p>
         )}
-        {ultimoErro && <PorQueErrei erro={ultimoErro} />}
+        {/* Montada, o botão sai; o painel já aberto fica até ele fechar. */}
+        {ultimoErro && <PorQueErrei erro={ultimoErro} soAberto={pronta} />}
         {pronta && (
           <p class={erros === 0 ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
             {erros === 0 ? 'Isso, de primeira.' : 'Montada. Ouça e repita em voz alta.'}

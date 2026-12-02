@@ -7,6 +7,8 @@ import { act } from 'preact/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { escrevendoNaProfessora, camadaAberta } from '../src/core/help/ajuda';
 import { PorQueErrei } from '../src/professor/PorQueErrei';
+import { MontarView } from '../src/curso/BlocosAula';
+import { exemplosDoPonto } from '../src/curso/exemplos';
 
 const erro = { item: 'g:wa', exercicio: 'completar' as const, enunciado: 'Qual peça falta? わたし＿がくせいです', dada: 'の', certa: 'は', unidade: 'a1-01' };
 
@@ -62,6 +64,28 @@ describe('Por que errei?', () => {
     expect(corpos[0]!.estrutura).toBeUndefined();
     expect(String(corpos[0]!.local)).toContain('marcou の; a certa é は');
     expect(el.querySelector('[data-testid="prof-momento-resposta"]')?.textContent).toContain('trocou');
+    render(null, el);
+    el.remove();
+  });
+});
+
+// Revisor 1: o "Por que errei?" continuava na tela depois de a frase do montar ficar certa.
+describe('Por que errei? no montar', () => {
+  it('some quando a frase fica montada; o painel aberto não é cortado', async () => {
+    // O áudio da frase montada não toca no teste.
+    vi.stubGlobal('fetch', async () => new Response(null, { status: 404 }));
+    const e = exemplosDoPonto('desu').find((x) => x.pecas.filter((p) => p.t !== '、').length >= 3)!;
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    render(<MontarView exemplos={[e]} onFim={() => undefined} />, el);
+    const certas = e.pecas.filter((p) => p.t !== '、').map((p) => p.t);
+    const botoes = () => [...el.querySelectorAll<HTMLButtonElement>('[data-testid="cs-peca"]')];
+    // Erra de propósito: a última peça primeiro.
+    await act(async () => botoes().find((b) => b.dataset.t === certas[certas.length - 1] && b.dataset.t !== certas[0])!.click());
+    expect(el.querySelector('[data-testid="prof-por-que"]')).not.toBeNull();
+    for (const t of certas) await act(async () => botoes().find((b) => b.dataset.t === t)!.click());
+    expect(el.querySelector('[data-testid="cs-retorno"]')?.textContent).toContain('Montada');
+    expect(el.querySelector('[data-testid="prof-por-que"]')).toBeNull();
     render(null, el);
     el.remove();
   });
