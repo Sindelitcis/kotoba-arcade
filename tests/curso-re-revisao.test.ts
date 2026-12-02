@@ -210,4 +210,10 @@ describe('re-revisão de 02/12/2026', () => {
     expect(unidadePorId('a1-11')!.gramatica).toContain('josuushi');
     expect(EXEMPLOS.josuushi!.some((e) => tem(e, 'シャツ'))).toBe(true);
   });
+
+  // A a1-16 não tinha kanji nenhum e a a1-17 tinha 11: 今 e 半 vão para a 16.
+  it('a a1-16 ganha 今 e 半', () => {
+    expect(unidadePorId('a1-16')!.kanji.map((k) => k.k)).toEqual(['今', '半']);
+    expect(unidadePorId('a1-17')!.kanji.some((k) => k.k === '半')).toBe(false);
+  });
 });

@@ -419,6 +419,8 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['へや', 'に', '入ります=はいります<入る'], pt: 'Entro no quarto.' },
   ],
   'a1-16': [
+    { pecas: ['今', '、', '何時'], fim: '？', pt: 'Que horas são agora?' },
+    { pecas: ['九時', '半', 'だ', 'よ'], pt: 'São nove e meia.' },
     { pecas: ['ううん', '、', '行かない=いかない<行く'], pt: 'Não, não vou.' },
     { pecas: ['ほんとう'], fim: '？', pt: 'Sério?' },
     { pecas: ['すごい', 'ね'], pt: 'Incrível, hein!' },
