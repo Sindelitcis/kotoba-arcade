@@ -35,7 +35,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Unidade dois: números. Com eles você diz a idade, o telefone e, mais adiante, preços e horas.' },
     { fala: 'Os números japoneses são montados como peças. Onze é dez e um. Vinte é dois e dez. Quarenta e cinco é quatro, dez, cinco. Sabendo de um a dez, você chega a noventa e nove.', tela: 'じゅういち = 11 · にじゅう = 20 · よんじゅうご = 45', ex: 'numeros' },
     { fala: 'Alguns números têm duas leituras. O quatro pode ser {よん}, ou então {し}. O sete, {なな}, ou então {しち}. O nove, {きゅう}, ou então {く}. Para contar, use a primeira de cada par. Mas as horas e os meses têm forma fixa: quatro horas é {よじ}, sete horas é {しちじ}, nove horas é {くじ}; abril é {しがつ}, julho é {しちがつ} e setembro é {くがつ}.', tela: 'よん / し · なな / しち · きゅう / く · horas: よじ, しちじ, くじ · meses: しがつ, しちがつ, くがつ' },
-    { fala: 'Para a idade, o número ganha {さい} no fim. Para perguntar a idade, diga {なんさいですか}, ou, com mais cuidado, {おいくつですか}.', tela: '何さいですか。 · おいくつですか。', ex: 'nansai' },
+    { fala: 'Para a idade, o número ganha {さい} no fim. Alguns números mudam o som antes dele: um ano é {いっさい}, oito é {はっさい}, dez é {じゅっさい}, e trinta, {さんじゅっさい}. Vinte anos tem nome próprio: {はたち}. Para perguntar a idade, diga {なんさいですか}, ou, com mais cuidado, {おいくつですか}.', tela: 'いっさい · はっさい · じゅっさい · はたち (20) · 何さいですか。 · おいくつですか。', ex: 'nansai' },
   ],
   'a1-03': [
     { fala: 'Unidade três: horas e dias. Aqui aparece mais uma troca de leitura, como a de {なに} e {なん}: o mesmo kanji lido de jeitos diferentes conforme a palavra.' },
@@ -148,7 +148,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
   ],
   'a1-19': [
     { fala: 'Unidade dezenove: tempo e estações. É a última com conteúdo novo deste nível.' },
-    { fala: 'A ponta {でしょう} quer dizer provavelmente. É o que se ouve na previsão do tempo.', ex: 'deshou' },
+    { fala: 'A ponta {でしょう} quer dizer provavelmente. É o que se ouve na previsão do tempo. Ela vem direto depois da palavra de coisa, do adjetivo sem {です} e do verbo de dicionário: chuva, {あめでしょう}; frio, {さむいでしょう}; vai cair, {ふるでしょう}.', tela: 'あめでしょう · さむいでしょう · しずかでしょう · ふるでしょう', ex: 'deshou' },
     { fala: 'Para comparar, {より} marca com o que você compara: o verão é, em relação ao inverno, mais quente. Quando as duas coisas estão em jogo, a escolhida ganha {のほうが}.', tela: 'なつは ふゆより あつい · バスより 電車のほうが 安い', ex: 'yori-hikaku' },
     { fala: 'A palavra {いちばん} é o número um, o mais. Vem antes do adjetivo ou do gostar.', ex: 'ichiban' },
     { fala: 'Para dizer que algo ficou de outro jeito, o adjetivo do primeiro tipo troca a ponta e ganha {なる}: frio vira {さむくなる}. Com uma palavra de coisa, como primavera, é {になる}.', tela: 'さむい → さむくなりました · はるになりました', ex: 'ku-naru' },

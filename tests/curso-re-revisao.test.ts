@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { palavrasDa } from '../src/content/curso';
 import { unidadePorId } from '../src/curso/motor';
+import { AULAS_DO_CURSO } from '../src/content/curso/aulas';
 import { DIALOGOS } from '../src/content/curso/dialogos';
 import { ESCUTAS } from '../src/content/curso/escutas';
 import { EXEMPLOS, type ExemploLinha } from '../src/content/curso/exemplos';
@@ -169,5 +170,16 @@ describe('re-revisão de 02/12/2026', () => {
       });
     expect(curtas).toEqual([]);
     expect(MODELOS['a2-08']![0]!.some((l) => tem(l, 'ちょうしょ'))).toBe(true);
+  });
+
+  // O cartão de idade, でしょう, ので, しろ/こい e がる foi corrigido, mas a aula falada continuava antiga.
+  it('a aula falada traz a mesma correção do cartão', () => {
+    const fala = (u: string, ponto: string) => AULAS_DO_CURSO[u]!.find((q) => q.ex === ponto)!.fala;
+    expect(fala('a1-02', 'nansai')).toMatch(/はたち/);
+    expect(fala('a1-02', 'nansai')).toMatch(/じゅっさい/);
+    expect(fala('a1-19', 'deshou')).toMatch(/さむいでしょう/);
+    expect(fala('a2-06', 'node')).toMatch(/なので/);
+    expect(fala('a2-10', 'meirei')).toMatch(/しろ.*こい/);
+    expect(fala('a2-15', 'garu')).toMatch(/sentimento/);
   });
 });

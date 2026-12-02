@@ -47,7 +47,7 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Unidade seis: compras e trocas. Para reclamar com educação, é preciso ligar as ideias: mesmo assim, apesar disso, por isso.' },
     { fala: 'A forma te mais {も} quer dizer mesmo que. O adjetivo troca a ponta {い} por {くても}: mesmo caro, {高くても|たかくても}.', tela: 'ふっても · 高くても · 安くても', ex: 'temo' },
     { fala: 'A palavra {のに} quer dizer apesar de, e carrega um pouco de queixa ou de surpresa: é novo, e mesmo assim quebrou.', tela: '新しいのに、もうこわれました。', ex: 'noni' },
-    { fala: 'Já {ので} dá o motivo, como {から}, mas soa mais suave e educado. É a escolha certa para explicar um pedido.', tela: 'きついので、こうかんしたいです。', ex: 'node' },
+    { fala: 'Já {ので} dá o motivo, como {から}, mas soa mais suave e educado. É a escolha certa para explicar um pedido. Depois de verbo e de adjetivo com {い}, entra direto. Depois de palavra de coisa e de adjetivo com {な}, entra {な} antes: {がくせいなので}.', tela: 'きついので、こうかんしたいです。 · がくせいなので · しずかなので', ex: 'node' },
     { fala: 'Para dizer só, há dois jeitos. {だけ} é neutro: só um. {しか} pede o verbo no negativo e reforça a falta: só aceita dinheiro vivo, e mais nada.', tela: '一つだけ買いました · げんきんしか使えません', ex: 'dake-shika' },
     { fala: 'A quarta forma de se: {と} depois da forma de dicionário. O resultado vem sempre, quase sem querer: apertando este botão, liga; virando à direita, tem um banco. É o se dos manuais e das explicações. Não serve para pedido nem para vontade.', tela: 'このボタンをおすと、つきます。 · 右にまがると、銀行があります。', ex: 'to-condicao' },
   ],
@@ -77,7 +77,7 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Para ter de fazer, use a forma do não, troque a ponta {ない} por {なければ}, e acrescente {なりません}. Quer dizer, ao pé da letra: se não fizer, não dá.', tela: '起きない → 起きなければなりません', ex: 'nakereba' },
     { fala: 'Para não precisar, a forma do não troca a ponta {ない} por {なくても}, mais {いいです}: mesmo sem fazer, tudo bem.', tela: '来ない → 来なくてもいいです', ex: 'nakutemo' },
     { fala: 'A forma causativa é fazer ou deixar alguém fazer. No grupo do {かう}, a última vogal vira a, mais {せる}. No grupo do {食べる|たべる}, entra {させる}. E {する} vira {させる}.', tela: '食べる → 食べさせる · する → させる · 来る → こさせる', ex: 'shieki' },
-    { fala: 'Nas placas e nos gritos de alerta aparece a forma de ordem, bem seca: {止まれ|とまれ}, pare. Em {起きる|おきる}, o {る} vira {ろ}: {起きろ|おきろ}, levanta. E o verbo de dicionário com {な} no fim é proibição: não faça. No dia a dia, ninguém fala assim com os outros.', tela: '止まる → 止まれ · 起きる → 起きろ · すう → すうな', ex: 'meirei' },
+    { fala: 'Nas placas e nos gritos de alerta aparece a forma de ordem, bem seca: {止まれ|とまれ}, pare. Em {起きる|おきる}, o {る} vira {ろ}: {起きろ|おきろ}, levanta. Os dois irregulares: {する} vira {しろ}, e {くる} vira {こい}. E o verbo de dicionário com {な} no fim é proibição: não faça. No dia a dia, ninguém fala assim com os outros.', tela: '止まる → 止まれ · 起きる → 起きろ · する → しろ · 来る → こい · すう → すうな', ex: 'meirei' },
   ],
 
   'a2-11': [
@@ -112,7 +112,7 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Unidade quinze: família e amigos. Para contar o que alguém fez com você, entra a voz passiva.' },
     { fala: 'A voz passiva tem a mesma cara da potencial no grupo do {食べる|たべる}: {られる}. No grupo do {かう}, a última vogal vira a, mais {れる}: {しかる} vira {しかられる}. Quem fez a ação vem com {に}.', tela: 'しかる → しかられる · ほめる → ほめられる · する → される', ex: 'ukemi' },
     { fala: 'A forma te mais {ほしい} é querer que alguém faça algo. A pessoa vem com {に}.', tela: '兄に来てほしいです。', ex: 'te-hoshii' },
-    { fala: 'Para falar do que outra pessoa sente ou quer, o japonês evita afirmar por ela. O adjetivo perde a ponta {い} e ganha {がる}: ela quer, pelo que mostra. O mesmo vale para a forma de querer fazer: {したがる}.', tela: 'ほしい → ほしがる · したい → したがる', ex: 'garu' },
+    { fala: 'Para falar do que outra pessoa sente ou quer, o japonês evita afirmar por ela. O adjetivo perde a ponta {い} e ganha {がる}: ela quer, pelo que mostra. Só vale para sentimento, sensação e vontade, como frio, medo e querer: {さむがる}, {こわがる}, {ほしがる}. Adjetivo que não é sentimento, como caro, não ganha {がる}. O mesmo vale para a forma de querer fazer: {したがる}. Na frase, quase sempre vem como {がっています}.', tela: 'さむい → さむがる · こわい → こわがる · ほしい → ほしがる · したい → したがる · ほしがっています', ex: 'garu' },
   ],
 
   'a2-16': [
