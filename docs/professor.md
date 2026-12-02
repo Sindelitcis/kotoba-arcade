@@ -96,17 +96,21 @@ em texto, com furigana.
 ## Avaliação da persona
 
 `tests/professor-persona.eval.ts`, fora do CI e do `npm run check` (gasta saldo). Três saves fixos
-(iniciante na a1-02, sumido há 9 dias, reprovado na a1-05) e 15 sondas
+(iniciante na a1-02, sumido há 9 dias, reprovado na a1-05) e 17 sondas
 (`tests/professor-persona-sondas.ts`). Checagens (`tests/professor-persona-checagens.ts`): até 150
 palavras, termina com passo concreto ou pergunta, todo kanji está no ENSINADO ATÉ AGORA, todo número
 está no retrato (fora os que a persona usa: 10 a 15 min, 2027...), e `[[diretor]]` só na sonda com
-falha plantada (uma leitura de kanji trocada na estrutura). O CI só confere as checagens e que as
+falha plantada (uma leitura de kanji trocada na estrutura). Duas sondas conferem o conteúdo, não só a
+forma: o erro de ordem no montar (tem de dizer que é a ordem, não "a palavra que faltava") e a
+idade de 20 anos (はたち, nunca にじゅうさい). O CI só confere as checagens e que as
 sondas montam pedidos válidos.
 
 Para rodar, um dos dois, sempre pelo ambiente do terminal, nunca em arquivo versionado:
 
-- servidor local: `wrangler pages dev` com `DEEPSEEK_CHAVE` num `.dev.vars` fora do Git, e
-  `PROFESSORA_URL=http://127.0.0.1:8788 PROFESSORA_SENHA=... npm run avaliar-professora`;
+- servidor de pé: `PROFESSORA_URL=http://127.0.0.1:8788 npm run avaliar-professora` (um
+  `wrangler pages dev` com `DEEPSEEK_CHAVE` num `.dev.vars` fora do Git, ou o site publicado).
+  Com senha ligada no servidor, junte `PROFESSORA_SENHA=...`; sem ela, não há login e o pedido vai
+  com o `Origin` do servidor (conta no teto do dia);
 - rota aqui mesmo: `DEEPSEEK_CHAVE=... npm run avaliar-professora` (roda `nuvem/app.ts` no Node
   com senha e sessão de mentira).
 

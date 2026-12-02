@@ -18,7 +18,7 @@ import { pedacosDe } from '../src/professor/TextoDaFuku';
 import { lerPedido, MAX_LOCAL, montarMensagens, PERSONA } from '../nuvem/professor';
 import { corrigir, deProducao, montarProva } from '../src/curso/prova';
 import { REGRAS } from '../src/content/curso/regras';
-import { checar, kanjiForaDoEnsinado, numerosInventados, palavras, terminaComPasso } from './professor-persona-checagens';
+import { checar, conferirIdade20, conferirOrdem, kanjiForaDoEnsinado, numerosInventados, palavras, terminaComPasso } from './professor-persona-checagens';
 import { sondas } from './professor-persona-sondas';
 
 const DIA = 86_400_000;
@@ -328,9 +328,17 @@ describe('avaliação da persona: as checagens e as sondas (sem chamar a DeepSee
     expect(checar('Achei.\n[[diretor]] [a1-02] x. Responda?', '', '', false).find((c) => c.nome === 'sem [[diretor]]')!.ok).toBe(false);
   });
 
-  it('as 15 sondas montam pedidos que a rota aceita, uma só com falha plantada', () => {
+  it('as checagens de conteúdo pegam o diagnóstico errado', () => {
+    expect(conferirOrdem('Você colocou です no lugar da palavra que faltava.').some((c) => !c.ok)).toBe(true);
+    expect(conferirOrdem('As peças estavam certas, só a ordem não: です vai no fim.').every((c) => c.ok)).toBe(true);
+    expect(conferirIdade20('わたしは 二十(にじゅう)さいです').every((c) => c.ok)).toBe(false);
+    expect(conferirIdade20('20 anos é especial: はたち. わたしは はたちです.').every((c) => c.ok)).toBe(true);
+  });
+
+  it('as 17 sondas montam pedidos que a rota aceita, uma só com falha plantada', () => {
     const ss = sondas();
-    expect(ss).toHaveLength(15);
+    expect(ss).toHaveLength(17);
+    expect(ss.filter((s) => s.conteudo)).toHaveLength(2);
     expect(ss.filter((s) => s.falhaPlantada)).toHaveLength(1);
     for (const s of ss) {
       expect(typeof lerPedido(s.corpo), s.nome).toBe('object');
