@@ -10,12 +10,13 @@ import { emptySave } from '../src/core/save';
 import { avaliarPonto, cartaDoPonto, ensureCursoSave, registrarProva } from '../src/curso/motor';
 import { anotarErro, ensureDiarioSave, ERROS_GUARDADOS } from '../src/professor/diario';
 import { ensinadoAteAgora, estruturaDoCurso, retratoDoAluno, unidadeAtual } from '../src/professor/contexto';
-import { erroDaQuestao, unidadeDoItem } from '../src/professor/erros';
+import { DICA_DO_MONTAR, erroDaQuestao, erroDoMontar, unidadeDoItem } from '../src/professor/erros';
+import { exemplosDoPonto } from '../src/curso/exemplos';
 import { aulaDoItem, contextoDaProva, contextoDasTresFrases, contextoDaVolta, contextoDoErro, contextoDosExemplos, MAX_LOCAL_CLIENTE } from '../src/professor/local';
 import { AVISO_DA_FALHA, ensureProfessorSave, ErroProfessor, perguntarNoMomento } from '../src/professor/cliente';
 import { pedacosDe } from '../src/professor/TextoDaFuku';
 import { lerPedido, MAX_LOCAL, montarMensagens, PERSONA } from '../nuvem/professor';
-import { montarProva } from '../src/curso/prova';
+import { deProducao, montarProva } from '../src/curso/prova';
 import { REGRAS } from '../src/content/curso/regras';
 import { checar, kanjiForaDoEnsinado, numerosInventados, palavras, terminaComPasso } from './professor-persona-checagens';
 import { sondas } from './professor-persona-sondas';
@@ -335,5 +336,30 @@ describe('avaliação da persona: as checagens e as sondas (sem chamar a DeepSee
       expect(typeof lerPedido(s.corpo), s.nome).toBe('object');
       expect(s.ensinado, s.nome).toContain('ENSINADO ATÉ AGORA');
     }
+  });
+});
+
+// Revisor 4, Alto 2: no montar, ela entendeu que です tinha ido "no lugar da palavra que faltava".
+describe('tipo de erro do montar', () => {
+  it('o montar da aula manda ORDEM, a posição da peça e a dica do curso', () => {
+    const e = exemplosDoPonto('desu').find((x) => x.pecas.length >= 3)!;
+    const pecas = e.pecas.filter((p) => p.t !== '、');
+    const ultima = pecas[pecas.length - 1]!;
+    const erro = erroDoMontar(e, '', ultima.t, pecas[0]!.t, { daPeca: pecas.length - 1, vaga: 0, total: pecas.length });
+    expect(erro.enunciado).toMatch(/^Tipo de erro: ORDEM\. Escolheu .+ como peça nº 1; ela é a peça nº \d+ de \d+ \(vai no fim\)/);
+    expect(erro.enunciado).toContain(DICA_DO_MONTAR);
+    expect(contextoDoErro(erro, iniciante().curso).local).toContain('Tipo de erro: ORDEM');
+    expect(PERSONA).toContain('no de ORDEM, ele tinha as peças certas e errou só a posição');
+  });
+
+  it('na prova, a frase com as peças certas fora de ordem também vira ORDEM; com peça errada, não', () => {
+    const q = montarProva(A1_02, 'ORDEM').questoes.find((x) => x.tipo === 'montar');
+    expect(q && deProducao(q)).toBe(true);
+    if (!q || !deProducao(q)) return;
+    const certa = q.aceitas[0]!;
+    const trocada = [...certa].reverse().join('');
+    expect(trocada).not.toBe(certa);
+    expect(erroDaQuestao(q, trocada, 'a1-02').enunciado).toMatch(/^Tipo de erro: ORDEM/);
+    expect(erroDaQuestao(q, 'ばか', 'a1-02').enunciado).not.toContain('ORDEM');
   });
 });
