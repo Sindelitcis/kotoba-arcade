@@ -124,4 +124,12 @@ describe('re-revisão de 02/12/2026', () => {
     expect(p.nota).toMatch(/以内/);
     expect(p.nota).toMatch(/não estar/);
   });
+
+  // A entrevista da a2-08 fechava seca (じきゅうはいくらですか) e sem despedida.
+  it('a entrevista da a2-08 pergunta com cuidado e se despede', () => {
+    const falas = DIALOGOS['a2-08']!.falas;
+    expect(falas.some((f) => tem(f, 'うかがっても'))).toBe(true);
+    expect(falas.some((f) => tem(f, 'じきゅう') && tem(f, 'でしょう'))).toBe(true);
+    expect(falas.at(-1)!.pecas).toEqual(['しつれいします']);
+  });
 });
