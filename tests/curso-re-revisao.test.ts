@@ -93,4 +93,11 @@ describe('re-revisão de 02/12/2026', () => {
     expect(erradas.map(({ onde, l }) => `${onde}: ${l.pt}`)).toEqual([]);
     expect(LEITURAS_APLICADAS['a2-05']!.titulo).toBe('A taxa de transferência vai mudar');
   });
+
+  // Quem recolhe a bicicleta parada em lugar proibido é a prefeitura, não a polícia (a2-16).
+  it('a bicicleta parada em frente à estação é recolhida pela prefeitura', () => {
+    const f = LEITURAS_APLICADAS['a2-16']!.frases.find((x) => tem(x, '自転車') && x.pecas.some((p) => p.startsWith('持っていきます')))!;
+    expect(f.pecas).toContain('くやくしょ');
+    expect(f.pecas).not.toContain('けいさつ');
+  });
 });

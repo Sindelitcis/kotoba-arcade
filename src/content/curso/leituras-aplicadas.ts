@@ -336,13 +336,13 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
       { pecas: ['よる', 'は', 'でんき', 'を', 'つけて<つける', 'ください'], pt: 'À noite, acenda a luz.' },
       { pecas: ['スマホ', 'を', '見ながら=みながら<見る', '運転しないで=うんてんしないで<運転する', 'ください'], pt: 'Não pedale olhando o celular.' },
       { pecas: ['駅', 'の', '前', 'に', '自転車', 'を', '止めないで=とめないで<止める', 'ください'], pt: 'Não pare a bicicleta em frente à estação.' },
-      { pecas: ['そこ', 'に', '止めた=とめた<止める', '自転車', 'は', 'けいさつ', 'が', '持っていきます=もっていきます<持っていく'], pt: 'A bicicleta parada ali é recolhida pela polícia.' },
+      { pecas: ['そこ', 'に', '止めた=とめた<止める', '自転車', 'は', 'くやくしょ', 'が', '持っていきます=もっていきます<持っていく'], pt: 'A bicicleta parada ali é recolhida pela prefeitura.' },
       { pecas: ['じこ', 'の', 'とき', 'は', 'けいさつ', 'に', '電話', 'を', 'して<する', 'ください'], pt: 'Em caso de acidente, ligue para a polícia.' },
       { pecas: ['あんぜん', 'に', '運転しましょう=うんてんしましょう<運転する'], pt: 'Vamos pedalar com segurança.' },
     ],
     perguntas: [
       { pt: 'De que lado da rua anda a bicicleta?', certa: 'Do lado esquerdo.', erradas: ['Do lado direito.', 'Na calçada.'] },
-      { pt: 'O que acontece com a bicicleta parada em frente à estação?', certa: 'A polícia recolhe.', erradas: ['Chega uma multa pelo correio.', 'Nada.'] },
+      { pt: 'O que acontece com a bicicleta parada em frente à estação?', certa: 'A prefeitura recolhe.', erradas: ['Chega uma multa pelo correio.', 'Nada.'] },
     ],
   },
   'a2-17': {
