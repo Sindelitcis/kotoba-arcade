@@ -105,20 +105,20 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
   },
   'a2-05': {
     tipo: 'Aviso do banco',
-    titulo: 'A taxa de depósito vai mudar',
+    titulo: 'A taxa de transferência vai mudar',
     frases: [
       { pecas: ['四月', 'から', 'てすうりょう', 'が', '高く=たかく<高い', 'なります<なる'], pt: 'A partir de abril, a taxa fica mais cara.' },
-      { pecas: ['別', 'の', '銀行', 'に', 'ふりこむ', 'ばあい', 'は', '五百円=ごひゃくえん<百', 'です'], pt: 'Para depositar em outro banco, são 500 ienes.' },
+      { pecas: ['別', 'の', '銀行', 'に', 'ふりこむ', 'ばあい', 'は', '五百円=ごひゃくえん<百', 'です'], pt: 'Para transferir para outro banco, são 500 ienes.' },
       { pecas: ['この', '銀行', 'の', 'こうざ', 'なら', '、', '百円', 'です'], pt: 'Se for conta deste banco, são 100 ienes.' },
-      { pecas: ['インターネット', 'で', 'ふりこめば<ふりこむ', '、', 'てすうりょう', 'は', '安く=やすく<安い', 'なります<なる'], pt: 'Depositando pela internet, a taxa fica mais barata.' },
+      { pecas: ['インターネット', 'で', 'ふりこめば<ふりこむ', '、', 'てすうりょう', 'は', '安く=やすく<安い', 'なります<なる'], pt: 'Transferindo pela internet, a taxa fica mais barata.' },
       { pecas: ['キャッシュカード', 'が', 'こわれたら<こわれる', '、', 'まどぐち', 'へ', '来て=きて<来る', 'ください'], pt: 'Se o cartão do banco quebrar, venha ao guichê.' },
       { pecas: ['あんしょうばんごう', 'は', 'だれ', 'に', 'も', 'おしえないで<おしえる', 'ください'], pt: 'Não conte a senha para ninguém.' },
       { pecas: ['まどぐち', 'は', '午後', '三時=さんじ<三', 'まで', 'です'], pt: 'O guichê fica aberto até as três da tarde.' },
       { pecas: ['もし', '分からない=わからない<分かる', 'こと', 'が', 'あれば<あります', '、', '電話', 'を', 'して<する', 'ください'], pt: 'Se tiver alguma dúvida, ligue.' },
     ],
     perguntas: [
-      { pt: 'Quanto custa depositar em outro banco?', certa: '500 ienes.', erradas: ['100 ienes.', 'Nada.'] },
-      { pt: 'Como a taxa fica mais barata?', certa: 'Depositando pela internet.', erradas: ['Indo ao guichê.', 'Depois das três.'] },
+      { pt: 'Quanto custa transferir para outro banco?', certa: '500 ienes.', erradas: ['100 ienes.', 'Nada.'] },
+      { pt: 'Como a taxa fica mais barata?', certa: 'Transferindo pela internet.', erradas: ['Indo ao guichê.', 'Depois das três.'] },
     ],
   },
   'a2-06': {

@@ -86,4 +86,11 @@ describe('re-revisão de 02/12/2026', () => {
     expect(l.frases.filter((f) => tem(f, '台風')).map((f) => f.pt)).toEqual([]);
     expect(l.perguntas.flatMap((q) => [q.certa, ...q.erradas]).filter((t) => /tufão/i.test(t))).toEqual([]);
   });
+
+  // ふりこむ é transferir; o aviso do banco (a2-05) chamava de depósito.
+  it('ふりこむ é transferência, não depósito', () => {
+    const erradas = todasAsLinhas().filter(({ l }) => l.pecas.some((p) => p.startsWith('ふりこ')) && /deposit|depósito/i.test(l.pt));
+    expect(erradas.map(({ onde, l }) => `${onde}: ${l.pt}`)).toEqual([]);
+    expect(LEITURAS_APLICADAS['a2-05']!.titulo).toBe('A taxa de transferência vai mudar');
+  });
 });
