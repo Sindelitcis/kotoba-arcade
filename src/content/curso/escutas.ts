@@ -715,7 +715,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Rafael', pecas: ['店長', 'に', 'よく', 'そうじ', 'を', 'させられました<する'], pt: 'O gerente vivia me fazendo limpar.' },
         { quem: 'Yamada', pecas: ['でも', '、', '日本語', 'が', 'じょうずに<じょうず', 'なりました', 'ね'], pt: 'Mas o seu japonês melhorou, né.' },
         { quem: 'Rafael', pecas: ['もっと', '漢字', 'を', '勉強すれば=べんきょうすれば<勉強する', 'よかった<いい', 'です'], pt: 'Devia ter estudado mais kanji.' },
-        { quem: 'Yamada', pecas: ['東京', 'に', 'もどったら<もどる', '、', '学校', 'に', '通ったら=かよったら<通う', 'どう', 'です', 'か'], fim: '？', pt: 'Quando voltar para Tóquio, que tal frequentar uma escola?' },
+        { quem: 'Yamada', pecas: ['東京', 'に', 'もどって<もどる', 'から', '、', '学校', 'に', '通ったら=かよったら<通う', 'どう', 'です', 'か'], fim: '？', pt: 'Depois de voltar para Tóquio, que tal frequentar uma escola?' },
         { quem: 'Rafael', pecas: ['そう', 'です', 'ね', '、', 'しらべて<しらべる', 'みます<みる'], pt: 'É, vou pesquisar.' },
       ],
       pergunta: { pt: 'O que a Yamada sugere?', certa: 'Frequentar uma escola em Tóquio.', erradas: ['Voltar para o Brasil.', 'Trabalhar mais na loja.'], fala: 5 },
@@ -891,13 +891,14 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
       contexto: 'O Rafael e a Yamada combinam de ir à montanha.',
       falas: [
         { quem: 'Yamada', pecas: ['あした', 'の', '天気', 'は', 'どう', 'です', 'か'], fim: '？', pt: 'Como vai estar o tempo amanhã?' },
-        { quem: 'Rafael', pecas: ['あした', 'は', '雨', 'が', 'ふる', 'でしょう'], pt: 'Amanhã deve chover.' },
+        { quem: 'Rafael', pecas: ['テレビ', 'の', '天気', 'を', '見ました=みました<見る'], pt: 'Vi o tempo na TV.' },
+        { quem: 'Rafael', pecas: ['あした', 'は', '雨', 'でしょう'], pt: 'Amanhã deve chover.' },
         { quem: 'Yamada', pecas: ['雨', 'の', '山', 'は', 'あぶない', 'です', 'ね'], pt: 'Montanha com chuva é perigoso.' },
         { quem: 'Yamada', pecas: ['日曜日', 'は', 'どう', 'でしょう', 'か'], fim: '？', pt: 'E domingo, como vai ser?' },
         { quem: 'Rafael', pecas: ['日曜日', 'は', 'はれる', 'でしょう'], pt: 'Domingo deve fazer sol.' },
         { quem: 'Yamada', pecas: ['日曜日', 'に', '行きましょう=いきましょう<行く'], pt: 'Vamos no domingo.' },
       ],
-      pergunta: { pt: 'Quando eles vão à montanha?', certa: 'No domingo.', erradas: ['Amanhã.', 'No sábado.'], fala: 5 },
+      pergunta: { pt: 'Quando eles vão à montanha?', certa: 'No domingo.', erradas: ['Amanhã.', 'No sábado.'], fala: 6 },
     },
     imediatas: [
       {

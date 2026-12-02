@@ -132,4 +132,20 @@ describe('re-revisão de 02/12/2026', () => {
     expect(falas.some((f) => tem(f, 'じきゅう') && tem(f, 'でしょう'))).toBe(true);
     expect(falas.at(-1)!.pecas).toEqual(['しつれいします']);
   });
+
+  // a2-19: もどったら、…通ったらどうですか tinha dois たら seguidos.
+  it('nenhuma fala da escuta tem dois たら seguidos', () => {
+    const duplas: string[] = [];
+    for (const [id, e] of Object.entries(ESCUTAS))
+      for (const f of e.tarefa?.falas ?? []) if (f.pecas.filter((p) => /たら(=|<|$)/.test(p.split('<')[0]!)).length > 1) duplas.push(`${id}: ${f.pt}`);
+    expect(duplas).toEqual([]);
+  });
+
+  // a1-19: o Rafael respondia com でしょう como se fosse a previsão do tempo; agora cita a TV antes.
+  it('na escuta da a1-19, o でしょう do Rafael vem depois de ele dizer onde viu o tempo', () => {
+    const falas = ESCUTAS['a1-19']!.tarefa!.falas;
+    const i = falas.findIndex((f) => f.quem === 'Rafael' && tem(f, 'でしょう'));
+    expect(falas[i - 1]!.quem).toBe('Rafael');
+    expect(falas[i - 1]!.pecas).toContain('テレビ');
+  });
 });
