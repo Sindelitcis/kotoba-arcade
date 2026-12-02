@@ -9,7 +9,10 @@ import { classeDaPeca } from '../src/curso/exercicios';
 import { exemplosDaUnidade } from '../src/curso/exemplos';
 import { kanjiContam, leiturasCertas, leiturasDasQuestoes, podeNivelarHoje, questoesDeNivelamento, chaveDoErro, corrigir, deFrase, deItem, deProducao, errosParaVoltar, montarProva, ordensAceitas, planoDaProva, praticaDosErros, semFormato } from '../src/curso/prova';
 import { seededRng } from '../src/core/rng';
-import { ensureCursoSave, itensAte } from '../src/curso/motor';
+import { blocosDa, ensureCursoSave, itensAte } from '../src/curso/motor';
+import { CARTAS_POR_DIA, marcarComoSabida } from '../src/curso/sabida';
+import { freio } from '../src/curso/hoje';
+import type { CardState } from '../src/core/srs';
 import { COMPREENSAO } from '../src/curso/compreensao';
 import { abrirProva, codigoAberto, ensureTentativas, fecharProva, guardarAndamento, provaEmAndamento, registrarReprova } from '../src/curso/tentativas';
 
@@ -266,5 +269,46 @@ describe('Alto 7: o nivelamento não se burla', () => {
     expect(podeNivelarHoje('2026-12-02', '2026-12-02')).toBe(false);
     expect(podeNivelarHoje('2026-12-01', '2026-12-02')).toBe(true);
     expect(podeNivelarHoje(undefined, '2026-12-02')).toBe(true);
+  });
+});
+
+describe('Alto 8: o freio segura palavra e kanji novos por qualquer caminho', () => {
+  const DIA = 86_400_000;
+  const T0 = Date.UTC(2026, 11, 1, 12);
+  const CONTEUDO = UNIDADES.filter((u) => !u.revisao);
+
+  it('o nivelamento de 8 unidades espalha as cartas: nunca mais de 20 vencendo no mesmo dia (eram 420 no 7º dia)', () => {
+    const save = ensureCursoSave({});
+    const cards: Record<string, CardState> = {};
+    for (const u of CONTEUDO.slice(0, 8)) marcarComoSabida(save, cards, u, true, T0);
+    const porDia = new Map<number, number>();
+    for (const c of Object.values(cards)) {
+      const d = Math.round((c.due - T0) / DIA);
+      porDia.set(d, (porDia.get(d) ?? 0) + 1);
+    }
+    expect(Math.max(...porDia.values())).toBeLessThanOrEqual(CARTAS_POR_DIA);
+    expect(porDia.get(0) ?? 0).toBe(0);
+  });
+
+  it('com a fila grande, a parte nova de palavras e a de kanji ficam para depois; a já feita e a gramática abrem', () => {
+    const save = ensureCursoSave({});
+    const cards: Record<string, CardState> = {};
+    for (const u of CONTEUDO.slice(0, 8)) {
+      marcarComoSabida(save, cards, u, true, T0);
+      save.provas[u.id] = { melhor: 1, aprovada: true, tentativas: 0, nivelamento: true };
+    }
+    const depois = T0 + 40 * DIA;
+    const u = CONTEUDO[8]!;
+    const blocos = blocosDa(u);
+    const palavras = blocos.findIndex((b) => b.tipo === 'palavras');
+    const kanji = blocos.findIndex((b) => b.tipo === 'kanji');
+    const gramatica = blocos.findIndex((b) => b.tipo === 'gramatica');
+    expect(freio(save, cards, depois, { unidade: u, bloco: palavras })?.freio).toBe(true);
+    expect(freio(save, cards, depois, { unidade: u, bloco: kanji })?.freio).toBe(true);
+    expect(freio(save, cards, depois, { unidade: u, bloco: gramatica })).toBeNull();
+    save.feitos[u.id] = kanji + 1;
+    expect(freio(save, cards, depois, { unidade: u, bloco: kanji })).toBeNull();
+    // Sem fila, nada segura.
+    expect(freio(ensureCursoSave({}), {}, depois, { unidade: u, bloco: palavras })).toBeNull();
   });
 });

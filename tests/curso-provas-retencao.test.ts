@@ -36,7 +36,7 @@ import {
   UNIDADES_DO_NIVELAMENTO,
   type Prova,
 } from '../src/curso/prova';
-import { diasDaSabida, marcarComoSabida } from '../src/curso/sabida';
+import { CARTAS_POR_DIA, marcarComoSabida } from '../src/curso/sabida';
 import { ensureTentativas, esperaAmanha, praticou, devePratica, registrarAprovacao, registrarReprova } from '../src/curso/tentativas';
 import { migrarLeiturasPorPar, espelharLeitura } from '../src/curso/leituras-por-par';
 import { compreensaoDo } from '../src/curso/compreensao';
@@ -54,23 +54,23 @@ const errada = (q: Prova['questoes'][number]) => (deEscolher(q) ? q.opcoes.find(
 
 describe('C1: a unidade pulada entra na revisão', () => {
   // As cartas nasciam New, que isDue ignora: nada da unidade pulada voltava nunca.
-  it('cada carta nova vence entre 1 e 7 dias depois, espalhadas', () => {
+  it('cada carta nova vence a partir do dia seguinte, no máximo 20 por dia', () => {
     const u = CONTEUDO[2]!;
     const save = ensureCursoSave({});
     const cards: Record<string, CardState> = {};
     marcarComoSabida(save, cards, u, true, T0);
     const chaves = [...palavrasDa(u).map(cartaDaPalavra), ...u.gramatica.map(cartaDoPonto)];
-    const dias = new Set<number>();
+    const porDia = new Map<number, number>();
     for (const k of chaves) {
       const c = cards[k]!;
       expect(c.state, k).toBe(State.Review);
       expect(isDue(c, T0), k).toBe(false);
-      expect(isDue(c, T0 + 8 * DIA), k).toBe(true);
       const d = Math.round((c.due - T0) / DIA);
-      expect(d).toBe(diasDaSabida(k));
-      dias.add(d);
+      expect(d).toBeLessThanOrEqual(Math.ceil(Object.keys(cards).length / CARTAS_POR_DIA));
+      porDia.set(d, (porDia.get(d) ?? 0) + 1);
     }
-    expect(dias.size).toBeGreaterThan(2);
+    expect(Math.max(...porDia.values())).toBeLessThanOrEqual(CARTAS_POR_DIA);
+    expect(porDia.size).toBeGreaterThan(1);
     expect(save.pulouKana).toBe(true);
   });
 

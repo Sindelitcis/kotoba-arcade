@@ -41,8 +41,8 @@ export function tetoDeHoje(vencidas: number): number {
 }
 
 /**
- * O freio das palavras novas: com mais de 60 coisas vencidas, o Continuar não abre parte nova de
- * palavras (a gramática, a leitura e o resto seguem) até a fila baixar de 30. Palavra nova em cima
+ * O freio das palavras novas: com mais de 60 coisas vencidas, nenhum caminho abre parte nova de
+ * palavras ou de kanji (a gramática, a leitura e o resto seguem) até a fila baixar de 30 (`freio`). Palavra nova em cima
  * de fila grande vira esquecimento; a tela explica isso com calma (`freio` na revisão).
  */
 export const FREIO_LIGA = 60;
@@ -167,11 +167,26 @@ export function proximoPasso(save: CursoSave, cards: Cards, now: number): Passo 
   if (licao) return { tipo: 'kana', licao };
   if (testeNoCaminho(save)) return { tipo: 'teste-kana' };
   const lugar = proximaLicao(save);
-  // O freio: com a fila grande, parte nova de palavras espera; a revisão vem de novo, sem pausa.
+  const freada = lugar && !lugar.prova ? freio(save, cards, now, lugar, revisao) : null;
+  if (freada) return { tipo: 'revisao', revisao: freada };
+  return lugar ? { tipo: 'unidade', lugar } : null;
+}
+
+/** As partes que o freio segura: as que trazem palavras ou kanji novos. */
+const FREIA: ReadonlySet<string> = new Set(['palavras', 'kanji']);
+
+/**
+ * O freio: com a fila grande, parte nova de palavras ou de kanji espera, e a revisão vem no lugar,
+ * sem pausa. Vale para qualquer caminho até a parte (o Continuar, o "seguir" do fim de uma parte, o
+ * mapa); antes só o Continuar olhava, e o resto abria palavra nova direto. Devolve a rodada de
+ * revisão quando segura; `null` quando a parte pode abrir. A parte já feita (rever) nunca é freada.
+ */
+export function freio(save: CursoSave, cards: Cards, now: number, lugar: Lugar, revisao = revisaoDeHoje(save, cards, now)): RevisaoDeHoje | null {
   if (revisao.vencidos > FREIO_LIGA) save.freio = true;
   else if (revisao.vencidos < FREIO_SOLTA) delete save.freio;
-  if (save.freio && lugar && !lugar.prova && blocosDa(lugar.unidade)[lugar.bloco]?.tipo === 'palavras' && revisao.vencidos > 0) return { tipo: 'revisao', revisao: { ...revisao, freio: true } };
-  return lugar ? { tipo: 'unidade', lugar } : null;
+  const nova = lugar.bloco >= (save.feitos[lugar.unidade.id] ?? 0);
+  if (!save.freio || !nova || revisao.vencidos === 0 || !FREIA.has(blocosDa(lugar.unidade)[lugar.bloco]?.tipo ?? '')) return null;
+  return { ...revisao, freio: true };
 }
 
 /** A frase para completar de cada ponto da revisão: um exemplo do ponto, com a lacuna. */

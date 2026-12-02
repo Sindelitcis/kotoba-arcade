@@ -49,7 +49,7 @@ import { LICAO_SONS } from './sons';
 import { DEPOIS_DO_A2 } from '../content/curso/depois-do-a2';
 import { SonsTela } from './SonsTela';
 import { ModuloZeroTela, TesteDoModulo, TreinoKana } from './ModuloZero';
-import { abaInicial, ateOndeFoi, kanaDaRevisao, lacunasDaRevisao, podeNivelar, proximoPasso, revisaoDeHoje, revisouHaPouco, type AbaDoMapa } from './hoje';
+import { abaInicial, ateOndeFoi, freio, kanaDaRevisao, lacunasDaRevisao, podeNivelar, proximoPasso, revisaoDeHoje, revisouHaPouco, type AbaDoMapa } from './hoje';
 import { AulaView, CompletarView, DitadoView, FormasView, LeituraView, MontarView } from './BlocosAula';
 import { Pratica } from './pratica';
 import { BlocoNovo } from './PartesNovas';
@@ -65,6 +65,13 @@ const voltarAoHub = () => {
  * começo, uma parte atrás da outra (o Enter do fim de cada parte abre a seguinte).
  */
 export function abrirUnidade(u: Unidade, bloco = ondeContinuar(cursoSave(), u), refazer = false): void {
+  // Com a fila de revisão grande, parte nova de palavras ou de kanji espera (hoje.ts, `freio`),
+  // venha de onde vier: do Continuar, do "seguir" do fim de uma parte ou do mapa.
+  if (!refazer && freio(cursoSave(), app.data.cards, Date.now(), { unidade: u, bloco })) {
+    commit();
+    cursoAberto.value = { unidade: 'hoje', bloco: 0, modo: 'revisao' };
+    return;
+  }
   cursoAberto.value = { unidade: u.id, bloco, ...(refazer ? { refazer: true as const } : {}) };
 }
 
