@@ -450,7 +450,7 @@ export function montarProva(u: Unidade, semente: string, planoPedido: Partial<Pl
   const ouvir = frasesDaqui.filter(naoEstaEscrita(gramatica.filter(deFrase).map((q) => q.frase.jp)));
   const escutaAntes = ouvir.filter((e) => voltar.has(`f:${e.jp}`) && !usadas.has(e.jp));
   const escuta = questoesDeEscuta([...escutaAntes, ...shuffle(rng, ouvir.filter((e) => !escutaAntes.includes(e)))], frasesDaqui, doNivel, usadas, FRASES_DA_UNIDADE.escuta, rng, false);
-  const producao = questoesDeProducao(daUnidade, ate, frasesDaqui, gramaticaAte(u.ordem), ['ditado', 'escrever', 'montar'], rng, usadas, voltar);
+  const producao = questoesDeProducao(daUnidade, ate, frasesDaqui, gramaticaAte(u.ordem), ['ditado', 'escrever', 'montar'], rng, usadas, voltar, escuta.map((q) => q.frase.jp));
   const extra = acumulado ? questoesDoAcumulado(u, rng, usadas, new Set(vocab.map((q) => q.item.id)), new Set(gramatica.map((q) => q.certa)), voltar) : [];
   return { codigo, unidade: u, questoes: numerar([...vocab, ...revisao, ...gramatica, ...escuta, ...producao, ...extra]) };
 }
@@ -770,7 +770,11 @@ function questoesDeProducao(
   rng: Rng,
   usadas: Set<string>,
   voltar: ReadonlyMap<string, string> = new Map(),
+  ouvidas: readonly string[] = [],
 ): QuestaoDeProducao[] {
+  // As peças do montar ficam escritas na tela: a frase não pode conter uma da escuta da mesma prova.
+  const ouvidasSem = ouvidas.map(semPontuacao);
+  const contemOuvida = (e: Exemplo) => ouvidasSem.some((o) => semPontuacao(e.jp).includes(o));
   const palavras = [...daUnidade.filter((i) => voltar.has(i.id)), ...shuffle(rng, daUnidade.filter((i) => !voltar.has(i.id)))];
   const out: QuestaoDeProducao[] = [];
   const usadasPalavras = new Set<string>();
@@ -778,7 +782,7 @@ function questoesDeProducao(
     if (tipo === 'montar') {
       const voltou = frases.filter((e) => voltar.has(`g:${e.ponto}`) && voltar.get(`g:${e.ponto}`) !== 'montar');
       for (const e of [...shuffle(rng, voltou), ...shuffle(rng, frases)]) {
-        if (usadas.has(e.jp)) continue;
+        if (usadas.has(e.jp) || contemOuvida(e)) continue;
         const q = questaoDeMontar(e, conhecidas, rng);
         if (!q) continue;
         usadas.add(e.jp);
@@ -923,7 +927,7 @@ function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[
   const lidas = leitura.slice(0, SIMULADO.leitura);
   const escritas = [...gramatica.filter(deFrase).map((q) => q.frase.jp), ...lidas.flatMap((q) => (q.texto ? q.texto.frases.map((f) => f.jp) : [q.frase.jp]))];
   const escuta = questoesDeEscuta(frases.filter(naoEstaEscrita(escritas)), [], frases, usadas, SIMULADO.escuta, rng);
-  const producao = questoesDeProducao(anteriores, anteriores, frases, conhecidas, ['ditado', 'escrever', 'montar', 'escrever'], rng, usadas, voltar);
+  const producao = questoesDeProducao(anteriores, anteriores, frases, conhecidas, ['ditado', 'escrever', 'montar', 'escrever'], rng, usadas, voltar, escuta.map((q) => q.frase.jp));
   return numerar([...vocab, ...gramatica, ...lidas, ...escuta, ...producao]);
 }
 

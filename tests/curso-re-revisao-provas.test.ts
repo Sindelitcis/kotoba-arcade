@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { classeDaPeca } from '../src/curso/exercicios';
 import { exemplosDaUnidade } from '../src/curso/exemplos';
-import { deFrase, montarProva, ordensAceitas } from '../src/curso/prova';
+import { deFrase, deProducao, montarProva, ordensAceitas } from '../src/curso/prova';
 
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const sementes = (n: number) => Array.from({ length: n }, (_, i) => `${LETRAS[i % 31]}${LETRAS[(i * 3) % 31]}KQ`);
@@ -78,5 +78,18 @@ describe('Crítico 2: o montar só aceita ordens certas', () => {
     const e = todas().find((x) => x.jp === 'きょうはきのうよりさむいです。');
     expect(e).toBeDefined();
     expect(ordensAceitas(e!)).toHaveLength(1);
+  });
+});
+
+describe('a escuta nunca está escrita na mesma prova', () => {
+  // O montar escolhido depois da escuta mostrava as peças de たなかさんは先生です (U20-CGKQ).
+  it('nem nas peças do montar', () => {
+    const limpa = (s: string) => s.replace(/[。、？！?!「」\s]/gu, '');
+    for (const u of UNIDADES)
+      for (const s of sementes(25)) {
+        const p = montarProva(u, s);
+        const montadas = p.questoes.filter((q) => deProducao(q) && q.tipo === 'montar').map((q) => limpa((q as { frase: { jp: string } }).frase.jp));
+        for (const q of p.questoes) if (deFrase(q) && q.tipo === 'escuta') expect(montadas.some((m) => m.includes(limpa(q.frase.jp))), `${p.codigo} ${q.frase.jp}`).toBe(false);
+      }
   });
 });
