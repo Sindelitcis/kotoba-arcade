@@ -165,3 +165,25 @@ describe('/api/progresso', () => {
     expect(r.status).toBe(401);
   });
 });
+
+describe('sem senha (revisão de 02/12/2026)', () => {
+  const agora = () => T0;
+  it('a professora responde sem sessão, mas a cópia do progresso continua pedindo senha', async () => {
+    const { f } = deepseekFalsa();
+    const r = await tratar(pedido('professor', { method: 'POST', body: JSON.stringify(corpoOk), headers: { Origin: SITE } }), env(), { agora, fetch: f, semSenha: true });
+    expect(r.status).toBe(200);
+    const p = await tratar(pedido('progresso', { method: 'GET', headers: { Origin: SITE } }), env(), { agora, semSenha: true });
+    expect(p.status).toBe(401);
+    const put = await tratar(pedido('progresso', { method: 'PUT', body: JSON.stringify({ save: { a: 1 } }), headers: { Origin: SITE } }), env(), { agora, semSenha: true });
+    expect(put.status).toBe(401);
+  });
+  it('sem a opção, tudo continua pedindo sessão', async () => {
+    const { f } = deepseekFalsa();
+    const r = await tratar(pedido('professor', { method: 'POST', body: JSON.stringify(corpoOk), headers: { Origin: SITE } }), env(), { agora, fetch: f });
+    expect(r.status).toBe(401);
+  });
+  it('a entrada das Pages Functions liga o sem senha', async () => {
+    const { readFileSync } = await import('node:fs');
+    expect(readFileSync('functions/api/[[rota]].ts', 'utf8')).toContain('semSenha: true');
+  });
+});

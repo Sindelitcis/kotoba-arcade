@@ -40,6 +40,11 @@ export interface Opcoes {
   agora?: () => number;
   /** Para os testes: quem faz o pedido à DeepSeek. */
   fetch?: typeof fetch;
+  /**
+   * Sem senha: a professora e a Conversa abrem sem sessão. A cópia do progresso continua só com
+   * sessão, para ninguém sobrescrever o save. Ligado pela entrada das Pages Functions.
+   */
+  semSenha?: boolean;
 }
 
 const MAX_AUDIO_B64 = 3_000_000; // ~2 MB de áudio: bem mais que uma fala de 30 s
@@ -98,10 +103,10 @@ export async function tratar(req: Request, env: Env, op: Opcoes = {}): Promise<R
       origem,
     );
   }
-  return comCors(await rotear(req, env, rota, agora, op.fetch), origem);
+  return comCors(await rotear(req, env, rota, agora, op.fetch, op.semSenha), origem);
 }
 
-async function rotear(req: Request, env: Env, rota: string, agora: () => number, f?: typeof fetch): Promise<Response> {
+async function rotear(req: Request, env: Env, rota: string, agora: () => number, f?: typeof fetch, semSenha = false): Promise<Response> {
   const chave = env.SESSAO_CHAVE ?? '';
   if (!env.SENHA || !chave) return json({ erro: 'configuracao' }, 503);
 
@@ -125,8 +130,10 @@ async function rotear(req: Request, env: Env, rota: string, agora: () => number,
     return json({ ok: true }, 200, { 'Set-Cookie': cookieDaSessao('', 0) });
   }
 
-  // Daqui para baixo, toda rota é de IA: sem sessão válida, nada.
-  if (!(await tokenValido(chave, lerCookie(req), agora()))) return json({ erro: 'sessao' }, 401);
+  // Daqui para baixo, toda rota é de IA ou do progresso: sem sessão válida, nada. Com `semSenha`,
+  // só o progresso continua pedindo sessão.
+  const livre = semSenha && rota !== 'progresso';
+  if (!livre && !(await tokenValido(chave, lerCookie(req), agora()))) return json({ erro: 'sessao' }, 401);
 
   if (rota === 'professor') {
     if (req.method !== 'POST') return json({ erro: 'metodo' }, 405);
