@@ -352,7 +352,7 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
       { pecas: ['あした', 'の', 'てんきよほう', 'です'], pt: 'Esta é a previsão do tempo para amanhã.' },
       { pecas: ['朝', 'は', 'はれます<はれる', 'が', '、', '昼', 'から', '雨', 'が', 'ふる', 'でしょう'], pt: 'De manhã faz sol, mas a partir do meio-dia deve chover.' },
       { pecas: ['夕方', 'から', '風', 'が', 'つよく<つよい', 'なります<なる'], pt: 'A partir do fim da tarde, o vento fica forte.' },
-      { pecas: ['台風', 'が', '来る', 'かもしれません'], pt: 'Pode vir um tufão.' },
+      { pecas: ['夜', 'は', '雨', 'も', 'つよく<つよい', 'なる', 'かもしれません'], pt: 'À noite a chuva também pode ficar forte.' },
       { pecas: ['夜', 'は', 'さむく<さむい', 'なる', 'でしょう'], pt: 'À noite deve esfriar.' },
       { pecas: ['かさ', 'を', '持たずに=もたずに<持つ', '出かけないで=でかけないで<出かける', 'ください'], pt: 'Não saia sem guarda-chuva.' },
       { pecas: ['ふとん', 'は', '外', 'に', '出した=だした<出す', 'まま', 'に', 'しないで<する', 'ください'], pt: 'Não deixe o futon do lado de fora.' },
@@ -363,7 +363,7 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
     perguntas: [
       { pt: 'Quando começa a chover amanhã?', certa: 'A partir do meio-dia.', erradas: ['De manhã.', 'Só à noite.'] },
       { pt: 'O que o aviso pede para não fazer?', certa: 'Sair sem guarda-chuva.', erradas: ['Sair de manhã.', 'Abrir a janela.'] },
-      { pt: 'Como vai ser depois de amanhã?', certa: 'Um dia quente.', erradas: ['Frio e com vento.', 'Com tufão.'] },
+      { pt: 'Como vai ser depois de amanhã?', certa: 'Um dia quente.', erradas: ['Frio e com vento.', 'Com chuva forte.'] },
     ],
   },
   'a2-18': {

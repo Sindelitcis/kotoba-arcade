@@ -78,4 +78,12 @@ describe('re-revisão de 02/12/2026', () => {
       }
     expect(absurdas).toEqual([]);
   });
+
+  // A previsão das cerejeiras (a2-17) falava de tufão, que não é da primavera.
+  it('a previsão do tempo da primavera não tem tufão', () => {
+    const l = LEITURAS_APLICADAS['a2-17']!;
+    expect(l.frases.some((f) => tem(f, 'さくら'))).toBe(true);
+    expect(l.frases.filter((f) => tem(f, '台風')).map((f) => f.pt)).toEqual([]);
+    expect(l.perguntas.flatMap((q) => [q.certa, ...q.erradas]).filter((t) => /tufão/i.test(t))).toEqual([]);
+  });
 });
