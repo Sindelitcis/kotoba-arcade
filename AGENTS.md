@@ -120,9 +120,12 @@ Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
   (`games.diario.erros`), nunca a estrutura inteira nos painéis. Senha desligada por enquanto
   (`semSenha`): sem sessão, a rota só aceita o Origin do site e tem teto no KV `TENTATIVAS`
   (60 por endereço e 300 no total por dia, `nuvem/teto.ts`); o esforço `high` é decidido no
-  servidor. O progresso tem cópia na nuvem (KV
+  servidor. No "Por que errei?" e no "Mais exemplos" vão as regras de todos os pontos da unidade; o
+  montar manda o erro como ORDEM; o plano e a volta levam a nota e as seções da última prova
+  (`games.diario.ultimaProva`). O progresso tem cópia na nuvem (KV
   `PROGRESSO`, atrás da senha). A chave só existe como segredo `DEEPSEEK_CHAVE` da Cloudflare. A
-  avaliação da persona roda à mão (`npm run avaliar-professora`). Detalhes em [docs/professor.md](docs/professor.md).
+  avaliação da persona roda à mão (`npm run avaliar-professora`, sem login se o servidor estiver
+  sem senha), com sondas de forma e de conteúdo. Detalhes em [docs/professor.md](docs/professor.md).
 - **Imagens:** Anima Turbo v1.1 rodando no PC (`scripts/estudio.py`), com o estilo descrito em
   [docs/imagens.md](docs/imagens.md) e [docs/estilo.md](docs/estilo.md). O visual é pintado, com
   efeitos de borda e de pincel, e lembra um pouco o jogo Metaphor. Nada genérico e nada retrô.

@@ -34,8 +34,9 @@ formas, montar e ditado (`BlocosAula.tsx`) e prova (`ProvaTela.tsx`). Save de an
 lista vazia (`ensureDiarioSave`); `tests/professor-local.test.ts` confere com o formato antigo.
 
 O retrato e todo contexto local levam o bloco ENSINADO ATÉ AGORA (`ensinadoAteAgora`): o que as
-unidades antes da atual liberaram (gramática, kanji com leitura, palavras com leitura) e o que a
-unidade atual tem. A atual é a do Continuar (`proximaLicao`), ou a do erro se vier depois.
+unidades antes da atual liberaram (gramática, kanji como "日 = に, em 日本", palavras como
+日本(にほん)) e o que a unidade atual tem. A estrutura do curso conta como pular (nivelamento e
+prova direta). A atual é a do Continuar (`proximaLicao`), ou a do erro se vier depois.
 
 ## Persona
 
@@ -44,8 +45,11 @@ Três modos: **Tutora** (explica o erro: o que confundiu, regra em 1 ou 2 frases
 **Correção** (frases livres item por item: certo, o que mudar, por quê, categoria; pede para
 reescrever) e **Coach** (ritmo e disciplina de hoje). O pedido pode dizer o modo (`modo`); o
 servidor põe a linha "Modo agora". Os exemplos só usam o ENSINADO ATÉ AGORA, a explicação segue a
-AULA do curso, leitura de kanji nunca é inventada e número só sai do retrato. O perfil do aluno não
-fica na persona: vem do retrato.
+AULA do curso (e, se usar outro ponto, a regra dele), leitura de kanji nunca é inventada (sem
+leitura no contexto, a palavra vai em kana) e número só sai do retrato. A pergunta de checagem
+também só usa o ENSINADO, unidade só se cita quando aparece no contexto, katakana fica em katakana,
+nada de repetir a mesma pergunta nem de prometer "anotar", e depois de prova reprovada o passo é
+praticar o que errou, não refazer a prova. O perfil do aluno não fica na persona: vem do retrato.
 
 ## Momentos em que ela entra
 
@@ -56,12 +60,16 @@ teclas do curso ficam paradas (`escrevendoNaProfessora` em `core/help/ajuda.ts`)
 
 - **Por que errei?** no retorno de erro da prática, do completar, das formas, do montar e em cada
   questão errada da prova: ERRO, AULA do ponto (regra de `content/curso/regras.ts` e exemplos do
-  curso) e ENSINADO ATÉ AGORA. Modo Tutora.
-- **Plano de 10 minutos com a Fuku** no fim da prova reprovada: as questões erradas, a melhor nota e
-  as tentativas. Modo Coach.
+  curso), as regras dos outros pontos da unidade e ENSINADO ATÉ AGORA. Modo Tutora. No montar, o
+  erro vai como "Tipo de erro: ORDEM", com a posição da peça e a dica que a tela mostrou; na prova,
+  a frase montada com as peças certas fora de ordem também. Montada a frase, o botão some.
+- **Plano de 10 minutos com a Fuku** no fim da prova reprovada: a nota desta tentativa, cada seção
+  com o mínimo, o motivo, as questões erradas, a melhor nota e as tentativas. Modo Coach. A última
+  prova entregue fica em `games.diario.ultimaProva`, e a volta usa ela.
 - **Escreva 3 frases e a Fuku corrige** no fim da unidade (intervalo de fim e página da unidade):
   a tarefa de produção livre, com a gramática da unidade. Modo Correção.
-- **Mais exemplos com a Fuku** no cartão de gramática.
+- **Mais exemplos com a Fuku** no cartão de gramática, com as regras dos outros pontos da unidade
+  (o cartão de `numeros` sem a de `nansai` virou "二十さい" para 20 anos).
 - **Volta** depois de 3 dias ou mais (`DIAS_PARA_VOLTA`): o recado do fliperama chama para a sessão
   de volta, e abrir a professora manda `contextoDaVolta` (ritmo, próximo passo, erros e fracos);
   depois da resposta, "Começar os 10 minutos" abre o Continuar.
@@ -167,7 +175,8 @@ Mudar o texto da persona ou do curso zera o cache uma vez.
 ## Recado para o diretor
 
 Quando a IA acha uma falha concreta, termina a resposta com uma linha `[[diretor]] [a1-03] ...`.
-Só vale com o id de uma unidade que existe (`separarDiretor`); sem isso, a linha some. A tela mostra
+Só vale com o id de uma unidade que existe (`separarDiretor`); sem isso, a linha some. A tela (e o
+painel dentro do curso) mostra
 num quadro com "Confirmar e guardar" e "Copiar", e só guarda em `games.professor.diretor` quando o
 aluno confirma (`guardarRecado`, uma vez por recado).
 
