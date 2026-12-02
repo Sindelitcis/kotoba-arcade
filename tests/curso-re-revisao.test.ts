@@ -8,6 +8,7 @@ import { FRASES_DE_USO } from '../src/content/curso/frases-uso';
 import { LEITURAS } from '../src/content/curso/leituras';
 import { LEITURAS_APLICADAS } from '../src/content/curso/leituras-aplicadas';
 import { MODELOS } from '../src/content/curso/tarefas';
+import { REGRAS } from '../src/content/curso/regras';
 
 /** Toda frase do conteúdo do curso, com de onde veio. */
 function todasAsLinhas(): { onde: string; l: ExemploLinha }[] {
@@ -40,5 +41,21 @@ describe('re-revisão de 02/12/2026', () => {
     const i = ESCUTAS['a2-17']!.imediatas.find((x) => x.fala.pt === 'O que você está fazendo agora?')!;
     expect(i.respostas[0].pecas.join(' ')).toContain('食べている');
     expect(i.respostas[0].pecas).toContain('ところ');
+  });
+
+  // Na escuta da a2-08, a recepcionista dizia ぶちょうは もうすぐ いらっしゃいます a um candidato.
+  it('quem atende alguém de fora fala do próprio chefe com humildade, e a regra ensina isso antes', () => {
+    const daCasa = new Set(['Recepcionista', 'Funcionária', 'Funcionário', 'Vendedora', 'Atendente', 'Funcionária do banco']);
+    const chefes = ['ぶちょう', '店長', '社長', 'かちょう'];
+    const erradas: string[] = [];
+    for (const [id, e] of Object.entries(ESCUTAS))
+      for (const f of e.tarefa?.falas ?? [])
+        if (daCasa.has(f.quem) && chefes.some((c) => tem(f, c)) && tem(f, 'いらっしゃいます')) erradas.push(`${id}: ${f.pt}`);
+    for (const [id, d] of Object.entries(DIALOGOS))
+      for (const f of d.falas)
+        if (daCasa.has(f.quem) && chefes.some((c) => tem(f, c)) && tem(f, 'いらっしゃいます')) erradas.push(`${id}: ${f.pt}`);
+    expect(erradas).toEqual([]);
+    expect(ESCUTAS['a2-08']!.tarefa!.falas.some((f) => f.quem === 'Recepcionista' && tem(f, 'まいります'))).toBe(true);
+    expect(REGRAS.kenjougo!.regra).toMatch(/de fora.*まいります/);
   });
 });

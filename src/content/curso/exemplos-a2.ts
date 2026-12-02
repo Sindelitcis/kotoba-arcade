@@ -235,7 +235,7 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['先生', 'は', 'もう', 'お読みに=およみに<読む', 'なりました'], pt: 'O professor já leu.' },
     { pecas: ['先生', 'は', '何=なん', 'と', 'おっしゃいました<おっしゃる', 'か'], pt: 'O que o professor disse?' },
     { pecas: ['この', '本', 'を', 'ごらんになりました<ごらんになる', 'か'], pt: 'O senhor viu este livro?' },
-    { pecas: ['社長', 'は', 'あした', 'いらっしゃいます<いらっしゃる'], pt: 'O presidente vem amanhã.' },
+    { pecas: ['社長', 'は', 'あした', 'いらっしゃいます<いらっしゃる'], pt: 'O presidente vem amanhã.', nota: 'Entre colegas da empresa. Para alguém de fora, o presidente é da casa: 社長は あした まいります.' },
   ],
   kenjougo: [
     { pecas: ['私', 'は', 'ラファエル', 'と', 'もうします<もうす'], pt: 'Eu me chamo Rafael.' },

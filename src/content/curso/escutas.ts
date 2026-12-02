@@ -300,7 +300,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
       falas: [
         { quem: 'Rafael', pecas: ['はじめまして', '、', 'ラファエル', 'と', 'もうします<もうす'], pt: 'Muito prazer, eu me chamo Rafael.' },
         { quem: 'Rafael', pecas: ['三時=さんじ<三', 'から', 'めんせつ', 'です'], pt: 'Tenho entrevista às três.' },
-        { quem: 'Recepcionista', pecas: ['ぶちょう', 'は', 'もうすぐ', 'いらっしゃいます<いらっしゃる'], pt: 'O chefe já vem.' },
+        { quem: 'Recepcionista', pecas: ['ぶちょう', 'は', 'もうすぐ', 'まいります<まいる'], pt: 'O chefe já vem.' },
         { quem: 'Recepcionista', pecas: ['こちら', 'に', 'どうぞ'], pt: 'Por aqui, por favor.' },
         { quem: 'Chefe', pecas: ['日本', 'に', 'は', 'いつ', 'いらっしゃいました<いらっしゃる', 'か'], fim: '？', pt: 'Quando o senhor veio ao Japão?' },
         { quem: 'Rafael', pecas: ['きょねん', 'まいりました<まいる'], pt: 'Vim no ano passado.' },
