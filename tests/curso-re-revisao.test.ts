@@ -234,4 +234,11 @@ describe('re-revisão de 02/12/2026', () => {
     });
     expect(erradas.map(({ onde, l }) => `${onde}: ${l.pt}`)).toEqual([]);
   });
+
+  // A regra de に × で não avisava que すむ e のる levam に, e o curso usa ブラジルにすんでいます.
+  it('a regra de に × で avisa que すむ e のる levam に', () => {
+    expect(REGRAS['contraste-ni-de']!.regra).toMatch(/すむ[^.]*のる|のる[^.]*すむ/);
+    const todas = ['a1-12', 'a1-13', 'a1-14', 'a1-15'].flatMap((id) => palavrasDa(unidadePorId(id)!));
+    expect(todas.find((p) => p.jp === 'すんでいます')?.nota ?? '').toContain('に');
+  });
 });

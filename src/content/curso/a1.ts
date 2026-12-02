@@ -991,7 +991,7 @@ export const A1: readonly UnidadeEscrita[] = [
       '外国人|がいこくじん|estrangeiro',
       'アルバイト|アルバイト|trabalho de meio período',
       'みせ|みせ|loja',
-      'すんでいます|すんでいます|moro (em)',
+      'すんでいます|すんでいます|moro (em)|Com に: ブラジルに すんでいます. Morar é estar num lugar, por isso não leva で.',
       'しっています|しっています|sei, conheço',
       'けっこんしています|けっこんしています|sou casado',
       'できる|できる|conseguir, saber fazer; ficar pronto',
