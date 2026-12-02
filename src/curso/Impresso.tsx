@@ -31,7 +31,8 @@ import { deForma, deFrase, deItem, deProducao, NOME_SECAO, NOTA_MINIMA, numerosD
 import { FORMAS } from './formas';
 import { falaDaPalavra } from './cartoes';
 import { FraseDaQuestao, OpcaoDeFrase } from './QuestaoFrase';
-import { cursoSave } from '../core/app';
+import { app, cursoSave } from '../core/app';
+import { codigoAberto, ensureTentativas } from './tentativas';
 import { KANA_IMAGENS } from '../content/kana';
 import './impresso.css';
 
@@ -113,6 +114,8 @@ export function Impresso({ pedido }: { pedido: Pedido }) {
   if (pedido.tipo === 'prova' || pedido.tipo === 'gabarito' || pedido.tipo === 'escuta') {
     const p = provaDoCodigo(pedido.codigo);
     if (!p) return <Erro texto={`Não achei a prova com o código "${pedido.codigo}". Confira as letras na folha.`} />;
+    // A prova aberta na tela (não entregue) não mostra o gabarito: senão a resposta ficava à mão.
+    if (pedido.tipo === 'gabarito' && codigoAberto(ensureTentativas(app.data.games), p.codigo)) return <Erro texto="Essa prova ainda está aberta no curso. O gabarito dela abre depois de entregar." />;
     if (pedido.tipo === 'escuta') return <AudioDaEscuta prova={p} />;
     return pedido.tipo === 'prova' ? <ProvaImpressa prova={p} /> : <Gabarito prova={p} />;
   }

@@ -18,6 +18,7 @@ import { signal } from '@preact/signals';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { NIVEIS, NomeDaUnidade, nomeDaUnidade, oQueAbre, palavrasDa, seguinteDe, UNIDADES, type Palavra, type Unidade } from '../content/curso';
 import { app, commit, cursoAberto, cursoSave, go } from '../core/app';
+import { codigoAberto, ensureTentativas } from './tentativas';
 import { cenaStyle } from '../core/arte';
 import { Apresentacao } from '../core/Apresentacao';
 import { calar, sfx } from '../core/audio';
@@ -700,11 +701,14 @@ function UnidadePagina({ unidade }: { unidade: Unidade }) {
 function Gabarito() {
   const [texto, setTexto] = useState('');
   const [erro, setErro] = useState(false);
+  const [aberta, setAberta] = useState(false);
   const conferir = (e: Event) => {
     e.preventDefault();
     const c = lerCodigo(texto);
+    const aberta = !!c && codigoAberto(ensureTentativas(app.data.games), texto);
     setErro(!c);
-    if (c) abrirImpresso({ tipo: 'gabarito', codigo: texto });
+    setAberta(aberta);
+    if (c && !aberta) abrirImpresso({ tipo: 'gabarito', codigo: texto });
   };
   return (
     <form class="cs-gabarito" onSubmit={conferir}>
@@ -716,6 +720,11 @@ function Gabarito() {
       {erro && (
         <p class="lc-retorno" role="status">
           Esse código não existe. Ele começa com a unidade e quatro letras, como U04-K7QH, e às vezes tem mais letras depois. Confira cada uma.
+        </p>
+      )}
+      {aberta && (
+        <p class="lc-retorno" role="status" data-testid="cs-codigo-aberto">
+          Essa prova ainda está aberta no curso. O gabarito dela abre depois de entregar.
         </p>
       )}
     </form>
