@@ -237,12 +237,13 @@ describe('nivelamento', () => {
       const anteriores = new Set(itensAte(u.ordem - 1).map((i) => i.id));
       const qs = questoesDeNivelamento(u, seededRng(3));
       expect(qs.length, u.id).toBe(NIVEL_POR_UNIDADE);
-      // A mesma mistura sempre: 2 do japonês para o português, 1 ao contrário, 2 frases de gramática
-      // (quando a unidade tem) e um kanji (quando tem). Antes eram 4, com uma frase só.
-      if (u.kanji.length > 0) expect(qs.filter((q) => deItem(q) && q.tipo === 'leitura').length, u.id).toBe(1);
+      // A mesma mistura sempre: palavras dos dois lados, 2 frases de gramática (quando a unidade tem)
+      // e leituras de kanji (quando tem). Antes eram 4, com uma frase só.
+      // Duas leituras quando a unidade tem dois kanji ou mais (os kanji só contam com 2 certas).
+      if (u.kanji.length > 0) expect(qs.filter((q) => deItem(q) && q.tipo === 'leitura').length, u.id).toBe(Math.min(2, u.kanji.length));
       expect(qs.filter((q) => !deItem(q)).length, u.id).toBeLessThanOrEqual(2);
       if (u.ordem === 1) expect(qs.filter((q) => q.tipo === 'completar').length).toBe(2);
-      expect(qs.filter((q) => deItem(q) && q.tipo === 'significado').length, u.id).toBeGreaterThanOrEqual(2);
+      expect(qs.filter((q) => deItem(q) && q.tipo === 'significado').length, u.id).toBeGreaterThanOrEqual(u.kanji.length >= 2 ? 1 : 2);
       expect(qs.filter((q) => deItem(q) && q.tipo === 'palavra').length, u.id).toBeGreaterThanOrEqual(1);
       for (const q of qs) {
         if (deItem(q)) expect(anteriores.has(q.item.id)).toBe(false);

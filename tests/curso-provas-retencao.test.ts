@@ -287,14 +287,14 @@ describe('retentativa', () => {
 });
 
 describe('nivelamento', () => {
-  it('6 questões por unidade: 2 do japonês, 1 do português, 2 de gramática e 1 kanji', () => {
-    for (const u of UNIDADES_DO_NIVELAMENTO.filter((x) => x.kanji.length > 0 && x.gramatica.length >= 2).slice(0, 8)) {
+  it('6 questões por unidade: 1 do japonês, 1 do português, 2 de gramática e 2 kanji', () => {
+    for (const u of UNIDADES_DO_NIVELAMENTO.filter((x) => x.kanji.length > 1 && x.gramatica.length >= 2).slice(0, 8)) {
       const qs = questoesDeNivelamento(u, seededRng(u.ordem));
       expect(qs, u.id).toHaveLength(NIVEL_POR_UNIDADE);
-      expect(qs.filter((q) => deItem(q) && q.tipo === 'significado')).toHaveLength(2);
+      expect(qs.filter((q) => deItem(q) && q.tipo === 'significado')).toHaveLength(1);
       expect(qs.filter((q) => deItem(q) && q.tipo === 'palavra')).toHaveLength(1);
       expect(qs.filter((q) => q.secao === 'gramatica')).toHaveLength(2);
-      expect(qs.filter((q) => deItem(q) && q.tipo === 'leitura')).toHaveLength(1);
+      expect(qs.filter((q) => deItem(q) && q.tipo === 'leitura')).toHaveLength(2);
     }
   });
 

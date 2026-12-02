@@ -453,7 +453,10 @@ export function montarProva(u: Unidade, semente: string, planoPedido: Partial<Pl
   const voltar = new Map(plano.voltar.map((c) => [semFormato(c), formatoDe(c)]));
 
   // Vocabulário: o que errou da última vez vem primeiro, em outro formato; o resto, sorteado.
-  const daqui = [...daUnidade.filter((i) => voltar.has(i.id)), ...shuffle(rng, daUnidade.filter((i) => !voltar.has(i.id)))];
+  // Pelo menos duas leituras de kanji da unidade (quando há), para a prova direta saber se os kanji contam.
+  const sorteadas = shuffle(rng, daUnidade.filter((i) => !voltar.has(i.id)));
+  const duasLeituras = sorteadas.filter((i) => i.tipo === 'kanji').slice(0, LEITURAS_MINIMAS);
+  const daqui = [...daUnidade.filter((i) => voltar.has(i.id)), ...duasLeituras, ...sorteadas.filter((i) => !duasLeituras.includes(i))];
   const vocab: QuestaoDeItem[] = [];
   for (const item of daqui) {
     if (vocab.length >= QUESTOES_DA_UNIDADE) break;
@@ -1118,10 +1121,15 @@ export function leiturasCertas(p: Prova, respostas: readonly (string | undefined
   return { certas, total };
 }
 
-/** Na prova direta aprovada, os kanji da unidade entram como vistos? Só com 75% das leituras certas. */
+/**
+ * Na unidade pulada (prova direta ou nivelamento), os kanji entram como vistos? Só com pelo menos 2
+ * leituras (1 se a unidade só tem um kanji) e 75% delas certas. Antes uma leitura certa bastava, e a
+ * prova sem leitura nenhuma deixava a unidade sem os kanji mesmo para quem sabia.
+ */
+export const LEITURAS_MINIMAS = 2;
 export function kanjiContam(u: Unidade, l: { certas: number; total: number }): boolean {
   if (u.kanji.length === 0) return true;
-  return l.total > 0 && l.certas / l.total >= LEITURAS_PARA_KANJI - 1e-9;
+  return l.total >= Math.min(LEITURAS_MINIMAS, u.kanji.length) && l.certas / l.total >= LEITURAS_PARA_KANJI - 1e-9;
 }
 
 /** O que a alternativa marcada é, para o resultado: "você marcou X, que é Y". */
@@ -1275,12 +1283,12 @@ export const CHECAGEM_A_CADA = 4;
 export const QUESTOES_DA_CHECAGEM = 12;
 export const NOTA_DA_CHECAGEM = 0.8;
 
-function primeirasDe(xs: readonly ItemPratica[], n: number, tipo: (i: ItemPratica) => TipoQuestao, pool: readonly ItemPratica[], rng: Rng, longe: ReadonlySet<string> = new Set()): QuestaoDeItem[] {
+function primeirasDe(xs: readonly ItemPratica[], n: number, tipo: (i: ItemPratica) => TipoQuestao, pool: readonly ItemPratica[], rng: Rng, longe: ReadonlySet<string> = new Set(), daUnidade?: ReadonlySet<string>): QuestaoDeItem[] {
   const out: QuestaoDeItem[] = [];
   for (const x of shuffle(rng, xs)) {
     if (out.length >= n) break;
     if (longe.has(x.id)) continue;
-    const q = questaoDeItem(x, tipo(x), pool, rng, 'vocabulario');
+    const q = questaoDeItem(x, tipo(x), pool, rng, 'vocabulario', daUnidade);
     if (q) out.push(q);
   }
   return out;
@@ -1305,22 +1313,39 @@ function lacunasDePontos(u: Unidade, n: number, rng: Rng): QuestaoDeFrase[] {
 }
 
 /**
- * As questões de nivelamento de uma unidade, sempre na mesma mistura: 2 palavras do japonês para o
- * português, 1 do português para o japonês, 2 frases para completar (de pontos diferentes) e 1
- * leitura de kanji. Passa com 5 de 6, e as de gramática são obrigatórias: com 4 questões e 3 para
- * passar, dava para pular a unidade sem saber a gramática dela. Sem kanji ou sem frase, entra mais palavra.
+ * As questões de nivelamento de uma unidade, sempre na mesma mistura: palavras (do japonês para o
+ * português e do português para o japonês), 2 frases para completar (de pontos diferentes) e 2
+ * leituras de kanji (1 se a unidade só tem um). Passa com 5 de 6, e as de gramática são
+ * obrigatórias. As erradas saem da própria unidade, como na prova: antes, em 59% das questões, só
+ * a certa era da unidade, e dava para pular sem saber. Sem kanji ou sem frase, entra mais palavra.
  */
 export function questoesDeNivelamento(u: Unidade, rng: Rng): Questao[] {
   const ate = itensAte(u.ordem);
   const anteriores = new Set(itensAte(u.ordem - 1).map((x) => x.id));
   const daUnidade = ate.filter((i) => !anteriores.has(i.id));
+  const ids = new Set(daUnidade.map((i) => i.id));
   const palavras = daUnidade.filter((i) => i.tipo !== 'kanji');
-  const kanji = primeirasDe(daUnidade.filter((i) => i.tipo === 'kanji'), 1, () => 'leitura', ate, rng);
+  const kanji = primeirasDe(daUnidade.filter((i) => i.tipo === 'kanji'), 2, () => 'leitura', ate, rng, new Set(), ids);
   const frases = lacunasDePontos(u, 2, rng);
-  const jpPt = primeirasDe(palavras, 2, () => 'significado', ate, rng);
-  const ptJp = primeirasDe(palavras, NIVEL_POR_UNIDADE - kanji.length - frases.length - jpPt.length, () => 'palavra', ate, rng, new Set(jpPt.map((q) => q.item.id)));
+  const jpPt = primeirasDe(palavras, kanji.length >= 2 ? 1 : 2, () => 'significado', ate, rng, new Set(), ids);
+  const ptJp = primeirasDe(palavras, NIVEL_POR_UNIDADE - kanji.length - frases.length - jpPt.length, () => 'palavra', ate, rng, new Set(jpPt.map((q) => q.item.id)), ids);
   return numerar([...jpPt, ...ptJp, ...frases, ...kanji]);
 }
+
+/** As leituras de kanji certas entre as questões (do nivelamento ou da checagem). */
+export function leiturasDasQuestoes(questoes: readonly Questao[], respostas: readonly (string | undefined)[]): { certas: number; total: number } {
+  let certas = 0;
+  let total = 0;
+  questoes.forEach((q, i) => {
+    if (!deItem(q) || q.tipo !== 'leitura') return;
+    total++;
+    if (acertou(q, respostas[i])) certas++;
+  });
+  return { certas, total };
+}
+
+/** Pode fazer o nivelamento hoje: um por dia (antes dava para refazer até a sorte ajudar). */
+export const podeNivelarHoje = (nivelouEm: string | undefined, hoje: string): boolean => nivelouEm !== hoje;
 
 /** Passou na unidade do nivelamento: 5 de 6 (ou todas menos uma) e todas as de gramática. */
 export function passouNoNivelamento(questoes: readonly Questao[], respostas: readonly (string | undefined)[]): boolean {

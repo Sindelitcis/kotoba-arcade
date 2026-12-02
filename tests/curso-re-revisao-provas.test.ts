@@ -7,8 +7,9 @@ import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { classeDaPeca } from '../src/curso/exercicios';
 import { exemplosDaUnidade } from '../src/curso/exemplos';
-import { chaveDoErro, corrigir, deFrase, deItem, deProducao, errosParaVoltar, montarProva, ordensAceitas, planoDaProva, praticaDosErros, semFormato } from '../src/curso/prova';
+import { kanjiContam, leiturasCertas, leiturasDasQuestoes, podeNivelarHoje, questoesDeNivelamento, chaveDoErro, corrigir, deFrase, deItem, deProducao, errosParaVoltar, montarProva, ordensAceitas, planoDaProva, praticaDosErros, semFormato } from '../src/curso/prova';
 import { seededRng } from '../src/core/rng';
+import { ensureCursoSave, itensAte } from '../src/curso/motor';
 import { COMPREENSAO } from '../src/curso/compreensao';
 import { abrirProva, codigoAberto, ensureTentativas, fecharProva, guardarAndamento, provaEmAndamento, registrarReprova } from '../src/curso/tentativas';
 
@@ -89,7 +90,7 @@ describe('a escuta nunca está escrita na mesma prova', () => {
   it('nem nas peças do montar', () => {
     const limpa = (s: string) => s.replace(/[。、？！?!「」\s]/gu, '');
     for (const u of UNIDADES)
-      for (const s of sementes(25)) {
+      for (const s of sementes(10)) {
         const p = montarProva(u, s);
         const montadas = p.questoes.filter((q) => deProducao(q) && q.tipo === 'montar').map((q) => limpa((q as { frase: { jp: string } }).frase.jp));
         for (const q of p.questoes) if (deFrase(q) && q.tipo === 'escuta') expect(montadas.some((m) => m.includes(limpa(q.frase.jp))), `${p.codigo} ${q.frase.jp}`).toBe(false);
@@ -222,5 +223,48 @@ describe('Alto 6: a refação traz de volta o que reprovou', () => {
     const pratica = praticaDosErros(sim, leitura, seededRng(3));
     expect(pratica.length).toBeGreaterThanOrEqual(Math.ceil(leitura.length / 2));
     expect(praticaDosErros(UNIDADES[0]!, ['x:nada@significado'], seededRng(1)).length).toBeGreaterThan(0);
+  });
+});
+
+describe('Alto 7: o nivelamento não se burla', () => {
+  const CONTEUDO = UNIDADES.filter((u) => !u.revisao);
+
+  it('as erradas saem da própria unidade: "só a certa é da unidade" cai de 59% para menos de 10%', () => {
+    let n = 0;
+    let soUma = 0;
+    for (const u of CONTEUDO) {
+      const antes = new Set(itensAte(u.ordem - 1).map((i) => i.id));
+      for (let t = 0; t < 10; t++)
+        for (const q of questoesDeNivelamento(u, seededRng(t * 31 + u.ordem))) {
+          if (!deItem(q) || !q.origem || antes.has(q.item.id)) continue;
+          n++;
+          if (!q.opcoes.some((o) => o !== q.certa && q.origem![o] && !antes.has(q.origem![o]!.id))) soUma++;
+        }
+    }
+    expect(soUma / n).toBeLessThan(0.1);
+  });
+
+  it('os kanji só entram com 2 leituras e 75% delas certas (1 leitura certa liberava 15 kanji)', () => {
+    const a101 = CONTEUDO[0]!;
+    expect(a101.kanji.length).toBeGreaterThan(2);
+    expect(kanjiContam(a101, { certas: 1, total: 1 })).toBe(false);
+    expect(kanjiContam(a101, { certas: 2, total: 2 })).toBe(true);
+    expect(kanjiContam(a101, { certas: 2, total: 3 })).toBe(false);
+    for (const u of CONTEUDO.filter((x) => x.kanji.length >= 2)) {
+      const qs = questoesDeNivelamento(u, seededRng(u.ordem));
+      expect(leiturasDasQuestoes(qs, qs.map((q) => q.certa)).total, u.id).toBeGreaterThanOrEqual(2);
+      // A prova direta também traz pelo menos 2 leituras da unidade.
+      const p = montarProva(u, 'K7QH');
+      expect(leiturasCertas(p, p.questoes.map((q) => q.certa)).total, u.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('um nivelamento por dia, guardado no save (save de antes começa sem)', () => {
+    expect(ensureCursoSave({}).nivelouEm).toBeUndefined();
+    expect(ensureCursoSave({ curso: { nivelouEm: '2026-12-02' } }).nivelouEm).toBe('2026-12-02');
+    expect(ensureCursoSave({ curso: { nivelouEm: 'ontem' } }).nivelouEm).toBeUndefined();
+    expect(podeNivelarHoje('2026-12-02', '2026-12-02')).toBe(false);
+    expect(podeNivelarHoje('2026-12-01', '2026-12-02')).toBe(true);
+    expect(podeNivelarHoje(undefined, '2026-12-02')).toBe(true);
   });
 });

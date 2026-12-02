@@ -324,6 +324,41 @@ test('o código digitado no mapa abre o gabarito', async ({ page }) => {
   await expect(popup.getByTestId('im-gabarito')).toBeVisible();
 });
 
+/** A checagem das unidades puladas: acerta tudo. */
+async function responderChecagem(page: Page): Promise<void> {
+  const q = page.locator('[data-testid="nv-questao"][data-unidade="checagem"]');
+  await expect(q).toBeVisible();
+  for (let n = 0; n < 20 && (await q.isVisible()); n++) {
+    const antes = await q.locator('.gr-tag').textContent();
+    await page.locator('[data-testid="nv-opcao"][data-certa="1"]').click();
+    if (await q.isVisible()) await expect(q.locator('.gr-tag')).not.toHaveText(antes ?? '');
+  }
+}
+
+test('nivelamento: parar ou errar depois de pular uma unidade sem checagem leva à checagem, e Esc nela não pula nada', async ({ page }) => {
+  await page.keyboard.press('u');
+  await page.getByTestId('cs-nivelamento').click();
+  await page.keyboard.press('Enter');
+  for (let i = 0; i < 6; i++) {
+    await expect(page.getByTestId('nv-questao')).toHaveAttribute('data-unidade', 'a1-01');
+    await page.locator('[data-testid="nv-opcao"][data-certa="1"]').click();
+  }
+  await expect(page.getByTestId('nv-questao')).toHaveAttribute('data-unidade', 'a1-02');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('nv-questao')).toHaveAttribute('data-unidade', 'checagem');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('nv-fim')).toContainText('unidade 1');
+  const save = await page.evaluate((chave) => JSON.parse(localStorage.getItem(chave) ?? '{}'), SAVE_KEY);
+  expect(save.games.curso.provas?.['a1-01']).toBeUndefined();
+  // Um por dia: o nivelamento de novo hoje não abre.
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('u');
+  await page.getByTestId('cs-nivelamento').click();
+  await expect(page.getByTestId('nv-amanha')).toBeVisible();
+  await expect(page.getByTestId('nv-comecar')).toHaveCount(0);
+});
+
 test('nivelamento: "Não sei" na unidade 1 começa o curso nela, sem pular nada', async ({ page }) => {
   await page.keyboard.press('u');
   await page.getByTestId('cs-nivelamento').click();
@@ -347,7 +382,9 @@ test('nivelamento: quem acerta a unidade 1 pula para a 2', async ({ page }) => {
     await page.keyboard.press(String(marcas.indexOf(true) + 1));
   }
   await expect(page.getByTestId('nv-questao')).toHaveAttribute('data-unidade', 'a1-02');
+  // Parar não confirma a unidade 1 sem a checagem dela.
   await page.keyboard.press('Escape');
+  await responderChecagem(page);
   await expect(page.getByTestId('nv-fim')).toContainText('unidade 2');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('cs-objetivo')).toContainText('números');
@@ -1083,14 +1120,20 @@ test('nivelamento à mão até a primeira unidade; a pulada leva a gramática e 
   await expect(page.getByTestId('cs-prova-direta')).toBeVisible();
   await page.getByTestId('cs-nivelamento-unidade').click();
   await page.getByTestId('nv-comecar').click();
-  // Unidade 1: acerta tudo menos o kanji. Unidade 2: não sabe.
+  // Unidade 1: acerta tudo menos uma das duas leituras de kanji. Unidade 2: não sabe.
+  let errouLeitura = false;
   for (let n = 0; n < 6; n++) {
     const q = page.getByTestId('nv-questao');
     await expect(q).toHaveAttribute('data-unidade', 'a1-01');
-    if ((await q.getAttribute('data-tipo')) === 'leitura') await page.getByTestId('nv-nao-sei').click();
-    else await page.locator('[data-testid="nv-opcao"][data-certa="1"]').click();
+    if (!errouLeitura && (await q.getAttribute('data-tipo')) === 'leitura') {
+      errouLeitura = true;
+      await page.getByTestId('nv-nao-sei').click();
+    } else await page.locator('[data-testid="nv-opcao"][data-certa="1"]').click();
   }
-  for (let n = 0; n < 6 && (await page.getByTestId('nv-questao').isVisible()); n++) await page.getByTestId('nv-nao-sei').click();
+  const naUnidade2 = page.locator('[data-testid="nv-questao"][data-unidade="a1-02"]');
+  for (let n = 0; n < 6 && (await naUnidade2.isVisible()); n++) await page.getByTestId('nv-nao-sei').click();
+  // A unidade 1 ainda passa pela checagem antes de contar.
+  await responderChecagem(page);
   await expect(page.getByTestId('nv-fim')).toContainText('A unidade 1 ficou marcada como feita.');
   await expect(page.getByTestId('nv-sem-kanji')).toBeVisible();
   const save = await page.evaluate((chave) => JSON.parse(localStorage.getItem(chave) ?? '{}'), SAVE_KEY);

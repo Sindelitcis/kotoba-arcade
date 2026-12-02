@@ -53,6 +53,8 @@ import {
   passariaNoJlpt,
   passouNaChecagem,
   passouNoNivelamento,
+  leiturasDasQuestoes,
+  podeNivelarHoje,
   praticaDosErros,
   provaDoCodigo,
   questoesDaChecagem,
@@ -76,7 +78,7 @@ import { classeDaOpcao } from './opcao';
 import { erroDaQuestao, registrarErrosDeFrase } from '../professor/erros';
 import { PlanoDaProva, PorQueErrei } from '../professor/PorQueErrei';
 import { marcarComoSabida as marcarSabida } from './sabida';
-import { abrirProva, devePratica, ensureTentativas, esperaAmanha, fecharProva, guardarAndamento, praticou, provaEmAndamento, registrarAprovacao, registrarReprova } from './tentativas';
+import { diaDe, abrirProva, devePratica, ensureTentativas, esperaAmanha, fecharProva, guardarAndamento, praticou, provaEmAndamento, registrarAprovacao, registrarReprova } from './tentativas';
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 const tentativas = () => ensureTentativas(app.data.games);
@@ -811,6 +813,10 @@ export function NivelamentoTela({ onSair }: { onSair: () => void }) {
   const [falhouChecagem, setFalhouChecagem] = useState<Unidade[] | null>(null);
   // Unidades puladas sem acertar o kanji, para o fim dizer o que ficou de fora.
   const [semKanji, setSemKanji] = useState<Unidade[]>([]);
+  // Onde o curso começa depois da checagem que veio por parar ou errar com unidades pendentes.
+  const [depoisDaChecagem, setDepoisDaChecagem] = useState<{ em: Unidade | null } | null>(null);
+  const hoje = diaDe(Date.now());
+  const [jaHoje] = useState(() => !podeNivelarHoje(cursoSave().nivelouEm, hoje));
   const lista = fase === 'checagem' ? checagem : questoes;
   const q = lista[qi];
 
@@ -821,10 +827,33 @@ export function NivelamentoTela({ onSair }: { onSair: () => void }) {
     setPendentes([]);
   };
 
+  const abrirChecagem = (ps: readonly Pendente[]) => {
+    setPendentes([...ps]);
+    setChecagem(questoesDaChecagem(ps.map((p) => p.u), rng));
+    setQi(0);
+    setRespostas([]);
+    setFase('checagem');
+  };
+
+  /**
+   * O nivelamento acaba em `em`. Unidade pendente nunca é confirmada sem checagem: antes, parar ou
+   * errar na 4ª confirmava as 3 anteriores sem conferir nada. A checagem vem com as que houver.
+   */
   const terminar = (em: Unidade | null, ps: readonly Pendente[] = pendentes) => {
-    confirmar(ps);
+    if (ps.length > 0) {
+      setDepoisDaChecagem({ em });
+      abrirChecagem(ps);
+      return;
+    }
     setParaEm(em);
     setFase('fim');
+  };
+
+  const comecar = () => {
+    if (jaHoje) return;
+    cursoSave().nivelouEm = hoje;
+    commit();
+    setFase('questoes');
   };
 
   const irPara = (n: number) => {
@@ -837,16 +866,9 @@ export function NivelamentoTela({ onSair }: { onSair: () => void }) {
   const fecharUnidade = (rs: (string | undefined)[]) => {
     if (!unidade) return;
     if (passouNoNivelamento(questoes, rs)) {
-      const comKanji = questoes.some((x, n) => deItem(x) && x.tipo === 'leitura' && acertou(x, rs[n]));
+      const comKanji = kanjiContam(unidade, leiturasDasQuestoes(questoes, rs));
       const ps = [...pendentes, { u: unidade, comKanji }];
-      if (ps.length >= CHECAGEM_A_CADA) {
-        setPendentes(ps);
-        setChecagem(questoesDaChecagem(ps.map((p) => p.u), rng));
-        setQi(0);
-        setRespostas([]);
-        setFase('checagem');
-        return;
-      }
+      if (ps.length >= CHECAGEM_A_CADA) return abrirChecagem(ps);
       if (!UNIDADES_DO_NIVELAMENTO[ui + 1]) return terminar(seguinteDe(unidade), ps);
       setPendentes(ps);
       irPara(ui + 1);
@@ -861,9 +883,16 @@ export function NivelamentoTela({ onSair }: { onSair: () => void }) {
   };
 
   const fecharChecagem = (rs: (string | undefined)[]) => {
+    const depois = depoisDaChecagem;
+    setDepoisDaChecagem(null);
     if (passouNaChecagem(checagem, rs)) {
       const ultima = pendentes[pendentes.length - 1]!.u;
       confirmar(pendentes);
+      if (depois) {
+        setParaEm(depois.em);
+        setFase('fim');
+        return;
+      }
       const n = UNIDADES_DO_NIVELAMENTO.indexOf(ultima);
       if (!UNIDADES_DO_NIVELAMENTO[n + 1]) {
         setParaEm(seguinteDe(ultima));
@@ -911,7 +940,8 @@ export function NivelamentoTela({ onSair }: { onSair: () => void }) {
       return true;
     }
     if (fase === 'inicio' && (tecla === 'Enter' || tecla === ' ')) {
-      setFase('questoes');
+      if (jaHoje) onSair();
+      else comecar();
       return true;
     }
     if (fase === 'fim' && (tecla === 'Enter' || tecla === ' ')) {
@@ -940,14 +970,21 @@ export function NivelamentoTela({ onSair }: { onSair: () => void }) {
           </p>
           <p class="lc-linha">Não chute: quando não souber, aperte "Não sei" (tecla 0). Chutar só faz você pular o que ainda precisa aprender.</p>
           <p class="muted">Aqui aparece o que o curso ainda não ensinou. É a única tela que faz isso, e só para quem pediu.</p>
+          {jaHoje && (
+            <p class="lc-linha" data-testid="nv-amanha">
+              Hoje você já fez o nivelamento. Ele abre de novo amanhã; até lá, o curso segue do ponto em que ele parou.
+            </p>
+          )}
         </div>
         <div class="actions center">
           <button class="ghost" onClick={onSair}>
             Voltar <kbd>Esc</kbd>
           </button>
-          <button class="primary" onClick={() => setFase('questoes')} data-testid="nv-comecar">
-            Começar <kbd>Enter</kbd>
-          </button>
+          {!jaHoje && (
+            <button class="primary" onClick={comecar} data-testid="nv-comecar">
+              Começar <kbd>Enter</kbd>
+            </button>
+          )}
         </div>
       </div>
     );

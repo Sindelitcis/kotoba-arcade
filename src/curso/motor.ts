@@ -574,6 +574,8 @@ export interface CursoSave {
   viuTeste?: true;
   /** Quando a última revisão de hoje terminou (ms): a seguinte espera `PAUSA_DA_REVISAO`. */
   revisouEm?: number;
+  /** O dia (local, AAAA-MM-DD) do último nivelamento: um por dia, senão dava para refazer até a sorte ajudar. */
+  nivelouEm?: string;
   /** O freio das palavras novas está ligado (hoje.ts, `FREIO_LIGA`): a fila de revisão passou de 60. */
   freio?: true;
   /** Unidades puladas (nivelamento ou prova direta) sem acertar o kanji: os kanji delas não foram vistos. */
@@ -770,8 +772,9 @@ export function ensureCursoSave(games: Record<string, unknown>): CursoSave {
   if (raw && (raw.partes ?? 0) < 3) migrarVindasDeDepois(feitos, concluidas);
   const semKanji = Array.isArray(raw?.semKanji) ? [...new Set(raw.semKanji.filter((x): x is string => typeof x === 'string' && !!unidadePorId(x)))] : [];
   const revisouEm = typeof raw?.revisouEm === 'number' && Number.isFinite(raw.revisouEm) && raw.revisouEm > 0 ? raw.revisouEm : 0;
+  const nivelouEm = typeof raw?.nivelouEm === 'string' && /^\d{4}-\d{2}-\d{2}$/u.test(raw.nivelouEm) ? raw.nivelouEm : '';
   const teste = typeof raw?.testeKana === 'number' && raw.testeKana > 0 ? Math.min(1, raw.testeKana) : 0;
-  const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), ...(teste ? { testeKana: teste } : {}), ...(raw?.pulouKana === true ? { pulouKana: true as const } : {}), ...(raw?.viuTeste === true ? { viuTeste: true as const } : {}), ...(revisouEm ? { revisouEm } : {}), ...(semKanji.length > 0 ? { semKanji } : {}), ...(raw?.freio === true ? { freio: true as const } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
+  const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), ...(teste ? { testeKana: teste } : {}), ...(raw?.pulouKana === true ? { pulouKana: true as const } : {}), ...(raw?.viuTeste === true ? { viuTeste: true as const } : {}), ...(revisouEm ? { revisouEm } : {}), ...(nivelouEm ? { nivelouEm } : {}), ...(semKanji.length > 0 ? { semKanji } : {}), ...(raw?.freio === true ? { freio: true as const } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
   games.curso = save;
   return save;
 }
