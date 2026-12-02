@@ -302,26 +302,44 @@ significado no próprio curso (`significado`, hoje só 菜).
 
 ## Provas
 
-Feitas na fase 3 e refeitas na auditoria de provas (29/11/2026). A lógica está em
-`src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
+Feitas na fase 3, refeitas na auditoria de provas (29/11/2026) e fechadas na re-revisão de
+02/12/2026, que mediu as estratégias de chute (`tests/curso-re-revisao-provas.test.ts`). A lógica
+está em `src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
 
 - **Fim de unidade:** 12 questões de vocabulário e kanji da unidade (sentido da palavra, palavra
   pelo sentido, leitura do kanji), 4 de revisão das anteriores (as de menor chance de lembrar agora,
   pela retrievability do FSRS), gramática (uma por ponto, até 6; até 2 de passar para a outra forma
-  quando o ponto tem tabela, e metade sem a tradução embaixo quando dá para errar sem caber duas),
-  3 de escuta e 3 de produção: uma palavra ditada para escrever em kana, uma do português para o
-  japonês e uma frase para montar com duas peças sobrando (`ordensAceitas`: os pedaços fechados por
-  partícula podem trocar de lugar). O resultado só aparece no fim, e dá para voltar e trocar uma
-  resposta antes de entregar.
+  quando o ponto tem tabela; montar quando o ponto não tem lacuna nem forma; e metade sem a tradução
+  embaixo quando há três partículas que ali não cabem), 3 de escuta e 3 de produção: uma palavra
+  ditada para escrever em kana, uma do português para o japonês e uma frase para montar com duas
+  peças sobrando. O resultado só aparece no fim, e dá para voltar e trocar uma resposta antes de
+  entregar. Pelo menos 2 das 12 são leituras de kanji da unidade.
+- **Lacuna sem tradução** (`lacunaSemTraducao`): só de partícula de caso (は, が, を, に, で, へ,
+  も), e as erradas também são partículas: nunca a que troca com a certa, a que cabe ali, a do
+  `tambem`, と e より (cabem quase sempre), の e や antes de um nome, nem a que o curso já usou entre
+  as duas palavras vizinhas. Antes as erradas eram です e でしょう, e marcar a única partícula
+  acertava sempre.
+- **Montar** (`ordensAceitas`): só troca de lugar quando a frase não tem vírgula nem peça de ligação
+  (て, から, まで, こと, ほう...) e cada pedaço é um nome fechado por は, が, を, に, で, へ ou も; a
+  palavra de tempo sem partícula (きのう, 毎日) é um pedaço sozinho; citação com と fica na ordem.
+- **Nenhuma alternativa se destaca** (`erradasPara`): uma errada parecida com a certa, uma sorteada e
+  uma parecida com a sorteada, da própria unidade enquanto há. Antes as três mais parecidas com a
+  certa faziam dela a "do meio" (54% de acerto marcando a que mais divide letras). Na compreensão,
+  a certa não é mais a mais longa (o teste pede menos de 30%).
+- **Prova aberta** (`cursoTentativas[u].emAndamento`): ao começar, o código e as respostas ficam no
+  save. Sair no meio não sorteia outra prova: a próxima entrada continua de onde parou. O gabarito
+  desse código só abre depois de entregar (`codigoAberto`), e a tela não mostra o código antes. A
+  folha impressa do começo da prova é outra prova, de treino, com código próprio; o papel não
+  libera a unidade.
 - **Corte por seção:** passa com 80% no total e pelo menos 2 de cada 3 na gramática, na escuta e
   na produção (`minimoDaSecao`). Antes só o total contava, e dava para passar zerando a gramática. O
   resultado mostra a nota de cada seção e diz por que não passou; em cada erro, "você marcou X, que
   é Y" (`explicarErro`).
 - **A escuta não está escrita:** a frase da escuta nunca está contida num texto da leitura ou numa
   frase da gramática da mesma prova (`naoEstaEscrita`).
-- **Erradas da própria unidade:** no vocabulário e na escuta, pelo menos 2 das 3 alternativas
-  erradas vêm da unidade da prova (`erradasPara`). Com as erradas todas de unidades anteriores,
-  bastava marcar a palavra nova; o teste confere que essa pista acerta menos de 15% das vezes.
+- **Erradas da própria unidade:** no vocabulário e na escuta, as alternativas erradas vêm da
+  unidade da prova quando há (na escuta, pelo menos 2). Com as erradas de unidades anteriores,
+  bastava marcar a palavra nova.
 - **Revisão do nível nas unidades 5, 10 e 15:** no lugar das 4 de revisão, 20 questões de todas as
   unidades do nível até ali (palavras, completar e escuta), na seção própria. Não há unidade nova.
   Na prova nova depois de reprovar, o que a pessoa errou vem primeiro também nessa seção.
@@ -329,12 +347,16 @@ Feitas na fase 3 e refeitas na auditoria de provas (29/11/2026). A lógica está
   `notaDaPratica`), e o erro de gramática reabre o cartão do ponto (`avaliarPonto`).
 - **Reprovou (`tentativas.ts`, `games.cursoTentativas` no save):** a pessoa vê o que errou, revê os
   cartões e pratica cada coisa errada até acertar uma vez, em outro formato e com três
-  alternativas (`praticaDosErros`). Só então vem a prova nova, que volta a pelo menos metade do que
-  ela errou, em outro formato (`reaproveitar`). Na terceira reprovação do dia na mesma prova, a
+  alternativas (`praticaDosErros`, que também tem pergunta para a leitura e a compreensão e nunca
+  sai vazia; prática vazia não conta). Só então vem a prova nova, que volta a pelo menos metade do
+  que ela errou, em outro formato: os erros vão na ordem de `errosParaVoltar` (primeiro metade de
+  cada seção abaixo do mínimo, depois metade das outras, depois o resto) e o código leva até 30. Na terceira reprovação do dia na mesma prova, a
   próxima tentativa fica para o dia seguinte, com uma explicação calma. A aprovação nunca se perde
   com uma tentativa pior depois.
 - **Prova direta** (a unidade ainda não feita): pede 90% e os mesmos mínimos por seção. Passando,
-  a unidade vale como sabida; os kanji só entram com 75% das leituras certas, senão `semKanji`.
+  a unidade vale como sabida; os kanji só entram com pelo menos 2 leituras (1 se a unidade só tem um
+  kanji) e 75% delas certas, senão `semKanji`. Prova, revisão e erradas nunca usam o kanji de
+  unidade em `semKanji` (ele vai no código).
 - **Simulado do nível:** é a prova da unidade de revisão, nas partes do JLPT, em ordem e sem tempo
   marcado: vocabulário (文字・語彙, 16), gramática (文法, 12), leitura (読解, 8: duas perguntas de
   compreensão escritas à mão para cada texto da leitura graduada, em `compreensao.ts`), escuta
@@ -350,10 +372,14 @@ Feitas na fase 3 e refeitas na auditoria de provas (29/11/2026). A lógica está
   O mesmo código gera sempre a mesma prova, sem depender do save, então a folha e o gabarito batem
   em qualquer aparelho. Na tela, a prova também usa o save (o mais fraco na revisão e o que errou
   da última vez, `PlanoDaProva`): esses ids de itens vão no próprio código, depois da semente
-  (`U07-K7QH-BHQ4-…`), então a folha impressa, o gabarito, o QR e o código digitado no mapa dão
-  exatamente a prova da tela. Sem save, o código fica curto.
-- **Nivelamento:** seis questões por unidade, em ordem, com "Não sei" (veja Quem já sabe um pouco).
-  É a exceção à regra de só cobrar o que foi ensinado ([ensino.md](ensino.md)).
+  (`U07-K7QH-BHQ4-…`, com as unidades `semKanji` e 2 letras de conferência no fim: trocar uma letra
+  dá "código não existe"), então o gabarito dá exatamente a prova da tela, depois de entregue. A
+  folha impressa leva no máximo 6 itens no plano. Sem save, o código fica curto.
+- **Nivelamento:** seis questões por unidade, em ordem, com "Não sei" (veja Quem já sabe um pouco):
+  palavras, 2 frases e 2 leituras de kanji, com as erradas da própria unidade. Um por dia
+  (`nivelouEm` no save). Unidade pulada só conta depois da checagem: parar ou errar com unidades
+  pendentes leva à checagem delas, e Esc nela não pula nada. É a exceção à regra de só cobrar o que
+  foi ensinado ([ensino.md](ensino.md)).
 
 ## Material impresso
 
@@ -361,7 +387,7 @@ Feito na fase 3, em `src/curso/Impresso.tsx` (estilo em `impresso.css`, A4 em br
 impresso é uma página do próprio site, aberta numa aba nova e impressa pelo navegador:
 
 - `?imprimir=prova&codigo=U04-K7QH`: a prova, com nome e data, o código e um QR para o gabarito.
-  O botão "Imprimir esta prova" fica no começo de cada prova.
+  O botão "Imprimir uma prova para treinar" fica no começo de cada prova (é outra prova).
 - `?gabarito=U04-K7QH`: a resposta de cada questão, com a palavra inteira e a explicação. No mapa
   do curso há um campo para digitar o código da folha.
 - `?imprimir=apostila&unidade=a1-04`: vocabulário e kanji com leituras (e as outras leituras do
@@ -382,8 +408,9 @@ Tudo sai dos mesmos dados da lição, então o papel nunca fica diferente do sit
 - **Revisão diária (FSRS):** o "dever de casa" que aparece na tela inicial: kana, palavras e kanji
   e três pontos de gramática em lacunas (`lacunasDaRevisao`, em `hoje.ts`). A rodada leva metade
   das palavras e kanji vencidos, entre 10 e 30 (`tetoDeHoje`), e o fim dela diz quantos ainda faltam.
-  Com mais de 60 vencidos, o Continuar não abre parte nova de palavras até a fila baixar de 30
-  (`freio` no save); a gramática, a leitura e o resto seguem, e a tela explica o porquê.
+  Com mais de 60 vencidos, nenhum caminho (Continuar, "seguir" do fim da parte, mapa) abre parte
+  nova de palavras ou de kanji até a fila baixar de 30 (`freio` em `hoje.ts` e no save); no lugar
+  vem a revisão. A gramática, a leitura e o resto seguem, e a tela explica o porquê.
 - **Aquecimento da unidade:** as palavras de menor chance de lembrar agora, de qualquer unidade
   anterior (`aquecimentoDa`). Antes era só a unidade anterior.
 - **Leitura de kanji por par:** cada par kanji e leitura tem a própria carta (`k:人:ひと#reading`).
@@ -581,9 +608,10 @@ A quarta rodada (29/11/2026), com uma aluna que lê kana e fez uns meses de Duol
   gramática são obrigatórias. A cada 4 unidades puladas, uma checagem de 12 questões delas todas,
   que pede 80%: quem acerta cada unidade por pouco pode estar acertando por sorte.
 - **Unidade pulada:** as palavras e os pontos de gramática entram como vistos e cada carta nova
-  vence entre 1 e 7 dias depois, com nota "difícil" (`cartaSabida`, `diasDaSabida`). Antes nasciam
-  no estado New, que a revisão ignora, e nada da unidade pulada voltava. Os kanji só entram se a
-  leitura saiu certa (senão `semKanji`, e a página da unidade avisa). Quem passa lê kana
+  vence a partir do dia seguinte, com nota "difícil", no máximo 20 por dia somando o que já vencia
+  (`cartaSabida`, `diasDasSabidas`); com os 1 a 7 dias de antes, pular 8 unidades dava 420 vencidas
+  no 7º dia. Antes ainda, nasciam no estado New, que a revisão ignora. Os kanji só entram com 2
+  leituras e 75% certas (senão `semKanji`, e a página da unidade avisa). Quem passa lê kana
   (`pulouKana`). A aprovada conta em `ateOndeFoi`, e rever parte dela não conta como fazer.
 - **Prova direta:** a página da unidade ainda não feita oferece a prova; passando, ela vale como
   sabida (`marcarComoSabida`).

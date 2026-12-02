@@ -69,9 +69,19 @@ Estado em 02/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
     por dia; prova direta com 90%; nivelamento de 6 por unidade com checagem a cada 4; mini-simulado
     nas unidades 5, 10 e 15. O código da prova carrega o que vem do save, então tela, folha e gabarito
     são a mesma prova. A escuta nunca usa frase escrita na mesma prova.
-  - **Memória:** unidade pulada entra na revisão (`curso/sabida.ts`); nota do FSRS pelo formato
-    (2-3 opções = difícil); revisão diária com teto dinâmico e freio de lição nova com fila grande;
-    uma carta de leitura por par kanji e leitura (`leituras-por-par.ts`).
+  - **Memória:** unidade pulada entra na revisão (`curso/sabida.ts`), no máximo 20 cartas vencendo
+    por dia; nota do FSRS pelo formato (2-3 opções = difícil) em todo lugar, inclusive Módulo 0 e
+    espelho da carta do kanji; revisão diária com teto dinâmico; freio de parte nova de palavras e
+    kanji com fila grande, por qualquer caminho (`hoje.ts`, `freio`); uma carta de leitura por par
+    kanji e leitura (`leituras-por-par.ts`; na migração, kanji com 2+ leituras entra como difícil).
+- **Re-revisão de provas e retenção (02/12/2026):** testes com as estratégias de chute em
+  `tests/curso-re-revisao-provas.test.ts`. Lacuna sem tradução só com partículas que ali não cabem;
+  montar só troca pedaços que são nomes; erradas = uma parecida com a certa, uma sorteada e uma
+  parecida com a sorteada; prova aberta fica no save (`cursoTentativas[u].emAndamento`) e volta igual,
+  e o gabarito dela só abre depois de entregar (a folha impressa é outra prova, de treino); refação
+  traz primeiro o que reprovou (`errosParaVoltar`); nivelamento um por dia, pendente só conta com
+  checagem, kanji só com 2 leituras e 75%; código com 2 letras de conferência e as unidades
+  `semKanji` no plano; gramática da prova cobre cada ponto (montar quando não há lacuna nem forma).
   - **Interface:** boas-vindas, destaque com a parte atual, fliperama só com o que o curso já ensinou
     (`curso/ensinado.ts`, inclusive Jornada, Cena Viva e Kana em imagens), moeda e XP por parte, erro
     sem aumentar o contador, contraste e furigana mínimos, celular sem atalhos de teclado.
