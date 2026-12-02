@@ -30,7 +30,7 @@ completo está em [docs/curso.md](docs/curso.md) e tem seis fases:
 5. áudio de kana;
 6. A2.
 
-Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 (N4), 20 unidades cada.
+Estado em 02/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 (N4), 20 unidades cada.
 
 - **Currículo** em `src/content/curso/`: as unidades, os kanji e as leituras, a gramática e as
   notas (conferidas contra a fonte), checado por `tests/curso.test.ts`. O A1 cobre 655 das 697
@@ -50,66 +50,35 @@ Estado em 23/11/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   recortar e folha de escrita dos kanji. Detalhes em [docs/curso.md](docs/curso.md#provas).
 - Os jogos e a Jornada continuam no fliperama, como prática livre. A unidade feita pode abrir um
   jogo só com o conteúdo dela (`src/curso/praticar.ts`, `PraticarUnidade.tsx`).
-- **Em andamento (relatório do "aluno do zero", 27/11/2026):** feito: legenda que não entrega a
-  escuta, Continuar que começa pelo Módulo 0 e pela revisão de hoje (`src/curso/hoje.ts`), prova com
-  frases, diálogos só com o que foi ensinado, e tabela de formas no cartão de gramática com o
-  exercício de transformar, gramática intercalada com as palavras, Módulo 0 reorganizado, cartão do kanji só com kanji já ensinados, prática com erradas parecidas e explicação no erro.
-- **Segunda auditoria rígida (28/11/2026):** feito: ないでください na unidade 16 (depois de ない), じゃありません
-  (unidade 1) e でした (unidade 6), Continuar do mapa pelo mesmo caminho da tela inicial, grupos de verbo (aula da
-  unidade 5 e cartão de cada verbo, `grupoDoVerbo` em formas.ts), regra própria em cada cartão de
-  gramática (`src/content/curso/regras.ts`), completar sem segunda resposta certa (`cabeAli` e
-  `tambem` nos exemplos), erro de gramática (completar, formas, prova) reabrindo o cartão do ponto
-  (`avaliarPonto`, `cartoesParaRever` em rever.ts), três pontos de gramática na revisão do dia
-  (`lacunasDaRevisao`), prática também de português para japonês depois da primeira vez (`inversa`),
-  notas e cartões só com kanji já ensinado (`tests/curso-so-o-ensinado.test.ts`), さん logo depois de
-  です na unidade 1, diálogo em toda unidade com pergunta de compreensão antes da tradução, no máximo 45 palavras novas
-  por unidade (as que sobravam foram para outra unidade do tema; `VINDAS_DE_DEPOIS` em motor.ts leva
-  de volta quem já tinha passado), toda palavra numa frase da própria unidade (`frases-uso.ts`,
-  `tests/curso-uso.test.ts`), introdução e mnemônico do kana falados mesmo com kana no meio
-  (`content/falaMista.ts`), comentário do exemplo em `nota`, fora da tradução que vira opção,
-  "Treinar num jogo" no fim da unidade e no mapa (`src/curso/praticar.ts`: só jogos com o bastante
-  da unidade, pelo mesmo `foco` da Jornada; a saída volta ao curso), aquecimento do objetivo com
-  três perguntas dos itens mais fracos da unidade anterior (`aquecimentoDa`), segunda leitura do
-  kanji sempre depois da primeira e aviso da palavra da unidade com outra leitura (一つ junto do 一;
-  `tests/curso-ordem-leituras.test.ts`), número sem cartão repetido (一 palavra e kanji num cartão
-  só) e a parte Ouvir números com telefones (`src/curso/numeros.ts`), cartão do kanji com a leitura
-  de agora e a historinha do Kanji em peças na frente e as outras leituras em "Ver mais"
-  (`textoDoKanji`, `ItemNovo.mais`), Módulo 0 com palavras inteiras no fim de cada lição, teste do
-  módulo e folha de escrita do kana (`?imprimir=kana`, traços em `src/curso/kana-tracos.json`), e a
-  legenda que não fica por cima da tela seguinte (`calar` em core/audio.ts), ditado com segunda
-  tentativa, o ろ de 〜ろ・〜な e a conversa da unidade com a IA (`src/curso/conversa-da-unidade.ts`:
-  o diálogo da aula vira cena da Conversa) e figura para mais palavras (listas curso, curso2,
-  curso-gente e curso-acoes em `scripts/imagens/`, `MESMA_FIGURA` e `SO_NO_CURSO` em `src/curso/figura.ts`): 309 das
-  714 palavras do A1 têm figura. Segunda rodada do aluno (28/11/2026): 0 bloqueios, 2 altas, 8
-  médias, todas resolvidas em 29/11 (ver docs/curso.md, "Navegação").
-- **Navegação** (`CursoTela.tsx`): o mapa tem abas (Módulo 0, A1, A2; `abaInicial` em hoje.ts) e
-  cada unidade abre uma página com as partes (`estadoDasPartes`): a feita abre de novo em modo rever
-  (`revendoParte`: não conta de novo nem dá moeda; o fim volta à página). Depois de parte sem
-  exercício não há intervalo (`pausaDepois`). A unidade 1 avisa do kana enquanto `licaoKanaPendente`.
-- **Ritmo** (aluno com TDAH, 29/11): a revisão de hoje vem uma vez a cada `PAUSA_DA_REVISAO` (3 h,
-  `revisouEm`) e não conta carta nos passos de minutos (`venceuParaRevisao`); a gramática entra em
-  grupos de até 2 pontos e o Palavras em uso em partes de até 8 frases (`TAMANHO_DAS_PARTES`), nunca
-  mais de 2 partes de palavras seguidas sem uma de uso (`PALAVRAS_SEGUIDAS`). O Módulo 0 tem pausa entre os lotes, retomada com lembrete e o teste no Continuar
-  (`testeNoCaminho`, `viuTeste`). Detalhes em docs/curso.md, "Ritmo".
-- **Quem já sabe** (29/11): o nivelamento fica à mão até a primeira unidade concluída ou aprovada
-  (`podeNivelar`), com 2 palavras, 1 frase e 1 kanji por unidade; a unidade pulada apresenta palavras e
-  pontos, e os kanji só se acertou (`marcarComoSabida`, `semKanji`). A página da unidade tem "Fazer a
-  prova direto". `useTeclado` ignora tecla já tratada (`defaultPrevented`).
-- **Terceiro aluno** (29/11, quem estuda pelo papel e pela ordem): leitura de kanji só vira
-  alternativa depois da parte que a apresenta (`leiturasVistas`, `soOVisto`); leitura, uso e diálogo
-  só usam peça de gramática que um exemplo já mostrou (teste em curso-uso); a lacuna da prova prefere a
-  gramática da unidade e o erro abre o cartão da peça (`pecasDoPonto`, `pontoDaPeca`); "Refazer do
-  começo" segue parte a parte (`refazer`); a primeira aprovação dá `MOEDAS_PROVA`.
-- **Professor e fiscal** (29/11, notas 7,2/10 e 85/100): a prova escolhe as erradas pela
-  `parecenca`, como a prática; sinônimo conta em qualquer sentido (`sentidosDe`); a errada da lacuna
-  é da mesma classe da certa (`classeDaPeca`) e a prova não repete a peça; a página da unidade diz a
-  duração (`duracaoDaUnidade`). Frases e regras revistas. Depois (29/11): cada ponto tem de 4 a 6
-  exemplos (`tests/curso-exemplos.test.ts` também barra peça de gramática de ponto que vem depois), o
-  montar tem até 3 frases (`TAMANHO_DAS_PARTES.montar`, só as que já cabem ali) e o completar passa por
-  todos os pontos; o Palavras em uso entra logo depois do lote de cada palavra, e nunca há mais de 2
-  partes de palavras seguidas sem uso, completar ou diálogo (`PALAVRAS_SEGUIDAS`). Partes versão 10,
-  com migração conferida contra o retrato da versão 9 (`tests/fixtures/partes-v9.json`). Detalhes em
-  docs/curso.md.
+- **Ensino garantido por teste:** tudo o que o curso pede (alternativa, exemplo, diálogo, leitura,
+  nota) só usa o que já foi apresentado, pela `ordem` (`tests/curso-*.test.ts`). Gramática entra
+  intercalada com as palavras, em grupos de até 2 pontos, com regra própria (`content/curso/regras.ts`),
+  4 a 6 exemplos, tabela de formas e exercício de transformar. Erro reabre o cartão do ponto.
+- **Auditoria de 29/11/2026** (4 revisores: interface, ensino, provas, professora; relatório fora do
+  repositório). Tudo o que ela pediu entrou em 30/11 e 02/12:
+  - **Conteúdo:** regras de が, casual, でしょう, がる e as rasas corrigidas; pontos novos
+    contraste-ni-de (a1-08), wa-ga (a1-09), josuushi (a1-04), ni-iku-mokuteki (a1-07), adj-te (a1-10)
+    e jidou-tadou (a2-03); parte "Contraste" (に×へ×で, は×が); よ/ね na a1-04; entrevista da a2-08 com
+    keigo de verdade; a1-16 e a2-05 mais leves; 今 年 毎 半 午 後 passaram para a a1-17 (antes, em
+    kana); leitura aplicada e escuta de tarefa com respostas imediatas no A2 e em parte do A1; lição
+    "Sons que o brasileiro troca" com pares mínimos no Módulo 0. Partes versão 11, com migração
+    conferida contra retratos da 9 e da 10 (`src/curso/retratos/`). Ver docs/curso.md.
+  - **Provas:** corte de 80% e mínimo por seção (simulado: 60% por parte e os mínimos do JLPT);
+    erradas da própria unidade; seção de produção (ditado, escrever, montar com peças sobrando);
+    gramática por ponto; retentativa com prática do que errou, metade dele de volta e no máximo 3
+    por dia; prova direta com 90%; nivelamento de 6 por unidade com checagem a cada 4; mini-simulado
+    nas unidades 5, 10 e 15. O código da prova carrega o que vem do save, então tela, folha e gabarito
+    são a mesma prova. A escuta nunca usa frase escrita na mesma prova.
+  - **Memória:** unidade pulada entra na revisão (`curso/sabida.ts`); nota do FSRS pelo formato
+    (2-3 opções = difícil); revisão diária com teto dinâmico e freio de lição nova com fila grande;
+    uma carta de leitura por par kanji e leitura (`leituras-por-par.ts`).
+  - **Interface:** boas-vindas, destaque com a parte atual, fliperama só com o que o curso já ensinou
+    (`curso/ensinado.ts`, inclusive Jornada, Cena Viva e Kana em imagens), moeda e XP por parte, erro
+    sem aumentar o contador, contraste e furigana mínimos, celular sem atalhos de teclado.
+- **Navegação** (`CursoTela.tsx`): mapa em abas (Módulo 0, A1, A2) e página da unidade com as partes
+  em etapas; parte feita abre em modo rever (não conta de novo nem dá moeda). Ritmo pensado para TDAH:
+  revisão de hoje uma vez a cada 3 h, partes curtas, nunca mais de 2 partes de palavras seguidas
+  sem uso. Detalhes em docs/curso.md, "Navegação" e "Ritmo".
 
 Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 
@@ -143,12 +112,14 @@ Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
     senha guardada só como segredo da Cloudflare (`SENHA`).
   - Também pode usar a IA do PC do Rafael (Ollama, Whisper, MeCab, AivisSpeech), chamada pelo site.
   - Detalhes em [docs/nuvem.md](docs/nuvem.md) e [docs/ia-do-pc.md](docs/ia-do-pc.md).
-- **Professor particular (Fuku-sensei)** (29/11): tela `src/professor/` (tecla F), chat em
-  português pela DeepSeek (`deepseek-flash`, raciocínio `low` no chat e `high` para revisar o curso)
-  pela rota `/api/professor`. Ele lê o curso inteiro e o retrato do aluno: o diário de respostas por dia
-  e por item (`games.diario`, alimentado por `avaliar()`), o ritmo e a previsão (`ritmo.ts`).
-  O progresso tem cópia na nuvem (KV `PROGRESSO`, atrás da senha). A chave só existe como segredo
-  `DEEPSEEK_CHAVE` da Cloudflare. Detalhes em [docs/professor.md](docs/professor.md).
+- **Professora particular (Fuku-sensei):** tela `src/professor/` (tecla F) e painéis dentro do curso:
+  "Por que errei?" nos erros, plano de 10 minutos na prova reprovada, "Escreva 3 frases" no fim da
+  unidade, "Mais exemplos" no cartão de gramática e sessão de volta depois de 3 dias sem estudo. Chat
+  em português pela DeepSeek (`deepseek-flash`, com stream) pela rota `/api/professor`, persona em três
+  modos (tutora, correção, coach). Ela recebe o que já foi ensinado e os erros recentes
+  (`games.diario.erros`), nunca a estrutura inteira nos painéis. O progresso tem cópia na nuvem (KV
+  `PROGRESSO`, atrás da senha). A chave só existe como segredo `DEEPSEEK_CHAVE` da Cloudflare. A
+  avaliação da persona roda à mão (`npm run avaliar-professora`). Detalhes em [docs/professor.md](docs/professor.md).
 - **Imagens:** Anima Turbo v1.1 rodando no PC (`scripts/estudio.py`), com o estilo descrito em
   [docs/imagens.md](docs/imagens.md) e [docs/estilo.md](docs/estilo.md). O visual é pintado, com
   efeitos de borda e de pincel, e lembra um pouco o jogo Metaphor. Nada genérico e nada retrô.

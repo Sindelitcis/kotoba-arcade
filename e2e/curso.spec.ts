@@ -243,6 +243,11 @@ test('com as partes feitas, falta a prova: passando com 80%, a unidade 2 abre', 
   await expect(resultado).toHaveAttribute('data-aprovada', '1');
   await expect(resultado).toContainText(`${total} de ${total}`);
   await expect(resultado).toContainText('unidade 2');
+  // As tarefas de uso trazem um jeito de responder, recolhido até a pessoa abrir.
+  const modelo = page.getByTestId('pv-modelo').first();
+  await expect(modelo).toBeVisible();
+  await modelo.locator('summary').click();
+  await expect(modelo).toContainText('ラファエル');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-prova-resultado.png` });
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('cs-objetivo')).toContainText('números');

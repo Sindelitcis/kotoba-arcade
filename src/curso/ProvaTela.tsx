@@ -18,7 +18,7 @@ import { Apresentacao } from '../core/Apresentacao';
 import { avaliar, foiApresentado, notaDaPratica } from '../core/ensino';
 import { Furigana, Misto } from '../core/Furigana';
 import { romajiToHiragana } from '../core/kana';
-import { TAREFAS } from '../content/curso/tarefas';
+import { MODELOS, TAREFAS } from '../content/curso/tarefas';
 import { REGRAS } from '../content/curso/regras';
 import { seededRng } from '../core/rng';
 import { cartoesParaRever } from './rever';
@@ -66,7 +66,7 @@ import {
 } from './prova';
 import { FraseDaQuestao, OpcaoDeFrase } from './QuestaoFrase';
 import { tocarSequencia } from '../core/sequencia';
-import { falaDoExemplo } from './exemplos';
+import { falaDoExemplo, montarLinha } from './exemplos';
 import { falaDaPalavra } from './cartoes';
 import { Icone } from '../core/Icone';
 import { useSemLegenda } from '../core/LegendaVoz';
@@ -499,11 +499,24 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
             <>
               <p class="lc-linha">Para usar fora do curso:</p>
               <ul class="pv-erros" data-testid="pv-tarefas">
-                {TAREFAS[unidade.id]!.map((t) => (
-                  <li key={t}>
-                    <Misto texto={t} />
-                  </li>
-                ))}
+                {TAREFAS[unidade.id]!.map((t, i) => {
+                  const modelo = (MODELOS[unidade.id]?.[i] ?? []).map((l) => montarLinha(`tarefa ${unidade.id}`, unidade, l));
+                  return (
+                    <li key={t}>
+                      <Misto texto={t} />
+                      {modelo.length > 0 && (
+                        <details class="pv-modelo" data-testid="pv-modelo">
+                          <summary>Ver um jeito de responder</summary>
+                          {modelo.map((e) => (
+                            <span key={e.jp} lang="ja">
+                              <Furigana texto={e.jp} leitura={e.kana} />{' '}
+                            </span>
+                          ))}
+                        </details>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </>
           )}
