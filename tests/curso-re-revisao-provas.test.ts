@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { classeDaPeca } from '../src/curso/exercicios';
 import { exemplosDaUnidade } from '../src/curso/exemplos';
-import { deFrase, deItem, deProducao, montarProva, ordensAceitas } from '../src/curso/prova';
+import { chaveDoErro, corrigir, deFrase, deItem, deProducao, errosParaVoltar, montarProva, ordensAceitas, planoDaProva, praticaDosErros, semFormato } from '../src/curso/prova';
+import { seededRng } from '../src/core/rng';
 import { COMPREENSAO } from '../src/curso/compreensao';
 import { abrirProva, codigoAberto, ensureTentativas, fecharProva, guardarAndamento, provaEmAndamento, registrarReprova } from '../src/curso/tentativas';
 
@@ -177,5 +178,49 @@ describe('Altos 4 e 5: sair da prova não sorteia outra, e o gabarito espera a e
     abrirProva(t, 'a1-04', 'U04-BBBB');
     fecharProva(t, 'a1-04');
     expect(t['a1-04']!.reprovas).toBe(1);
+  });
+});
+
+describe('Alto 6: a refação traz de volta o que reprovou', () => {
+  const PARES = [
+    ['AAAA', 'BCDE'],
+    ['K7QH', 'ZZ22'],
+    ['M3N4', 'P9QR'],
+  ] as const;
+  const ALGUMAS = UNIDADES.filter((u) => [1, 5, 9, 10, 15, 20].includes(u.numero));
+
+  it('quem erra tudo recebe de volta pelo menos metade, e metade da gramática, da escuta e da produção', () => {
+    for (const u of ALGUMAS)
+      for (const [a, b] of PARES) {
+        const pa = montarProva(u, a);
+        const res = corrigir(pa, pa.questoes.map(() => undefined));
+        const voltar = errosParaVoltar(res);
+        const pb = montarProva(u, b, planoDaProva(u, { reaproveitar: voltar }));
+        const chaves = new Set(pb.questoes.map((q) => semFormato(chaveDoErro(q))));
+        const unicos = [...new Set(pa.questoes.map((q) => semFormato(chaveDoErro(q))))];
+        expect(unicos.filter((c) => chaves.has(c)).length / unicos.length, `${u.id} ${a}`).toBeGreaterThanOrEqual(0.5);
+        const fortes = [...new Set(pa.questoes.filter((q) => ['gramatica', 'escuta', 'producao'].includes(q.secao)).map((q) => semFormato(chaveDoErro(q))))];
+        expect(fortes.filter((c) => chaves.has(c)).length / fortes.length, `${u.id} ${a} gramática/escuta/produção`).toBeGreaterThanOrEqual(0.5);
+      }
+  });
+
+  it('as seções abaixo do mínimo vêm primeiro, com metade de cada seção errada antes do resto', () => {
+    const u = UNIDADES.find((x) => x.numero === 5 && !x.revisao)!;
+    const p = montarProva(u, 'K7QH');
+    // Errou só a gramática e o vocabulário; a gramática ficou abaixo do mínimo.
+    const res = corrigir(p, p.questoes.map((q) => (q.secao === 'gramatica' || q.secao === 'vocabulario' ? undefined : q.certa)));
+    const ordem = errosParaVoltar(res);
+    const gram = new Set(res.erradas.filter((q) => q.secao === 'gramatica').map(chaveDoErro));
+    expect(gram.has(ordem[0]!)).toBe(true);
+  });
+
+  it('o que errou na leitura do simulado também tem pergunta na prática, e a prática nunca é vazia', () => {
+    const sim = UNIDADES.find((x) => x.revisao)!;
+    const p = montarProva(sim, 'K7QH');
+    const leitura = p.questoes.filter((q) => q.secao === 'leitura').map(chaveDoErro);
+    expect(leitura.length).toBeGreaterThan(0);
+    const pratica = praticaDosErros(sim, leitura, seededRng(3));
+    expect(pratica.length).toBeGreaterThanOrEqual(Math.ceil(leitura.length / 2));
+    expect(praticaDosErros(UNIDADES[0]!, ['x:nada@significado'], seededRng(1)).length).toBeGreaterThan(0);
   });
 });

@@ -30,13 +30,13 @@ import { FORMAS } from './formas';
 import {
   acertou,
   CHECAGEM_A_CADA,
-  chaveDoErro,
   corrigir,
   deForma,
   deFrase,
   deItem,
   deProducao,
   digitada,
+  errosParaVoltar,
   explicarErro,
   juntarPecas,
   kanjiContam,
@@ -332,7 +332,7 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
     });
     fecharProva(tentativas(), unidade.id);
     if (res.aprovada) registrarAprovacao(tentativas(), unidade.id);
-    else if (!antes) registrarReprova(tentativas(), unidade.id, res.erradas.map(chaveDoErro), agora);
+    else if (!antes) registrarReprova(tentativas(), unidade.id, errosParaVoltar(res), agora);
     registrarErrosDeFrase(prova.questoes, respostas, unidade.id, agora);
     registrarProva(cursoSave(), unidade.id, res.nota, res.aprovada);
     commit();
@@ -700,8 +700,9 @@ function PraticaDosErros({ unidade, chaves, onFim, onSair }: { unidade: Unidade;
   const [i, setI] = useState(0);
   const [escolha, setEscolha] = useState<string | undefined>(undefined);
   const q = fila[i];
+  // Prática vazia não conta como feita: volta para a página sem liberar a próxima tentativa.
   useLayoutEffect(() => {
-    if (fila.length === 0) onFim();
+    if (fila.length === 0) onSair();
   }, []);
   useLayoutEffect(() => {
     if (q && temAudio(q)) ouvirQuestao(q);

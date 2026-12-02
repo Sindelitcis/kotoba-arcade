@@ -197,8 +197,11 @@ export interface PlanoDaProva {
   voltar: readonly string[];
 }
 
-/** Quantas coisas erradas da última vez o código carrega (as primeiras, na ordem da prova). */
-export const VOLTAR_NO_MAXIMO = 12;
+/**
+ * Quantas coisas erradas da última vez o código carrega (na ordem de `errosParaVoltar`: primeiro as
+ * das seções que reprovaram). Com 12, na ordem da prova, só voltava o vocabulário.
+ */
+export const VOLTAR_NO_MAXIMO = 30;
 const FORMATOS = ['significado', 'palavra', 'leitura', 'completar', 'forma', 'montar', 'escuta', 'ditado', 'escrever', 'texto', 'compreensao'] as const;
 const BASE = LETRAS.length;
 const DIGITOS_DO_INDICE = 3;
@@ -209,12 +212,15 @@ function universoDo(u: Unidade) {
   let x = universos.get(u.id);
   if (!x) {
     const ate = UNIDADES.filter((y) => y.ordem <= u.ordem);
-    const lista = [...new Set([...itensAte(u.ordem).map((i) => i.id), ...ate.flatMap((y) => y.gramatica.map((g) => `g:${g}`)), ...ate.flatMap(exemplosDaUnidade).map((e) => `f:${e.jp}`)])];
+    const lista = [...new Set([...itensAte(u.ordem).map((i) => i.id), ...ate.flatMap((y) => y.gramatica.map((g) => `g:${g}`)), ...ate.flatMap(exemplosDaUnidade).map((e) => `f:${e.jp}`), ...frasesDeLeituraAte(u).map((e) => `f:${e.jp}`)])];
     x = { lista, indice: new Map(lista.map((id, i) => [id, i])) };
     universos.set(u.id, x);
   }
   return x;
 }
+
+/** As frases dos textos de leitura até a unidade (no fim da lista, para os códigos antigos valerem). */
+const frasesDeLeituraAte = (u: Unidade): Exemplo[] => UNIDADES.filter((y) => y.ordem <= u.ordem).flatMap((y) => leituraDa(y)?.frases ?? []);
 
 const anterioresDo = (u: Unidade): readonly ItemPratica[] => (u.revisao ? itensAte(u.ordem - 1, u.nivel) : itensAte(u.ordem - 1));
 
@@ -909,7 +915,9 @@ function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[
 
   // Gramática: um ponto por questão, três de transformar a forma; metade sem a tradução.
   const conhecidas = gramaticaAte(u.ordem);
-  const pontos = shuffle(rng, nivel.flatMap((x) => x.gramatica));
+  // O ponto errado da última vez vem primeiro (antes o simulado novo não olhava para isso).
+  const todosPontos = shuffle(rng, nivel.flatMap((x) => x.gramatica));
+  const pontos = [...todosPontos.filter((g) => voltar.has(`g:${g}`)), ...todosPontos.filter((g) => !voltar.has(`g:${g}`))];
   const gramatica: (QuestaoDeFrase | QuestaoDeForma)[] = [];
   let formas = 0;
   let semTraducao = SIMULADO.gramatica / 2 - 3;
@@ -936,11 +944,16 @@ function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[
   const sem = kanjiAte(u.ordem - 1);
   const textos = nivel.map((x) => ({ u: x, t: leituraDa(x) })).filter((x): x is { u: Unidade; t: Leitura } => !!x.t);
   const leitura: QuestaoDeFrase[] = [];
-  for (const { u: dono, t } of shuffle(rng, textos)) {
+  // O texto de que errou alguma coisa da última vez vem primeiro, com a pergunta que errou.
+  const errouNo = (t: Leitura) => t.frases.some((f) => voltar.has(`f:${f.jp}`));
+  const embaralhados = shuffle(rng, textos);
+  for (const { u: dono, t } of [...embaralhados.filter((x) => errouNo(x.t)), ...embaralhados.filter((x) => !errouNo(x.t))]) {
     if (leitura.length >= SIMULADO.leitura) break;
     const perguntas = compreensaoDo(dono.id);
     if (perguntas.length >= 2) {
-      for (const p of shuffle(rng, perguntas).slice(0, 2)) leitura.push(questaoDeCompreensao(t, p, rng, sem));
+      const errou = (p: PerguntaDeCompreensao) => voltar.has(`f:${t.frases[p.apoio]?.jp}`);
+      const ps = shuffle(rng, perguntas);
+      for (const p of [...ps.filter(errou), ...ps.filter((x) => !errou(x))].slice(0, 2)) leitura.push(questaoDeCompreensao(t, p, rng, sem));
       continue;
     }
     const certa = shuffle(rng, t.frases.filter(fraseQueConta))[0];
@@ -956,7 +969,8 @@ function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[
   const usadas = new Set(gramatica.filter(deFrase).map((q) => q.frase.jp));
   const lidas = leitura.slice(0, SIMULADO.leitura);
   const escritas = [...gramatica.filter(deFrase).map((q) => q.frase.jp), ...lidas.flatMap((q) => (q.texto ? q.texto.frases.map((f) => f.jp) : [q.frase.jp]))];
-  const escuta = questoesDeEscuta(frases.filter(naoEstaEscrita(escritas)), [], frases, usadas, SIMULADO.escuta, rng);
+  const ouvir = shuffle(rng, frases.filter(naoEstaEscrita(escritas)));
+  const escuta = questoesDeEscuta([...ouvir.filter((e) => voltar.has(`f:${e.jp}`)), ...ouvir.filter((e) => !voltar.has(`f:${e.jp}`))], [], frases, usadas, SIMULADO.escuta, rng, false);
   const producao = questoesDeProducao(anteriores, anteriores, frases, conhecidas, ['ditado', 'escrever', 'montar', 'escrever'], rng, usadas, voltar, escuta.map((q) => q.frase.jp));
   return numerar([...vocab, ...gramatica, ...lidas, ...escuta, ...producao]);
 }
@@ -1165,12 +1179,84 @@ export function praticaDosErros(u: Unidade, chaves: readonly string[], rng: Rng)
       const jp = id.slice(2);
       const frases = UNIDADES.filter((x) => x.ordem <= u.ordem).flatMap(exemplosDaUnidade);
       const e = frases.find((x) => x.jp === jp);
-      if (!e) continue;
-      const q = questoesDeEscuta([e], exemplosDaUnidade(e.unidade), frases, new Set(), 1, rng)[0];
+      if (e) {
+        const q = questoesDeEscuta([e], exemplosDaUnidade(e.unidade), frases, new Set(), 1, rng)[0];
+        if (q) out.push(cortar(q, rng));
+        continue;
+      }
+      // Frase de um texto da leitura (a pergunta de compreensão ou o "qual destas o texto diz").
+      const q = praticaDaLeitura(u, jp, rng);
+      if (q) out.push(cortar(q, rng));
+    }
+  }
+  // Nunca vazia: sem pergunta para o que errou, pratica palavras da unidade (a prática vazia contava como feita).
+  if (out.length === 0) {
+    const anteriores = new Set(itensAte(u.ordem - 1).map((i) => i.id));
+    for (const item of shuffle(rng, ate.filter((i) => !anteriores.has(i.id)))) {
+      if (out.length >= 5) break;
+      const q = questaoDeItem(item, tipoSorteado(item, rng), ate, rng, 'vocabulario');
       if (q) out.push(cortar(q, rng));
     }
   }
   return numerar(out);
+}
+
+/** A pergunta de prática de uma frase de texto da leitura: a de compreensão dela, ou o sentido dela. */
+function praticaDaLeitura(u: Unidade, jp: string, rng: Rng): QuestaoDeFrase | null {
+  const sem = kanjiAte(u.ordem - 1);
+  for (const dono of UNIDADES.filter((x) => x.ordem <= u.ordem)) {
+    const t = leituraDa(dono);
+    const n = t?.frases.findIndex((f) => f.jp === jp) ?? -1;
+    if (!t || n < 0) continue;
+    const p = compreensaoDo(dono.id).find((x) => x.apoio === n);
+    if (p) return questaoDeCompreensao(t, p, rng, sem);
+    const certa = t.frases[n]!;
+    const outras = UNIDADES.filter((x) => x.ordem <= u.ordem && x !== dono).flatMap((x) => (leituraDa(x)?.frases ?? []).filter(fraseQueConta).map((f) => f.pt));
+    const erradas = [...new Set(shuffle(rng, outras))].filter((pt) => !t.frases.some((f) => f.pt === pt)).slice(0, OPCOES_PROVA - 1);
+    if (erradas.length < 2) return null;
+    return { n: 0, secao: 'leitura', tipo: 'texto', enunciado: 'Qual destas frases o texto diz?', frase: certa, texto: t, semFurigana: sem, opcoes: shuffle(rng, [certa.pt, ...erradas]), certa: certa.pt };
+  }
+  return null;
+}
+
+/**
+ * O que errou, na ordem em que volta na prova seguinte (o código carrega `VOLTAR_NO_MAXIMO`):
+ * primeiro metade de cada seção que ficou abaixo do mínimo, depois metade de cada outra seção
+ * errada e, por fim, o resto, uma de cada seção por vez. Antes ia na ordem da prova, e o teto
+ * pegava só o vocabulário: a gramática que reprovou não voltava.
+ */
+export function errosParaVoltar(r: Resultado): string[] {
+  const porSecao = new Map<Secao, string[]>();
+  const vistos = new Set<string>();
+  for (const q of r.erradas) {
+    const c = chaveDoErro(q);
+    if (vistos.has(semFormato(c))) continue;
+    vistos.add(semFormato(c));
+    const xs = porSecao.get(q.secao) ?? [];
+    xs.push(c);
+    porSecao.set(q.secao, xs);
+  }
+  const abaixo = (s: Secao) => !!r.secoes[s] && r.secoes[s]!.acertos < r.secoes[s]!.minimo;
+  const ordem = [...SECOES.filter(abaixo), ...SECOES.filter((s) => !abaixo(s))].filter((s) => porSecao.has(s));
+  const tirados = new Map(ordem.map((s) => [s, 0]));
+  const out: string[] = [];
+  const rodada = (secoes: readonly Secao[], ate: (s: Secao) => number) => {
+    for (let mexeu = true; mexeu; ) {
+      mexeu = false;
+      for (const s of secoes) {
+        const k = tirados.get(s)!;
+        if (k >= ate(s)) continue;
+        out.push(porSecao.get(s)![k]!);
+        tirados.set(s, k + 1);
+        mexeu = true;
+      }
+    }
+  };
+  const metade = (s: Secao) => Math.ceil(porSecao.get(s)!.length / 2);
+  rodada(ordem.filter(abaixo), metade);
+  rodada(ordem, metade);
+  rodada(ordem, (s) => porSecao.get(s)!.length);
+  return out;
 }
 
 /** Três alternativas na prática (a certa e as duas primeiras erradas). */
