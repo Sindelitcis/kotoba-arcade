@@ -306,11 +306,27 @@ test('no celular os botões redondos (livro e ?) não cobrem o cartão de aprese
   await page.route('https://kanjimon.online/**', (route) => route.abort());
   await page.goto('/');
   await expect(page.locator('.ajuda-botao')).toBeVisible();
-  await page.getByTestId('hub-curso').click();
+  await page.getByTestId('bv-kana').click();
   await page.getByTestId('m0-comecar').click();
   await expect(page.getByTestId('apresentacao')).toBeVisible();
   await expect(page.locator('.lc-quadro')).toHaveCount(0);
   await expect(page.locator('.ajuda-botao')).toBeHidden();
   await expect(page.locator('.apr-botao')).toBeHidden();
+  await ctx.close();
+});
+
+test('no celular, no primeiro acesso, o botão de começar fica à vista e não se repete', async ({ browser }) => {
+  // Re-revisão de 02/12/2026: as boas-vindas tomavam a tela e o "Começar o Módulo 0" repetia o "Comece pelo kana".
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.route('https://kanjimon.online/**', (route) => route.abort());
+  await page.goto('/');
+  await expect(page.getByTestId('boas-vindas')).toBeVisible();
+  await expect(page.getByTestId('hub-curso')).toBeHidden();
+  await expect(page.getByTestId('bv-kana')).toBeInViewport();
+  await expect(page.getByTestId('bv-ja-leio')).toBeInViewport();
+  // O resto continua a um toque.
+  await page.getByTestId('bv-como-funciona').locator('summary').click();
+  await expect(page.getByTestId('bv-como-funciona')).toContainText('80% de acerto');
   await ctx.close();
 });

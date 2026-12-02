@@ -1545,6 +1545,14 @@ a.button[aria-disabled='true'] { pointer-events: none; opacity: 0.7; }
 .bv-passos li::before { content: counter(passo); position: absolute; left: 0; top: -2px; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-text); font-weight: 800; }
 .bv-passos li > span { color: var(--text-2); }
 .bv-botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.bv-passos details { display: grid; gap: 6px; }
+.bv-passos details > span { color: var(--text-2); }
+.bv-passos summary { cursor: pointer; }
+@media (max-width: 760px) {
+  /* Re-revisão de 02/12: no primeiro acesso, o destaque repetia o "Comece pelo kana" e empurrava tudo para baixo. */
+  body:has(.boas-vindas) .hub-curso { display: none; }
+  .bv-passos { gap: 10px; }
+}
 
 /* O destaque: onde o aluno está, com a barra; a revisão vira selo. */
 .hub-onde { display: grid; gap: 6px; max-width: 420px; margin-top: 6px; }

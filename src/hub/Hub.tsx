@@ -119,6 +119,8 @@ export function Hub() {
   const destaque = destaqueDoCurso(cursoSave(), app.data.cards, Date.now());
   // Primeiro acesso: as boas-vindas ficam até a primeira coisa feita (ou o "Já leio kana").
   const boasVindas = cursoNovo(cursoSave()) && !cursoSave().pulouKana;
+  // No celular as boas-vindas tomavam a tela e o botão ficava abaixo da dobra: lá os passos 1 e 3 abrem fechados.
+  const celular = typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches;
   // O Módulo 0 com uma cena de kana, não o aeroporto.
   const estiloDoDestaque = destaque.rotulo === 'Módulo 0' && CENA_DO_KANA ? { '--cena': `url("${CENA_DO_KANA}")` } : cenaStyle('aventura-narita');
   const conta = contagemDoCurso(cursoSave());
@@ -265,11 +267,15 @@ export function Hub() {
           <h2 id="bv-titulo">Que bom ter você aqui</h2>
           <ol class="bv-passos">
             <li>
-              <b>O que é</b>
-              <span>
-                Um curso de japonês do zero até o A2 (o N4 do JLPT), em partes curtas de uns 5 minutos: palavras com figura, kanji, gramática, frases para montar e
-                diálogos. Os jogos ficam mais embaixo, para praticar o que o curso já ensinou.
-              </span>
+              <details open={!celular} data-testid="bv-o-que-e">
+                <summary>
+                  <b>O que é</b>
+                </summary>
+                <span>
+                  Um curso de japonês do zero até o A2 (o N4 do JLPT), em partes curtas de uns 5 minutos: palavras com figura, kanji, gramática, frases para montar e
+                  diálogos. Os jogos ficam mais embaixo, para praticar o que o curso já ensinou.
+                </span>
+              </details>
             </li>
             <li>
               <b>Por onde começar</b>
@@ -284,12 +290,16 @@ export function Hub() {
               </span>
             </li>
             <li>
-              <b>Quanto tempo e como funciona</b>
-              <span>
-                Uns 15 a 20 minutos por dia bastam; a página de cada unidade diz quanto ela leva. Cada unidade termina numa prova, e com 80% de acerto a seguinte
-                abre. Uma vez por dia entra uma revisão curta do que está na hora de lembrar. Cada parte feita dá XP, que sobe o seu nível, e moedas, que abrem
-                pacotes de cartas no KanjiMon.
-              </span>
+              <details open={!celular} data-testid="bv-como-funciona">
+                <summary>
+                  <b>Quanto tempo e como funciona</b>
+                </summary>
+                <span>
+                  Uns 15 a 20 minutos por dia bastam; a página de cada unidade diz quanto ela leva. Cada unidade termina numa prova, e com 80% de acerto a seguinte
+                  abre. Uma vez por dia entra uma revisão curta do que está na hora de lembrar. Cada parte feita dá XP, que sobe o seu nível, e moedas, que abrem
+                  pacotes de cartas no KanjiMon.
+                </span>
+              </details>
             </li>
           </ol>
         </section>
