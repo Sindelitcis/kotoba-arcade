@@ -17,7 +17,7 @@ import type { ItemNovo } from '../content/ensino';
 import { app, commit, cursoSave } from '../core/app';
 import { escrevendoNaProfessora } from '../core/help/ajuda';
 import { entrar, procurarNuvem } from '../games/conversa/cliente';
-import { AVISO_DA_FALHA, ensureProfessorSave, ErroProfessor, GUARDADAS, perguntarNoMomento } from './cliente';
+import { AVISO_DA_FALHA, ensureProfessorSave, ErroProfessor, GUARDADAS, guardarRecado, perguntarNoMomento, recadoGuardado, separarDiretor } from './cliente';
 import type { Resultado } from '../curso/prova';
 import type { ErroParaExplicar } from './erros';
 import { aberturaDasTresFrases, contextoDaProva, contextoDasTresFrases, contextoDoErro, contextoDosExemplos, type PedidoLocal } from './local';
@@ -43,6 +43,42 @@ interface PropsPainel {
   soAberto?: boolean;
   /** Quando o aluno escreve primeiro (3 frases): o que aparece no campo e como vira mensagem. */
   pedirTexto?: { dica: string; mensagem: (t: string) => string };
+}
+
+/**
+ * A resposta no painel, com o recado para o diretor separado (como na tela da tecla F). Antes a
+ * linha "[[diretor]] ..." aparecia crua aqui.
+ */
+function RespostaDaFuku({ texto }: { texto: string }) {
+  const { texto: corpo, diretor } = separarDiretor(texto);
+  const [, refazer] = useState(0);
+  const prof = ensureProfessorSave(app.data.games);
+  return (
+    <>
+      <TextoDaFuku texto={corpo} />
+      {diretor && (
+        <div class="prof-diretor" data-testid="prof-diretor">
+          <b>Para levar ao diretor:</b> {diretor}{' '}
+          {recadoGuardado(prof, diretor) ? (
+            <span class="muted" data-testid="prof-diretor-guardado">
+              Guardado.
+            </span>
+          ) : (
+            <button
+              class="primary small"
+              data-testid="prof-diretor-confirmar"
+              onClick={() => {
+                if (guardarRecado(prof, diretor, Date.now())) commit();
+                refazer((n) => n + 1);
+              }}
+            >
+              Confirmar e guardar
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  );
 }
 
 /** O painel: abre com um clique, procura a sessão, manda e mostra a resposta chegando. */
@@ -166,7 +202,7 @@ export function PainelFuku({ rotulo, pedido, testid, compacto, soAberto, pedirTe
           {msgs.map((m, i) =>
             m.role === 'assistant' ? (
               <div key={i} class="prof-msg ela" data-testid="prof-momento-resposta">
-                <TextoDaFuku texto={m.content} />
+                <RespostaDaFuku texto={m.content} />
               </div>
             ) : i > 0 || pedirTexto ? (
               <div key={i} class="prof-msg eu">
@@ -175,7 +211,7 @@ export function PainelFuku({ rotulo, pedido, testid, compacto, soAberto, pedirTe
             ) : null,
           )}
           {pensando && (
-            <div class="prof-msg ela pensando">{parcial ? <TextoDaFuku texto={parcial} /> : <p>A coruja está pensando…</p>}</div>
+            <div class="prof-msg ela pensando">{parcial ? <TextoDaFuku texto={separarDiretor(parcial).texto} /> : <p>A coruja está pensando…</p>}</div>
           )}
           {falha && (
             <p class="notice" role="alert">

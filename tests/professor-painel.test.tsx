@@ -90,3 +90,27 @@ describe('Por que errei? no montar', () => {
     el.remove();
   });
 });
+
+// Revisor 4, Médio: no painel do curso, o "[[diretor]]" aparecia cru.
+describe('recado para o diretor no painel', () => {
+  it('a linha [[diretor]] sai do texto e vira o quadro de confirmar', async () => {
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (String(url).endsWith('/estado')) return new Response(JSON.stringify({ ok: true, nuvem: true, conversa: { ok: true }, fala: { ok: true }, voz: { ok: false } }), { headers: { 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify({ texto: 'O exemplo está fora de ordem.\n[[diretor]] [a1-02] O exemplo usa um contador antes da aula dele.' }), { headers: { 'Content-Type': 'application/json' } });
+    });
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    render(<PorQueErrei erro={erro} />, el);
+    await act(async () => (el.querySelector('[data-testid="prof-por-que"]') as HTMLButtonElement).click());
+    await esperar();
+    await esperar();
+    const resp = el.querySelector('[data-testid="prof-momento-resposta"]')!;
+    expect(resp.textContent).toContain('fora de ordem');
+    expect(resp.textContent).not.toContain('[[diretor]]');
+    expect(el.querySelector('[data-testid="prof-diretor"]')?.textContent).toContain('[a1-02]');
+    await act(async () => (el.querySelector('[data-testid="prof-diretor-confirmar"]') as HTMLButtonElement).click());
+    expect(el.querySelector('[data-testid="prof-diretor-guardado"]')).not.toBeNull();
+    render(null, el);
+    el.remove();
+  });
+});
