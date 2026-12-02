@@ -46,7 +46,7 @@ export const depoisDeGravar = new Set<(data: SaveData, agora: number) => void>()
 // A carta de leitura agora é uma por par kanji e leitura: o save antigo ganha as do par, e cada
 // resposta nelas vale também para a carta do kanji, que os jogos e a furigana usam.
 migrarLeiturasPorPar(app.data.cards, ensureCursoSave(app.data.games));
-ouvintesDeAvaliacao.add((chave, certa, agora) => espelharLeitura(app.data.cards, chave, certa, agora));
+ouvintesDeAvaliacao.add((chave, _certa, agora, outcome) => espelharLeitura(app.data.cards, chave, outcome, agora));
 
 // Toda resposta de qualquer parte do site entra no diário do professor.
 ouvintesDeAvaliacao.add((chave, certa, agora) => anotarResposta(ensureDiarioSave(app.data.games, agora), chave, certa, agora));

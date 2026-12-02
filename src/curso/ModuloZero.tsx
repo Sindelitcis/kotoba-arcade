@@ -13,7 +13,7 @@ import { Apresentacao } from '../core/Apresentacao';
 import { calar, speakWord } from '../core/audio';
 import { useSemLegenda } from '../core/LegendaVoz';
 import type { ItemNovo } from '../content/ensino';
-import { apresentar, avaliar, foiApresentado } from '../core/ensino';
+import { apresentar, avaliar, foiApresentado, notaDaPratica } from '../core/ensino';
 import { Icone } from '../core/Icone';
 import { legendaComRomaji } from '../core/legenda';
 import { Imagem } from '../games/kanaimagens/Imagem';
@@ -87,7 +87,8 @@ export function TreinoKana({
     }
     if (q.tipo === 'kana') {
       const cards = app.data.cards;
-      if (foiApresentado(cards, q.p.kana.carta)) avaliar(cards, q.p.kana.carta, { correct: acertou }, Date.now());
+      // A nota segue o formato: acertar entre 2 ou 3 é "difícil", não "bom" (ensino.ts, notaDaPratica).
+      if (foiApresentado(cards, q.p.kana.carta)) avaliar(cards, q.p.kana.carta, notaDaPratica(acertou, undefined, q.p.opcoes.length), Date.now());
       // Depois da resposta, a voz fala o kana: o som fica ligado à letra.
       void speakWord(q.p.kana.fala);
     } else void speakWord(q.p.kana);

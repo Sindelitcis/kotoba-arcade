@@ -97,13 +97,13 @@ export function avaliar(cards: Record<string, CardState>, chave: string, outcome
   if (!foiApresentado(cards, chave)) throw new ItemNaoApresentado(chave);
   const depois = review(cards[chave] ?? newCard(now), outcome, now);
   cards[chave] = depois;
-  for (const fn of ouvintesDeAvaliacao) fn(chave, outcome.correct, now);
+  for (const fn of ouvintesDeAvaliacao) fn(chave, outcome.correct, now, outcome);
   if (!outcome.correct && detalhe) registrarErro(chave, detalhe, now);
   return depois;
 }
 
 /** Quem quer saber de cada resposta com a chave dela (o diário do professor, `src/professor/diario.ts`). */
-export type OuvinteAvaliacao = (chave: string, certa: boolean, now: number) => void;
+export type OuvinteAvaliacao = (chave: string, certa: boolean, now: number, outcome: Outcome) => void;
 export const ouvintesDeAvaliacao = new Set<OuvinteAvaliacao>();
 
 /** Quem guarda os erros com o que foi perguntado e respondido (os erros recentes do diário). */

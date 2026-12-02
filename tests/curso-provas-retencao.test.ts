@@ -379,9 +379,9 @@ describe('carta de leitura por par', () => {
 
   it('a resposta na carta do par vale também para a do kanji', () => {
     const cards: Record<string, CardState> = { [doKanji]: newCard(T0) };
-    espelharLeitura(cards, doPar, true, T0);
+    espelharLeitura(cards, doPar, { correct: true }, T0);
     expect(cards[doKanji]!.reps).toBe(1);
-    espelharLeitura(cards, 'w:水#meaning', true, T0);
+    espelharLeitura(cards, "w:水#meaning", { correct: true }, T0);
     expect(Object.keys(cards)).toEqual([doKanji]);
   });
 });

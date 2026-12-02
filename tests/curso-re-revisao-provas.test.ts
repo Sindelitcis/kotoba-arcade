@@ -9,10 +9,13 @@ import { classeDaPeca } from '../src/curso/exercicios';
 import { exemplosDaUnidade } from '../src/curso/exemplos';
 import { deForma, kanjiContam, leiturasCertas, leiturasDasQuestoes, podeNivelarHoje, questoesDeNivelamento, chaveDoErro, corrigir, deFrase, deItem, deProducao, errosParaVoltar, montarProva, ordensAceitas, planoDaProva, planoParaImprimir, praticaDosErros, provaDoCodigo, semFormato } from '../src/curso/prova';
 import { seededRng } from '../src/core/rng';
-import { blocosDa, ensureCursoSave, itensAte } from '../src/curso/motor';
+import { blocosDa, ensureCursoSave, itensAte, registrarProva } from '../src/curso/motor';
 import { CARTAS_POR_DIA, marcarComoSabida } from '../src/curso/sabida';
 import { freio } from '../src/curso/hoje';
-import type { CardState } from '../src/core/srs';
+import { newCard, review, type CardState } from '../src/core/srs';
+import { espelharLeitura, migrarLeiturasPorPar } from '../src/curso/leituras-por-par';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { COMPREENSAO } from '../src/curso/compreensao';
 import { abrirProva, codigoAberto, ensureTentativas, fecharProva, guardarAndamento, provaEmAndamento, registrarReprova } from '../src/curso/tentativas';
 
@@ -359,5 +362,43 @@ describe('Médio 10: uma questão de gramática por ponto', () => {
         cobertos += Math.min(n, esperado);
       }
     expect(cobertos / pontos).toBeGreaterThan(0.95);
+  });
+});
+
+describe('Médio 11: a nota da carta segue o formato em todo lugar', () => {
+  const T0 = Date.UTC(2026, 11, 1, 12);
+  const DIA = 86_400_000;
+
+  it('o espelho da carta do kanji recebe a mesma nota do par (antes, sempre "bom")', () => {
+    const base = newCard(T0);
+    const cards: Record<string, CardState> = { 'k:人#reading': base };
+    espelharLeitura(cards, 'k:人:ひと#reading', { correct: true, hinted: true }, T0);
+    expect(cards['k:人#reading']).toEqual(review(base, { correct: true, hinted: true }, T0));
+  });
+
+  it('na migração, o kanji com duas leituras ou mais ganha pares "difícil", vencendo espalhados', () => {
+    // Um kanji que aparece com duas leituras nas unidades.
+    const porKanji = new Map<string, { u: (typeof UNIDADES)[number]; leitura: string }[]>();
+    for (const u of UNIDADES) for (const k of u.kanji) porKanji.set(k.k, [...(porKanji.get(k.k) ?? []), { u, leitura: k.leitura }]);
+    const [kanji, onde] = [...porKanji].find(([, xs]) => new Set(xs.map((x) => x.leitura)).size > 1)!;
+    const save = ensureCursoSave({});
+    for (const u of UNIDADES.filter((x) => x.ordem <= Math.max(...onde.map((o) => o.u.ordem)))) registrarProva(save, u.id, 1, true, T0);
+    const cards: Record<string, CardState> = {};
+    let firme = newCard(T0 - 90 * DIA);
+    for (let d = 90; d > 0; d -= 20) firme = review(firme, { correct: true }, T0 - d * DIA);
+    cards[`k:${kanji}#reading`] = firme;
+    migrarLeiturasPorPar(cards, save, T0);
+    const pares = Object.keys(cards).filter((c) => c.startsWith(`k:${kanji}:`));
+    expect(pares.length).toBeGreaterThan(1);
+    for (const p of pares) {
+      expect(cards[p]!.stability, p).toBeLessThan(firme.stability);
+      expect(cards[p]!.due, p).toBeGreaterThan(T0);
+    }
+  });
+
+  it('o Módulo 0 passa o número de opções para a nota', () => {
+    const fonte = readFileSync(join(__dirname, '../src/curso/ModuloZero.tsx'), 'utf8');
+    expect(fonte).not.toMatch(/avaliar\([^)]*\{ correct: acertou \}/u);
+    expect(fonte).toMatch(/notaDaPratica\(acertou, undefined, q\.p\.opcoes\.length\)/u);
   });
 });
