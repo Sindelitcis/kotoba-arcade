@@ -91,13 +91,27 @@ describe('material impresso', () => {
     expect(respostas).toContain('これはパンです');
   });
 
+  it('a apostila traz um jeito de responder cada tarefa que pede japonês, com leitura em cima', () => {
+    abrir({ tipo: 'apostila', unidade: 'a2-09' });
+    const modelos = [...document.querySelectorAll('[data-testid=im-modelo]')];
+    expect(modelos.length).toBe(2);
+    expect(modelos[0]!.textContent).toContain('もうします');
+    render(null, document.body);
+    // A tarefa do mapa de estação não pede japonês: fica sem modelo.
+    abrir({ tipo: 'apostila', unidade: 'a1-07' });
+    expect(document.querySelectorAll('[data-testid=im-modelo]').length).toBe(1);
+  });
+
   it('o simulado impresso tem as cinco partes, o QR da escuta e a escuta sem a frase escrita', () => {
     const p = montarProva(UNIDADES.find((u) => u.revisao)!, 'K7QH');
     abrir({ tipo: 'prova', codigo: p.codigo });
     expect([...document.querySelectorAll('.im-secao')].map((h) => h.textContent)).toEqual(['Vocabulário · 文字・語彙', 'Gramática · 文法', 'Leitura · 読解', 'Escuta · 聴解', NOME_SECAO.producao]);
     expect(document.querySelector('[data-testid=im-qr-escuta] svg')).not.toBeNull();
-    const folha = document.body.textContent!;
-    for (const q of p.questoes) if (!deItem(q) && q.tipo === 'escuta') expect(folha).not.toContain(q.frase.jp);
+    // Cada questão de escuta, olhada sozinha: a frase dela pode aparecer dentro de um texto da leitura.
+    const questoes = [...document.querySelectorAll('.im-questao')];
+    p.questoes.forEach((q, i) => {
+      if (!deItem(q) && q.tipo === 'escuta') expect(questoes[i]!.textContent).not.toContain(q.frase.jp);
+    });
     abrir({ tipo: 'escuta', codigo: p.codigo });
     expect(document.querySelectorAll('[data-testid=im-ouvir]').length).toBe(p.questoes.filter((q) => q.secao === 'escuta' || q.tipo === 'ditado').length);
     abrir({ tipo: 'gabarito', codigo: p.codigo });

@@ -16,10 +16,10 @@ import qrcode from 'qrcode-generator';
 import { useEffect, useState } from 'preact/hooks';
 import { GRAMATICA, jlptDo, NomeDaUnidade, nomeDaUnidade, palavrasDa, UNIDADES, type Unidade } from '../content/curso';
 import { AULAS_DO_CURSO } from '../content/curso/aulas';
-import { TAREFAS } from '../content/curso/tarefas';
+import { MODELOS, TAREFAS } from '../content/curso/tarefas';
 import { Furigana, Misto } from '../core/Furigana';
 import { hashString, seededRng } from '../core/rng';
-import { exemplosDoPonto, falaDoExemplo, falaEscrita, leituraDa, pecasParaMontar } from './exemplos';
+import { exemplosDoPonto, falaDoExemplo, falaEscrita, leituraDa, montarLinha, pecasParaMontar } from './exemplos';
 import { ditadoDa, lacunasDa } from './exercicios';
 import { tocarSequencia } from '../core/sequencia';
 import { carregarTracos, tracos } from '../games/pecas/Tracos';
@@ -546,11 +546,24 @@ function Apostila({ unidade: u }: { unidade: Unidade }) {
         <section>
           <h2>Para usar fora do curso</h2>
           <ul class="im-lista">
-            {tarefas.map((t) => (
-              <li key={t}>
-                <Misto texto={t} />
-              </li>
-            ))}
+            {tarefas.map((t, i) => {
+              const modelo = (MODELOS[u.id]?.[i] ?? []).map((l) => montarLinha(`tarefa ${u.id}`, u, l));
+              return (
+                <li key={t}>
+                  <Misto texto={t} />
+                  {modelo.length > 0 && (
+                    <p class="im-modelo" data-testid="im-modelo">
+                      <small>Um jeito de responder: </small>
+                      {modelo.map((e) => (
+                        <span key={e.jp} lang="ja">
+                          <Furigana texto={e.jp} leitura={e.kana} />{' '}
+                        </span>
+                      ))}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}

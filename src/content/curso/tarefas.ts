@@ -3,6 +3,8 @@
  * site. Aparece depois da prova aprovada e na apostila. Só pede o que a unidade e as anteriores
  * ensinaram.
  */
+import type { ExemploLinha } from './exemplos';
+
 export const TAREFAS: Readonly<Record<string, readonly string[]>> = {
   'a1-01': [
     'Escreva a sua apresentação em três frases: o nome, o país e o que você faz.',
@@ -50,7 +52,7 @@ export const TAREFAS: Readonly<Record<string, readonly string[]>> = {
   ],
   'a2-05': [
     'Escreva três frases com たら sobre o que você vai fazer quando chegar ao Japão.',
-    'Explique a alguém, em japonês, como chegar à sua casa a partir de uma esquina, com 〜と.',
+    'Dê uma dica a um amigo, com なら: o que levar de lembrancinha do Japão.',
   ],
   'a2-06': [
     'Lembre de uma compra que deu errado e conte em três frases, com のに e ので.',
@@ -107,5 +109,165 @@ export const TAREFAS: Readonly<Record<string, readonly string[]>> = {
   'a2-19': [
     'Escreva três arrependimentos leves, com 〜ばよかった.',
     'Dê três conselhos a alguém que vai morar no Japão, com 〜たらどうですか.',
+  ],
+};
+
+/** Uma linha da resposta-modelo: a tradução e as peças (um ？ no fim vira o fim da frase). */
+const f = (pt: string, ...pecas: string[]): ExemploLinha => (pecas[pecas.length - 1] === '？' ? { pecas: pecas.slice(0, -1), fim: '？', pt } : { pecas, pt });
+
+/**
+ * Um jeito de responder cada tarefa (auditoria de 29/11/2026): a pessoa faz a dela e compara. Na
+ * mesma ordem de TAREFAS; null na tarefa que não pede japonês. Só com o que a unidade e as anteriores
+ * ensinaram (tests/curso-tarefas.test.ts).
+ */
+export const MODELOS: Readonly<Record<string, readonly (readonly ExemploLinha[] | null)[]>> = {
+  'a1-01': [
+    [f('Eu sou o Rafael.', 'わたし', 'は', 'ラファエル', 'です'), f('Sou brasileiro.', 'ブラジル人', 'です'), f('Sou funcionário de empresa.', '会社員', 'です')],
+    [f('Muito prazer.', 'はじめまして'), f('Sou o Rafael.', 'ラファエル', 'です'), f('Prazer em conhecer.', 'よろしくおねがいします')],
+  ],
+  'a1-02': [
+    [f('Tenho vinte anos.', 'わたし', 'は', 'はたち', 'です')],
+    [f('O meu telefone é 090-5678.', 'でんわばんごう', 'は', 'ゼロ', '九', 'ゼロ', 'の', '五', '六', '七', '八', 'です')],
+  ],
+  'a1-03': [
+    [f('Agora são nove horas.', 'いま', '、', '九時', 'です'), f('São quatro e cinco.', '四時', '五分', 'です')],
+    [f('Segunda, terça, quarta, quinta, sexta, sábado, domingo.', '月曜日', '、', '火曜日', '、', '水曜日', '、', '木曜日', '、', '金曜日', '、', '土曜日', '、', '日曜日')],
+  ],
+  'a1-04': [
+    [f('Isto é uma carteira.', 'これ', 'は', 'さいふ', 'です'), f('Isso é um lenço.', 'それ', 'は', 'ハンカチ', 'です'), f('Aquilo é uma caixa.', 'あれ', 'は', 'はこ', 'です')],
+    [f('Quanto custa isto?', 'これ', 'は', 'いくら', 'です', 'か', '？')],
+  ],
+  'a1-05': [
+    [f('Eu como pão.', 'わたし', 'は', 'パン', 'を', '食べます=たべます<食べる'), f('Bebo café.', 'コーヒー', 'を', '飲みます=のみます<飲む')],
+    [f('Gosto de curry.', 'カレー', 'が', '好き', 'です'), f('Gosto de peixe.', 'さかな', 'が', '好き', 'です'), f('Não gosto de coisa apimentada.', 'からい', 'もの', 'は', 'きらい', 'です')],
+  ],
+  'a1-06': [
+    [f('Amanhã trabalho às nove.', 'あした', 'は', '九時', 'に', 'はたらきます<はたらく'), f('À uma, almoço.', '一時', 'に', 'ひるごはん', 'を', '食べます=たべます<食べる'), f('À noite vejo TV.', 'よる', 'は', 'テレビ', 'を', '見ます=みます<見る')],
+    [f('Ontem li um livro.', 'きのう', 'は', '本', 'を', '読みました=よみました<読む'), f('Mas não estudei.', 'でも', '、', 'べんきょうしませんでした<べんきょうする')],
+  ],
+  'a1-07': [[f('Vou de trem para a faculdade.', '電車', 'で', 'だいがく', 'へ', '行きます=いきます<行く'), f('Da estação, vou a pé.', '駅', 'から', 'あるきます<あるく')], null],
+  'a1-08': [
+    [f('No quarto tem uma cama.', 'へや', 'に', 'ベッド', 'が', 'あります'), f('Em cima da mesa tem um livro.', 'つくえ', 'の', '上', 'に', '本', 'が', 'あります'), f('Embaixo da cama tem uma bolsa.', 'ベッド', 'の', '下', 'に', 'かばん', 'が', 'あります')],
+    [f('Com licença, onde fica o banheiro?', 'すみません', '、', 'トイレ', 'は', 'どこ', 'です', 'か', '？')],
+  ],
+  'a1-09': [
+    [f('Somos três na família.', 'かぞく', 'は', '三人', 'です'), f('Meu pai, minha mãe e eu.', '父', 'と', '母', 'と', 'わたし', 'です')],
+    [f('Na família do meu amigo são três.', '友だち', 'の', 'かぞく', 'は', '三人', 'です'), f('O pai, a mãe e o meu amigo.', 'お父さん', 'と', 'お母さん', 'と', '友だち', 'です')],
+  ],
+  'a1-10': [
+    [f('O quarto é espaçoso.', 'へや', 'は', 'ひろい', 'です'), f('A TV é grande.', 'テレビ', 'は', '大きい', 'です'), f('A cama é nova.', 'ベッド', 'は', 'あたらしい', 'です')],
+    [f('A comida de ontem estava gostosa.', 'きのう', 'の', 'ごはん', 'は', 'おいしかった<おいしい', 'です'), f('O livro de ontem não foi interessante.', 'きのう', 'の', '本', 'は', 'おもしろくなかった<おもしろい', 'です')],
+  ],
+  'a1-11': [
+    [f('Com licença, tem camisa?', 'すみません', '、', 'シャツ', 'は', 'あります', 'か', '？'), f('Tem branca?', '白い', 'シャツ', 'は', 'あります', 'か', '？'), f('Vou levar esta.', 'これ', 'に', 'します')],
+    [f('Quero um sapato.', 'くつ', 'が', 'ほしい', 'です'), f('Quero uma bolsa.', 'かばん', 'が', 'ほしい', 'です'), f('Quero um chapéu.', 'ぼうし', 'が', 'ほしい', 'です')],
+  ],
+  'a1-12': [
+    [f('Não quer ver um filme comigo no sábado que vem?', '来週', 'の', '土曜日', '、', 'いっしょに', 'えいが', 'を', '見ません=みません<見る', 'か', '？'), f('Vamos nos encontrar às quatro na estação.', '四時', 'に', '駅', 'で', '会いましょう=あいましょう<会う')],
+    [f('Quero, vamos ver.', 'はい', '、', '見ましょう=みましょう<見る'), f('Desculpa, sábado fica difícil.', 'すみません', '、', '土曜日', 'は', 'ちょっと')],
+  ],
+  'a1-13': [
+    [f('Me empreste o guarda-chuva, por favor.', 'かさ', 'を', 'かして<かす', 'ください'), f('Abra a janela, por favor.', 'まど', 'を', 'あけて<あける', 'ください'), f('Feche a porta, por favor.', 'ドア', 'を', 'しめて<しめる', 'ください')],
+    [f('Fale devagar, por favor.', 'ゆっくり', '話して=はなして<話す', 'ください'), f('Diga mais uma vez, por favor.', 'もう一度', '言って=いって<言う', 'ください')],
+  ],
+  'a1-14': [
+    [f('Moro no Brasil.', 'わたし', 'は', 'ブラジル', 'に', 'すんでいます'), f('Agora estou estudando japonês.', 'いま', '日本語', 'を', 'べんきょうして<べんきょうする', 'います')],
+    [f('Meu irmão trabalha numa empresa.', 'あに', 'は', '会社', 'で', 'はたらいて<はたらく', 'います'), f('Minha irmã estuda inglês na faculdade.', 'いもうと', 'は', 'だいがく', 'で', 'えいご', 'を', 'べんきょうして<べんきょうする', 'います')],
+  ],
+  'a1-15': [
+    [f('Em casa não se pode fumar.', 'うち', 'で', 'たばこ', 'を', 'すっては<すう', 'いけません'), f('No quarto não se pode entrar de sapato.', 'へや', 'で', 'くつ', 'を', 'はいては<はく', 'いけません'), f('Na empresa não se pode tirar foto.', '会社', 'で', 'しゃしん', 'を', 'とっては<とる', 'いけません')],
+    [f('Posso tirar foto?', 'しゃしん', 'を', 'とっても<とる', 'いい', 'です', 'か', '？'), f('Posso abrir a janela?', 'まど', 'を', 'あけても<あける', 'いい', 'です', 'か', '？'), f('Posso usar o banheiro?', 'トイレ', 'を', 'つかっても<つかう', 'いい', 'です', 'か', '？')],
+  ],
+  'a1-16': [
+    [f('Amanhã trabalho às nove.', 'あした', 'は', '九時', 'に', 'はたらく'), f('À uma almoço.', '一時', 'に', 'ひるごはん', 'を', '食べる'), f('À noite vejo TV.', 'よる', 'は', 'テレビ', 'を', '見る')],
+    [f('Este curry é gostoso, viu.', 'この', 'カレー', '、', 'おいしい', 'よ'), f('Hoje foi divertido, né.', 'きょう', 'は', 'たのしかった<たのしい', 'ね')],
+  ],
+  'a1-17': [
+    [f('Já fui ao Japão.', '日本', 'に', '行った=いった<行く', 'こと', 'が', 'あります'), f('Já nadei no mar.', 'うみ', 'で', 'およいだ<およぐ', 'こと', 'が', 'あります')],
+    [f('Ontem, depois de jantar, fui passear.', 'きのう', 'は', 'ばんごはん', 'を', '食べて=たべて<食べる', 'から', '、', 'さんぽ', 'を', 'しました<する'), f('Antes de dormir, tomei banho.', 'ねる', 'まえに', 'シャワー', 'を', 'あびました<あびる')],
+  ],
+  'a1-18': [
+    [f('Estou com dor de cabeça.', 'あたま', 'が', 'いたい', 'んです'), f('Estou com febre desde ontem.', 'きのう', 'から', 'ねつ', 'が', 'あります')],
+    [f('É melhor tomar remédio.', '薬', 'を', '飲んだ=のんだ<飲む', 'ほう', 'が', 'いい', 'です', 'よ'), f('Hoje é melhor descansar.', 'きょう', 'は', '休んだ=やすんだ<休む', 'ほう', 'が', 'いい', 'です', 'よ')],
+  ],
+  'a1-19': [
+    [f('Hoje o tempo está bom.', 'きょう', 'は', 'いい', '天気', 'です'), f('Amanhã deve chover.', 'あした', 'は', '雨', 'が', 'ふる', 'でしょう')],
+    [f('O verão é mais quente que o inverno.', 'なつ', 'は', 'ふゆ', 'より', 'あつい', 'です'), f('Eu gosto mais do outono.', 'わたし', 'は', 'あき', 'が', '一番', '好き', 'です')],
+  ],
+  'a2-01': [
+    [f('Penso em ir ao Japão.', '日本', 'へ', '行こう=いこう<行く', 'と', '思います=おもいます<思う'), f('Ano que vem pretendo ir de working holiday.', '来年', '、', 'ワーキングホリデー', 'に', '行く', 'つもり', 'です'), f('Amanhã tenho aula de japonês programada.', 'あした', 'は', '日本語', 'の', 'じゅぎょう', 'が', 'ある<あります', 'よてい', 'です')],
+    [f('Vamos juntos para o Japão!', 'いっしょに', '日本', 'へ', '行こう=いこう<行く')],
+  ],
+  'a2-02': [
+    [f('É perto da estação, é claro, e eu gosto desta casa.', '駅', 'に', '近い', 'し', '、', '明るい', 'し', '、', 'この', '家', 'が', 'いい', 'です')],
+    [f('Esta bolsa parece cara.', 'この', 'かばん', 'は', '高そう=たかそう<高い', 'です'), f('Este livro parece difícil.', 'この', '本', 'は', 'むずかしそう<むずかしい', 'です')],
+  ],
+  'a2-03': [
+    [f('Ensinei japonês a um amigo.', '友だち', 'に', '日本語', 'を', 'おしえて<おしえる', 'あげました<あげる'), f('Minha mãe fez marmita para mim.', '母', 'が', 'おべんとう', 'を', 'つくって<つくる', 'くれました<くれる'), f('Pedi ao professor para ver a minha redação.', '先生', 'に', 'さくぶん', 'を', '見て=みて<見る', 'もらいました<もらう')],
+    [f('Vou deixar pronta a preparação de amanhã.', 'あした', 'の', 'じゅんび', 'を', 'して<する', 'おきます<おく')],
+  ],
+  'a2-04': [
+    [f('Consigo ler hiragana.', 'ひらがな', 'が', '読めます=よめます<読む'), f('Consigo escrever katakana.', 'カタカナ', 'が', '書けます=かけます<書く'), f('Consigo falar um pouco de japonês.', '少し', '日本語', 'が', '話せます=はなせます<話す'), f('Consigo usar hashi.', 'はし', 'が', 'つかえます<つかう')],
+    [f('Com licença, não sei onde fazer fila.', 'すみません', '、', 'どこ', 'に', 'ならぶ', 'か', '分かりません=わかりません<分かる'), f('Me diga se precisa de carimbo, por favor.', 'はんこ', 'が', 'いる', 'かどうか', 'おしえて<おしえる', 'ください')],
+  ],
+  'a2-05': [
+    [f('Quando chegar ao Japão, ligo para a família.', '日本', 'に', '着いたら=ついたら<着く', '、', 'かぞく', 'に', '電話', 'を', 'します'), f('Se tiver dinheiro, quero viajar.', 'お金', 'が', 'あったら<あります', '、', '旅行したい=りょこうしたい<旅行する', 'です')],
+    [f('Se for lembrancinha do Japão, doce é uma boa.', '日本', 'の', 'おみやげ', 'なら', '、', 'おかし', 'が', 'いい', 'です', 'よ')],
+  ],
+  'a2-06': [
+    [f('O guarda-chuva foi caro e mesmo assim quebrou logo.', 'この', 'かさ', 'は', '高かった=たかかった<高い', 'のに', '、', 'すぐに', 'こわれました<こわれる'), f('Como o tamanho era outro, devolvi na loja.', 'サイズ', 'が', 'ちがった<ちがう', 'ので', '、', 'みせ', 'に', 'かえしました<かえす')],
+    [f('Com licença, o tamanho desta camisa é outro.', 'すみません', '、', 'この', 'シャツ', 'は', 'サイズ', 'が', 'ちがう', 'んです'), f('Troque, por favor.', 'かえて<かえる', 'ください')],
+  ],
+  'a2-07': [
+    [f('Decidi ir ao Japão no ano que vem.', '来年', '日本', 'へ', '行く', 'こと', 'に', 'しました<する'), f('Ficou decidido que vou trabalhar numa empresa nova.', 'あたらしい', '会社', 'で', 'はたらく', 'こと', 'に', 'なりました')],
+    [f('Estudo japonês para trabalhar no Japão.', '日本', 'で', 'はたらく', 'ため', 'に', '、', '日本語', 'を', 'べんきょうして<べんきょうする', 'います'), f('Para não esquecer, escrevo no caderno todo dia.', 'わすれない<わすれる', 'ように', '、', '毎日', 'ノート', 'に', '書きます=かきます<書く')],
+  ],
+  'a2-08': [
+    [f('Meu passatempo é cozinhar.', 'しゅみ', 'は', 'りょうり', 'です'), f('O japonês ainda é fraco, mas estudo todo dia.', '日本語', 'は', 'まだ', 'へた', 'です', 'が', '、', '毎日', 'べんきょうして<べんきょうする', 'います')],
+    [f('O professor vem amanhã.', '先生', 'は', 'あした', 'いらっしゃいます<いらっしゃる'), f('O que o professor disse?', '先生', 'は', '何', 'と', 'おっしゃいました<おっしゃる', 'か', '？'), f('Sirva-se, por favor.', 'どうぞ', 'めしあがって<めしあがる', 'ください')],
+  ],
+  'a2-09': [
+    [f('Muito prazer.', 'はじめまして'), f('Eu me chamo Rafael.', 'ラファエル', 'と', 'もうします<もうす'), f('A partir de hoje, conto com vocês.', 'きょう', 'から', 'おせわになります')],
+    [f('Esqueci a carteira sem querer.', 'さいふ', 'を', 'わすれて<わすれる', 'しまいました<しまう')],
+  ],
+  'a2-10': [
+    [f('Em casa é preciso tirar o sapato.', 'うち', 'で', 'は', 'くつ', 'を', 'ぬがなければなりません<ぬぐ'), f('No domingo não precisa acordar cedo.', '日曜日', 'は', 'はやく<はやい', 'おきなくても<おきる', 'いい', 'です'), f('Não pode lavar roupa tarde da noite.', 'よる', 'おそく<おそい', 'せんたく', 'を', 'しては<する', 'いけません')],
+    [f('Minha mãe me fazia comer verdura.', '母', 'は', 'わたし', 'に', 'やさい', 'を', '食べさせました=たべさせました<食べる')],
+  ],
+  'a2-11': [
+    [f('Estou com dor de garganta desde ontem.', 'きのう', 'から', 'のど', 'が', 'いたい', 'んです'), f('Pode ser gripe.', 'かぜ', 'かもしれません')],
+    [f('Dizem que amanhã chove.', 'あした', 'は', '雨', 'が', 'ふる', 'そうです')],
+  ],
+  'a2-12': [
+    [f('Corto a verdura.', 'やさい', 'を', '切ります=きります<切る'), f('Coloco sal.', 'しお', 'を', 'いれます<いれる')],
+    [f('Estudo ouvindo música.', 'おんがく', 'を', '聞きながら=ききながら<聞く', '、', 'べんきょうします<べんきょうする')],
+  ],
+  'a2-13': [
+    [f('No domingo vi filme, fiz compras e tal.', '日曜日', 'は', 'えいが', 'を', '見たり=みたり<見る', '、', 'かいもの', 'を', 'したり<する', 'しました<する')],
+    [f('Não quer tomar um chá ou algo assim?', 'お茶', 'でも', '飲みません=のみません<飲む', 'か', '？')],
+  ],
+  'a2-14': [
+    [f('Passei a conseguir ler livros simples.', 'かんたんな<かんたん', '本', 'が', '読める=よめる<読む', 'ように', 'なりました'), f('Passei a conseguir telefonar em japonês.', '日本語', 'で', '電話', 'が', 'できる', 'ように', 'なりました')],
+    [f('Procuro estudar um pouco de japonês todo dia.', '毎日', '少し', '日本語', 'を', 'べんきょうする', 'ように', 'しています'), f('Procuro decorar palavras antes de dormir.', 'ねる', 'まえに', 'ことば', 'を', 'おぼえる', 'ように', 'しています')],
+  ],
+  'a2-15': [
+    [f('Minha família é meu pai, minha mãe e meu irmão.', 'わたし', 'の', 'かぞく', 'は', '父', 'と', '母', 'と', '兄', 'です'), f('O irmão do meu amigo é professor.', '友だち', 'の', 'お兄さん', 'は', '先生', 'です')],
+    [f('Levei bronca do professor.', '先生', 'に', 'しかられました<しかる'), f('Fui elogiado pela minha mãe.', '母', 'に', 'ほめられました<ほめる')],
+  ],
+  'a2-16': [
+    [f('Saindo da estação, tem uma loja de conveniência à direita.', '駅', 'を', '出る', 'と', '、', '右', 'に', 'コンビニ', 'が', 'あります'), f('Quando atravessar a rua, olhe para a direita e a esquerda.', '道', 'を', 'わたる', 'とき', 'は', '、', '右', 'と', '左', 'を', '見て=みて<見る', 'ください')],
+    [f('Até sexta entrego o relatório.', '金曜日', 'までに', 'レポート', 'を', '出します=だします<出す'), f('Até amanhã devolvo o livro.', 'あした', 'までに', '本', 'を', 'かえします<かえす')],
+  ],
+  'a2-17': [
+    [f('Gosto mais da primavera.', 'わたし', 'は', 'はる', 'が', '一番', '好き', 'です'), f('Quando as cerejeiras florirem, faço hanami.', 'さくら', 'が', 'さいたら<さく', '、', '花見', 'を', 'します')],
+    [f('Agora estou fazendo a lição.', '今', 'しゅくだい', 'を', 'して<する', 'いる', 'ところ', 'です'), f('Acabei de almoçar.', '今', '昼ご飯', 'を', '食べた=たべた<食べる', 'ところ', 'です')],
+  ],
+  'a2-18': [
+    [f('Segundo o noticiário, amanhã chove.', 'ニュース', 'によると', '、', 'あした', 'は', '雨', 'だ', 'そうです'), f('O professor disse que amanhã tem prova.', '先生', 'は', 'あした', 'テスト', 'が', 'ある<あります', 'と', '言っていました=いっていました<言う')],
+    [f('O Brasil é maior que o Japão.', 'ブラジル', 'は', '日本', 'より', '大きい', 'です'), f('O verão do Japão não é tão quente quanto o do Brasil.', '日本', 'の', 'なつ', 'は', 'ブラジル', 'ほど', 'あつく<あつい', 'ありません<あります')],
+  ],
+  'a2-19': [
+    [f('Devia ter estudado mais.', 'もっと', '勉強すれば=べんきょうすれば<勉強する', 'よかった<いい', 'です'), f('Devia ter levado guarda-chuva.', 'かさ', 'を', '持っていけば=もっていけば<持っていく', 'よかった<いい', 'です')],
+    [f('Que tal estudar japonês?', '日本語', 'を', '勉強したら=べんきょうしたら<勉強する', 'どう', 'です', 'か', '？'), f('Que tal morar perto da estação?', '駅', 'の', '近く', 'に', '住んだら=すんだら<住む', 'どう', 'です', 'か', '？')],
   ],
 };
