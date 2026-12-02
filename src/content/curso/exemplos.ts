@@ -43,7 +43,7 @@ export const GRAMATICA_EM_KANA: ReadonlySet<string> = new Set([
 ]);
 
 /** Nomes que podem aparecer nos exemplos (escritos em kana: o kanji deles não é do curso). */
-export const NOMES: ReadonlySet<string> = new Set(['ラファエル', 'たなか', 'やまだ']);
+export const NOMES: ReadonlySet<string> = new Set(['ラファエル', 'たなか', 'やまだ', 'きむら', 'すずき']);
 
 const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
   /* Unidade 1 */

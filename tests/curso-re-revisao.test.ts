@@ -108,4 +108,13 @@ describe('re-revisão de 02/12/2026', () => {
     expect(LEITURAS_APLICADAS['a2-08']!.frases[0]!.pecas).toEqual(['ラファエル', 'さま']);
     expect(palavrasDa(unidadePorId('a2-08')!).some((p) => p.jp === 'さま')).toBe(true);
   });
+
+  // やまだ era amiga, gerente da loja (a2-07), chefe de departamento (a2-08) e colega: confundia quem ouve.
+  it('a gerente da a2-07 e a chefe da a2-08 têm outro nome que não やまだ', () => {
+    for (const id of ['a2-07', 'a2-08']) {
+      const f = LEITURAS_APLICADAS[id]!.frases.filter((x) => tem(x, '店長') || tem(x, 'ぶちょう'));
+      expect(f.length, id).toBeGreaterThan(0);
+      for (const x of f) expect(x.pecas, `${id} ${x.pt}`).not.toContain('やまだ');
+    }
+  });
 });

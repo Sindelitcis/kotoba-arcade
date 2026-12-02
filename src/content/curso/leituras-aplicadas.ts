@@ -155,7 +155,7 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
       { pecas: ['こうつうひ', 'も', '出ます=でます<出る'], pt: 'A ajuda de transporte também é paga.' },
       { pecas: ['食堂', 'で', 'ひるごはん', 'を', '安く=やすく<安い', '食べられます=たべられます<食べる'], pt: 'Dá para almoçar barato no refeitório.' },
       { pecas: ['めんせつ', 'に', 'は', 'りれきしょ', 'を', '持ってきて=もってきて<持ってくる', 'ください'], pt: 'Para a entrevista, traga o currículo.' },
-      { pecas: ['れんらく', 'は', '店長', 'の', 'やまだ', 'まで'], pt: 'Contato: com a gerente, Yamada.' },
+      { pecas: ['れんらく', 'は', '店長', 'の', 'きむら', 'まで'], pt: 'Contato: com a gerente, Kimura.' },
     ],
     perguntas: [
       { pt: 'Quanto se ganha por hora de madrugada?', certa: '1.500 ienes.', erradas: ['1.200 ienes.', '1.000 ienes.'] },
@@ -169,7 +169,7 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
     frases: [
       { pecas: ['ラファエル', 'さま'], pt: 'Prezado Rafael,' },
       { pecas: ['めんせつ', 'は', '十日', 'の', '午後', '二時=にじ<二', 'です'], pt: 'A entrevista é no dia 10, às duas da tarde.' },
-      { pecas: ['ぶちょう', 'の', 'やまだ', 'が', 'お会いします=おあいします<会う'], pt: 'Quem vai recebê-lo é a chefe de departamento, Yamada.' },
+      { pecas: ['ぶちょう', 'の', 'すずき', 'が', 'お会いします=おあいします<会う'], pt: 'Quem vai recebê-lo é a chefe de departamento, Suzuki.' },
       { pecas: ['りれきしょ', 'を', '持ってきて=もってきて<持ってくる', 'いただけません<いただく', 'か'], pt: 'Poderia trazer o currículo?' },
       { pecas: ['会社', 'に', '着いたら=ついたら<着く', '、', '電話', 'を', 'して<する', 'ください'], pt: 'Ao chegar à empresa, ligue, por favor.' },
       { pecas: ['会社', 'は', '駅', 'から', 'あるいて<あるく', '五分', 'です'], pt: 'A empresa fica a cinco minutos a pé da estação.' },

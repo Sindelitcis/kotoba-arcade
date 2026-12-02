@@ -266,7 +266,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       },
       {
         titulo: 'Dentro e fora da empresa',
-        texto: 'O keigo depende de quem está ouvindo. Falando com alguém de fora da empresa (um cliente, um candidato, uma visita), o seu chefe é da sua casa: ele leva humildade, como você. A recepcionista diz ぶちょうは まいります, e nunca いらっしゃいます. Pelo mesmo motivo, ela fala do chefe sem さん: ぶちょうの やまだが お会いします. Entre colegas, dentro da empresa, o chefe volta a ganhar o respeito: ぶちょうは いらっしゃいますか.',
+        texto: 'O keigo depende de quem está ouvindo. Falando com alguém de fora da empresa (um cliente, um candidato, uma visita), o seu chefe é da sua casa: ele leva humildade, como você. A recepcionista diz ぶちょうは まいります, e nunca いらっしゃいます. Pelo mesmo motivo, ela fala do chefe sem さん: ぶちょうの すずきが お会いします. Entre colegas, dentro da empresa, o chefe volta a ganhar o respeito: ぶちょうは いらっしゃいますか.',
         fontes: [KEIGO],
         conferida: true,
       },
