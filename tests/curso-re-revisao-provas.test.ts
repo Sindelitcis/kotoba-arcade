@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { classeDaPeca } from '../src/curso/exercicios';
 import { exemplosDaUnidade } from '../src/curso/exemplos';
-import { kanjiContam, leiturasCertas, leiturasDasQuestoes, podeNivelarHoje, questoesDeNivelamento, chaveDoErro, corrigir, deFrase, deItem, deProducao, errosParaVoltar, montarProva, ordensAceitas, planoDaProva, praticaDosErros, semFormato } from '../src/curso/prova';
+import { kanjiContam, leiturasCertas, leiturasDasQuestoes, podeNivelarHoje, questoesDeNivelamento, chaveDoErro, corrigir, deFrase, deItem, deProducao, errosParaVoltar, montarProva, ordensAceitas, planoDaProva, planoParaImprimir, praticaDosErros, provaDoCodigo, semFormato } from '../src/curso/prova';
 import { seededRng } from '../src/core/rng';
 import { blocosDa, ensureCursoSave, itensAte } from '../src/curso/motor';
 import { CARTAS_POR_DIA, marcarComoSabida } from '../src/curso/sabida';
@@ -310,5 +310,35 @@ describe('Alto 8: o freio segura palavra e kanji novos por qualquer caminho', ()
     expect(freio(save, cards, depois, { unidade: u, bloco: kanji })).toBeNull();
     // Sem fila, nada segura.
     expect(freio(ensureCursoSave({}), {}, depois, { unidade: u, bloco: palavras })).toBeNull();
+  });
+});
+
+describe('Médio 9: o código tem conferência', () => {
+  it('trocar uma letra do plano quase nunca abre outra prova (eram 54%), e o código continua estável', () => {
+    let trocas = 0;
+    let aceitas = 0;
+    for (const u of UNIDADES.filter((x) => !x.revisao).slice(0, 20)) {
+      const base = montarProva(u, 'K7QH');
+      const p = montarProva(u, 'K7QH', planoDaProva(u, { reaproveitar: errosParaVoltar(corrigir(base, base.questoes.map(() => undefined))).slice(0, 6) }));
+      expect(provaDoCodigo(p.codigo)!.questoes).toEqual(p.questoes);
+      const corpo = p.codigo.replace(/-/g, '');
+      for (let pos = 7; pos < corpo.length; pos++)
+        for (const c of ['A', '9', 'K']) {
+          if (corpo[pos] === c) continue;
+          trocas++;
+          if (provaDoCodigo(corpo.slice(0, pos) + c + corpo.slice(pos + 1))) aceitas++;
+        }
+    }
+    expect(aceitas / trocas).toBeLessThan(0.02);
+  });
+
+  it('o código sem plano continua curto, e a folha impressa leva no máximo 6 itens no plano', () => {
+    expect(montarProva(UNIDADES[3]!, 'K7QH').codigo).toBe('U04-K7QH');
+    const u = UNIDADES[6]!;
+    const cheio = { fracos: itensAte(u.ordem - 1).slice(0, 4).map((i) => i.id), voltar: itensAte(u.ordem).slice(-10).map((i) => `${i.id}@significado`) };
+    const impresso = planoParaImprimir(cheio);
+    expect(impresso.fracos.length + impresso.voltar.length).toBeLessThanOrEqual(6);
+    // U07-XXXX + 1 + 6×3 a 6×4 letras + 2 de conferência: cabe em umas 30 letras.
+    expect(montarProva(u, 'K7QH', impresso).codigo.replace(/-/g, '').length).toBeLessThanOrEqual(36);
   });
 });

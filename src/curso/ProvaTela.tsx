@@ -44,6 +44,7 @@ import {
   MINIMOS_JLPT,
   montarProva,
   planoDaProva,
+  planoParaImprimir,
   NIVEL_PARA_PASSAR,
   NOME_SECAO,
   NOTA_MINIMA,
@@ -476,7 +477,7 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
           <button class="ghost" onClick={onSair}>
             Agora não <kbd>Esc</kbd>
           </button>
-          <button onClick={() => abrirImpresso({ tipo: 'prova', codigo: montarProva(unidade, novaSemente(), planoDaProva(unidade, { cards: app.data.cards, now: Date.now() })).codigo })} data-testid="pv-imprimir">
+          <button onClick={() => abrirImpresso({ tipo: 'prova', codigo: montarProva(unidade, novaSemente(), planoParaImprimir(planoDaProva(unidade, { cards: app.data.cards, now: Date.now() }))).codigo })} data-testid="pv-imprimir">
             Imprimir uma prova para treinar
           </button>
           {!amanha && pratica && (

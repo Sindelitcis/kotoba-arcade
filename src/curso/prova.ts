@@ -310,9 +310,23 @@ function letrasEmPlano(u: Unidade, t: string): PlanoDaProva | null {
   return planoEmLetras(u, normalizarPlano(u, plano)) === t ? plano : null;
 }
 
+/**
+ * Duas letras de conferência no fim do plano: trocar uma letra dele abria outra prova válida (54%
+ * das trocas eram aceitas). Com a conferência, quase toda letra errada vira "código não existe".
+ */
+const conferencia = (u: Unidade, semente: string, t: string): string => numeroEmLetras(Math.abs(hashString(`${u.ordem}:${semente}:${t}`)) % (BASE * BASE), 2);
+
 export function codigoDaProva(u: Unidade, semente: string, plano: PlanoDaProva = { fracos: [], voltar: [] }): string {
-  const extra = planoEmLetras(u, plano).match(/.{1,4}/gu) ?? [];
+  const t = planoEmLetras(u, plano);
+  const extra = t ? `${t}${conferencia(u, semente, t)}`.match(/.{1,4}/gu)! : [];
   return [`U${String(u.ordem).padStart(2, '0')}`, semente, ...extra].join('-');
+}
+
+/** Na folha impressa, o plano leva no máximo isto (fracos e o que volta): o código é digitado à mão. */
+export const PLANO_IMPRESSO_MAXIMO = 6;
+export function planoParaImprimir(plano: PlanoDaProva): PlanoDaProva {
+  const fracos = plano.fracos.slice(0, PLANO_IMPRESSO_MAXIMO);
+  return { fracos, voltar: plano.voltar.slice(0, PLANO_IMPRESSO_MAXIMO - fracos.length) };
 }
 
 /** "u04-k7qh", com espaço ou sem traço, também vale; o plano, se houver, vem depois da semente. */
@@ -322,7 +336,9 @@ export function lerCodigo(texto: string): { unidade: Unidade; semente: string; p
   const unidade = UNIDADES.find((u) => u.ordem === Number(m[1]));
   const semente = m[2] as string;
   if (!unidade || [...semente].some((c) => !LETRAS.includes(c))) return null;
-  const plano = letrasEmPlano(unidade, (m[3] ?? '').replace(/[\s-]/gu, ''));
+  const resto = (m[3] ?? '').replace(/[\s-]/gu, '');
+  if (resto !== '' && (resto.length < 3 || conferencia(unidade, semente, resto.slice(0, -2)) !== resto.slice(-2))) return null;
+  const plano = letrasEmPlano(unidade, resto.slice(0, -2));
   return plano ? { unidade, semente, plano } : null;
 }
 
