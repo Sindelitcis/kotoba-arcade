@@ -400,7 +400,12 @@ export function KanaBeatGame() {
       {paused && !result && (
         <div class="overlay" onClick={() => setPause(false)}>
           <h2 class="big">Pausado</h2>
-          <p class="muted">Qualquer tecla para voltar · <kbd>Esc</kbd> sai</p>
+          <p class="muted">
+            <span class="so-teclado">
+              Qualquer tecla para voltar · <kbd>Esc</kbd> sai
+            </span>
+            <span class="so-toque">Toque para voltar</span>
+          </p>
         </div>
       )}
 
