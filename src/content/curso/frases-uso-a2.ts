@@ -273,6 +273,7 @@ export const FRASES_DE_USO_A2: Readonly<Record<string, readonly ExemploLinha[]>>
     { pecas: ['バス', 'が', 'こんで<こむ', 'います'], pt: 'O ônibus está lotado.' },
     { pecas: ['来月', 'から', 'じむしょ', 'で', 'はたらく', 'こと', 'に', 'なりました<なる'], pt: 'A partir do mês que vem vou trabalhar no escritório.' },
     { pecas: ['旅行', 'の', 'ため', 'に', '、', 'お金=おかね', 'を', 'ためて<ためる', 'います'], pt: 'Estou juntando dinheiro para a viagem.' },
+    { pecas: ['けれども', '、', '時間', 'が', 'ありません<あります'], pt: 'Mas não tenho tempo.' },
   ],
   'a2-08': [
     { pecas: ['質問', 'が', 'あります'], pt: 'Tenho uma pergunta.' },
@@ -300,7 +301,6 @@ export const FRASES_DE_USO_A2: Readonly<Record<string, readonly ExemploLinha[]>>
     { pecas: ['よろしい', 'です', 'か'], fim: '？', pt: 'Está bem para o senhor?' },
     { pecas: ['しょうち', 'しました<する'], pt: 'Estou ciente.' },
     { pecas: ['もちろん', 'です'], pt: 'Claro.' },
-    { pecas: ['けれども', '、', '時間', 'が', 'ありません<あります'], pt: 'Mas não tenho tempo.' },
     { pecas: ['つごう', 'は', 'どう', 'です', 'か'], fim: '？', pt: 'Como está sua disponibilidade?' },
     { pecas: ['ピアノ', 'が', 'できます<できる'], pt: 'Sei tocar piano.' },
     { pecas: ['まんが', 'を', '読みます=よみます<読む'], pt: 'Leio mangá.' },
@@ -312,6 +312,7 @@ export const FRASES_DE_USO_A2: Readonly<Record<string, readonly ExemploLinha[]>>
     { pecas: ['あした', 'おたく', 'へ', 'うかがいます<うかがう'], pt: 'Amanhã vou visitar sua casa.' },
     { pecas: ['きっぷ', 'を', 'はいけんします<はいけんする'], pt: 'Vou ver o bilhete.' },
     { pecas: ['これ', 'を', 'さしあげます<さしあげる'], pt: 'Ofereço isto ao senhor.' },
+    { pecas: ['ラファエル', 'さま', '、', 'こちら', 'へ', 'どうぞ'], pt: 'Senhor Rafael, por aqui, por favor.' },
   ],
   'a2-09': [
     { pecas: ['じゅぎょう', 'を', '始めます=はじめます<始める'], pt: 'Vou começar a aula.' },

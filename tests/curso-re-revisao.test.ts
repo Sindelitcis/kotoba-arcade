@@ -1,6 +1,8 @@
 // @vitest-environment node
 // Re-revisão pedagógica de 02/12/2026 (Revisor 2): cada achado corrigido tem o caso aqui.
 import { describe, expect, it } from 'vitest';
+import { palavrasDa } from '../src/content/curso';
+import { unidadePorId } from '../src/curso/motor';
 import { DIALOGOS } from '../src/content/curso/dialogos';
 import { ESCUTAS } from '../src/content/curso/escutas';
 import { EXEMPLOS, type ExemploLinha } from '../src/content/curso/exemplos';
@@ -99,5 +101,11 @@ describe('re-revisão de 02/12/2026', () => {
     const f = LEITURAS_APLICADAS['a2-16']!.frases.find((x) => tem(x, '自転車') && x.pecas.some((p) => p.startsWith('持っていきます')))!;
     expect(f.pecas).toContain('くやくしょ');
     expect(f.pecas).not.toContain('けいさつ');
+  });
+
+  // O e-mail da empresa (a2-08) começava com ラファエルさんへ; empresa escreve ラファエルさま.
+  it('e-mail de empresa começa com さま, e さま é ensinada na unidade', () => {
+    expect(LEITURAS_APLICADAS['a2-08']!.frases[0]!.pecas).toEqual(['ラファエル', 'さま']);
+    expect(palavrasDa(unidadePorId('a2-08')!).some((p) => p.jp === 'さま')).toBe(true);
   });
 });

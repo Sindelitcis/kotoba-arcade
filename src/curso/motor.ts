@@ -43,6 +43,7 @@ import { shuffle, type Rng } from '../core/rng';
 import { retrievability, type CardState } from '../core/srs';
 import RETRATO_V9 from './retratos/partes-v9.json';
 import RETRATO_V10 from './retratos/partes-v10.json';
+import RETRATO_V11 from './retratos/partes-v11.json';
 import ESCRITA_ANTES_DA_V11 from './retratos/escrita-antes-da-v11.json';
 
 /* ───────── Blocos ───────── */
@@ -607,8 +608,10 @@ export interface CursoSave {
  *    novas de contraste, escuta e leitura). Como o conteúdo antigo não existe mais para refazer a
  *    ordem, ela vem de um retrato gravado antes da mudança (`retratos/partes-v10.json`, e o da 9 para
  *    quem vem de lá): quem estava no meio segue da primeira parte com algo que ainda não fez.
+ * 12: a re-revisão de 02/12 mudou o conteúdo de novo (palavras e pontos que trocaram de unidade, escuta
+ *    nas unidades 1 a 10 do A1). Mesma migração da 11, com o retrato da 11 (`retratos/partes-v11.json`).
  */
-export const VERSAO_DAS_PARTES = 11;
+export const VERSAO_DAS_PARTES = 12;
 
 /**
  * As chaves do retrato: o que cada parte apresenta ou exercita, como em `conteudoDo`, com a fala da
@@ -631,7 +634,7 @@ export function chavesDoRetrato(b: Bloco, antigas: Readonly<Record<string, strin
 const ESCRITA_ANTIGA: Readonly<Record<string, string>> = ESCRITA_ANTES_DA_V11;
 
 /** O retrato da ordem das partes numa versão antiga: unidade → partes → chaves. */
-const RETRATOS: Readonly<Record<number, Readonly<Record<string, string>>>> = { 8: RETRATO_V9, 9: RETRATO_V9, 10: RETRATO_V10 };
+const RETRATOS: Readonly<Record<number, Readonly<Record<string, string>>>> = { 8: RETRATO_V9, 9: RETRATO_V9, 10: RETRATO_V10, 11: RETRATO_V11 };
 export function partesDoRetrato(versao: number, unidade: string): string[][] | undefined {
   return RETRATOS[versao]?.[unidade]?.split(',').map((b) => b.split(' '));
 }
@@ -712,13 +715,15 @@ function migrarPartes(feitos: Record<string, number>, concluidas: Record<string,
     }
     // Com o retrato, até quem tinha feito quase tudo de uma unidade que encolheu é conferido.
     if (f >= bs.length && !(versao !== undefined && RETRATOS[versao])) continue;
-    // Da 8, da 9 e da 10, a ordem antiga vem do retrato: a pessoa segue da primeira parte com algo que
+    // Da 8 à 11, a ordem antiga vem do retrato: a pessoa segue da primeira parte com algo que
     // ela ainda não fez nela (a gramática que faltava, a frase de uso que passou para antes, o ponto
     // novo, a parte nova). O kanji que saiu da unidade não segura ninguém: ele não está mais nas partes.
     const retrato = versao === undefined ? undefined : partesDoRetrato(versao, id);
     if (retrato) {
       const feito = new Set(retrato.slice(0, f).flat());
-      const nova = bs.findIndex((b, i) => i > 0 && chavesDoRetrato(b, ESCRITA_ANTIGA).some((x) => !feito.has(x)));
+      // A escrita antiga (palavra que tinha kanji antes da 11) só vale para os retratos de antes da 11.
+      const escrita = (versao as number) < 11 ? ESCRITA_ANTIGA : {};
+      const nova = bs.findIndex((b, i) => i > 0 && chavesDoRetrato(b, escrita).some((x) => !feito.has(x)));
       feitos[id] = nova >= 0 ? nova : Math.min(f, bs.length);
       continue;
     }

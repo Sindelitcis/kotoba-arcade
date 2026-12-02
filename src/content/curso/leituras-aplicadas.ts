@@ -167,7 +167,7 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
     tipo: 'E-mail da empresa',
     titulo: 'Sobre a entrevista',
     frases: [
-      { pecas: ['ラファエル', 'さん', 'へ'], pt: 'Para o Rafael.' },
+      { pecas: ['ラファエル', 'さま'], pt: 'Prezado Rafael,' },
       { pecas: ['めんせつ', 'は', '十日', 'の', '午後', '二時=にじ<二', 'です'], pt: 'A entrevista é no dia 10, às duas da tarde.' },
       { pecas: ['ぶちょう', 'の', 'やまだ', 'が', 'お会いします=おあいします<会う'], pt: 'Quem vai recebê-lo é a chefe de departamento, Yamada.' },
       { pecas: ['りれきしょ', 'を', '持ってきて=もってきて<持ってくる', 'いただけません<いただく', 'か'], pt: 'Poderia trazer o currículo?' },

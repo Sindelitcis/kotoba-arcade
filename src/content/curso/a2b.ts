@@ -180,6 +180,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'のりおくれる|のりおくれる|perder (o trem, o ônibus)',
       'じゅうたい|じゅうたい|congestionamento',
       'こむ|こむ|ficar lotado',
+      'けれども|けれども|mas, porém',
     ],
     notas: [
       {
@@ -233,6 +234,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'おせわになります|おせわになります|obrigado desde já pela atenção',
       'もうしわけありません|もうしわけありません|sinto muito (formal)',
       'おきゃくさま|おきゃくさま|cliente (com respeito)',
+      'さま|さま|senhor, senhora (depois do nome, bem formal)|É o さん de cerimônia. A empresa escreve ラファエルさま no começo do e-mail ou da carta para o cliente ou o candidato, e a loja chama o cliente de おきゃくさま. Como さん, nunca vai no próprio nome.',
       'じょうし|じょうし|chefe (quem está acima)',
       'ぶちょう|ぶちょう|chefe de departamento',
       'けいご|けいご|linguagem de respeito (keigo)',
@@ -248,7 +250,6 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'よろしい|よろしい|está bem (formal)',
       'しょうち|しょうち|ciente, de acordo|しょうちしました: entendido. No trabalho, soa melhor que 分かりました.',
       'もちろん|もちろん|claro, com certeza',
-      'けれども|けれども|mas, porém',
       'つごう|つごう|disponibilidade, conveniência',
       'ピアノ|ピアノ|piano',
       'まんが|まんが|mangá, quadrinhos',
