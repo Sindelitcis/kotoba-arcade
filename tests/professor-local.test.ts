@@ -202,6 +202,18 @@ describe('contextos locais (sem o curso inteiro)', () => {
     expect(p.local).toContain('Dias sem estudar: 9');
     expect(p.local).toContain('Próximo passo no site');
     expect(p.local).toContain('ERROS RECENTES');
+    expect(p.local).not.toContain('foi reprovada');
+  });
+
+  // Revisor 4, Alto 5: ela mandou fazer a prova reprovada de novo, sem prática antes.
+  it('a volta de quem reprovou manda praticar antes de refazer a prova, e a data sai como DD/MM/AAAA', () => {
+    const { save, curso } = iniciante();
+    save.profile.daysPlayed.push('2026-11-20');
+    registrarProva(curso, 'a1-02', 0.24, false, T0 - 9 * DIA);
+    const p = contextoDaVolta(save, curso, T0);
+    expect(p.local).toContain('A prova da a1-02 foi reprovada (melhor nota 24%, 1 tentativa(s))');
+    expect(p.local).toContain('Não mande refazer a prova direto');
+    expect(p.local).not.toMatch(/Previsão de término: \d{4}-/);
   });
 });
 
@@ -285,6 +297,21 @@ describe('persona', () => {
     expect(PERSONA).toContain('umas 150 palavras');
     expect(PERSONA).not.toContain('uns 150');
     expect(PERSONA).not.toMatch(/lê kana|começando nos kanji|O aluno é brasileiro/);
+  });
+
+  // Revisor 4 (Crítico 3, Altos 1, 4 e 5, Médios): cada regra que faltava, pela frase que a cobre.
+  it('as regras da re-revisão de 02/12/2026', () => {
+    expect(PERSONA).toContain('vai só em kana, com "não tenho certeza da escrita em kanji"'); // 何国人(なにじんこく)
+    expect(PERSONA).toContain('A pergunta de checagem também'); // どこ e 四人 na a1-02
+    expect(PERSONA).toContain('"isso não está no curso". Nunca invente unidade'); // 予約 → a2-01
+    expect(PERSONA).toContain('Katakana fica em katakana'); // ぱん, こーひー
+    expect(PERSONA).toContain('Nunca mande refazer a prova direto');
+    expect(PERSONA).toContain('"Rever o que errei"');
+    expect(PERSONA).toContain('Não repita a mesma pergunta');
+    expect(PERSONA).toContain('Você não guarda nada'); // "Anotado: 30 anos"
+    expect(PERSONA).toContain('consoante dobrada'); // っ como "chiado"
+    expect(PERSONA).toContain('日本(にほん) (nunca 日(に)ほん)');
+    expect(PERSONA).toContain('ops, melhor');
   });
 });
 

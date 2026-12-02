@@ -18,7 +18,7 @@ import { LICOES_KANA, LOTES_DO_MODULO } from '../curso/modulo0';
 import { proximoPasso } from '../curso/hoje';
 import { blocosDa, NOME_BLOCO, proximaLicao, venceu, type CursoSave } from '../curso/motor';
 import { ensureDiarioSave, ERROS_GUARDADOS, type DiarioSave, type ErroRecente, type ItemDoDiario } from './diario';
-import { calcularRitmo, type Ritmo } from './ritmo';
+import { calcularRitmo, dataBr, type Ritmo } from './ritmo';
 
 const DIA_MS = 86_400_000;
 /** Estabilidade (dias) a partir da qual o item conta como dominado. */
@@ -209,7 +209,7 @@ export function retratoDoAluno(save: SaveData, curso: CursoSave, agora: number, 
   l.push(`- Curso: ${r.feitos} de ${r.total} passos feitos (${Math.round((r.feitos / r.total) * 100)}%). Passo = uma parte de unidade, uma prova ou um lote do Módulo 0.`);
   l.push(`- Últimos 14 dias: estudou em ${r.diasEstudados} dias, ${r.passosNaJanela} passos (${r.porDia} por dia corrido), ${r.minutosPorDiaEstudado} min em média nos dias de estudo.`);
   l.push(`- Sequência atual: ${r.sequencia} dia(s). ${r.diasSemEstudar === null ? 'Ainda não estudou.' : r.diasSemEstudar === 0 ? 'Estudou hoje.' : `Último estudo há ${r.diasSemEstudar} dia(s).`}`);
-  l.push(`- Previsão de término nesse ritmo: ${r.previsao ?? 'sem ritmo suficiente para prever'}. Meta pessoal: chegar falando no working holiday no Japão no fim de 2027.`);
+  l.push(`- Previsão de término nesse ritmo: ${r.previsao ? dataBr(r.previsao) : 'sem ritmo suficiente para prever'}. Meta pessoal: chegar falando no working holiday no Japão no fim de 2027.`);
   l.push('');
   l.push('ONDE ESTÁ');
   const m0 = curso.pulouKana ? 'disse que já lê kana (pulou)' : `${Math.min(curso.modulo0 ?? 0, LOTES_DO_MODULO.length)}/${LOTES_DO_MODULO.length} lotes${curso.testeKana ? `, teste ${Math.round(curso.testeKana * 100)}%` : ''}`;

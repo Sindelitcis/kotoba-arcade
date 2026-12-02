@@ -17,10 +17,10 @@ import type { SaveData } from '../core/save';
 import { exemplosDoPonto } from '../curso/exemplos';
 import { proximoPasso } from '../curso/hoje';
 import type { CursoSave } from '../curso/motor';
-import { dominio, ensinadoAteAgora, errosRecentes, linhaDoErro, nomeDoItem } from './contexto';
+import { dominio, ensinadoAteAgora, errosRecentes, linhaDoErro, nomeDoItem, unidadeAtual } from './contexto';
 import { ensureDiarioSave } from './diario';
 import { unidadeDoItem, type ErroParaExplicar } from './erros';
-import { calcularRitmo } from './ritmo';
+import { calcularRitmo, dataBr } from './ritmo';
 
 /** Os modos da persona (nuvem/professor.ts). */
 export type ModoDaProfessora = 'tutora' | 'correcao' | 'coach';
@@ -148,7 +148,7 @@ export function contextoDaVolta(save: SaveData, curso: CursoSave, agora: number)
   const dom = dominio(save.cards, diario, agora);
   const passo = proximoPasso(curso, save.cards, agora);
   const l: string[] = ['VOLTA DEPOIS DE UMA PAUSA'];
-  l.push(`- Dias sem estudar: ${r.diasSemEstudar ?? 'nunca estudou'}. Curso: ${r.feitos} de ${r.total} passos. Previsão de término: ${r.previsao ?? 'sem ritmo para prever'}.`);
+  l.push(`- Dias sem estudar: ${r.diasSemEstudar ?? 'nunca estudou'}. Curso: ${r.feitos} de ${r.total} passos. Previsão de término: ${r.previsao ? dataBr(r.previsao) : 'sem ritmo para prever'}.`);
   const proximo =
     passo?.tipo === 'revisao'
       ? `a revisão de hoje (${passo.revisao.kana.length + passo.revisao.itens.length} itens e ${passo.revisao.pontos.length} pontos vencidos)`
@@ -160,11 +160,17 @@ export function contextoDaVolta(save: SaveData, curso: CursoSave, agora: number)
             ? 'o teste do Módulo 0'
             : 'o curso está feito';
   l.push(`- Próximo passo no site (o botão Continuar): ${proximo}.`);
+  // Ela mandava "faça as 3 primeiras questões da prova" para quem tinha acabado de reprovar.
+  const atual = unidadeAtual(curso);
+  const prova = curso.provas[atual.id];
+  if (prova && !prova.aprovada && prova.tentativas > 0) {
+    l.push(`- A prova da ${atual.id} foi reprovada (melhor nota ${Math.round(prova.melhor * 100)}%, ${prova.tentativas} tentativa(s)). Antes de refazer, ele pratica o que errou (a revisão de hoje e as partes da unidade com esses pontos). Não mande refazer a prova direto.`);
+  }
   if (dom.fracos.length) l.push(`- Mais fracos: ${dom.fracos.slice(0, 10).map((f) => `${f.nome} (${f.certas}✓ ${f.erradas}✗)`).join('; ')}`);
   l.push('', errosRecentes(diario), '', ensinadoAteAgora(curso));
   return {
     modo: 'coach',
     local: corta(l.join('\n')),
-    abertura: '(O aluno voltou depois de dias sem estudar e abriu a conversa. Cumprimente, cobre com humor de coruja e monte uma sessão de volta de 10 minutos, passo a passo, começando pelo botão Continuar.)',
+    abertura: '(O aluno voltou depois de dias sem estudar e abriu a conversa. Cumprimente, cobre com humor de coruja e monte uma sessão de volta de 10 minutos, passo a passo, começando pelo botão Continuar (ou pela prática do que errou, se a última prova foi reprovada).)',
   };
 }
