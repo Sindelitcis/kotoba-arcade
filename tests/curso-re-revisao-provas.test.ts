@@ -9,6 +9,7 @@ import { classeDaPeca } from '../src/curso/exercicios';
 import { exemplosDaUnidade } from '../src/curso/exemplos';
 import { deFrase, deItem, deProducao, montarProva, ordensAceitas } from '../src/curso/prova';
 import { COMPREENSAO } from '../src/curso/compreensao';
+import { abrirProva, codigoAberto, ensureTentativas, fecharProva, guardarAndamento, provaEmAndamento, registrarReprova } from '../src/curso/tentativas';
 
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const sementes = (n: number) => Array.from({ length: n }, (_, i) => `${LETRAS[i % 31]}${LETRAS[(i * 3) % 31]}KQ`);
@@ -137,5 +138,44 @@ describe('Alto 3: nenhuma alternativa se destaca', () => {
         if (p.certa.length === max) longa += 1 / ops.filter((o) => o.length === max).length;
       }
     expect(longa / n).toBeLessThan(0.3);
+  });
+});
+
+describe('Altos 4 e 5: sair da prova não sorteia outra, e o gabarito espera a entrega', () => {
+  it('a prova aberta fica guardada com as respostas e volta igual depois de salvar e carregar', () => {
+    const games: Record<string, unknown> = {};
+    const t = ensureTentativas(games);
+    abrirProva(t, 'a1-03', 'U03-K7QH');
+    guardarAndamento(t, 'a1-03', ['a', undefined, 'c'], 2);
+    // Abrir de novo a mesma prova não apaga o que já respondeu.
+    abrirProva(t, 'a1-03', 'U03-K7QH');
+    const lido = ensureTentativas(JSON.parse(JSON.stringify(games)));
+    expect(provaEmAndamento(lido, 'a1-03')).toEqual({ codigo: 'U03-K7QH', respostas: ['a', null, 'c'], i: 2 });
+  });
+
+  it('save de antes (sem prova aberta) continua igual; prova aberta torta é descartada', () => {
+    const antigo = { 'a1-03': { errados: ['w:水@significado'], praticar: true, dia: '2026-11-30', reprovas: 1 } };
+    expect(ensureTentativas({ cursoTentativas: JSON.parse(JSON.stringify(antigo)) })).toEqual(antigo);
+    expect(ensureTentativas({ cursoTentativas: { 'a1-03': { ...antigo['a1-03'], emAndamento: { codigo: 5 } } } })['a1-03']!.emAndamento).toBeUndefined();
+  });
+
+  it('o gabarito do código aberto fica fechado, em qualquer grafia, até entregar', () => {
+    const t = ensureTentativas({});
+    abrirProva(t, 'a1-04', 'U04-K7QH-B3KA');
+    expect(codigoAberto(t, 'u4 k7qh b3ka')).toBe(true);
+    expect(codigoAberto(t, 'U04-K7QH')).toBe(false);
+    fecharProva(t, 'a1-04');
+    expect(codigoAberto(t, 'U04-K7QH-B3KA')).toBe(false);
+    expect(t['a1-04']).toBeUndefined();
+  });
+
+  it('reprovar fecha a prova aberta; fechar não apaga as reprovações', () => {
+    const t = ensureTentativas({});
+    abrirProva(t, 'a1-04', 'U04-AAAA');
+    registrarReprova(t, 'a1-04', ['w:水@significado'], Date.UTC(2026, 11, 2, 12));
+    expect(provaEmAndamento(t, 'a1-04')).toBeUndefined();
+    abrirProva(t, 'a1-04', 'U04-BBBB');
+    fecharProva(t, 'a1-04');
+    expect(t['a1-04']!.reprovas).toBe(1);
   });
 });

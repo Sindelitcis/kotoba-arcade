@@ -54,6 +54,7 @@ import {
   passouNaChecagem,
   passouNoNivelamento,
   praticaDosErros,
+  provaDoCodigo,
   questoesDaChecagem,
   questoesDeNivelamento,
   SECOES,
@@ -75,7 +76,7 @@ import { classeDaOpcao } from './opcao';
 import { erroDaQuestao, registrarErrosDeFrase } from '../professor/erros';
 import { PlanoDaProva, PorQueErrei } from '../professor/PorQueErrei';
 import { marcarComoSabida as marcarSabida } from './sabida';
-import { devePratica, ensureTentativas, esperaAmanha, praticou, registrarAprovacao, registrarReprova } from './tentativas';
+import { abrirProva, devePratica, ensureTentativas, esperaAmanha, fecharProva, guardarAndamento, praticou, provaEmAndamento, registrarAprovacao, registrarReprova } from './tentativas';
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 const tentativas = () => ensureTentativas(app.data.games);
@@ -251,12 +252,18 @@ const temAudio = (q: Questao | undefined) => !!q && ((deFrase(q) && q.tipo === '
 
 export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () => void }) {
   const [semente, setSemente] = useState(() => novaSemente());
+  // A prova aberta e não entregue volta igual, com as respostas: sair no meio não sorteia outra.
+  const [aberta] = useState(() => provaEmAndamento(tentativas(), unidade.id));
+  const [codigoAberto, setCodigoAberto] = useState(() => aberta?.codigo ?? null);
   // Na tela, a revisão pega o mais fraco e a prova volta ao que errou da última vez; isso vai no
-  // código, e a folha impressa e o gabarito saem iguais a esta prova.
-  const prova = useMemo(() => montarProva(unidade, semente, planoDaProva(unidade, { cards: app.data.cards, now: Date.now(), reaproveitar: tentativas()[unidade.id]?.errados })), [unidade, semente]);
+  // código (o gabarito dele só abre depois de entregar).
+  const prova = useMemo(
+    () => (codigoAberto && provaDoCodigo(codigoAberto)) || montarProva(unidade, semente, planoDaProva(unidade, { cards: app.data.cards, now: Date.now(), reaproveitar: tentativas()[unidade.id]?.errados })),
+    [unidade, semente, codigoAberto],
+  );
   const [fase, setFase] = useState<'inicio' | 'questoes' | 'resultado' | 'rever' | 'praticar'>('inicio');
-  const [i, setI] = useState(0);
-  const [respostas, setRespostas] = useState<(string | undefined)[]>([]);
+  const [i, setI] = useState(() => Math.min(aberta?.i ?? 0, prova.questoes.length - 1));
+  const [respostas, setRespostas] = useState<(string | undefined)[]>(() => (aberta?.respostas ?? []).map((r) => r ?? undefined));
   const [tempos, setTempos] = useState<(number | undefined)[]>([]);
   const abertaEm = useRef(Date.now());
   const [resultado, setResultado] = useState<Resultado | null>(null);
@@ -269,10 +276,15 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
 
   const comecar = () => {
     if (amanha || pratica) return;
-    setRespostas([]);
+    const ja = provaEmAndamento(tentativas(), unidade.id)?.codigo === prova.codigo;
+    if (!ja) {
+      setRespostas([]);
+      setI(0);
+    }
     setTempos([]);
-    setI(0);
     setResultado(null);
+    abrirProva(tentativas(), unidade.id, prova.codigo);
+    commit();
     setFase('questoes');
   };
 
@@ -284,6 +296,14 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
     const novas = respostas.slice();
     novas[i] = r;
     setRespostas(novas);
+    guardarAndamento(tentativas(), unidade.id, novas, i);
+    commit();
+  };
+
+  const irPara = (n: number) => {
+    setI(n);
+    guardarAndamento(tentativas(), unidade.id, respostas, n);
+    commit();
   };
 
   const entregar = (tempo: (number | undefined)[]) => {
@@ -310,6 +330,7 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
       const ponto = pontoDa(x);
       if (ponto) avaliarPonto(cards, ponto, certa, agora);
     });
+    fecharProva(tentativas(), unidade.id);
     if (res.aprovada) registrarAprovacao(tentativas(), unidade.id);
     else if (!antes) registrarReprova(tentativas(), unidade.id, res.erradas.map(chaveDoErro), agora);
     registrarErrosDeFrase(prova.questoes, respostas, unidade.id, agora);
@@ -326,11 +347,14 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
       t[i] = Date.now() - abertaEm.current;
       setTempos(t);
     }
-    if (i + 1 < prova.questoes.length) setI(i + 1);
+    if (i + 1 < prova.questoes.length) irPara(i + 1);
     else entregar(t);
   };
 
   const novaProva = () => {
+    setCodigoAberto(null);
+    setRespostas([]);
+    setI(0);
     setSemente(novaSemente());
     setFase('inicio');
   };
@@ -374,7 +398,7 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
         return true;
       }
       if (tecla === 'ArrowLeft' && i > 0) {
-        setI(i - 1);
+        irPara(i - 1);
         return true;
       }
       if (tecla.toLowerCase() === 'r') {
@@ -413,7 +437,7 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
     const corte = direta ? NOTA_MINIMA_DIRETA : NOTA_MINIMA;
     const deEscolher = prova.questoes.filter((x) => !deProducao(x)).length;
     return (
-      <div class="koma lc-quadro" data-testid="pv-inicio">
+      <div class="koma lc-quadro" data-testid="pv-inicio" data-codigo={prova.codigo}>
         <div class="lc-conteudo">
           <span class="gr-tag">Prova da {nomeDaUnidade(unidade)}</span>
           <h2 class="cs-titulo">{unidade.revisao ? `Simulado do ${unidade.nivel}` : unidade.titulo}</h2>
@@ -437,19 +461,21 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
             <p class="lc-linha" data-testid="pv-praticar-antes">
               Antes da próxima tentativa, vamos praticar o que ficou errado na última: cada coisa até acertar uma vez. A prova seguinte volta a parte disso, de outro jeito.
             </p>
+          ) : codigoAberto ? (
+            <p class="lc-linha" data-testid="pv-retomar">
+              Esta prova ficou pela metade: ela continua de onde você parou, com as respostas que já deu. Uma prova nova só vem depois de entregar esta.
+            </p>
           ) : (
-            <p class="lc-linha">O resultado só aparece no fim. Dá para voltar e trocar uma resposta antes de entregar.</p>
+            <p class="lc-linha">O resultado só aparece no fim. Dá para voltar e trocar uma resposta antes de entregar, e sair no meio guarda tudo para continuar depois.</p>
           )}
-          <p class="muted">
-            Prefere no papel? Imprima a folha de código <b data-testid="pv-codigo">{prova.codigo}</b>, responda à mão e confira depois no gabarito.
-          </p>
+          <p class="muted">Prefere treinar no papel? A folha impressa é outra prova, com gabarito próprio. Ela serve de treino; para liberar a unidade, a prova é a daqui.</p>
         </div>
         <div class="actions center">
           <button class="ghost" onClick={onSair}>
             Agora não <kbd>Esc</kbd>
           </button>
-          <button onClick={() => abrirImpresso({ tipo: 'prova', codigo: prova.codigo })} data-testid="pv-imprimir">
-            Imprimir esta prova
+          <button onClick={() => abrirImpresso({ tipo: 'prova', codigo: montarProva(unidade, novaSemente(), planoDaProva(unidade, { cards: app.data.cards, now: Date.now() })).codigo })} data-testid="pv-imprimir">
+            Imprimir uma prova para treinar
           </button>
           {!amanha && pratica && (
             <button class="primary" onClick={() => setFase('praticar')} data-testid="pv-praticar">
@@ -458,7 +484,7 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
           )}
           {!amanha && !pratica && (
             <button class="primary" onClick={comecar} data-testid="pv-comecar">
-              Começar <kbd>Enter</kbd>
+              {codigoAberto ? 'Continuar' : 'Começar'} <kbd>Enter</kbd>
             </button>
           )}
         </div>
@@ -595,7 +621,7 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
         <Resposta q={q} valor={valor} onResposta={responder} testid="pv" />
       </div>
       <div class="actions center">
-        <button class="ghost" disabled={i === 0} onClick={() => setI(i - 1)}>
+        <button class="ghost" disabled={i === 0} onClick={() => irPara(i - 1)}>
           ← Anterior
         </button>
         <button class="primary" disabled={valor === undefined} onClick={proxima} data-testid="pv-proxima">

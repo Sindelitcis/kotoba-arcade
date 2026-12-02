@@ -8,6 +8,11 @@
  * - **quantas vezes reprovou hoje** (`dia`, `reprovas`): na terceira, a prova seguinte fica para o
  *   dia seguinte. Não é castigo: cansado, a gente erra mais, e a prova do dia seguinte mede melhor.
  *
+ * - **a prova aberta** (`emAndamento`): o código e as respostas da prova que está na tela. Sair no
+ *   meio não sorteia outra: a próxima entrada retoma a mesma, de onde parou, e o gabarito desse código
+ *   só abre depois de entregar. Antes, Esc no meio não registrava nada, a próxima entrada sorteava
+ *   outra prova, e dava para espiar provas sem limite (e fugir das três por dia).
+ *
  * Save sem isto (todos os de antes) começa vazio: nada se perde e nenhuma aprovação muda.
  */
 export const REPROVAS_POR_DIA = 3;
@@ -19,6 +24,27 @@ export interface Tentativa {
   /** O dia (local, AAAA-MM-DD) das reprovações contadas em `reprovas`. */
   dia: string;
   reprovas: number;
+  /** A prova aberta na tela e ainda não entregue. */
+  emAndamento?: ProvaEmAndamento;
+}
+
+export interface ProvaEmAndamento {
+  codigo: string;
+  /** Uma por questão; `null` em branco (o JSON não guarda `undefined`). */
+  respostas: (string | null)[];
+  /** A questão em que parou. */
+  i: number;
+}
+
+const vazia = (): Tentativa => ({ errados: [], praticar: false, dia: '', reprovas: 0 });
+
+function lerAndamento(x: unknown): ProvaEmAndamento | undefined {
+  if (!x || typeof x !== 'object') return undefined;
+  const a = x as Partial<ProvaEmAndamento>;
+  if (typeof a.codigo !== 'string' || a.codigo.length > 120) return undefined;
+  const respostas = Array.isArray(a.respostas) ? a.respostas.slice(0, 200).map((r) => (typeof r === 'string' ? r.slice(0, 200) : null)) : [];
+  const i = typeof a.i === 'number' && Number.isFinite(a.i) ? Math.max(0, Math.floor(a.i)) : 0;
+  return { codigo: a.codigo, respostas, i };
 }
 
 export type TentativasSave = Record<string, Tentativa>;
@@ -39,7 +65,8 @@ export function ensureTentativas(games: Record<string, unknown>): TentativasSave
       const errados = Array.isArray(t.errados) ? t.errados.filter((x): x is string => typeof x === 'string').slice(0, 60) : [];
       const reprovas = typeof t.reprovas === 'number' && Number.isFinite(t.reprovas) ? Math.max(0, Math.floor(t.reprovas)) : 0;
       const dia = typeof t.dia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.dia) ? t.dia : '';
-      out[k] = { errados, praticar: t.praticar === true && errados.length > 0, dia, reprovas };
+      const emAndamento = lerAndamento(t.emAndamento);
+      out[k] = { errados, praticar: t.praticar === true && errados.length > 0, dia, reprovas, ...(emAndamento ? { emAndamento } : {}) };
     }
   games.cursoTentativas = out;
   return out;
@@ -71,4 +98,36 @@ export function esperaAmanha(save: TentativasSave, unidade: string, now: number)
 
 export function devePratica(save: TentativasSave, unidade: string): boolean {
   return save[unidade]?.praticar === true;
+}
+
+/** Abriu as questões: a prova fica guardada até ser entregue. */
+export function abrirProva(save: TentativasSave, unidade: string, codigo: string): void {
+  const t = (save[unidade] ??= vazia());
+  if (t.emAndamento?.codigo !== codigo) t.emAndamento = { codigo, respostas: [], i: 0 };
+}
+
+/** Guarda as respostas e onde parou, para retomar. */
+export function guardarAndamento(save: TentativasSave, unidade: string, respostas: readonly (string | undefined)[], i: number): void {
+  const t = save[unidade];
+  if (t?.emAndamento) t.emAndamento = { ...t.emAndamento, respostas: respostas.map((r) => r ?? null), i };
+}
+
+/** Entregou: a prova deixa de estar aberta. */
+export function fecharProva(save: TentativasSave, unidade: string): void {
+  const t = save[unidade];
+  if (!t) return;
+  delete t.emAndamento;
+  if (t.errados.length === 0 && t.reprovas === 0 && !t.praticar) delete save[unidade];
+}
+
+export function provaEmAndamento(save: TentativasSave, unidade: string): ProvaEmAndamento | undefined {
+  return save[unidade]?.emAndamento;
+}
+
+const soLetras = (c: string) => c.toUpperCase().replace(/[^A-Z0-9]/gu, '');
+
+/** O código é de uma prova aberta na tela (o gabarito dela espera a entrega). */
+export function codigoAberto(save: TentativasSave, codigo: string): boolean {
+  const c = soLetras(codigo).replace(/^U?0*/u, '');
+  return Object.values(save).some((t) => t.emAndamento && soLetras(t.emAndamento.codigo).replace(/^U?0*/u, '') === c);
 }

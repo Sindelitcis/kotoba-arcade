@@ -236,7 +236,7 @@ test('com as partes feitas, falta a prova: passando com 80%, a unidade 2 abre', 
   await expect(page.getByTestId('hub-curso')).toContainText('Falta a prova');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('pv-inicio')).toContainText('Passa com 80%');
-  await expect(page.getByTestId('pv-codigo')).toHaveText(/^U01-[A-Z2-9]{4}$/);
+  await expect(page.getByTestId('pv-inicio')).toHaveAttribute('data-codigo', /^U01-[A-Z2-9]{4}$/);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-prova-inicio.png` });
   const total = await responderProva(page, 1e9);
   const resultado = page.getByTestId('pv-resultado');
@@ -259,7 +259,7 @@ test('com as partes feitas, falta a prova: passando com 80%, a unidade 2 abre', 
 test('reprovou: mostra o que errou, revê os cartões, pratica e faz outra prova; a unidade 2 continua trancada', async ({ page }) => {
   await comCurso(page, { feitos: { 'a1-01': 99 }, concluidas: { 'a1-01': 1 } });
   await page.keyboard.press('Enter');
-  const codigo = await page.getByTestId('pv-codigo').textContent();
+  const codigo = await page.getByTestId('pv-inicio').getAttribute('data-codigo');
   await responderProva(page, 2);
   const resultado = page.getByTestId('pv-resultado');
   await expect(resultado).toHaveAttribute('data-aprovada', '0');
@@ -270,12 +270,34 @@ test('reprovou: mostra o que errou, revê os cartões, pratica e faz outra prova
   // Antes da segunda tentativa, pratica o que errou; só então vem a prova nova.
   await praticarErros(page);
   await expect(page.getByTestId('pv-inicio')).toBeVisible();
-  await expect(page.getByTestId('pv-codigo')).not.toHaveText(codigo ?? '');
+  await expect(page.getByTestId('pv-inicio')).not.toHaveAttribute('data-codigo', codigo ?? '');
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await page.keyboard.press('u');
   await expect(page.locator('[data-testid="cs-unidade"][data-unidade="a1-02"]')).toBeDisabled();
   await expect(page.locator('[data-testid="cs-unidade"][data-unidade="a1-01"]')).toContainText('Falta a prova');
+});
+
+test('sair no meio da prova guarda: a mesma prova volta, e o gabarito dela espera a entrega', async ({ page }) => {
+  await comCurso(page, { feitos: { 'a1-01': 99 }, concluidas: { 'a1-01': 1 } });
+  await page.keyboard.press('Enter');
+  const codigo = (await page.getByTestId('pv-inicio').getAttribute('data-codigo')) ?? '';
+  await page.keyboard.press('Enter');
+  const q = page.getByTestId('pv-questao');
+  await expect(q).toHaveAttribute('data-n', '1');
+  await page.keyboard.press('1');
+  await page.keyboard.press('Enter');
+  await expect(q).toHaveAttribute('data-n', '2');
+  await page.keyboard.press('Escape');
+  await page.goto(`/?gabarito=${codigo}`);
+  await expect(page.getByTestId('im-resposta')).toHaveCount(0);
+  await expect(page.locator('main')).toContainText('ainda está aberta');
+  await page.goto('/');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('pv-inicio')).toHaveAttribute('data-codigo', codigo);
+  await expect(page.getByTestId('pv-retomar')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(q).toHaveAttribute('data-n', '2');
 });
 
 test('a prova impressa e o gabarito do mesmo código batem', async ({ page }) => {
