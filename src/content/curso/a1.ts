@@ -18,7 +18,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 1,
     titulo: 'Prazer em conhecer',
     consigo: 'me apresentar: dizer meu nome, de onde sou e o que faço',
-    gramatica: ['desu', 'san', 'wa', 'ka', 'ja-arimasen', 'no', 'mo'],
+    gramatica: ['desu', 'san', 'wa', 'ka', 'ja-arimasen', 'no'],
     kanji: [
       { k: '日', leitura: 'に', em: '日本' },
       { k: '本', leitura: 'ほん', em: '日本' },
@@ -95,7 +95,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 2,
     titulo: 'Números',
     consigo: 'dizer números, minha idade e meu telefone',
-    gramatica: ['numeros', 'nansai'],
+    gramatica: ['numeros', 'nansai', 'mo'],
     kanji: [
       { k: '一', leitura: 'いち', em: '一' },
       { k: '二', leitura: 'に', em: '二' },

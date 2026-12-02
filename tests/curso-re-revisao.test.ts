@@ -196,4 +196,11 @@ describe('re-revisão de 02/12/2026', () => {
       expect(repetidas.map((f) => f.pt), id).toEqual([]);
     }
   });
+
+  // Carga desigual (TDAH): a a1-01 tinha 7 pontos de gramática.
+  it('も passa para a unidade 2, e a unidade 1 fica com 6 pontos', () => {
+    expect(unidadePorId('a1-01')!.gramatica).not.toContain('mo');
+    expect(unidadePorId('a1-02')!.gramatica).toContain('mo');
+    expect(unidadePorId('a1-01')!.gramatica.length).toBeLessThanOrEqual(6);
+  });
 });

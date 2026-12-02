@@ -21,7 +21,7 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['たなか', 'さん', 'は', '日本', 'の', '人', 'です'], pt: 'O Tanaka é do Japão.' },
     { pecas: ['名前', 'は', '何=なん', 'です', 'か'], fim: '？', pt: 'Qual é o seu nome?' },
     { pecas: ['わたし', 'は', 'えいご', 'の', '先生', 'じゃありません'], pt: 'Não sou professor de inglês.' },
-    { pecas: ['ラファエル', 'さん', 'も', 'だいがく', 'の', '学生', 'です'], pt: 'O Rafael também é estudante universitário.' },
+    { pecas: ['ラファエル', 'さん', 'は', 'だいがく', 'の', '学生', 'です'], pt: 'O Rafael é estudante universitário.' },
     { pecas: ['みなさん', '、', 'はじめまして'], pt: 'Muito prazer, pessoal.' },
     { pecas: ['どうぞ', 'よろしくおねがいします'], pt: 'Conto com vocês, por favor.' },
     { pecas: ['どうも', '、', 'ラファエル', 'です'], pt: 'Olá, sou o Rafael.' },
