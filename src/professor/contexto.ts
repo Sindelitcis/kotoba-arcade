@@ -35,6 +35,8 @@ export function estruturaDoCurso(): string {
   const l: string[] = [];
   l.push(`ESTRUTURA DO CURSO KOTOBA ARCADE (${UNIDADES.length} unidades + Módulo 0)`);
   l.push('Ordem: Módulo 0 (kana) → A1 (JLPT N5, 20 unidades) → A2 (JLPT N4, 20 unidades). Cada unidade tem partes em ordem e termina numa prova de 80% que libera a seguinte. A última de cada nível é revisão/simulado do JLPT.');
+  // Ela disse "pular não dá", e o curso tem os dois caminhos.
+  l.push('Quem já sabe pode pular: (1) o Módulo 0 não tranca o A1; (2) o nivelamento, enquanto nenhuma unidade foi feita (no mapa, na tela inicial, na página da unidade e no fim do teste do kana), faz 6 questões por unidade, em ordem, com "Não sei"; com 5 de 6 a unidade é pulada, e a cada 4 puladas vem uma checagem de 12 questões que pede 80%; (3) a prova direta, na página de uma unidade ainda não feita ("Fazer a prova direto"), pede 90% e os mínimos de cada seção. A unidade pulada entra na revisão.');
   l.push('');
   l.push(`MÓDULO 0 — kana (${LOTES_DO_MODULO.length} lotes):`);
   for (const m of LICOES_KANA) l.push(`- ${m.id}: ${m.titulo} (${m.lotes.length} lotes)`);

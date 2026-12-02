@@ -425,3 +425,13 @@ describe('ruby da professora e o formato do ENSINADO', () => {
     expect(t).toContain('日本(にほん)');
   });
 });
+
+// Revisor 4, Médio: ela disse que pular unidade não dá.
+describe('estrutura do curso', () => {
+  it('conta como pular: nivelamento e prova direta', () => {
+    const e = estruturaDoCurso();
+    expect(e).toContain('nivelamento');
+    expect(e).toContain('Fazer a prova direto');
+    expect(e).toContain('90%');
+  });
+});
