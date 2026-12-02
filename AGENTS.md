@@ -51,7 +51,7 @@ Estado em 02/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
 - Os jogos e a Jornada continuam no fliperama, como prática livre. A unidade feita pode abrir um
   jogo só com o conteúdo dela (`src/curso/praticar.ts`, `PraticarUnidade.tsx`).
 - **Ensino garantido por teste:** tudo o que o curso pede (alternativa, exemplo, diálogo, leitura,
-  nota) só usa o que já foi apresentado, pela `ordem` (`tests/curso-*.test.ts`). Gramática entra
+  nota) só usa o que já foi apresentado, pela `ordem` (`tests/curso-motor.test.ts` e os outros `curso-` de `tests/`). Gramática entra
   intercalada com as palavras, em grupos de até 2 pontos, com regra própria (`content/curso/regras.ts`),
   4 a 6 exemplos, tabela de formas e exercício de transformar. Erro reabre o cartão do ponto.
 - **Auditoria de 29/11/2026** (4 revisores: interface, ensino, provas, professora; relatório fora do
