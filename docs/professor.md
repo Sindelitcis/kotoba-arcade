@@ -70,7 +70,9 @@ Tudo que acontece num painel também fica na conversa da tecla F.
 
 ## Pedido à rota
 
-- Conversa: `{ estrutura, retrato, mensagens, profundo?, modo?, stream? }`.
+- Conversa: `{ estrutura, retrato, mensagens, modo?, stream? }`. O esforço `high` é decidido no
+  servidor pela última mensagem (`pedeRevisaoDoCurso` em `nuvem/professor.ts`); `profundo` vindo do
+  navegador é ignorado.
 - Local: `{ local (até 30 mil caracteres), modo: 'tutora' | 'correcao' | 'coach', mensagens, stream? }`,
   sem `estrutura` nem `retrato` (a rota recusa misturar) e sempre com `low`.
 - `mensagens` só `user` e `assistant`, como antes. O contexto local vai como dado ("CONTEXTO DO
@@ -118,6 +120,11 @@ no console.
   no build ou no navegador. `tests/chave-deepseek-fora.test.ts` procura chave nos arquivos
   versionados e no `dist`, e barra `api.deepseek.com` no código do navegador.
 - O professor e a cópia do progresso ficam atrás da mesma senha da Conversa (cookie de sessão).
+- Senha desligada por enquanto (`semSenha` em `functions/api/[[rota]].ts`): a professora abre sem
+  sessão, mas aí só aceita pedido com `Origin` do próprio site (ou de `ORIGENS`) e conta no KV
+  `TENTATIVAS` (`nuvem/teto.ts`): 60 pedidos por endereço por dia e 300 no total por dia (UTC).
+  Passou do teto, 429 `{ erro: 'teto' }` e a tela avisa que ela volta amanhã. Pedido inválido não
+  conta. Com sessão, não há teto. A cópia do progresso continua pedindo sessão.
 - O navegador só manda mensagens `user` e `assistant`; a persona (`PERSONA`) é do servidor.
 
 ## Modelo

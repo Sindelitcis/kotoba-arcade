@@ -12,7 +12,7 @@ import { anotarErro, ensureDiarioSave, ERROS_GUARDADOS } from '../src/professor/
 import { ensinadoAteAgora, estruturaDoCurso, retratoDoAluno, unidadeAtual } from '../src/professor/contexto';
 import { erroDaQuestao, unidadeDoItem } from '../src/professor/erros';
 import { aulaDoItem, contextoDaProva, contextoDasTresFrases, contextoDaVolta, contextoDoErro, contextoDosExemplos, MAX_LOCAL_CLIENTE } from '../src/professor/local';
-import { ensureProfessorSave, perguntarNoMomento } from '../src/professor/cliente';
+import { AVISO_DA_FALHA, ensureProfessorSave, ErroProfessor, perguntarNoMomento } from '../src/professor/cliente';
 import { pedacosDe } from '../src/professor/TextoDaFuku';
 import { lerPedido, MAX_LOCAL, montarMensagens, PERSONA } from '../nuvem/professor';
 import { montarProva } from '../src/curso/prova';
@@ -241,6 +241,14 @@ describe('pedido local na rota', () => {
     expect(b).toMatchObject({ local: 'ERRO', modo: 'tutora', stream: true });
     expect(b.estrutura).toBeUndefined();
     expect(Object.values(s.custo)[0]).toMatchObject({ respostas: 1, entrada: 10, ms: 900 });
+  });
+
+  it('o teto do dia sem senha chega como aviso próprio, não como "a DeepSeek pediu um tempo"', async () => {
+    const f = (async () => new Response(JSON.stringify({ erro: 'teto', esperar: 3600 }), { status: 429, headers: { 'Content-Type': 'application/json' } })) as unknown as typeof fetch;
+    const erro = await perguntarNoMomento({ modo: 'tutora', local: 'ERRO' }, [{ role: 'user', content: 'oi' }], ensureProfessorSave({}), T0, { f, base: '/api' }).catch((e: unknown) => e);
+    expect(erro).toBeInstanceOf(ErroProfessor);
+    expect((erro as ErroProfessor).motivo).toBe('teto');
+    expect(AVISO_DA_FALHA.teto).toMatch(/amanhã/i);
   });
 });
 

@@ -9,7 +9,8 @@
  * (uns 3 mil tokens e uns 20 s, mas lê a estrutura inteira com cuidado).
  *
  * Dois formatos de pedido:
- * - conversa: `{ estrutura, retrato, mensagens, profundo?, modo?, stream? }` (o curso inteiro);
+ * - conversa: `{ estrutura, retrato, mensagens, modo?, stream? }` (o curso inteiro; o esforço `high`
+ *   liga sozinho quando a última mensagem pede para procurar falhas);
  * - local: `{ local, modo, mensagens, stream? }`, só o contexto do momento ("Por que errei?",
  *   plano da prova, 3 frases, mais exemplos, volta), sempre com esforço `low`.
  */
@@ -51,6 +52,16 @@ Como professora:
 - Números, datas e desempenho: só do RETRATO ou do contexto do momento. Se o dado não existe, diga que não existe. Nunca invente desempenho, data ou conteúdo.
 - Falhas no curso: só quando ele pedir para procurar falhas ou falar do diretor, ou quando você vê uma falha concreta nos dados (conteúdo faltando, errado ou fora de ordem). Diga isso a ele e termine a resposta com uma linha que começa exatamente com "[[diretor]]", seguida da unidade entre colchetes e um resumo de uma ou duas frases (ex.: "[[diretor]] [a1-03] O exemplo usa 何人 antes do contador 人."). Sem unidade concreta, não escreva a linha.`;
 
+/** O atalho da tela que pede para a professora procurar falhas no curso. */
+export const ATALHO_FALHA = 'Você viu alguma falha no curso?';
+
+/**
+ * Pergunta sobre falhas do curso: a IA lê a estrutura com mais cuidado (raciocínio `high`, uns 20 s).
+ * Só o atalho ou a palavra "diretor". Quem decide é o servidor, pela última mensagem do aluno: o
+ * `profundo` que vier do navegador é ignorado.
+ */
+export const pedeRevisaoDoCurso = (texto: string): boolean => texto.trim().endsWith(ATALHO_FALHA) || /diretor/i.test(texto);
+
 const NOME_DO_MODO: Readonly<Record<Modo, string>> = { tutora: 'Tutora', correcao: 'Correção', coach: 'Coach' };
 
 export type ErroProfessor = 'configuracao' | 'saldo' | 'limite' | 'ia';
@@ -69,7 +80,7 @@ export interface PedidoProfessor {
   local?: string;
   modo?: Modo;
   mensagens: Mensagem[];
-  /** Pergunta que pede para ler o curso com cuidado (falhas no conteúdo): raciocínio `high`. */
+  /** Pergunta que pede para ler o curso com cuidado (falhas no conteúdo): raciocínio `high`. Decidido aqui, nunca pelo navegador. */
   profundo: boolean;
   /** Mandar a resposta aos pedaços (NDJSON). */
   stream: boolean;
@@ -100,7 +111,7 @@ export function lerPedido(corpo: Record<string, unknown> | null): PedidoProfesso
   if (limpas[limpas.length - 1]?.role !== 'user') return 'mensagens';
   const base = { mensagens: limpas, stream: corpo.stream === true, ...(modo ? { modo: modo as Modo } : {}) };
   if (ehLocal) return { ...base, local: local as string, profundo: false };
-  return { ...base, estrutura: estrutura as string, retrato: retrato as string, profundo: corpo.profundo === true };
+  return { ...base, estrutura: estrutura as string, retrato: retrato as string, profundo: pedeRevisaoDoCurso(limpas[limpas.length - 1]?.content ?? '') };
 }
 
 /** A ordem importa para o cache da DeepSeek: o que não muda (persona, curso) vem antes do que muda. */

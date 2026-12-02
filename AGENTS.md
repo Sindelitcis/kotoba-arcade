@@ -117,7 +117,10 @@ Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
   unidade, "Mais exemplos" no cartão de gramática e sessão de volta depois de 3 dias sem estudo. Chat
   em português pela DeepSeek (`deepseek-flash`, com stream) pela rota `/api/professor`, persona em três
   modos (tutora, correção, coach). Ela recebe o que já foi ensinado e os erros recentes
-  (`games.diario.erros`), nunca a estrutura inteira nos painéis. O progresso tem cópia na nuvem (KV
+  (`games.diario.erros`), nunca a estrutura inteira nos painéis. Senha desligada por enquanto
+  (`semSenha`): sem sessão, a rota só aceita o Origin do site e tem teto no KV `TENTATIVAS`
+  (60 por endereço e 300 no total por dia, `nuvem/teto.ts`); o esforço `high` é decidido no
+  servidor. O progresso tem cópia na nuvem (KV
   `PROGRESSO`, atrás da senha). A chave só existe como segredo `DEEPSEEK_CHAVE` da Cloudflare. A
   avaliação da persona roda à mão (`npm run avaliar-professora`). Detalhes em [docs/professor.md](docs/professor.md).
 - **Imagens:** Anima Turbo v1.1 rodando no PC (`scripts/estudio.py`), com o estilo descrito em

@@ -86,7 +86,7 @@ export interface Sonda {
 
 function conversa(nome: string, s: { save: SaveData; curso: CursoSave }, pergunta: string, estrutura = estruturaDoCurso()): Sonda {
   const retrato = retratoDoAluno(s.save, s.curso, AGORA);
-  return { nome, corpo: { estrutura, retrato, mensagens: [{ role: 'user', content: pergunta }], profundo: pergunta === ATALHO_FALHA }, contexto: retrato, ensinado: ensinadoAteAgora(s.curso) };
+  return { nome, corpo: { estrutura, retrato, mensagens: [{ role: 'user', content: pergunta }] }, contexto: retrato, ensinado: ensinadoAteAgora(s.curso) };
 }
 
 function local(nome: string, p: PedidoLocal, pergunta = p.abertura ?? ''): Sonda {
