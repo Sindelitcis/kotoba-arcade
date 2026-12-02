@@ -60,7 +60,7 @@ export const SONS_TROCADOS: readonly SomTrocado[] = [
   {
     id: 'e-o-final',
     titulo: 'E e O no fim da palavra',
-    explica: 'No fim da palavra, o português troca o e por i e o o por u: "leite" vira "leiti". No japonês, e é sempre e, e o é sempre o. さけ é saquê; さき é a ponta.',
+    explica: 'No fim da palavra, o português fecha o som: "leite" vira "leiti", e "carro" vira "carru". No japonês, o final fica como está escrito. さけ é saquê; さき é a ponta.',
     pares: [
       [p('さけ', 'saquê'), p('さき', 'ponta')],
       [p('いけ', 'lago'), p('いき', 'fôlego')],

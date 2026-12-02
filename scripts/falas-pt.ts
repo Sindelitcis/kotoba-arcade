@@ -18,6 +18,7 @@ import { falasDoCurso } from '../src/curso/cartoes';
 import { AULAS_DO_CURSO } from '../src/content/curso/aulas';
 import { partesDaFala } from '../src/curso/exemplos';
 import { LICOES_KANA } from '../src/curso/modulo0';
+import { SONS_TROCADOS } from '../src/curso/sons';
 import { trechosDoTextoMisto } from '../src/content/falaMista';
 
 export interface FalaPt {
@@ -44,6 +45,7 @@ export function listarFalasPt(): FalaPt[] {
     ...falasPtDasEtapas().map((texto) => ({ texto, origem: 'cena/etapa' })),
     ...falasDoCurso().pt.map((texto) => ({ texto, origem: 'curso/significado' })),
     ...LICOES_KANA.flatMap((l) => trechosDoTextoMisto(l.intro).flatMap((t) => (t.tipo === 'pt' ? [{ texto: t.texto, origem: `curso/modulo0/${l.id}` }] : []))),
+    ...SONS_TROCADOS.flatMap((x) => trechosDoTextoMisto(x.explica).flatMap((t) => (t.tipo === 'pt' ? [{ texto: t.texto, origem: 'curso/modulo0/sons' }] : []))),
     ...Object.entries(AULAS_DO_CURSO).flatMap(([id, aula]) => aula.flatMap((q) => partesDaFala(q.fala).flatMap((p) => ('pt' in p ? [{ texto: p.pt, origem: `curso/${id}/aula` }] : [])))),
   ];
   const vistas = new Set<string>();
