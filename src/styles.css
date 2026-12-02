@@ -1628,3 +1628,6 @@ a.button[aria-disabled='true'] { pointer-events: none; opacity: 0.7; }
 .tile-abre { display: inline-flex; align-items: center; gap: 6px; justify-self: start; font-size: 0.85rem; font-weight: 700; color: var(--text); background: var(--surface-2); border-radius: var(--r-pill); padding: 4px 10px; margin-top: 4px; }
 .tile.trancado .tile-title kbd { display: none; }
 .play-now-trancado { background: var(--surface-2); color: var(--text); }
+
+/* Missão e aula trancadas: legíveis como a unidade trancada do mapa, sem opacity. */
+.jn-missao.trancada, .jn-missao.trancada:disabled { color: var(--text-2); }
