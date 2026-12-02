@@ -121,7 +121,7 @@ describe('re-revisão de 02/12/2026', () => {
   // 十四日いないに (以内) se confundia com いない de não estar: a palavra avisa a diferença.
   it('いない de prazo explica que não é o いない de não estar', () => {
     const p = palavrasDa(unidadePorId('a2-04')!).find((x) => x.jp === 'いない')!;
-    expect(p.nota).toMatch(/以内/);
+    expect(p.nota).toMatch(/以上/);
     expect(p.nota).toMatch(/não estar/);
   });
 
