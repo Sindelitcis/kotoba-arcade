@@ -84,6 +84,8 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['いいえ', '、', 'いちねん', 'です'], pt: 'Não, é um ano.' },
   ],
   'a1-04': [
+    { pecas: ['お水', 'を', '一本', 'ください'], pt: 'Uma garrafa de água, por favor.' },
+    { pecas: ['三本', 'ください'], pt: 'Três, por favor.' },
     { pecas: ['あれ', 'は', '何=なん', 'です', 'か'], fim: '？', pt: 'O que é aquilo?' },
     { pecas: ['どれ', 'です', 'か'], fim: '？', pt: 'Qual é?' },
     { pecas: ['その', 'さいふ', 'は', 'いくら', 'です', 'か'], fim: '？', pt: 'Quanto custa essa carteira?' },

@@ -50,7 +50,6 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Para perguntar o preço: {いくらですか}. A resposta vem em ienes, com {えん} depois do número.', ex: 'ikura' },
     { fala: 'E para pedir: a coisa, a partícula {を}, e {ください}. É educado e serve em qualquer loja.', tela: '〜をください。 (を soa お)', ex: 'wo-kudasai' },
     { fala: 'Duas pontinhas mudam o tom da frase. {ね} no fim pede concordância, como o nosso né. {よ} traz uma informação nova para quem ouve, como viu. Provando um onigiri: {おいしいですね}. Avisando um amigo do preço: {やすいですよ}.', tela: 'おいしいですね。 (né?) · 安いですよ。 (viu?)', ex: 'yo-ne' },
-    { fala: 'Para dizer quantos, o número vem com um contador, que depende da forma da coisa: {こ} para coisa pequena e redonda, {まい} para coisa fina, {ほん} para coisa comprida. Dois onigiris: {おにぎりをにこください}. Com um, três, seis, oito e dez o som muda: {いっぽん}, {さんぼん}.', tela: 'おにぎりを 二こ · きってを 三まい · お水を 一本 (いっぽん)', ex: 'josuushi' },
   ],
   'a1-05': [
     { fala: 'Unidade cinco: comida e bebida. Agora entram os verbos, e com eles a frase ganha ação.' },
@@ -103,6 +102,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Com {にします}, você decide: fico com este. É o que se diz no caixa ou no restaurante, apontando.', ex: 'ni-shimasu' },
     { fala: 'A palavra {ほしい} é querer uma coisa. A coisa vem com {が}. Para querer fazer algo, a forma é outra, que vem na próxima unidade.', ex: 'hoshii' },
     { fala: 'A partícula {が}, depois de uma frase inteira, quer dizer mas. É caro, mas é bom. É diferente do {が} que marca o que existe.', tela: '高いですが、いいです。', ex: 'ga-contraste' },
+    { fala: 'Para dizer quantas camisas ou quantas garrafas, o número vem com um contador, que depende da forma da coisa: {こ} para coisa pequena e redonda, {まい} para coisa fina, {ほん} para coisa comprida. Dois onigiris: {おにぎりをにこください}. Com um, três, seis, oito e dez o som muda: {いっぽん}, {さんぼん}.', tela: 'おにぎりを 二こ · きってを 三まい · お水を 一本 (いっぽん)', ex: 'josuushi' },
   ],
   'a1-12': [
     { fala: 'Unidade doze: convidar e combinar. Você vai chamar alguém para sair e marcar o dia.' },

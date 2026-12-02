@@ -57,7 +57,7 @@ describe('regras dos pontos de gramática', () => {
   });
 
   it('pontos novos da auditoria nas unidades pedidas, com 4 a 6 exemplos', () => {
-    const onde: Record<string, string> = { josuushi: 'a1-04', 'ni-iku-mokuteki': 'a1-07', 'adj-te': 'a1-10', 'jidou-tadou': 'a2-03' };
+    const onde: Record<string, string> = { josuushi: 'a1-11', 'ni-iku-mokuteki': 'a1-07', 'adj-te': 'a1-10', 'jidou-tadou': 'a2-03' };
     for (const [ponto, id] of Object.entries(onde)) {
       expect(UNIDADES.find((u) => u.id === id)!.gramatica, ponto).toContain(ponto);
       const n = exemplosDoPonto(ponto).length;

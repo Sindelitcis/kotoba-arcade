@@ -177,7 +177,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['お水', 'を', '一本', 'ください'], pt: 'Uma garrafa de água, por favor.' },
     { pecas: ['きって', 'を', '三まい=さんまい<まい', 'ください'], pt: 'Três selos, por favor.' },
     { pecas: ['お水', 'を', '三本', 'ください'], pt: 'Três garrafas de água, por favor.' },
-    { pecas: ['ふうとう', 'は', '一まい=いちまい<まい', '百円', 'です'], pt: 'O envelope custa cem ienes cada um.' },
+    { pecas: ['シャツ', 'を', '二まい=にまい<まい', 'ください'], pt: 'Duas camisas, por favor.' },
     { pecas: ['パン', 'を', '一こ=いっこ<こ', 'ください'], pt: 'Um pão, por favor.' },
   ],
 

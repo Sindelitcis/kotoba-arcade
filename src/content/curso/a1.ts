@@ -254,7 +254,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 4,
     titulo: 'Na konbini',
     consigo: 'comprar numa loja de conveniência: perguntar o preço, pedir e pagar',
-    gramatica: ['kosoado', 'kono-sono', 'ikura', 'wo-kudasai', 'yo-ne', 'josuushi'],
+    gramatica: ['kosoado', 'kono-sono', 'ikura', 'wo-kudasai', 'yo-ne'],
     kanji: [
       { k: '円', leitura: 'えん', em: '百円' },
       {
@@ -752,7 +752,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 11,
     titulo: 'Comprar roupa',
     consigo: 'perguntar se tem, pedir outro tamanho ou cor e escolher',
-    gramatica: ['arimasu-ka', 'ni-shimasu', 'hoshii', 'ga-contraste'],
+    gramatica: ['arimasu-ka', 'ni-shimasu', 'hoshii', 'ga-contraste', 'josuushi'],
     kanji: [
       { k: '白', leitura: 'しろ', em: '白' },
       { k: '赤', leitura: 'あか', em: '赤', extra: true },

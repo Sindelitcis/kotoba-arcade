@@ -203,4 +203,11 @@ describe('re-revisão de 02/12/2026', () => {
     expect(unidadePorId('a1-02')!.gramatica).toContain('mo');
     expect(unidadePorId('a1-01')!.gramatica.length).toBeLessThanOrEqual(6);
   });
+
+  // A a1-04 tinha 6 pontos; os contadores (josuushi) vão para a compra de roupa (a1-11, まい e ほん).
+  it('os contadores passam para a a1-11, com um exemplo de roupa', () => {
+    expect(unidadePorId('a1-04')!.gramatica).not.toContain('josuushi');
+    expect(unidadePorId('a1-11')!.gramatica).toContain('josuushi');
+    expect(EXEMPLOS.josuushi!.some((e) => tem(e, 'シャツ'))).toBe(true);
+  });
 });
