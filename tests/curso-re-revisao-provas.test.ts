@@ -402,3 +402,20 @@ describe('Médio 11: a nota da carta segue o formato em todo lugar', () => {
     expect(fonte).toMatch(/notaDaPratica\(acertou, undefined, q\.p\.opcoes\.length\)/u);
   });
 });
+
+describe('Médio 12: a prova não cobra kanji de unidade pulada sem os kanji', () => {
+  it('com a unidade em semKanji, nenhum kanji dela aparece (certa ou errada), e o código guarda isso', () => {
+    const pulada = UNIDADES.find((x) => !x.revisao && x.kanji.length > 3)!;
+    const fora = new Set(pulada.kanji.map((k) => `k:${k.k}:${k.leitura}`));
+    for (const u of UNIDADES.filter((x) => x.ordem > pulada.ordem && x.nivel === pulada.nivel))
+      for (const s of sementes(4)) {
+        const p = montarProva(u, s, { fracos: [], voltar: [], semKanji: [pulada.id] });
+        for (const q of p.questoes) {
+          if (!deItem(q)) continue;
+          expect(fora.has(q.item.id), `${u.id} ${q.item.id}`).toBe(false);
+          for (const o of Object.values(q.origem ?? {})) expect(fora.has(o.id), `${u.id} errada ${o.id}`).toBe(false);
+        }
+        expect(provaDoCodigo(p.codigo)!.questoes).toEqual(p.questoes);
+      }
+  });
+});

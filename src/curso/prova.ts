@@ -26,7 +26,7 @@ import { exemplosDaUnidade, exemplosDoPonto, leituraDa, type Exemplo, type Leitu
 import { cabeAli, classeDaPeca, confereKana, gramaticaAte, grupoDe, lacunaDo, pecasDoPonto, pontoDaPeca, type Lacuna } from './exercicios';
 import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { compreensaoDo, type PerguntaDeCompreensao } from './compreensao';
-import { algumSentidoEm, explicacaoDoErro, itensAte, parecenca, sentidosDe, type ItemPratica } from './motor';
+import { algumSentidoEm, explicacaoDoErro, itemDoKanji, itensAte, parecenca, sentidosDe, type ItemPratica } from './motor';
 
 export const NOTA_MINIMA = 0.8;
 /** A prova direta (sem ter feito as partes) pede mais: ela vale como a unidade inteira. */
@@ -190,11 +190,19 @@ export function novaSemente(rng: Rng = Math.random): string {
  * (`fracos`, ids), e o que a pessoa errou na tentativa anterior (`voltar`, `chave@formato` de
  * `chaveDoErro`), para a prova voltar a isso em outro formato. Vai dentro do código, como índices de
  * uma lista fixa da unidade: sem isso, a folha impressa de dentro da prova e o gabarito pelo código
- * saíam diferentes da prova da tela. Só ids de itens do curso, nada da pessoa.
+ * saíam diferentes da prova da tela. Só ids de itens do curso, nada da pessoa. `semKanji`: as
+ * unidades puladas sem os kanji (`CursoSave.semKanji`): a revisão e as erradas não usam esses kanji,
+ * que a pessoa não viu.
  */
 export interface PlanoDaProva {
   fracos: readonly string[];
   voltar: readonly string[];
+  semKanji?: readonly string[];
+}
+
+/** Os itens de kanji das unidades em `semKanji`, que a prova não cobra nem usa como errada. */
+function kanjiNaoVistos(plano: PlanoDaProva): ReadonlySet<string> {
+  return new Set(UNIDADES.filter((x) => plano.semKanji?.includes(x.id)).flatMap((x) => x.kanji.map((k) => itemDoKanji(k).id)));
 }
 
 /**
@@ -237,14 +245,15 @@ export function normalizarPlano(u: Unidade, plano: Partial<PlanoDaProva>): Plano
     vistos.add(id);
     voltar.push(c);
   }
-  return { fracos, voltar };
+  const sem = UNIDADES.filter((x) => x.ordem < u.ordem && x.kanji.length > 0 && plano.semKanji?.includes(x.id)).map((x) => x.id);
+  return { fracos, voltar, ...(sem.length > 0 ? { semKanji: sem.slice(0, BASE - 1) } : {}) };
 }
 
 /**
  * O plano da prova da tela: os mais fracos das unidades anteriores (menor chance de lembrar agora;
  * empate na ordem do curso) e o que errou da última vez.
  */
-export function planoDaProva(u: Unidade, ctx: { cards?: Cards; now?: number; reaproveitar?: readonly string[] }): PlanoDaProva {
+export function planoDaProva(u: Unidade, ctx: { cards?: Cards; now?: number; reaproveitar?: readonly string[]; semKanji?: readonly string[] }): PlanoDaProva {
   const now = ctx.now ?? Date.now();
   const cards = ctx.cards;
   const fracos = cards
@@ -254,7 +263,7 @@ export function planoDaProva(u: Unidade, ctx: { cards?: Cards; now?: number; rea
         .sort((a, b) => a.r - b.r || a.n - b.n)
         .map((x) => x.i.id)
     : [];
-  return normalizarPlano(u, { fracos, voltar: ctx.reaproveitar ?? [] });
+  return normalizarPlano(u, { fracos, voltar: ctx.reaproveitar ?? [], semKanji: ctx.semKanji ?? [] });
 }
 
 function numeroEmLetras(n: number, digitos: number): string {
@@ -276,12 +285,18 @@ function letrasEmNumero(t: string): number {
   return n;
 }
 
-/** O plano em letras do código: quantos fracos, os fracos e, para cada coisa a voltar, o índice e o formato. */
+/**
+ * O plano em letras do código: quantos fracos, os fracos, quantas unidades sem kanji e a ordem de
+ * cada uma (2 letras) e, para cada coisa a voltar, o índice e o formato.
+ */
 function planoEmLetras(u: Unidade, plano: PlanoDaProva): string {
-  if (plano.fracos.length === 0 && plano.voltar.length === 0) return '';
+  const sem = plano.semKanji ?? [];
+  if (plano.fracos.length === 0 && plano.voltar.length === 0 && sem.length === 0) return '';
   const { indice } = universoDo(u);
   let t = numeroEmLetras(plano.fracos.length, 1);
   for (const id of plano.fracos) t += numeroEmLetras(indice.get(id)!, DIGITOS_DO_INDICE);
+  t += numeroEmLetras(sem.length, 1);
+  for (const id of sem) t += numeroEmLetras(UNIDADES.find((x) => x.id === id)!.ordem, 2);
   for (const c of plano.voltar) t += numeroEmLetras(indice.get(semFormato(c))!, DIGITOS_DO_INDICE) + numeroEmLetras(FORMATOS.indexOf(formatoDe(c) as (typeof FORMATOS)[number]), 1);
   return t;
 }
@@ -290,8 +305,19 @@ function letrasEmPlano(u: Unidade, t: string): PlanoDaProva | null {
   if (t === '') return { fracos: [], voltar: [] };
   const { lista } = universoDo(u);
   const nFracos = letrasEmNumero(t[0]!);
-  const resto = t.slice(1 + nFracos * DIGITOS_DO_INDICE);
-  if (!(nFracos >= 0 && nFracos <= QUESTOES_DE_REVISAO) || t.length < 1 + nFracos * DIGITOS_DO_INDICE || resto.length % (DIGITOS_DO_INDICE + 1) !== 0) return null;
+  if (!(nFracos >= 0 && nFracos <= QUESTOES_DE_REVISAO) || t.length < 2 + nFracos * DIGITOS_DO_INDICE) return null;
+  const posSem = 1 + nFracos * DIGITOS_DO_INDICE;
+  const nSem = letrasEmNumero(t[posSem]!);
+  if (!(nSem >= 0) || t.length < posSem + 1 + nSem * 2) return null;
+  const semKanji: string[] = [];
+  for (let k = 0; k < nSem; k++) {
+    const ordem = letrasEmNumero(t.slice(posSem + 1 + k * 2, posSem + 3 + k * 2));
+    const x = UNIDADES.find((y) => y.ordem === ordem);
+    if (!x) return null;
+    semKanji.push(x.id);
+  }
+  const resto = t.slice(posSem + 1 + nSem * 2);
+  if (resto.length % (DIGITOS_DO_INDICE + 1) !== 0) return null;
   const fracos: string[] = [];
   for (let k = 0; k < nFracos; k++) {
     const id = lista[letrasEmNumero(t.slice(1 + k * DIGITOS_DO_INDICE, 1 + (k + 1) * DIGITOS_DO_INDICE))];
@@ -305,7 +331,7 @@ function letrasEmPlano(u: Unidade, t: string): PlanoDaProva | null {
     if (!id || !formato) return null;
     voltar.push(`${id}@${formato}`);
   }
-  const plano = { fracos, voltar };
+  const plano = { fracos, voltar, ...(semKanji.length > 0 ? { semKanji } : {}) };
   // Só vale o plano que a própria prova geraria: assim cada prova tem um código só.
   return planoEmLetras(u, normalizarPlano(u, plano)) === t ? plano : null;
 }
@@ -326,7 +352,7 @@ export function codigoDaProva(u: Unidade, semente: string, plano: PlanoDaProva =
 export const PLANO_IMPRESSO_MAXIMO = 6;
 export function planoParaImprimir(plano: PlanoDaProva): PlanoDaProva {
   const fracos = plano.fracos.slice(0, PLANO_IMPRESSO_MAXIMO);
-  return { fracos, voltar: plano.voltar.slice(0, PLANO_IMPRESSO_MAXIMO - fracos.length) };
+  return { ...plano, fracos, voltar: plano.voltar.slice(0, PLANO_IMPRESSO_MAXIMO - fracos.length) };
 }
 
 /** "u04-k7qh", com espaço ou sem traço, também vale; o plano, se houver, vem depois da semente. */
@@ -461,9 +487,12 @@ export function montarProva(u: Unidade, semente: string, planoPedido: Partial<Pl
   const plano = normalizarPlano(u, planoPedido);
   const codigo = codigoDaProva(u, semente, plano);
   if (u.revisao) return { codigo, unidade: u, questoes: questoesDoSimulado(u, rng, plano) };
-  const ate = itensAte(u.ordem);
-  const anteriores = itensAte(u.ordem - 1);
-  const idsAnteriores = new Set(anteriores.map((x) => x.id));
+  // O kanji de unidade pulada sem os kanji não entra nem como certa nem como errada.
+  const naoVistos = kanjiNaoVistos(plano);
+  const ate = itensAte(u.ordem).filter((i) => !naoVistos.has(i.id));
+  const todasAnteriores = itensAte(u.ordem - 1);
+  const idsAnteriores = new Set(todasAnteriores.map((x) => x.id));
+  const anteriores = todasAnteriores.filter((i) => !naoVistos.has(i.id));
   const daUnidade = ate.filter((i) => !idsAnteriores.has(i.id));
   const idsDaUnidade = new Set(daUnidade.map((i) => i.id));
   const voltar = new Map(plano.voltar.map((c) => [semFormato(c), formatoDe(c)]));
@@ -507,7 +536,7 @@ export function montarProva(u: Unidade, semente: string, planoPedido: Partial<Pl
   const escutaAntes = ouvir.filter((e) => voltar.has(`f:${e.jp}`) && !usadas.has(e.jp));
   const escuta = questoesDeEscuta([...escutaAntes, ...shuffle(rng, ouvir.filter((e) => !escutaAntes.includes(e)))], frasesDaqui, doNivel, usadas, FRASES_DA_UNIDADE.escuta, rng, false);
   const producao = questoesDeProducao(daUnidade, ate, frasesDaqui, gramaticaAte(u.ordem), ['ditado', 'escrever', 'montar'], rng, usadas, voltar, escuta.map((q) => q.frase.jp));
-  const extra = acumulado ? questoesDoAcumulado(u, rng, usadas, new Set(vocab.map((q) => q.item.id)), new Set(gramatica.map((q) => q.certa)), voltar) : [];
+  const extra = acumulado ? questoesDoAcumulado(u, rng, usadas, new Set(vocab.map((q) => q.item.id)), new Set(gramatica.map((q) => q.certa)), voltar, naoVistos) : [];
   return { codigo, unidade: u, questoes: numerar([...vocab, ...revisao, ...gramatica, ...escuta, ...producao, ...extra]) };
 }
 
@@ -892,8 +921,8 @@ function questoesDeProducao(
  * vez (`voltar`) vem antes, em outro formato: antes ela não olhava para isso, e a prova nova dessas
  * unidades voltava a menos da metade do que tinha errado.
  */
-function questoesDoAcumulado(u: Unidade, rng: Rng, frasesUsadas: Set<string>, itensUsados: ReadonlySet<string>, certasUsadas: ReadonlySet<string>, voltar: ReadonlyMap<string, string>): Questao[] {
-  const pool = itensAte(u.ordem, u.nivel);
+function questoesDoAcumulado(u: Unidade, rng: Rng, frasesUsadas: Set<string>, itensUsados: ReadonlySet<string>, certasUsadas: ReadonlySet<string>, voltar: ReadonlyMap<string, string>, naoVistos: ReadonlySet<string>): Questao[] {
+  const pool = itensAte(u.ordem, u.nivel).filter((i) => !naoVistos.has(i.id));
   const unidades = UNIDADES.filter((x) => x.nivel === u.nivel && x.ordem <= u.ordem && !x.revisao);
   const itens: QuestaoDeItem[] = [];
   const jaVieram = new Set(itensUsados);
@@ -948,7 +977,8 @@ export function kanjiAte(ordem: number): string[] {
 
 function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[] {
   const nivel = UNIDADES.filter((x) => x.nivel === u.nivel && x.ordem < u.ordem && !x.revisao);
-  const anteriores = itensAte(u.ordem - 1, u.nivel);
+  const naoVistos = kanjiNaoVistos(plano);
+  const anteriores = itensAte(u.ordem - 1, u.nivel).filter((i) => !naoVistos.has(i.id));
   const voltar = new Map(plano.voltar.map((c) => [semFormato(c), formatoDe(c)]));
   const vocab: QuestaoDeItem[] = [];
   for (const item of [...anteriores.filter((i) => voltar.has(i.id)), ...shuffle(rng, anteriores)]) {
@@ -987,7 +1017,7 @@ function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[
 
   // Leitura: textos do nível, duas perguntas de compreensão em cada (quem, onde, por quê), sem
   // furigana no kanji já ensinado. Texto sem perguntas escritas cai no "qual destas frases o texto diz".
-  const sem = kanjiAte(u.ordem - 1);
+  const sem = [...new Set(UNIDADES.filter((x) => x.ordem < u.ordem && !plano.semKanji?.includes(x.id)).flatMap((x) => x.kanji.map((k) => k.k)))];
   const textos = nivel.map((x) => ({ u: x, t: leituraDa(x) })).filter((x): x is { u: Unidade; t: Leitura } => !!x.t);
   const leitura: QuestaoDeFrase[] = [];
   // O texto de que errou alguma coisa da última vez vem primeiro, com a pergunta que errou.

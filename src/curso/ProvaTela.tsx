@@ -261,7 +261,7 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
   // Na tela, a revisão pega o mais fraco e a prova volta ao que errou da última vez; isso vai no
   // código (o gabarito dele só abre depois de entregar).
   const prova = useMemo(
-    () => (codigoAberto && provaDoCodigo(codigoAberto)) || montarProva(unidade, semente, planoDaProva(unidade, { cards: app.data.cards, now: Date.now(), reaproveitar: tentativas()[unidade.id]?.errados })),
+    () => (codigoAberto && provaDoCodigo(codigoAberto)) || montarProva(unidade, semente, planoDaProva(unidade, { cards: app.data.cards, now: Date.now(), reaproveitar: tentativas()[unidade.id]?.errados, semKanji: cursoSave().semKanji })),
     [unidade, semente, codigoAberto],
   );
   const [fase, setFase] = useState<'inicio' | 'questoes' | 'resultado' | 'rever' | 'praticar'>('inicio');
@@ -477,7 +477,7 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
           <button class="ghost" onClick={onSair}>
             Agora não <kbd>Esc</kbd>
           </button>
-          <button onClick={() => abrirImpresso({ tipo: 'prova', codigo: montarProva(unidade, novaSemente(), planoParaImprimir(planoDaProva(unidade, { cards: app.data.cards, now: Date.now() }))).codigo })} data-testid="pv-imprimir">
+          <button onClick={() => abrirImpresso({ tipo: 'prova', codigo: montarProva(unidade, novaSemente(), planoParaImprimir(planoDaProva(unidade, { cards: app.data.cards, now: Date.now(), semKanji: cursoSave().semKanji }))).codigo })} data-testid="pv-imprimir">
             Imprimir uma prova para treinar
           </button>
           {!amanha && pratica && (
