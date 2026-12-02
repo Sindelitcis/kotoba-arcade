@@ -182,4 +182,18 @@ describe('re-revisão de 02/12/2026', () => {
     expect(fala('a2-10', 'meirei')).toMatch(/しろ.*こい/);
     expect(fala('a2-15', 'garu')).toMatch(/sentimento/);
   });
+
+  // O A1 só tinha escuta nas unidades 11, 12, 15, 18 e 19, e a da 15 quase repetia o diálogo.
+  it('toda unidade do A1 com conteúdo novo tem escuta, que não repete o diálogo', () => {
+    const jp = (l: ExemploLinha) => l.pecas.map((p) => p.split('=')[0]!.split('<')[0]).join('');
+    for (let n = 1; n <= 19; n++) {
+      const id = `a1-${String(n).padStart(2, '0')}`;
+      const e = ESCUTAS[id];
+      expect(e?.tarefa, id).toBeDefined();
+      expect(e!.imediatas.length, id).toBeGreaterThanOrEqual(2);
+      const doDialogo = new Set((DIALOGOS[id]?.falas ?? []).map(jp));
+      const repetidas = e!.tarefa!.falas.filter((f) => f.pecas.length > 2 && doDialogo.has(jp(f)));
+      expect(repetidas.map((f) => f.pt), id).toEqual([]);
+    }
+  });
 });
