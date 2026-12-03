@@ -26,6 +26,8 @@ export interface DiaSimulado {
   freio: boolean;
   /** O freio das palavras (`save.freio`), sem contar a espera da lição de kana. */
   freioDasPalavras: boolean;
+  /** Partes novas de palavras ou kanji feitas no dia. */
+  partesDePalavras: number;
   /** Ordem da unidade mais adiantada já começada. */
   ate: number;
   modulo0: number;
@@ -117,12 +119,13 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
     minutos = 0;
     const vencidos = revisaoDeHoje(save, cards, t).vencidos;
     if (perfil.falta?.(dia)) {
-      dias.push({ dia, estudou: false, vencidos, perguntasDeRevisao: 0, freio: !!save.freio, freioDasPalavras: !!save.freio, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
+      dias.push({ dia, estudou: false, vencidos, perguntasDeRevisao: 0, freio: !!save.freio, freioDasPalavras: !!save.freio, partesDePalavras: 0, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
       continue;
     }
     let perguntasDeRevisao = 0;
     let freou = false;
     let provas = 0;
+    let partesDePalavras = 0;
     for (let passos = 0; minutos < orcamento && passos < 60; passos++) {
       const passo = proximoPasso(save, cards, now());
       if (!passo) break;
@@ -186,6 +189,7 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
         case 'kanji': {
           const cartas = b.tipo === 'palavras' ? [...b.palavras.map(cartaDaPalavra), ...(b.kanji ?? []).flatMap(cartasDoKanji)] : b.kanji.flatMap(cartasDoKanji);
           apresentar(cards, cartas, now());
+          if (bloco >= (save.feitos[u.id] ?? 0)) partesDePalavras++;
           praticar(itensDoBloco(b), conhecidos(), cards, now, acerta, rng);
           break;
         }
@@ -208,7 +212,7 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
       registrarBloco(save, u, bloco);
       minutos += 5;
     }
-    dias.push({ dia, estudou: true, vencidos, perguntasDeRevisao, freio: freou || !!save.freio, freioDasPalavras: !!save.freio, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
+    dias.push({ dia, estudou: true, vencidos, perguntasDeRevisao, freio: freou || !!save.freio, freioDasPalavras: !!save.freio, partesDePalavras, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
     if (!proximaLicao(save)) break;
   }
   return { dias, save, cards };

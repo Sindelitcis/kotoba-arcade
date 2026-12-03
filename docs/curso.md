@@ -428,6 +428,12 @@ Tudo sai dos mesmos dados da lição, então o papel nunca fica diferente do sit
   mais de 30 kana vencidos a próxima lição do Módulo 0 espera, com a revisão no lugar
   (`KANA_ESPERA`). Antes, 6 kana por rodada deixavam a fila passar de 150 no fim do módulo, e o freio
   das palavras ligava já na unidade 1.
+- **Volta depois de dias parado:** a primeira rodada depois de 3 dias ou mais sem revisar é curta
+  (10 palavras e 6 kana, as mais esquecidas; `DIAS_DA_VOLTA`), e o fim dela diz que o resto vem aos
+  poucos. O freio segura palavra nova em no máximo 2 dias de estudo (`FREIO_DIAS`); a partir do
+  terceiro, uma parte nova de palavras por dia abre depois da revisão do dia (`freioLiberou` no save).
+  Antes, a volta de duas semanas deixava semanas sem nada novo. `tests/curso-semanas.test.ts` simula
+  a volta.
 - **Aquecimento da unidade:** as palavras de menor chance de lembrar agora, de qualquer unidade
   anterior (`aquecimentoDa`). Antes era só a unidade anterior.
 - **Leitura de kanji por par:** cada par kanji e leitura tem a própria carta (`k:人:ひと#reading`).

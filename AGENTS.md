@@ -81,7 +81,8 @@ Estado em 02/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
     no A2, o simulado, os mini-simulados e a revisão de hoje também trazem o A1 (um quarto);
     palavra madura (21+ dias) volta digitada na revisão, em ditado ou do português (até 4 por rodada);
     kana: rodada de 6 a 24, lição do Módulo 0 espera com mais de 30 kana vencidos, e o kana não conta
-    no freio das palavras; revisão diária com teto dinâmico; freio de parte nova de palavras e
+    no freio das palavras; na volta de 3+ dias, a primeira rodada é curta, e o freio segura no máximo
+    2 dias de estudo (depois, uma parte nova por dia após a revisão); revisão diária com teto dinâmico; freio de parte nova de palavras e
     kanji com fila grande, por qualquer caminho (`hoje.ts`, `freio`); uma carta de leitura por par
     kanji e leitura (`leituras-por-par.ts`; na migração, kanji com 2+ leituras entra como difícil).
   - **Re-revisão das provas:** testes com as estratégias de chute em

@@ -1342,6 +1342,11 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
         <span class="gr-tag">Revisão de hoje</span>
         <h2 class="cs-titulo">Revisão feita.</h2>
         <p class="lc-linha">O que você acabou de lembrar volta mais tarde, cada coisa no seu tempo. Agora o curso segue de onde parou.</p>
+        {rev.volta && (
+          <p class="lc-linha" data-testid="cs-revisao-volta">
+            Bom te ver de volta. Esta rodada foi curta de propósito: o que acumulou vem aos poucos nos próximos dias.
+          </p>
+        )}
         <FilaDaRevisao />
       </div>
       <div class="actions center">
@@ -1493,7 +1498,7 @@ function FilaDaRevisao() {
       {cursoSave().freio && (
         <p class="lc-linha" data-testid="cs-revisao-freio">
           Por enquanto, as palavras novas esperam um pouco. Quando a fila passa de 60, palavra nova em cima vira esquecimento; com ela abaixo de 30, as palavras novas voltam. Gramática, leitura e o resto
-          da unidade continuam abertos, e cada rodada de revisão já ajuda.
+          da unidade continuam abertos, e cada rodada de revisão já ajuda. Se a fila demorar, a partir do terceiro dia uma parte nova de palavras por dia abre depois da revisão.
         </p>
       )}
     </>

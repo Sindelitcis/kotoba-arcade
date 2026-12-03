@@ -333,4 +333,64 @@ describe('o tamanho da revisão acompanha a fila', () => {
     expect(seguir?.tipo).toBe('unidade');
     expect(save.freio).toBeUndefined();
   });
+
+  it('a primeira rodada da volta depois de dias parado é curta; as seguintes voltam ao tamanho da fila', () => {
+    const save = ensureCursoSave({});
+    save.modulo0 = LOTES_DO_MODULO.length;
+    for (const u of UNIDADES.filter((x) => x.ordem <= 6)) save.feitos[u.id] = 99;
+    const kana = kanaFeitos(save.modulo0).map((k) => k.carta);
+    const itens = itensAte(6).map((i) => i.carta);
+    const cards = vistas([...kana, ...itens]);
+    const depois = T0 + 30 * DIA;
+    save.revisouEm = depois - 10 * DIA;
+    const volta = revisaoDeHoje(save, cards, depois);
+    expect(volta.volta).toBe(true);
+    expect(volta.itens.length + volta.escrever.length).toBe(ITENS_DE_HOJE);
+    expect(volta.kana.length).toBe(KANA_DE_HOJE);
+    // Feita a rodada da volta, a próxima já leva o tamanho normal.
+    save.revisouEm = depois;
+    const seguinte = revisaoDeHoje(save, cards, depois + PAUSA_DA_REVISAO + 1000);
+    expect(seguinte.volta).toBeUndefined();
+    expect(seguinte.itens.length + seguinte.escrever.length).toBe(tetoDeHoje(itens.length));
+  });
+
+  // Auditoria de retenção, 03/12/2026: na volta de 8 a 15 dias parado, a fila passava de 100 e o
+  // freio ficava semanas ligado, sem nada novo. Para quem tem TDAH, isso é largar o curso.
+  it('o freio segura no máximo 2 dias de estudo; depois, uma parte nova por dia, depois da revisão', () => {
+    const u = UNIDADES.find((x) => !x.revisao && x.ordem >= 6 && blocosDa(x).filter((b, i) => i > 0 && b.tipo === 'palavras').length >= 2)!;
+    const partes = blocosDa(u).flatMap((b, i) => (i > 0 && b.tipo === 'palavras' ? [i] : []));
+    const save = ensureCursoSave({});
+    save.modulo0 = LOTES_DO_MODULO.length;
+    save.viuTeste = true;
+    for (const x of UNIDADES.filter((y) => y.ordem < u.ordem)) {
+      save.feitos[x.id] = blocosDa(x).length;
+      registrarProva(save, x.id, 1, true, T0);
+    }
+    save.feitos[u.id] = partes[0]!;
+    const cards = vistas(itensAte(u.ordem - 1).map((i) => i.carta));
+    const dia = (n: number) => T0 + (60 + n) * DIA + 15 * 3600_000;
+    const lugar = (bloco: number) => ({ unidade: u, bloco });
+    // Dias 1 e 2: mesmo depois da revisão do dia, a palavra nova espera.
+    for (const n of [1, 2]) {
+      save.revisouEm = dia(n) - 1000;
+      expect(freio(save, cards, dia(n), lugar(partes[0]!)), `dia ${n}`).not.toBeNull();
+    }
+    // Dia 3, antes da revisão: ainda espera (a revisão vem primeiro).
+    save.revisouEm = dia(2);
+    expect(freio(save, cards, dia(3), lugar(partes[0]!))).not.toBeNull();
+    // Feita a revisão do dia 3: a parte abre, e continua aberta o dia todo (a tela confere de novo).
+    save.revisouEm = dia(3) - 1000;
+    expect(freio(save, cards, dia(3), lugar(partes[0]!))).toBeNull();
+    expect(freio(save, cards, dia(3) + 60_000, lugar(partes[0]!))).toBeNull();
+    // Outra parte nova no mesmo dia, não.
+    save.feitos[u.id] = partes[1]!;
+    expect(freio(save, cards, dia(3) + 120_000, lugar(partes[1]!))).not.toBeNull();
+    // O save guarda isso (recarregar a página não zera a conta).
+    const lido = ensureCursoSave({ curso: JSON.parse(JSON.stringify(save)) });
+    expect(lido.freioDias).toEqual(save.freioDias);
+    expect(lido.freioLiberou).toEqual(save.freioLiberou);
+    // Dia 4, depois da revisão: mais uma.
+    save.revisouEm = dia(4) - 1000;
+    expect(freio(save, cards, dia(4), lugar(partes[1]!))).toBeNull();
+  });
 });

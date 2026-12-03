@@ -579,6 +579,10 @@ export interface CursoSave {
   nivelouEm?: string;
   /** O freio das palavras novas está ligado (hoje.ts, `FREIO_LIGA`): a fila de revisão passou de 60. */
   freio?: true;
+  /** Os dias (AAAA-MM-DD) em que o freio segurou palavra nova; com `FREIO_DIAS` deles, uma parte por dia passa (hoje.ts). */
+  freioDias?: string[];
+  /** A parte nova que o freio deixou passar hoje (uma por dia, depois da revisão do dia). */
+  freioLiberou?: { dia: string; unidade: string; bloco: number };
   /** Unidades puladas (nivelamento ou prova direta) sem acertar o kanji: os kanji delas não foram vistos. */
   semKanji?: string[];
   /** A ordem das partes com que `feitos` foi contado (VERSAO_DAS_PARTES). */
@@ -779,7 +783,11 @@ export function ensureCursoSave(games: Record<string, unknown>): CursoSave {
   const revisouEm = typeof raw?.revisouEm === 'number' && Number.isFinite(raw.revisouEm) && raw.revisouEm > 0 ? raw.revisouEm : 0;
   const nivelouEm = typeof raw?.nivelouEm === 'string' && /^\d{4}-\d{2}-\d{2}$/u.test(raw.nivelouEm) ? raw.nivelouEm : '';
   const teste = typeof raw?.testeKana === 'number' && raw.testeKana > 0 ? Math.min(1, raw.testeKana) : 0;
-  const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), ...(teste ? { testeKana: teste } : {}), ...(raw?.pulouKana === true ? { pulouKana: true as const } : {}), ...(raw?.viuTeste === true ? { viuTeste: true as const } : {}), ...(revisouEm ? { revisouEm } : {}), ...(nivelouEm ? { nivelouEm } : {}), ...(semKanji.length > 0 ? { semKanji } : {}), ...(raw?.freio === true ? { freio: true as const } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
+  const dia = (x: unknown): x is string => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/u.test(x);
+  const freioDias = raw?.freio === true && Array.isArray(raw.freioDias) ? [...new Set(raw.freioDias.filter(dia))].slice(-7) : [];
+  const lib = raw?.freioLiberou;
+  const freioLiberou = raw?.freio === true && lib && dia(lib.dia) && unidadePorId(lib.unidade) && Number.isInteger(lib.bloco) && lib.bloco >= 0 ? { dia: lib.dia, unidade: lib.unidade, bloco: lib.bloco } : undefined;
+  const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), ...(teste ? { testeKana: teste } : {}), ...(raw?.pulouKana === true ? { pulouKana: true as const } : {}), ...(raw?.viuTeste === true ? { viuTeste: true as const } : {}), ...(revisouEm ? { revisouEm } : {}), ...(nivelouEm ? { nivelouEm } : {}), ...(semKanji.length > 0 ? { semKanji } : {}), ...(raw?.freio === true ? { freio: true as const } : {}), ...(freioDias.length > 0 ? { freioDias } : {}), ...(freioLiberou ? { freioLiberou } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
   games.curso = save;
   return save;
 }

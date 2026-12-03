@@ -26,6 +26,7 @@ import { lacunaDo, pecasDoPonto, type Lacuna } from './exercicios';
 import { boaParaProduzir } from './prova';
 import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { seededRng, shuffle, type Rng } from '../core/rng';
+import { diaDe } from './tentativas';
 
 /**
  * Kana por rodada: de 6 a 24, a metade do que venceu (`kanaDeHoje`). Cada pergunta de kana leva
@@ -60,6 +61,13 @@ export function tetoDeHoje(vencidas: number): number {
  */
 export const FREIO_LIGA = 60;
 export const FREIO_SOLTA = 30;
+/**
+ * Dias de estudo em que o freio segura palavra nova. Na volta de uns dias parado, a fila passava de
+ * 100 e o freio ficava semanas ligado, sem nada novo (auditoria de retenção, 03/12/2026): para quem
+ * tem TDAH, semanas só de revisão é o caminho para largar o curso. Depois disso, uma parte nova por
+ * dia passa, sempre depois da revisão do dia.
+ */
+export const FREIO_DIAS = 2;
 
 export interface RevisaoDeHoje {
   kana: KanaItem[];
@@ -74,6 +82,8 @@ export interface RevisaoDeHoje {
   vencidosKana: number;
   /** O que venceu e fica para a próxima rodada. */
   faltam: number;
+  /** A rodada curta da volta depois de dias sem revisar (`DIAS_DA_VOLTA`). */
+  volta?: true;
   /** A rodada veio porque o freio está ligado: há palavras novas esperando a fila baixar. */
   freio?: true;
 }
@@ -170,22 +180,33 @@ function deNivelAnterior(ate: number): { itens: ReadonlySet<string>; pontos: Rea
   return out;
 }
 
+/**
+ * Quem volta depois de tantos dias sem revisar recebe primeiro uma rodada curta (os tetos mínimos,
+ * do mais esquecido para o menos): uma vitória rápida e o curso segue. O resto da fila vem nas
+ * rodadas dos próximos dias. Antes a primeira rodada da volta passava de 60 perguntas.
+ */
+export const DIAS_DA_VOLTA = 3;
+
+/** A rodada é a da volta: a última revisão foi há `DIAS_DA_VOLTA` dias ou mais. */
+export const voltando = (save: CursoSave, now: number): boolean => save.revisouEm !== undefined && now - save.revisouEm >= DIAS_DA_VOLTA * 24 * HORA;
+
 export function revisaoDeHoje(save: CursoSave, cards: Cards, now: number): RevisaoDeHoje {
   const ate = ateOndeFoi(save);
+  const volta = voltando(save, now);
   const kana = vencidos(kanaDaRevisao(save, cards), (k) => k.carta, cards, now);
   const itens = ate > 0 ? vencidos(itensAte(ate), (i) => i.carta, cards, now) : [];
   const pontos = ate > 0 ? vencidos(pontosAte(ate), cartaDoPonto, cards, now) : [];
   const antes = deNivelAnterior(ate);
-  const daRodada = comNivelAnterior(itens, tetoDeHoje(itens.length), (i) => antes.itens.has(i.carta));
+  const daRodada = comNivelAnterior(itens, volta ? ITENS_DE_HOJE : tetoDeHoje(itens.length), (i) => antes.itens.has(i.carta));
   const escrever = escritasDe(daRodada, cards, ate);
   const rodada = {
-    kana: kana.slice(0, kanaDeHoje(kana.length)),
+    kana: kana.slice(0, volta ? KANA_DE_HOJE : kanaDeHoje(kana.length)),
     itens: daRodada.filter((i) => !escrever.some((e) => e.item === i)),
     escrever,
     pontos: comNivelAnterior(pontos, PONTOS_DE_HOJE, (p) => antes.pontos.has(p)),
   };
   const total = kana.length + itens.length + pontos.length;
-  return { ...rodada, vencidos: total, vencidosKana: kana.length, faltam: total - tamanhoDaRodada(rodada) };
+  return { ...rodada, vencidos: total, vencidosKana: kana.length, faltam: total - tamanhoDaRodada(rodada), ...(volta ? { volta: true as const } : {}) };
 }
 
 /** Quantas perguntas a rodada tem. */
@@ -277,9 +298,25 @@ export function freio(save: CursoSave, cards: Cards, now: number, lugar: Lugar, 
   // O kana não conta: a fila dele não pode segurar as palavras (o freio ligava já na unidade 1).
   const fila = revisao.vencidos - revisao.vencidosKana;
   if (fila > FREIO_LIGA) save.freio = true;
-  else if (fila < FREIO_SOLTA) delete save.freio;
+  else if (fila < FREIO_SOLTA) {
+    delete save.freio;
+    delete save.freioDias;
+    delete save.freioLiberou;
+  }
   const nova = lugar.bloco >= (save.feitos[lugar.unidade.id] ?? 0);
   if (!save.freio || !nova || fila === 0 || !FREIA.has(blocosDa(lugar.unidade)[lugar.bloco]?.tipo ?? '')) return null;
+  // A volta depois de dias parado: o freio segura no máximo `FREIO_DIAS` dias de estudo. Depois,
+  // feita a revisão do dia, uma parte nova por dia passa, e a fila baixa com as rodadas de cada dia.
+  const hoje = diaDe(now);
+  const liberou = save.freioLiberou;
+  if (liberou?.dia === hoje && liberou.unidade === lugar.unidade.id && liberou.bloco === lugar.bloco) return null;
+  const outrosDias = (save.freioDias ?? []).filter((d) => d !== hoje);
+  const revisouHoje = save.revisouEm !== undefined && diaDe(save.revisouEm) === hoje;
+  if (outrosDias.length >= FREIO_DIAS && revisouHoje && liberou?.dia !== hoje) {
+    save.freioLiberou = { dia: hoje, unidade: lugar.unidade.id, bloco: lugar.bloco };
+    return null;
+  }
+  save.freioDias = [...outrosDias.slice(-FREIO_DIAS), hoje];
   return { ...revisao, freio: true };
 }
 

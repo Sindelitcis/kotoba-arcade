@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { apresentar, avaliar, notaDaPratica, opcoesPara } from '../src/core/ensino';
 import { State, type CardState } from '../src/core/srs';
-import { FREIO_LIGA, venceuParaRevisao } from '../src/curso/hoje';
+import { FREIO_DIAS, FREIO_LIGA, venceuParaRevisao } from '../src/curso/hoje';
 import { LOTES_DO_MODULO } from '../src/curso/modulo0';
 import { simularAluno } from './aluno-simulado';
 
@@ -85,5 +85,29 @@ describe('quem só aperta Continuar passa da unidade 3 e a fila fica estável', 
     const aprendendo = chaves.filter((k) => sim.cards[k]!.state !== State.Review);
     expect(chaves.length).toBeGreaterThan(100);
     expect(aprendendo.length).toBeLessThan(chaves.length * 0.15);
+  });
+});
+
+// Auditoria de retenção, 03/12/2026: na volta de 8 a 15 dias parado, a fila passava de 100 e o freio
+// ficava semanas ligado, sem nenhuma palavra nova (perfil TDAH).
+describe('volta depois de duas semanas parado', () => {
+  const PARADO = { de: 70, ate: 84 };
+  const sim = simularAluno({ dias: 130, falta: (d) => d >= PARADO.de && d < PARADO.ate });
+  const volta = sim.dias.filter((d) => d.dia >= PARADO.ate);
+
+  it('a fila acumulada é grande na volta (o cenário é de verdade)', () => {
+    expect(volta[0]!.vencidos).toBeGreaterThan(FREIO_LIGA);
+  });
+
+  it('palavra nova volta em poucos dias, não em semanas', () => {
+    const primeira = volta.findIndex((d) => d.partesDePalavras > 0);
+    expect(primeira).toBeGreaterThanOrEqual(0);
+    expect(primeira).toBeLessThanOrEqual(3);
+    // O freio das palavras fica ligado poucos dias, não semanas.
+    expect(volta.slice(0, 30).filter((d) => d.freioDasPalavras).length).toBeLessThanOrEqual(FREIO_DIAS + 1);
+  });
+
+  it('e a fila baixa em vez de crescer', () => {
+    expect(mediana(volta.slice(-20).map((d) => d.vencidos))).toBeLessThan(FREIO_LIGA);
   });
 });
