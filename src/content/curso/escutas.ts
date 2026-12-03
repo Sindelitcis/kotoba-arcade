@@ -109,11 +109,11 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
   },
   'a2-03': {
     tarefa: {
-      contexto: 'No dia da mudança, o Rafael conversa com a Yamada.',
+      contexto: 'No dia seguinte à mudança, uma colega da escola pergunta como foi.',
       falas: [
-        { quem: 'Yamada', pecas: ['ひっこし', 'は', 'たいへん', 'でした', 'ね'], pt: 'A mudança foi puxada, né.' },
-        { quem: 'Rafael', pecas: ['たなか', 'さん', 'が', 'かぐ', 'を', '運んで=はこんで<運ぶ', 'くれました<くれる'], pt: 'O Tanaka carregou os móveis para mim.' },
-        { quem: 'Yamada', pecas: ['ダンボール', 'は', 'もう', 'すてました<すてる', 'か'], fim: '？', pt: 'Já jogou fora as caixas?' },
+        { quem: 'Colega', pecas: ['ひっこし', 'は', 'たいへん', 'でした', 'ね'], pt: 'A mudança foi puxada, né.' },
+        { quem: 'Rafael', pecas: ['となり', 'の', '人', 'が', 'かぐ', 'を', '運んで=はこんで<運ぶ', 'くれました<くれる'], pt: 'O vizinho carregou os móveis para mim.' },
+        { quem: 'Colega', pecas: ['ダンボール', 'は', 'もう', 'すてました<すてる', 'か'], fim: '？', pt: 'Já jogou fora as caixas?' },
         { quem: 'Rafael', pecas: ['いいえ', '、', 'まだ', 'です'], pt: 'Não, ainda não.' },
         { quem: 'Rafael', pecas: ['きょう', 'は', 'となり', 'の', '人', 'に', 'あいさつします<あいさつする'], pt: 'Hoje vou cumprimentar o vizinho.' },
         { quem: 'Rafael', pecas: ['ダンボール', 'は', 'その', 'あとで', 'すてます<すてる'], pt: 'As caixas eu jogo fora depois.' },
@@ -150,9 +150,9 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
       falas: [
         { quem: 'Rafael', pecas: ['すみません', '、', 'じゅうしょ', 'の', 'とどけ', 'は', 'どこ', 'です', 'か'], fim: '？', pt: 'Com licença, onde é o registro de endereço?' },
         { quem: 'Funcionária', pecas: ['あそこ', 'の', 'まどぐち', 'です'], pt: 'É naquele guichê.' },
-        { quem: 'Funcionária', pecas: ['ざいりゅうカード', 'を', '持って=もって<持つ', 'います', 'か'], fim: '？', pt: 'Está com o cartão de residente?' },
+        { quem: 'Funcionária', pecas: ['ざいりゅうカード', 'は', 'お持ち=おもち<持つ', 'です', 'か'], fim: '？', pt: 'O senhor está com o cartão de residente?' },
         { quem: 'Rafael', pecas: ['はい', '、', 'これ', 'です'], pt: 'Sim, aqui está.' },
-        { quem: 'Funcionária', pecas: ['この', '紙', 'に', 'じゅうしょ', 'と', '名前', 'を', '書いて=かいて<書く', 'ください'], pt: 'Escreva o endereço e o nome neste papel.' },
+        { quem: 'Funcionária', pecas: ['こちら', 'の', '紙', 'に', 'じゅうしょ', 'と', '名前', 'を', '書いて=かいて<書く', 'ください'], pt: 'Escreva o endereço e o nome neste papel.' },
         { quem: 'Rafael', pecas: ['名前', 'は', 'カタカナ', 'で', '書いても=かいても<書く', 'いい', 'です', 'か'], fim: '？', pt: 'Posso escrever o nome em katakana?' },
         { quem: 'Funcionária', pecas: ['はい', '、', 'いい', 'です', 'よ'], pt: 'Pode, sim.' },
         { quem: 'Funcionária', pecas: ['書いて=かいて<書く', 'から', '、', 'もう一度', 'ここ', 'へ', '来て=きて<来る', 'ください'], pt: 'Depois de escrever, volte aqui.' },
@@ -226,7 +226,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
       falas: [
         { quem: 'Rafael', pecas: ['すみません', '、', 'きのう', 'この', 'シャツ', 'を', '買いました=かいました<買う'], pt: 'Com licença, comprei esta camisa ontem.' },
         { quem: 'Rafael', pecas: ['でも', '、', 'きつい', 'ので', '、', 'こうかんしたい<こうかんする', 'んです'], pt: 'Mas está apertada, então queria trocar.' },
-        { quem: 'Vendedora', pecas: ['レシート', 'は', 'あります', 'か'], fim: '？', pt: 'Está com a nota fiscal?' },
+        { quem: 'Vendedora', pecas: ['レシート', 'は', 'お持ち=おもち<持つ', 'です', 'か'], fim: '？', pt: 'Está com a nota fiscal?' },
         { quem: 'Rafael', pecas: ['はい', '、', 'これ', 'です'], pt: 'Sim, aqui está.' },
         { quem: 'Vendedora', pecas: ['大きい', 'サイズ', 'は', '一つ', 'しか', 'ありません<あります', 'が', '、', 'いい', 'です', 'か'], fim: '？', pt: 'Do tamanho maior só tem uma, tudo bem?' },
         { quem: 'Rafael', pecas: ['はい', '、', 'しちゃくしつ', 'は', 'どこ', 'です', 'か'], fim: '？', pt: 'Tudo bem. Onde é o provador?' },
@@ -324,28 +324,28 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         quem: 'Visitante',
         fala: { pecas: ['ぶちょう', 'は', 'いらっしゃいます<いらっしゃる', 'か'], fim: '？', pt: 'O chefe está?' },
         respostas: [
-          { pecas: ['しょうしょう', 'まって<まつ', 'いただけません<いただく', 'か'], pt: 'Poderia esperar um instante?' },
+          { pecas: ['しょうしょう', 'おまち<まつ', 'ください'], pt: 'Aguarde um instante, por favor.' },
           { pecas: ['ぶちょう', 'に', 'まいります<まいる'], pt: 'Vou até o chefe.' },
           { pecas: ['いいえ', '、', 'わたし', 'は', 'いらっしゃいません<いらっしゃる'], pt: 'Não, eu não estou.' },
         ],
-        porque: 'Antes de chamar o chefe, pede-se com cuidado que a pessoa espere. いらっしゃる nunca vai para você mesmo.',
+        porque: 'Antes de chamar o chefe, a recepção pede que a pessoa espere com a frase fixa do atendimento: しょうしょうおまちください. いらっしゃる nunca vai para você mesmo.',
       },
     ],
   },
   'a2-09': {
     tarefa: {
-      contexto: 'No primeiro dia, a Yamada explica a manhã ao Rafael.',
+      contexto: 'No primeiro dia na konbini, a senpai explica a manhã ao Rafael.',
       falas: [
-        { quem: 'Yamada', pecas: ['かいぎ', 'は', '九時', 'に', '始まります=はじまります<始まる'], pt: 'A reunião começa às nove.' },
-        { quem: 'Yamada', pecas: ['その', 'まえに', 'パソコン', 'を', 'つけて<つける', 'おいて<おく', 'ください'], pt: 'Antes disso, deixe o computador ligado.' },
+        { quem: 'Senpai', pecas: ['九時', 'に', 'パン', 'が', 'とどきます<とどく'], pt: 'Às nove chegam os pães.' },
+        { quem: 'Senpai', pecas: ['その', 'まえに', '、', 'この', 'たな', 'を', 'かたづけて<かたづける', 'おいて<おく', 'ください'], pt: 'Antes disso, deixe esta prateleira arrumada.' },
         { quem: 'Rafael', pecas: ['はい', '、', '分かりました=わかりました<分かる'], pt: 'Certo, entendi.' },
-        { quem: 'Rafael', pecas: ['すみません', '、', 'かいぎしつ', 'は', 'どこ', 'です', 'か'], fim: '？', pt: 'Com licença, onde é a sala de reunião?' },
-        { quem: 'Yamada', pecas: ['となり', 'の', 'へや', 'です'], pt: 'É a sala ao lado.' },
-        { quem: 'Rafael', pecas: ['かいぎ', 'の', 'メモ', 'は', 'わたし', 'に', 'させて<する', 'ください'], pt: 'Deixe que eu faço as anotações da reunião.' },
-        { quem: 'Yamada', pecas: ['ありがとうございます'], pt: 'Obrigada.' },
-        { quem: 'Yamada', pecas: ['かいぎ', 'が', '終わったら=おわったら<終わる', '、', 'メモ', 'を', 'かちょう', 'に', '見せて=みせて<見せる', 'ください'], pt: 'Quando a reunião acabar, mostre as anotações ao chefe de seção.' },
+        { quem: 'Rafael', pecas: ['すみません', '、', 'そうじ', 'の', 'どうぐ', 'は', 'どこ', 'です', 'か'], fim: '？', pt: 'Com licença, onde ficam as coisas de limpeza?' },
+        { quem: 'Senpai', pecas: ['レジ', 'の', 'うしろ', 'です'], pt: 'Atrás do caixa.' },
+        { quem: 'Rafael', pecas: ['レジ', 'も', 'わたし', 'に', 'やらせて<やる', 'ください'], pt: 'Me deixe fazer o caixa também.' },
+        { quem: 'Senpai', pecas: ['レジ', 'は', 'あした', 'から', 'です'], pt: 'O caixa é a partir de amanhã.' },
+        { quem: 'Senpai', pecas: ['パン', 'が', 'とどいたら<とどく', '、', 'たな', 'に', 'ならべて<ならべる', 'ください'], pt: 'Quando os pães chegarem, ponha na prateleira.' },
       ],
-      pergunta: { pt: 'O que o Rafael deve fazer antes da reunião?', certa: 'Ligar o computador.', erradas: ['Mostrar as anotações ao chefe.', 'Arrumar a sala.'], fala: 1 },
+      pergunta: { pt: 'O que o Rafael deve fazer antes das nove?', certa: 'Arrumar a prateleira.', erradas: ['Pôr os pães na prateleira.', 'Trabalhar no caixa.'], fala: 1 },
     },
     imediatas: [
       {
@@ -413,11 +413,11 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
       falas: [
         { quem: 'Recepcionista', pecas: ['きょう', 'は', 'どう', 'しました<する', 'か'], fim: '？', pt: 'O que houve hoje?' },
         { quem: 'Rafael', pecas: ['きのう', 'から', 'せき', 'が', '出て=でて<出る', '、', 'ねつ', 'も', 'あります'], pt: 'Desde ontem estou com tosse, e tenho febre também.' },
-        { quem: 'Recepcionista', pecas: ['インフルエンザ', 'かもしれません', 'ね'], pt: 'Pode ser gripe.' },
-        { quem: 'Recepcionista', pecas: ['ほけんしょう', 'を', '見せて=みせて<見せる', 'ください'], pt: 'Mostre a carteirinha do seguro, por favor.' },
+        { quem: 'Rafael', pecas: ['インフルエンザ', 'かもしれません'], pt: 'Pode ser gripe.' },
+        { quem: 'Recepcionista', pecas: ['ほけんしょう', 'は', 'お持ち=おもち<持つ', 'です', 'か'], fim: '？', pt: 'O senhor tem a carteirinha do seguro?' },
         { quem: 'Rafael', pecas: ['はい', '、', 'これ', 'です'], pt: 'Sim, aqui está.' },
-        { quem: 'Recepcionista', pecas: ['しんさつ', 'の', 'まえに', '、', 'この', '紙', 'に', '書いて=かいて<書く', 'ください'], pt: 'Antes da consulta, preencha este papel.' },
-        { quem: 'Recepcionista', pecas: ['書いたら=かいたら<書く', '、', 'あちら', 'で', '待って=まって<待つ', 'ください'], pt: 'Depois de preencher, espere ali.' },
+        { quem: 'Recepcionista', pecas: ['しんさつ', 'の', 'まえに', '、', 'こちら', 'の', '紙', 'に', 'お書き=おかき<書く', 'ください'], pt: 'Antes da consulta, preencha este papel.' },
+        { quem: 'Recepcionista', pecas: ['書いたら=かいたら<書く', '、', 'あちら', 'で', 'お待ち=おまち<待つ', 'ください'], pt: 'Depois de preencher, aguarde ali.' },
       ],
       pergunta: { pt: 'O que o Rafael deve fazer antes da consulta?', certa: 'Preencher um papel.', erradas: ['Tomar uma injeção.', 'Ir à farmácia.'], fala: 5 },
     },
@@ -434,10 +434,10 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
       },
       {
         quem: 'Colega',
-        fala: { pecas: ['たなか', 'さん', 'は', 'きょう', '休み', 'らしい', 'です', 'よ'], pt: 'Parece que o Tanaka não vem hoje.' },
+        fala: { pecas: ['やまだ', 'さん', 'は', 'きょう', '休み', 'らしい', 'です', 'よ'], pt: 'Parece que a Yamada não vem hoje.' },
         respostas: [
           { pecas: ['かぜ', 'でしょう', 'か'], fim: '？', pt: 'Será que é resfriado?' },
-          { pecas: ['たなか', 'さん', 'は', '来ました=きました<来る', 'よ'], pt: 'O Tanaka veio, sim.' },
+          { pecas: ['やまだ', 'さん', 'は', '来ました=きました<来る', 'よ'], pt: 'A Yamada veio, sim.' },
           { pecas: ['はい', '、', '休みました=やすみました<休む'], pt: 'Sim, eu faltei.' },
         ],
         porque: 'らしい traz algo que se ouviu dizer; o natural é imaginar o motivo.',
@@ -472,28 +472,28 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
       },
       {
         quem: 'Mãe',
-        fala: { pecas: ['テレビ', 'を', '見ながら=みながら<見る', '食べないで=たべないで<食べる', 'ください'], pt: 'Não coma vendo TV.' },
+        fala: { pecas: ['テレビ', 'を', '見ながら=みながら<見る', '食べないで=たべないで<食べる'], pt: 'Não come vendo TV.', nota: 'Mãe e filho falam no casual: 食べないで, sem ください.' },
         respostas: [
-          { pecas: ['すみません'], pt: 'Desculpa.' },
-          { pecas: ['テレビ', 'を', '見ました=みました<見る'], pt: 'Vi TV.' },
-          { pecas: ['はい', '、', '食べましょう=たべましょう<食べる'], pt: 'Tá, vamos comer.' },
+          { pecas: ['うん', '、', '分かった=わかった<分かる'], pt: 'Tá, entendi.' },
+          { pecas: ['テレビ', 'を', '見た=みた<見る'], pt: 'Vi TV.' },
+          { pecas: ['うん', '、', '食べよう=たべよう<食べる'], pt: 'Tá, vamos comer.' },
         ],
-        porque: 'É uma bronca: o natural é pedir desculpa.',
+        porque: 'É uma bronca da mãe: o natural é aceitar, no mesmo casual dela.',
       },
     ],
   },
   'a2-13': {
     tarefa: {
-      contexto: 'A Yamada convida o Rafael para o fim de semana.',
+      contexto: 'A amiga Yamada convida o Rafael para o fim de semana. Entre os dois, casual.',
       falas: [
-        { quem: 'Yamada', pecas: ['今度', 'の', '日曜日', '、', '何か', 'よてい', 'が', 'あります', 'か'], fim: '？', pt: 'Tem algum plano para o domingo?' },
-        { quem: 'Rafael', pecas: ['いいえ', '、', '何も', 'ありません<あります'], pt: 'Não, nenhum.' },
-        { quem: 'Yamada', pecas: ['コンサート', 'に', '行きません=いきません<行く', 'か'], fim: '？', pt: 'Não quer ir a um show?' },
-        { quem: 'Rafael', pecas: ['いい', 'です', 'ね'], pt: 'Boa.' },
-        { quem: 'Rafael', pecas: ['コンサート', 'の', 'まえに', '、', 'カラオケ', 'でも', 'どう', 'です', 'か'], fim: '？', pt: 'Antes do show, que tal um karaokê?' },
-        { quem: 'Yamada', pecas: ['歌う', 'の', 'は', 'にがて', 'です'], pt: 'Cantar não é comigo.' },
-        { quem: 'Yamada', pecas: ['かいがん', 'を', '歩いたり=あるいたり<歩く', '、', 'お茶', 'を', '飲んだり=のんだり<飲む', 'しません<する', 'か'], fim: '？', pt: 'Que tal caminhar pela praia e tomar um chá?' },
-        { quem: 'Rafael', pecas: ['いい', 'です', 'よ'], pt: 'Pode ser.' },
+        { quem: 'Yamada', pecas: ['今度', 'の', '日曜日', '、', '何か', 'よてい', 'ある<あります'], fim: '？', pt: 'Tem algum plano pro domingo?' },
+        { quem: 'Rafael', pecas: ['ううん', '、', '何も', 'ない<あります'], pt: 'Não, nenhum.' },
+        { quem: 'Yamada', pecas: ['コンサート', 'に', '行かない=いかない<行く'], fim: '？', pt: 'Bora num show?' },
+        { quem: 'Rafael', pecas: ['いい', 'ね'], pt: 'Boa.' },
+        { quem: 'Rafael', pecas: ['コンサート', 'の', 'まえに', '、', 'カラオケ', 'でも', 'どう'], fim: '？', pt: 'E antes do show, que tal um karaokê?' },
+        { quem: 'Yamada', pecas: ['歌う', 'の', 'は', 'にがて', 'な', 'の'], pt: 'Cantar não é comigo.', nota: 'No casual, 〜んです vira 〜なの (com substantivo e adjetivo-な) ou só 〜の: é o jeito de explicar.' },
+        { quem: 'Yamada', pecas: ['かいがん', 'を', '歩いたり=あるいたり<歩く', '、', 'お茶', 'を', '飲んだり=のんだり<飲む', 'しない<する'], fim: '？', pt: 'Que tal caminhar pela praia e tomar um chá?' },
+        { quem: 'Rafael', pecas: ['うん', '、', 'いい', 'よ'], pt: 'Pode ser.' },
       ],
       pergunta: { pt: 'O que eles vão fazer antes do show?', certa: 'Caminhar pela praia e tomar chá.', erradas: ['Cantar no karaokê perto da estação.', 'Ver um filme.'], fala: 6 },
     },
@@ -574,21 +574,21 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
     imediatas: [
       {
         quem: 'Amigo',
-        fala: { pecas: ['どうして', 'かなしい', 'んです', 'か'], fim: '？', pt: 'Por que você está triste?' },
+        fala: { pecas: ['どう', 'した<する', 'んです', 'か'], fim: '？', pt: 'O que aconteceu?' },
         respostas: [
           { pecas: ['犬', 'が', '死んで=しんで<死ぬ', 'しまった<しまう', 'んです'], pt: 'É que meu cachorro morreu.' },
           { pecas: ['犬', 'を', 'しかりました<しかる'], pt: 'Dei bronca no cachorro.' },
           { pecas: ['かなしい', 'です', 'か'], fim: '？', pt: 'Está triste?' },
         ],
-        porque: 'どうして pede o motivo: 〜んです explica.',
+        porque: 'どうしたんですか é o que se diz a quem parece mal: pergunta o que houve, e 〜んです explica.',
       },
       {
         quem: 'Mãe',
-        fala: { pecas: ['へや', 'を', 'かたづけて<かたづける', 'ほしい', 'です'], pt: 'Quero que você arrume o quarto.' },
+        fala: { pecas: ['へや', 'を', 'かたづけて<かたづける', 'ほしい', 'な'], pt: 'Queria que você arrumasse o quarto.', nota: 'Mãe falando com o filho: casual, e o な no fim deixa o pedido mais suave.' },
         respostas: [
-          { pecas: ['はい', '、', 'あとで', 'かたづけます<かたづける'], pt: 'Tá, arrumo depois.' },
-          { pecas: ['へや', 'が', 'ほしい', 'です'], pt: 'Quero um quarto.' },
-          { pecas: ['かたづけて<かたづける', 'もらいました<もらう'], pt: 'Arrumaram para mim.' },
+          { pecas: ['うん', '、', 'あとで', 'かたづける'], pt: 'Tá, arrumo depois.' },
+          { pecas: ['へや', 'が', 'ほしい'], pt: 'Quero um quarto.' },
+          { pecas: ['かたづけて<かたづける', 'もらった<もらう'], pt: 'Arrumaram pra mim.' },
         ],
         porque: '〜てほしい é um pedido: responde-se dizendo que vai fazer.',
       },
@@ -658,11 +658,11 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
       },
       {
         quem: 'Mãe',
-        fala: { pecas: ['まど', 'を', '開けた=あけた<開ける', 'まま', '出かけないで=でかけないで<出かける', 'ください'], pt: 'Não saia deixando a janela aberta.' },
+        fala: { pecas: ['まど', 'を', '開けた=あけた<開ける', 'まま', '出かけないで=でかけないで<出かける', 'ね'], pt: 'Não sai deixando a janela aberta, hein.', nota: 'Mãe e filho: casual, sem ください.' },
         respostas: [
-          { pecas: ['すみません', '、', 'しめます<しめる'], pt: 'Desculpa, vou fechar.' },
-          { pecas: ['まど', 'を', '開けました=あけました<開ける'], pt: 'Abri a janela.' },
-          { pecas: ['出かけましょう=でかけましょう<出かける'], pt: 'Vamos sair.' },
+          { pecas: ['分かった=わかった<分かる', '、', 'しめる', 'よ'], pt: 'Tá, vou fechar.' },
+          { pecas: ['まど', 'を', '開けた=あけた<開ける'], pt: 'Abri a janela.' },
+          { pecas: ['出かけよう=でかけよう<出かける'], pt: 'Vamos sair.' },
         ],
         porque: '〜たまま é deixar do jeito que está: a mãe reclama da janela aberta, e o certo é fechar.',
       },
@@ -670,7 +670,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
   },
   'a2-18': {
     tarefa: {
-      contexto: 'O Rafael e o Tanaka falam de uma notícia.',
+      contexto: 'O professor Tanaka comenta uma notícia com o Rafael.',
       falas: [
         { quem: 'Tanaka', pecas: ['ニュース', 'を', '見ました=みました<見る', 'か'], fim: '？', pt: 'Você viu o noticiário?' },
         { quem: 'Tanaka', pecas: ['きのう', 'の', 'じしん', 'は', '大きかった=おおきかった<大きい', 'って'], pt: 'Dizem que o terremoto de ontem foi grande.' },
@@ -735,11 +735,11 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         quem: 'Colega',
         fala: { pecas: ['長い', 'あいだ', 'おせわになりました'], pt: 'Obrigado por tudo durante esse tempo.' },
         respostas: [
-          { pecas: ['いいえ', '、', 'また', '会いましょう=あいましょう<会う'], pt: 'Imagina. Vamos nos ver de novo.' },
+          { pecas: ['こちらこそ', '、', 'おせわになりました'], pt: 'Eu é que agradeço por tudo.' },
           { pecas: ['おせわになります'], pt: 'Conto com você desde já.' },
           { pecas: ['はじめまして'], pt: 'Muito prazer.' },
         ],
-        porque: 'É uma despedida: responde-se com gentileza e um até a próxima. おせわになります é para o começo.',
+        porque: 'Na despedida, devolve-se o agradecimento: こちらこそ、おせわになりました. おせわになります é para o começo.',
       },
     ],
   },
@@ -758,8 +758,8 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
     },
     imediatas: [
       {
-        quem: 'Professor',
-        fala: { pecas: ['あなた', 'は', '学生', 'です', 'か'], fim: '？', pt: 'Você é estudante?' },
+        quem: 'Funcionária',
+        fala: { pecas: ['学生', 'です', 'か'], fim: '？', pt: 'O senhor é estudante?' },
         respostas: [
           { pecas: ['はい', '、', '学生', 'です'], pt: 'Sim, sou estudante.' },
           { pecas: ['はい', '、', '先生', 'です'], pt: 'Sim, sou professor.' },
@@ -903,7 +903,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
       contexto: 'Na lanchonete, a Yamada e o Rafael fazem o pedido.',
       falas: [
         { quem: 'Yamada', pecas: ['ラファエル', 'さん', 'は', 'コーヒー', 'が', '好き', 'です', 'か'], fim: '？', pt: 'Rafael, você gosta de café?' },
-        { quem: 'Rafael', pecas: ['いいえ', '、', 'コーヒー', 'は', 'きらい', 'です'], pt: 'Não, de café eu não gosto.' },
+        { quem: 'Rafael', pecas: ['いいえ', '、', 'コーヒー', 'は', '好き', 'じゃありません'], pt: 'Não, de café eu não gosto.', nota: 'きらい é forte, quase "detesto". Para dizer que não gosta, 好きじゃありません.' },
         { quem: 'Rafael', pecas: ['こうちゃ', 'が', '好き', 'です'], pt: 'Gosto de chá preto.' },
         { quem: 'Yamada', pecas: ['わたし', 'は', 'コーヒー', 'を', '飲みます=のみます<飲む'], pt: 'Eu vou tomar café.' },
         { quem: 'Yamada', pecas: ['パン', 'と', 'たまご', 'も', '食べます=たべます<食べる'], pt: 'E vou comer pão e ovo também.' },
@@ -1043,7 +1043,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
   },
   'a1-09': {
     tarefa: {
-      contexto: 'Na festa da escola, o Tanaka conta quem veio.',
+      contexto: 'Na festa da escola, o professor Tanaka conta quem veio.',
       falas: [
         { quem: 'Rafael', pecas: ['きょう', 'は', '何人=なんにん', '来ました=きました<来る', 'か'], fim: '？', pt: 'Quantas pessoas vieram hoje?' },
         { quem: 'Tanaka', pecas: ['十人=じゅうにん<十', '来ました=きました<来る'], pt: 'Vieram dez pessoas.' },
@@ -1080,7 +1080,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
   },
   'a1-10': {
     tarefa: {
-      contexto: 'O Rafael conta ao Tanaka como foi o passeio de ontem.',
+      contexto: 'O Rafael conta ao professor Tanaka como foi o passeio de ontem.',
       falas: [
         { quem: 'Tanaka', pecas: ['きのう', 'の', 'まち', 'は', 'にぎやか', 'でした', 'か'], fim: '？', pt: 'A cidade ontem estava movimentada?' },
         { quem: 'Rafael', pecas: ['はい', '、', 'とても', 'にぎやか', 'でした'], pt: 'Estava, muito movimentada.' },
@@ -1181,7 +1181,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
           { pecas: ['はい', '、', 'ひま', 'じゃありません'], pt: 'Sim, não estou livre.' },
           { pecas: ['はい', '、', 'いそがしい', 'です'], pt: 'Sim, estou ocupado.' },
         ],
-        porque: 'Para recusar com educação, basta 〜はちょっと. Não precisa explicar.',
+        porque: 'すみません e 〜はちょっと, deixando a frase no ar, já é a recusa educada; quem ouve entende. Responder com はい ou いいえ seco soa duro.',
       },
     ],
   },
@@ -1194,7 +1194,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Funcionária', pecas: ['それから', '、', 'カード', 'を', '見せて=みせて<見せる', 'ください'], pt: 'Depois, mostre o cartão.' },
         { quem: 'Rafael', pecas: ['すみません', '、', '何=なん', 'です', 'か'], fim: '？', pt: 'Desculpe, o quê?' },
         { quem: 'Funcionária', pecas: ['カード', 'を', '見せて=みせて<見せる', 'ください'], pt: 'Mostre o cartão, por favor.' },
-        { quem: 'Funcionária', pecas: ['あそこ', 'に', 'すわって<すわる', 'まって<まつ', 'ください'], pt: 'Sente-se ali e espere, por favor.' },
+        { quem: 'Funcionária', pecas: ['あちら', 'に', 'すわって<すわる', 'まって<まつ', 'ください'], pt: 'Sente-se ali e espere, por favor.', nota: 'No banco de verdade você vai ouvir おかけになって おまちください: o mesmo pedido, no jeito de atendimento, que vem no A2.' },
       ],
       pergunta: { pt: 'O que o Rafael faz depois de mostrar o cartão?', certa: 'Senta e espera.', erradas: ['Volta amanhã.', 'Escreve o nome de novo.'], fala: 5 },
     },
@@ -1246,7 +1246,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         porque: 'Pergunta de sim ou não: はい、けっこんしています. いいえ com o mesmo verbo se contradiz.',
       },
       {
-        quem: 'Mãe',
+        quem: 'Colega',
         fala: { pecas: ['いま', '何', 'を', 'しています<する', 'か'], fim: '？', pt: 'O que você está fazendo agora?' },
         respostas: [
           { pecas: ['しゅくだい', 'を', 'しています<する'], pt: 'Estou fazendo a lição.' },
@@ -1259,14 +1259,14 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
   },
   'a1-16': {
     tarefa: {
-      contexto: 'O Tanaka, já amigo do Rafael, fala de esporte, no jeito casual.',
+      contexto: 'A Yamada, colega de classe que virou amiga do Rafael, fala de esporte, no jeito casual.',
       falas: [
-        { quem: 'Tanaka', pecas: ['ラファエル', '、', 'スポーツ', '、', '好き'], fim: '？', pt: 'Rafael, você curte esporte?' },
+        { quem: 'Yamada', pecas: ['ラファエル', '、', 'スポーツ', '、', '好き'], fim: '？', pt: 'Rafael, você curte esporte?' },
         { quem: 'Rafael', pecas: ['うん', '、', '好き', 'だ', 'よ'], pt: 'Curto, sim.' },
         { quem: 'Rafael', pecas: ['よく', 'はしる', 'よ'], pt: 'Corro bastante.' },
-        { quem: 'Tanaka', pecas: ['およぐ'], fim: '？', pt: 'E nadar?' },
+        { quem: 'Yamada', pecas: ['およぐ'], fim: '？', pt: 'E nadar?' },
         { quem: 'Rafael', pecas: ['ううん', '、', 'およがない<およぐ'], pt: 'Não, não nado.' },
-        { quem: 'Tanaka', pecas: ['じゃあ', '、', 'あした', 'いっしょに', 'はしる'], fim: '？', pt: 'Então, corremos juntos amanhã?' },
+        { quem: 'Yamada', pecas: ['じゃあ', '、', 'あした', 'いっしょに', 'はしる'], fim: '？', pt: 'Então, corremos juntos amanhã?' },
         { quem: 'Rafael', pecas: ['うん', '、', 'はしる', 'よ'], pt: 'Corro, sim.' },
       ],
       pergunta: { pt: 'O que o Rafael não faz?', certa: 'Nadar.', erradas: ['Correr.', 'Praticar esporte.'], fala: 4 },

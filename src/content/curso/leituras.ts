@@ -27,8 +27,8 @@ const LEITURAS_A1: Readonly<Record<string, LeituraLinhas>> = {
   'a1-02': {
     titulo: 'O professor Tanaka',
     frases: [
-      { pecas: ['たなか', 'さん', 'は', '日本語', 'の', '先生', 'です'], pt: 'O senhor Tanaka é professor de japonês.' },
-      { pecas: ['たなか', 'さん', 'は', '五十さい=ごじゅっさい<五', 'です'], pt: 'O Tanaka tem cinquenta anos.' },
+      { pecas: ['わたし', 'の', '日本語', 'の', '先生', 'は', 'たなか', '先生', 'です'], pt: 'O meu professor de japonês é o professor Tanaka.' },
+      { pecas: ['たなか', '先生', 'は', '五十さい=ごじゅっさい<五', 'です'], pt: 'O professor Tanaka tem cinquenta anos.' },
       { pecas: ['やまだ', 'さん', 'は', '十九さい=じゅうきゅうさい<九', 'です'], pt: 'A Yamada tem dezenove anos.' },
       { pecas: ['わたし', 'は', 'はたち', 'です'], pt: 'Eu tenho vinte anos.' },
     ],
@@ -58,7 +58,7 @@ const LEITURAS_A1: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['わたし', 'は', 'くだもの', 'が', '大好き', 'です'], pt: 'Eu adoro fruta.' },
       { pecas: ['まいにち', 'くだもの', 'を', '食べます=たべます<食べる'], pt: 'Como fruta todo dia.' },
       { pecas: ['にく', 'も', '好き', 'です'], pt: 'Gosto de carne também.' },
-      { pecas: ['コーヒー', 'は', 'きらい', 'です'], pt: 'De café eu não gosto.' },
+      { pecas: ['コーヒー', 'は', '好き', 'じゃありません'], pt: 'De café eu não gosto.' },
     ],
   },
   'a1-06': {
@@ -73,9 +73,9 @@ const LEITURAS_A1: Readonly<Record<string, LeituraLinhas>> = {
   'a1-07': {
     titulo: 'Visita ao Tanaka',
     frases: [
-      { pecas: ['あした', '、', 'たなか', 'さん', 'の', 'うち', 'へ', '行きます=いきます<行く'], pt: 'Amanhã vou à casa do Tanaka.' },
+      { pecas: ['あした', '、', 'たなか', '先生', 'の', 'うち', 'へ', '行きます=いきます<行く'], pt: 'Amanhã vou à casa do professor Tanaka.' },
       { pecas: ['ちかてつ', 'で', '行きます=いきます<行く'], pt: 'Vou de metrô.' },
-      { pecas: ['たなか', 'さん', 'は', '北口', 'に', '来ます'], pt: 'O Tanaka vem até a saída norte.' },
+      { pecas: ['先生', 'は', '北口', 'に', '来ます'], pt: 'O professor vem até a saída norte.' },
       { pecas: ['よる', '、', 'バス', 'で', 'うち', 'へ', 'かえります<かえる'], pt: 'À noite volto para casa de ônibus.' },
     ],
   },

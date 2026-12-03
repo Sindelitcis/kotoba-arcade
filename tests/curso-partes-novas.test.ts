@@ -5,6 +5,7 @@ import { CONTRASTES, LACUNA } from '../src/content/curso/contrastes';
 import { DIALOGOS } from '../src/content/curso/dialogos';
 import { ESCUTAS } from '../src/content/curso/escutas';
 import { LEITURAS_APLICADAS } from '../src/content/curso/leituras-aplicadas';
+import { LEITURAS_DO_SIMULADO } from '../src/content/curso/leituras-simulado';
 import { GRAMATICA_EM_KANA, type ExemploLinha } from '../src/content/curso/exemplos';
 import { problemasDaLinha } from '../src/curso/exemplos';
 import { gramaticaAte } from '../src/curso/exercicios';
@@ -23,6 +24,7 @@ function linhas(): { id: string; rotulo: string; l: ExemploLinha }[] {
     for (const i of e.imediatas) for (const l of [i.fala, ...i.respostas]) out.push({ id, rotulo: `imediata ${id}`, l });
   }
   for (const [id, a] of Object.entries(LEITURAS_APLICADAS)) for (const l of a.frases) out.push({ id, rotulo: `aplicada ${id}`, l });
+  for (const [id, ts] of Object.entries(LEITURAS_DO_SIMULADO)) for (const t of ts) for (const l of t.frases) out.push({ id, rotulo: `simulado ${id}`, l });
   return out;
 }
 
@@ -83,12 +85,12 @@ describe('partes novas: contraste, escuta e leitura aplicada', () => {
     }
   });
 
-  it('toda unidade do A2 tem leitura aplicada de 150 a 300 caracteres, com 2 ou 3 perguntas', () => {
+  it('toda unidade do A2 tem leitura aplicada de 150 a 450 caracteres, com 2 ou 3 perguntas', () => {
     for (const u of UNIDADES.filter((x) => x.nivel === 'A2' && !x.revisao)) {
       const l = leituraAplicadaDa(u);
       expect(l, u.id).toBeDefined();
       expect(tamanhoDaLeitura(l!), u.id).toBeGreaterThanOrEqual(150);
-      expect(tamanhoDaLeitura(l!), u.id).toBeLessThanOrEqual(300);
+      expect(tamanhoDaLeitura(l!), u.id).toBeLessThanOrEqual(450);
       expect(l!.perguntas.length, u.id).toBeGreaterThanOrEqual(2);
       expect(l!.perguntas.length, u.id).toBeLessThanOrEqual(3);
       for (const q of l!.perguntas) expect(new Set([q.certa, ...q.erradas]).size, `${u.id} ${q.pt}`).toBe(3);

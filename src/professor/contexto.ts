@@ -266,8 +266,8 @@ export function retratoDoAluno(save: SaveData, curso: CursoSave, agora: number, 
 
 /** O servidor recusa o retrato acima de `MAX_RETRATO` (80 mil, nuvem/professor.ts): fica uma folga. */
 export const MAX_RETRATO_CLIENTE = 76_000;
-/** Teto das regras dos pontos ensinados no chat (todas as 149 regras somam uns 30 mil caracteres). */
-export const MAX_REGRAS_NO_CHAT = 34_000;
+/** Teto das regras dos pontos ensinados no chat (as 162 regras somam uns 38 mil caracteres). */
+export const MAX_REGRAS_NO_CHAT = 42_000;
 export const MAX_REGRAS_DA_PERGUNTA = 6_000;
 
 /**

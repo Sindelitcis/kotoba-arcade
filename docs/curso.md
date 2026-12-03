@@ -174,8 +174,11 @@ próxima parte; a tecla U mostra o mapa das unidades.
     e do A2. A conversa da escuta não repete o diálogo da unidade, e as respostas erradas são
     plausíveis (o mesmo verbo no tempo errado, sim e não trocados), nunca absurdas.
   - **Leitura aplicada** (`leituras-aplicadas.ts`): um texto da vida real (aviso do prédio,
-    anúncio de vaga, saquinho de remédio), de 150 a 300 caracteres, com 2 ou 3 perguntas. Vem
-    depois da leitura graduada.
+    anúncio de vaga, saquinho de remédio), de 150 a 450 caracteres, com 2 ou 3 perguntas. Vem
+    depois da leitura graduada; a2-18 e a2-19 passam de 300, rumo ao tamanho do N4. No A1 (a1-05,
+    a1-06, a1-07, a1-15) é um texto da rua curto (cardápio, cartaz de horário, placa da estação,
+    aviso do onsen) e vai dentro da parte de leitura, logo depois do texto graduado: a ordem das
+    partes não muda.
   - As frases delas entram na lista de vozes e de furigana (`frasesDasPartesNovas`).
   - **Escrever** (`escrever.ts`, desde 03/12/2026, sem subir a versão: entra logo antes do
     mini-teste, então nenhuma contagem `feitos` passa por cima dela): do português para o japonês
@@ -397,7 +400,8 @@ está em `src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
   unidade em `semKanji` (ele vai no código).
 - **Simulado do nível:** é a prova da unidade de revisão, nas partes do JLPT, em ordem e sem tempo
   marcado: vocabulário (文字・語彙, 16), gramática (文法, 12), leitura (読解, 8: duas perguntas de
-  compreensão escritas à mão para cada texto da leitura graduada, em `compreensao.ts`), escuta
+  compreensão em cada um de quatro textos novos, que nenhuma unidade mostra, em
+  `leituras-simulado.ts`; sem eles, a leitura graduada com `compreensao.ts`), escuta
   (聴解, 10) e produção (4). Os kanji já ensinados ficam sem furigana, como no JLPT. Passa com 80% no
   total, 60% em cada parte e acima dos mínimos do JLPT na conta proporcional (120 de conhecimento e
   leitura, 60 de escuta; no N5, 80, 38 e 19). O certificado só sai com as duas coisas.
@@ -766,3 +770,32 @@ progressão e nas dúvidas (`tests/curso-cinco-pilares.test.ts`):
   〜てもらえますか, a2-07), `chau` (〜ちゃう) e `o-kudasai` (お〜ください) na a2-09, `nakya` (なきゃ e
   ないと, a2-10), `koto-ga-aru` (às vezes, a2-14) e `you-to-suru` (〜ようとする, a2-15). O teste da
   forma conjugada também confere なきゃ e ちゃう.
+
+## Contexto de uso
+
+A auditoria dos 5 pilares (03/12/2026, pilar 2) achou que o curso explicava o registro nas notas,
+mas o aluno ouvia um japonês só, de livro. Desde então (`tests/curso-contexto.test.ts`):
+
+- **Atendimento:** quem atende fala como atendente. お持ちですか na prefeitura, na loja e no
+  hospital (a2-04, a2-06, a2-11), おまちください e おかきください na recepção, しょうしょうおまちください
+  no lugar de しょうしょうまってください, e o primeiro dia na konbini (a2-09) ensina いらっしゃいませ,
+  かしこまりました e きょうから おせわになります. Antes do keigo (a2-08), a forma de atendimento entra
+  com uma nota que diz o que ela é.
+- **Nota da fala:** a `nota` de uma fala (diálogo, escuta, Palavras em uso) diz quem fala, com quem
+  ou o registro. A tela mostra: no diálogo e na escuta, junto da tradução; no Palavras em uso, acima
+  da frase, antes da resposta.
+- **Papéis fixos:** o Tanaka é o professor; o aluno diz 先生 ou たなか先生, nunca たなかさん (e
+  たなかくん não existe). A Yamada é colega de classe e vira amiga na a1-16: dali em diante os dois
+  falam no casual (a2-01, a2-07, a2-12, a2-13 escuta, a2-15, a2-17). Mãe e filho, casual. Vizinho,
+  colega da konbini e desconhecido da festa são personagens próprios (`VOZ_DE` em
+  `conversa-da-unidade.ts` dá a voz deles). Nas frases soltas, família e telefone usam Yamada e
+  Suzuki. 〜てる e 好きじゃない aparecem só no casual do A2, com nota.
+- **あなた e reações:** diálogo, escuta e frase de uso não chamam ninguém de あなた (a frase de uso
+  da a1-01 mostra o sujeito omitido, com nota); あなた fica nos exemplos de gramática. Os diálogos
+  reagem ao que ouvem (そうですか, いいですね, なるほど), e convite se aceita com いいですね.
+  Atenção: uma frase de uso que muda de lote pode partir uma parte de uso em duas e mudar a
+  impressão das partes (`curso-motor`); confira antes de trocar palavras de uma frase.
+- **Falas de nativo:** não gostar é 好きじゃありません (きらい é "detesto" e vem com nota); a quem
+  parece mal se pergunta どうしたんですか; na despedida, おせわになりました se devolve com こちらこそ;
+  recusa é すみません + 〜はちょっと no ar. Frase de uso que soa dura (いやです, それはちがいます,
+  しつれいですよ) leva nota de quando se diz.

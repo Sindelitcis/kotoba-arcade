@@ -110,6 +110,13 @@ Estado em 02/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   não há como dar nota de pronúncia com segurança sem servidor: o reconhecimento do navegador não
   existe no Brave e, no Chrome, manda o áudio para fora, e errar a nota de fala ensina errado. Não
   prometer avaliação de fala até existir uma que acerte.
+- **Contexto de uso** (auditoria de 03/12/2026, pilar 2): atendente fala como atendente (お持ちですか,
+  おまちください, いらっしゃいませ), a `nota` da fala diz quem fala e o registro, na tela, e os papéis são
+  fixos (Tanaka é o professor, Yamada a amiga que fala casual no A2, mãe casual); sem あなた na
+  conversa, com reações curtas (そうですか, いいですね). Leitura: texto da rua no A1 (dentro da parte de
+  leitura), a2-18 e a2-19 com mais de 300 caracteres e simulado com textos novos
+  (`leituras-simulado.ts`). Ver
+  docs/curso.md, "Contexto de uso", e `tests/curso-contexto.test.ts`.
 - **Navegação** (`CursoTela.tsx`): mapa em abas (Módulo 0, A1, A2) e página da unidade com as partes
   em etapas; parte feita abre em modo rever (não conta de novo nem dá moeda). Ritmo pensado para TDAH:
   revisão de hoje uma vez a cada 3 h, partes curtas, nunca mais de 2 partes de palavras seguidas

@@ -26,6 +26,7 @@ import { exemplosDaUnidade, exemplosDoPonto, leituraDa, type Exemplo, type Leitu
 import { cabeAli, classeDaPeca, confereKana, gramaticaAte, grupoDe, lacunaDo, pecasDoPonto, pontoDaPeca, type Lacuna } from './exercicios';
 import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { compreensaoDo, type PerguntaDeCompreensao } from './compreensao';
+import { textosDoSimulado, textosDoSimuladoAte } from './leituras-do-simulado';
 import { algumSentidoEm, explicacaoDoErro, itemDoKanji, itensAte, parecenca, sentidosDe, type ItemPratica } from './motor';
 
 export const NOTA_MINIMA = 0.8;
@@ -228,7 +229,7 @@ function universoDo(u: Unidade) {
 }
 
 /** As frases dos textos de leitura até a unidade (no fim da lista, para os códigos antigos valerem). */
-const frasesDeLeituraAte = (u: Unidade): Exemplo[] => UNIDADES.filter((y) => y.ordem <= u.ordem).flatMap((y) => leituraDa(y)?.frases ?? []);
+const frasesDeLeituraAte = (u: Unidade): Exemplo[] => [...UNIDADES.filter((y) => y.ordem <= u.ordem).flatMap((y) => leituraDa(y)?.frases ?? []), ...textosDoSimuladoAte(u).flatMap((x) => x.t.frases)];
 
 const anterioresDo = (u: Unidade): readonly ItemPratica[] => (u.revisao ? itensAte(u.ordem - 1, u.nivel) : itensAte(u.ordem - 1));
 
@@ -1080,11 +1081,12 @@ function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[
   let semTraducao = SIMULADO.gramatica / 2 - 3;
   // A lacuna leva a chave do ponto que ensina a peça (に → ni-tempo, do A1). Esse ponto não é do
   // nível, então não estava em `pontos` e a refação não o trazia de volta: agora volta pela peça.
-  const doNivel = new Set(todosPontos);
+  // Os pontos que `pontos` já traz de volta (os do nível e os do A1 misturados no A2).
+  const pontosDaProva = new Set([...pontosDeAntes, ...nivel.flatMap((x) => x.gramatica)]);
   const frasesDoNivel = shuffle(rng, todosPontos.flatMap((g) => exemplosDoPonto(g)));
   for (const c of plano.voltar) {
     const alvo = semFormato(c).slice(2);
-    if (!c.startsWith('g:') || formatoDe(c) !== 'completar' || doNivel.has(alvo) || gramatica.length >= SIMULADO.gramatica / 2) continue;
+    if (!c.startsWith('g:') || formatoDe(c) !== 'completar' || pontosDaProva.has(alvo) || gramatica.length >= SIMULADO.gramatica / 2) continue;
     for (const e of frasesDoNivel) {
       const peca = e.pecas.find((p) => pontoDaPeca(p.t, u.ordem) === alvo)?.t;
       if (!peca) continue;
@@ -1116,17 +1118,18 @@ function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[
     }
   }
 
-  // Leitura: textos do nível, duas perguntas de compreensão em cada (quem, onde, por quê), sem
-  // furigana no kanji já ensinado. Texto sem perguntas escritas cai no "qual destas frases o texto diz".
+  // Leitura: textos novos, que nenhuma unidade mostrou (leituras-simulado.ts; sem eles, os do nível),
+  // duas perguntas de compreensão em cada (quem, onde, por quê), sem furigana no kanji já ensinado.
+  // Texto sem perguntas escritas cai no "qual destas frases o texto diz".
   const sem = [...new Set(UNIDADES.filter((x) => x.ordem < u.ordem && !plano.semKanji?.includes(x.id)).flatMap((x) => x.kanji.map((k) => k.k)))];
-  const textos = nivel.map((x) => ({ u: x, t: leituraDa(x) })).filter((x): x is { u: Unidade; t: Leitura } => !!x.t);
+  const novos = textosDoSimulado(u);
+  const textos = novos.length > 0 ? novos : nivel.flatMap((x) => { const t = leituraDa(x); return t ? [{ t, perguntas: compreensaoDo(x.id) }] : []; });
   const leitura: QuestaoDeFrase[] = [];
   // O texto de que errou alguma coisa da última vez vem primeiro, com a pergunta que errou.
   const errouNo = (t: Leitura) => t.frases.some((f) => voltar.has(`f:${f.jp}`));
   const embaralhados = shuffle(rng, textos);
-  for (const { u: dono, t } of [...embaralhados.filter((x) => errouNo(x.t)), ...embaralhados.filter((x) => !errouNo(x.t))]) {
+  for (const { t, perguntas } of [...embaralhados.filter((x) => errouNo(x.t)), ...embaralhados.filter((x) => !errouNo(x.t))]) {
     if (leitura.length >= SIMULADO.leitura) break;
-    const perguntas = compreensaoDo(dono.id);
     if (perguntas.length >= 2) {
       const errou = (p: PerguntaDeCompreensao) => voltar.has(`f:${t.frases[p.apoio]?.jp}`);
       const ps = shuffle(rng, perguntas);
@@ -1412,6 +1415,12 @@ function praticaDaLeitura(u: Unidade, jp: string, rng: Rng): QuestaoDeFrase | nu
     const erradas = [...new Set(shuffle(rng, outras))].filter((pt) => !t.frases.some((f) => f.pt === pt)).slice(0, OPCOES_PROVA - 1);
     if (erradas.length < 2) return null;
     return { n: 0, secao: 'leitura', tipo: 'texto', enunciado: 'Qual destas frases o texto diz?', frase: certa, texto: t, semFurigana: sem, opcoes: shuffle(rng, [certa.pt, ...erradas]), certa: certa.pt };
+  }
+  // Os textos novos do simulado: a pergunta da frase, ou outra do mesmo texto.
+  for (const { t, perguntas } of textosDoSimuladoAte(u)) {
+    const n = t.frases.findIndex((f) => f.jp === jp);
+    const p = perguntas.find((x) => x.apoio === n) ?? perguntas[0];
+    if (n >= 0 && p) return questaoDeCompreensao(t, p, rng, sem);
   }
   return null;
 }

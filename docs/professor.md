@@ -64,13 +64,13 @@ O retrato do chat (`retratoParaOChat`) leva, antes dele, REGRAS DO CURSO: a regr
 `pontosDaPergunta` lê as duas últimas falas do aluno (は e が, たら, "condicional", "adjetivo", wa/ga
 em romaji...) e manda cada ponto com um exemplo do curso; o ainda não ensinado vai com a regra e a
 unidade em que vem, sem exemplo. Tudo cabe em `MAX_RETRATO_CLIENTE` (76 mil; a rota aceita 80 mil),
-mesmo no fim do curso com as 149 regras.
+mesmo no fim do curso com as 162 regras (uns 38 mil caracteres; teto `MAX_REGRAS_NO_CHAT`, 42 mil).
 
 ## Consulta de gramática (sem a professora)
 
 Para quando ela não responde (teto, saldo, internet) ou para conferir sem perguntar: o botão
 "Consulta de gramática" no mapa do curso, na página da unidade e no aviso de falha da tela dela
-abre por cima do curso a lista dos 149 pontos. O ponto já ensinado (`curso/ensinado.ts`) vem com a
+abre por cima do curso a lista dos 162 pontos. O ponto já ensinado (`curso/ensinado.ts`) vem com a
 regra do cartão e um exemplo do curso; o que ainda vem mostra só o nome e "Vem na unidade X". A
 busca (`buscarNaConsulta`) usa a mesma leitura do chat (`pontosDaPergunta`: は, たら, ている,
 "condicional"...) e o texto do título, do sentido e da regra, sem acento; a regra do que ainda vem

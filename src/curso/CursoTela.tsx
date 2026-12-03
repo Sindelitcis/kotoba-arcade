@@ -40,7 +40,7 @@ import { figuraUrl, temFigura } from '../core/figuras';
 import { aquecimentoDa, avaliarPonto, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, estadoDasPartes, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, pausaDepois, proximaLicao, leiturasVistas, duracaoDaUnidade, registrarBloco, resumoDaParte, soOVisto, revendoParte, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
 import { abrirImpresso } from './Impresso';
 import { lerCodigo, OPCOES_PROVA } from './prova';
-import { falaDoExemplo, type Dialogo, type Exemplo } from './exemplos';
+import { falaDoExemplo, type Dialogo, type Exemplo, type Leitura } from './exemplos';
 import { NivelamentoTela, ProvaTela } from './ProvaTela';
 import { useTeclado } from './teclado';
 import { consultaAberta } from '../professor/consulta';
@@ -57,7 +57,8 @@ import { abaInicial, ateOndeFoi, freio, gramaticaDaRevisao, kanaDaRevisao, type 
 import { AulaView, CompletarView, DitadoView, FormasView, LeituraView, MontarView } from './BlocosAula';
 import { contador } from './contador';
 import { Pratica } from './pratica';
-import { BlocoNovo } from './PartesNovas';
+import { AplicadaView, BlocoNovo } from './PartesNovas';
+import type { LeituraAplicada } from './partes-novas';
 import './curso.css';
 
 const voltarAoHub = () => {
@@ -871,11 +872,17 @@ function BlocoView({ unidade, bloco, revendo = false, onFim }: { unidade: Unidad
     case 'ditado':
       return <DitadoView exemplos={bloco.exemplos} onFim={onFim} />;
     case 'leitura':
-      return <LeituraView leitura={bloco.leitura} onFim={() => onFim()} />;
+      return bloco.aplicada ? <LeituraEAplicada leitura={bloco.leitura} aplicada={bloco.aplicada} onFim={onFim} /> : <LeituraView leitura={bloco.leitura} onFim={() => onFim()} />;
     default:
       // Contraste, escuta e leitura aplicada (PartesNovas.tsx).
       return <BlocoNovo unidade={unidade} bloco={bloco} onFim={onFim} />;
   }
+}
+
+/** A leitura do A1 e, em seguida, o texto da rua (cartaz, cardápio, placa) da mesma unidade. */
+function LeituraEAplicada({ leitura, aplicada, onFim }: { leitura: Leitura; aplicada: LeituraAplicada; onFim: (acertos?: number) => void }) {
+  const [rua, setRua] = useState(false);
+  return rua ? <AplicadaView leitura={aplicada} onFim={onFim} /> : <LeituraView leitura={leitura} onFim={() => setRua(true)} />;
 }
 
 /** Entre um bloco e outro: o que foi feito e o que vem. Enter segue, Esc para. */
@@ -1639,6 +1646,12 @@ function UsoView({ unidade, exemplos, onFim }: { unidade: Unidade; exemplos: rea
           Palavras em uso · {contador(vistas, base + voltas, base)}
         </span>
         <p class="lc-enunciado">O que quer dizer esta frase?</p>
+        {/* Quem fala, com quem e onde: o registro depende disso (auditoria de 03/12/2026). */}
+        {q.exemplo.nota && (
+          <p class="lc-ex-nota" data-testid="cs-uso-situacao">
+            {q.exemplo.nota}
+          </p>
+        )}
         <p class="cs-montada" lang="ja">
           <Furigana texto={q.exemplo.jp} leitura={q.exemplo.kana} />
         </p>
@@ -1747,6 +1760,11 @@ function DialogoView({ dialogo: s, onFim }: { dialogo: Dialogo; onFim: () => voi
         <Furigana texto={f.jp} leitura={f.kana} />
       </span>
       {comPt && <span class="lc-ex-pt">{f.pt}</span>}
+      {comPt && f.nota && (
+        <span class="lc-ex-nota" data-testid="cs-dialogo-nota">
+          {f.nota}
+        </span>
+      )}
     </li>
   );
   const resposta = falas[q.fala];

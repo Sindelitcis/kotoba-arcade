@@ -231,6 +231,7 @@ function EscutaView({ escuta, onFim }: { escuta: Escuta; onFim: Fim }) {
                       <Frase e={f} />
                     </span>
                     {respondeu && <span class="lc-ex-pt">{f.pt}</span>}
+                    {respondeu && f.nota && <span class="lc-ex-nota">{f.nota}</span>}
                   </li>
                 ))}
               </ol>
@@ -301,7 +302,7 @@ function EscutaView({ escuta, onFim }: { escuta: Escuta; onFim: Fim }) {
 
 /* ───────── Leitura aplicada ───────── */
 
-function AplicadaView({ leitura, onFim }: { leitura: LeituraAplicada; onFim: Fim }) {
+export function AplicadaView({ leitura, onFim }: { leitura: LeituraAplicada; onFim: Fim }) {
   const [i, setI] = useState(-1);
   const [escolha, setEscolha] = useState<string | null>(null);
   const [acertos, setAcertos] = useState(0);
