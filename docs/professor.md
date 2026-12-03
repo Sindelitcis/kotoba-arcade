@@ -13,6 +13,7 @@ disciplina, prevê quando o curso acaba e aponta falhas do curso para levar ao d
 | Ritmo e previsão de término | `src/professor/ritmo.ts` |
 | Contexto mandado à IA (curso inteiro + retrato do aluno, com ENSINADO ATÉ AGORA e ERROS RECENTES) | `src/professor/contexto.ts` |
 | Regras do curso no chat: as dos pontos ensinados e as dos pontos que a pergunta cita | `src/professor/pontos.ts` |
+| Consulta de gramática sem a professora (busca e regra de cada ponto ensinado) | `src/professor/consulta.ts`, `ConsultaTela.tsx` |
 | Contextos locais dos momentos do curso | `src/professor/local.ts` |
 | Erros do curso em texto (pergunta, dada, certa) | `src/professor/erros.ts` |
 | Painel dentro do curso ("Por que errei?", plano da prova, 3 frases, mais exemplos) | `src/professor/PorQueErrei.tsx` |
@@ -64,6 +65,16 @@ O retrato do chat (`retratoParaOChat`) leva, antes dele, REGRAS DO CURSO: a regr
 em romaji...) e manda cada ponto com um exemplo do curso; o ainda não ensinado vai com a regra e a
 unidade em que vem, sem exemplo. Tudo cabe em `MAX_RETRATO_CLIENTE` (76 mil; a rota aceita 80 mil),
 mesmo no fim do curso com as 149 regras.
+
+## Consulta de gramática (sem a professora)
+
+Para quando ela não responde (teto, saldo, internet) ou para conferir sem perguntar: o botão
+"Consulta de gramática" no mapa do curso, na página da unidade e no aviso de falha da tela dela
+abre por cima do curso a lista dos 149 pontos. O ponto já ensinado (`curso/ensinado.ts`) vem com a
+regra do cartão e um exemplo do curso; o que ainda vem mostra só o nome e "Vem na unidade X". A
+busca (`buscarNaConsulta`) usa a mesma leitura do chat (`pontosDaPergunta`: は, たら, ている,
+"condicional"...) e o texto do título, do sentido e da regra, sem acento; a regra do que ainda vem
+não entra na busca. Esc fecha; com o foco no campo, as teclas do curso ficam paradas.
 
 ## Momentos em que ela entra
 

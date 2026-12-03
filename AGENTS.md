@@ -135,7 +135,9 @@ Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
   em português pela DeepSeek (`deepseek-flash`, com stream) pela rota `/api/professor`, persona em três
   modos (tutora, correção, coach). Ela recebe o que já foi ensinado e os erros recentes
   (`games.diario.erros`), nunca a estrutura inteira nos painéis. No chat, vai também a regra do curso
-  de cada ponto ensinado e dos pontos que a pergunta cita (`src/professor/pontos.ts`). Senha desligada por enquanto
+  de cada ponto ensinado e dos pontos que a pergunta cita (`src/professor/pontos.ts`). Sem ela, a
+  "Consulta de gramática" do mapa e da página da unidade (`src/professor/ConsultaTela.tsx`) busca
+  e mostra a regra de cada ponto já ensinado. Senha desligada por enquanto
   (`semSenha`): sem sessão, a rota só aceita o Origin do site e tem teto no KV `TENTATIVAS`
   (60 por endereço e 300 no total por dia, `nuvem/teto.ts`); o esforço `high` é decidido no
   servidor. No "Por que errei?" e no "Mais exemplos" vão as regras de todos os pontos da unidade; o

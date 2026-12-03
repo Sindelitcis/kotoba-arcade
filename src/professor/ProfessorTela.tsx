@@ -35,6 +35,7 @@ import {
   type MensagemProf,
 } from './cliente';
 import { contextoDaVolta, type PedidoLocal } from './local';
+import { consultaAberta } from './consulta';
 import { copiaMelhor, religar, ultimaCopia } from './nuvem';
 import { TextoDaFuku } from './TextoDaFuku';
 import './professor.css';
@@ -155,6 +156,11 @@ export function ProfessorTela() {
   };
 
   const comecarVolta = () => continuarCurso();
+  // Sem ela (teto, saldo, internet), a regra de cada ponto continua na consulta do curso.
+  const abrirConsulta = () => {
+    consultaAberta.value = true;
+    go('curso');
+  };
 
   const visiveis = prof.mensagens.filter((m) => !m.oculta);
   const voltar = (
@@ -292,7 +298,10 @@ export function ProfessorTela() {
           )}
           {falha && (
             <p class="notice" role="alert" data-testid="prof-falha">
-              {falha}
+              {falha}{' '}
+              <button class="ghost small" onClick={abrirConsulta} data-testid="prof-consulta">
+                Abrir a consulta de gramática
+              </button>
             </p>
           )}
           <div class="prof-atalhos">
