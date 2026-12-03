@@ -154,6 +154,8 @@ próxima parte; a tecla U mostra o mapa das unidades.
   a a2-07 ficou com けれども. A migração usa o retrato da 11 (`retratos/partes-v11.json`); a escrita
   antiga só vale para quem vem de antes da 11. Os casos de cada achado estão em
   `tests/curso-re-revisao.test.ts`.
+  Na versão 13 (auditoria dos 5 pilares, 03/12/2026) entraram pontos e leituras novas (ver "Auditoria
+  dos 5 pilares", no fim); a migração usa o retrato da 12 (`retratos/partes-v12.json`).
 - **Partes novas da versão 11** (`partes-novas.ts`, `PartesNovas.tsx`, conteúdo em `content/curso/`):
   - **Contraste** (`contrastes.ts`): a mesma frase e a partícula que dá o sentido pedido; o erro
     diz o porquê. に × へ × で no fim da unidade 8 e は × が na 9, antes do completar.
@@ -681,3 +683,12 @@ Depois, ainda em 29/11, as duas pendências que o professor pôs como as mais im
 
 Ficou para depois: espalhar os kanji das unidades 1 a 3, separar as quatro condicionais da a2-05 e
 leituras graduadas mais longas.
+
+## Auditoria dos 5 pilares (03/12/2026)
+
+Cinco revisores simularam um aluno do zero até o fim do A2 (relatórios fora do repositório). Na
+progressão e nas dúvidas (`tests/curso-cinco-pilares.test.ts`):
+
+- **Cumprimentos:** ponto `aisatsu` no fim da unidade 1 (おはようございます, こんにちは, こんばんは,
+  おやすみなさい, さようなら, ありがとうございます, すみません, com nota de quando e com quem e o
+  は que soa わ) e `aisatsu-ie` na 9, com a família (いってきます, ただいま, ごめんなさい, ありがとう).

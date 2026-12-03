@@ -96,6 +96,15 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['ラファエル', 'さん', 'は', 'ブラジル人', 'です'], pt: 'O Rafael é brasileiro.', nota: 'Falando de outra pessoa, o nome ganha さん.' },
   ],
 
+  aisatsu: [
+    { pecas: ['おはようございます', '、', '先生'], pt: 'Bom dia, professor.' },
+    { pecas: ['こんにちは', '、', 'みなさん'], pt: 'Olá, pessoal.' },
+    { pecas: ['こんばんは', '、', 'たなか', '先生'], pt: 'Boa noite, professor Tanaka.' },
+    { pecas: ['みなさん', '、', 'さようなら'], pt: 'Tchau, pessoal.' },
+    { pecas: ['おやすみなさい', '、', '先生'], pt: 'Boa noite (vou dormir), professor.' },
+    { pecas: ['すみません', '、', 'ありがとうございます'], pt: 'Desculpe o incômodo, obrigado.' },
+  ],
+
   /* Unidade 2 */
   numeros: [
     { pecas: ['先生', 'は', '四十さい=よんじゅっさい<四', 'です'], pt: 'O professor tem quarenta anos.' },
@@ -336,6 +345,14 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['たなか', 'さん', 'の', 'おにいさん', 'は', '学生', 'です', 'か'], pt: 'O irmão mais velho do Tanaka é estudante?' },
     { pecas: ['あに', 'は', '日本', 'に', 'います'], pt: 'Meu irmão mais velho está no Japão.' },
     { pecas: ['おくさん', 'は', '日本人', 'です', 'か'], pt: 'Sua esposa é japonesa?' },
+  ],
+  'aisatsu-ie': [
+    { pecas: ['お母さん', '、', 'いってきます'], pt: 'Mãe, já vou!' },
+    { pecas: ['はい', '、', 'いってらっしゃい'], pt: 'Tá, vai lá e volta bem!' },
+    { pecas: ['お父さん', '、', 'ただいま'], pt: 'Pai, cheguei!' },
+    { pecas: ['ラファエル', 'さん', '、', 'おかえりなさい'], pt: 'Que bom que voltou, Rafael.' },
+    { pecas: ['お母さん', '、', 'ごめんなさい'], pt: 'Desculpa, mãe.' },
+    { pecas: ['お父さん', '、', 'ありがとう'], pt: 'Valeu, pai.' },
   ],
   'wa-ga': [
     { pecas: ['だれ', 'が', 'たなか', 'さん', 'です', 'か'], pt: 'Quem é o Tanaka?', nota: 'Palavra de pergunta, como だれ, vem com が.' },

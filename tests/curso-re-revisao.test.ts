@@ -201,7 +201,9 @@ describe('re-revisão de 02/12/2026', () => {
   it('も passa para a unidade 2, e a unidade 1 fica com 6 pontos', () => {
     expect(unidadePorId('a1-01')!.gramatica).not.toContain('mo');
     expect(unidadePorId('a1-02')!.gramatica).toContain('mo');
-    expect(unidadePorId('a1-01')!.gramatica.length).toBeLessThanOrEqual(6);
+    // Auditoria dos 5 pilares (03/12): os cumprimentos entram na unidade 1; são vocabulário, sem forma
+    // nova, e só contam como ponto para ter regra e exemplos. A gramática de verdade continua em 6.
+    expect(unidadePorId('a1-01')!.gramatica.filter((g) => g !== 'aisatsu').length).toBeLessThanOrEqual(6);
   });
 
   // A a1-04 tinha 6 pontos; os contadores (josuushi) vão para a compra de roupa (a1-11, まい e ほん).

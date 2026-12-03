@@ -29,6 +29,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Para perguntar, a ordem das palavras não muda: só entra {か} no fim. No texto formal, a pergunta termina com ponto final; nos diálogos e nas mensagens, muita gente usa o ponto de interrogação. O curso usa os dois.', tela: '〜ですか。 ou 〜ですか？', ex: 'ka' },
     { fala: 'Para dizer que não é, troque {です} por {じゃありません}. Com {いいえ} na frente, você nega: não, não sou japonês.', tela: '日本人です → 日本人じゃありません', ex: 'ja-arimasen' },
     { fala: 'A partícula {の} liga duas palavras, como o nosso de. Mas a ordem é a contrária: primeiro o dono, depois a coisa. Meu nome fica assim: {わたしのなまえ}.', tela: 'わたしの名前 = "o nome de mim" = meu nome.', ex: 'no' },
+    { fala: 'Agora os cumprimentos, que mudam com a hora do dia: de manhã, {おはようございます}; à tarde, {こんにちは}; de noite, {こんばんは}; e na hora de dormir, {おやすみなさい}. Para agradecer, {ありがとうございます}. Para chamar alguém, pedir licença ou pedir desculpa, {すみません}.', tela: 'manhã: おはようございます · tarde: こんにちは · noite: こんばんは · dormir: おやすみなさい · em こんにちは e こんばんは, o は soa わ', ex: 'aisatsu' },
   ],
   'a1-02': [
     { fala: 'Unidade dois: números. Com eles você diz a idade, o telefone e, mais adiante, preços e horas.' },
@@ -86,6 +87,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Unidade nove: a família. Aqui o japonês faz uma coisa que o português não faz: tem palavras diferentes para a sua família e para a família dos outros.' },
     { fala: 'Para contar pessoas, um e dois são especiais: {ひとり} e {ふたり}. Do três em diante é o número com {にん}.', tela: '一人 ひとり · 二人 ふたり · 三人 さんにん', ex: 'contador-nin' },
     { fala: 'Falando da sua mãe para alguém de fora, você diz {はは}. Falando da mãe de outra pessoa, ou chamando a sua, diz {おかあさん}. Com o pai é igual: {ちち} e {おとうさん}.', tela: '母 (a minha) · お母さん (a dos outros)', ex: 'uchi-soto' },
+    { fala: 'Em casa, cada momento tem a sua frase, sempre em par. Quem sai diz {いってきます}, e quem fica responde {いってらっしゃい}. Quem volta diz {ただいま}, e quem está em casa responde {おかえりなさい}. Com a família, o obrigado é só {ありがとう}, e o desculpa, {ごめんなさい}.', tela: 'sair: いってきます → いってらっしゃい · voltar: ただいま → おかえりなさい', ex: 'aisatsu-ie' },
     { fala: 'E o outro par difícil: {は} e {が}. A primeira apresenta o assunto, e o que importa vem depois: meu pai não é estudante. A segunda põe o foco na própria palavra: é a resposta de quem, ou de o quê. Quem é o Tanaka? {だれがたなかさんですか}. Sou eu: {わたしがたなかです}. A palavra de pergunta, como {だれ}, vem sempre com {が}, e a resposta também.', tela: '父は 学生じゃありません (assunto) × わたしが たなかです (foco: quem?)', ex: 'wa-ga' },
   ],
   'a1-10': [

@@ -17,6 +17,10 @@ export interface RegraDoPonto {
 
 export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   /* Unidade 1 */
+  aisatsu: {
+    pt: 'cumprimentar, agradecer, pedir licença',
+    regra: 'O cumprimento muda com a hora e com a pessoa. De manhã, おはようございます (com amigos e família, só おはよう). Do fim da manhã ao fim da tarde, こんにちは. De noite, ao encontrar alguém, こんばんは. Ao ir dormir, おやすみなさい. こんにちは e こんばんは não se dizem para a família nem para os colegas que você vê todo dia. さようなら soa como adeus ou fim de aula (せんせい、さようなら). Para agradecer, ありがとうございます. すみません chama alguém, pede licença e pede desculpa por algo pequeno. O は de こんにちは e こんばんは se fala わ: é a partícula do assunto, que vem nesta unidade.',
+  },
   desu: {
     pt: 'A é B (com educação)',
     regra: 'A frase base: o assunto, は, a informação e です no fim. です fecha a frase com educação e quer dizer é, sou, são: わたしは がくせいです (eu sou estudante).',
@@ -161,6 +165,11 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   'uchi-soto': {
     pt: 'a minha família e a dos outros',
     regra: 'Para falar da sua família com alguém de fora, use a palavra simples: はは (minha mãe), ちち (meu pai). Para a família dos outros, ou para chamar a sua, use a palavra com お e さん: おかあさん, おとうさん.',
+  },
+
+  'aisatsu-ie': {
+    pt: 'sair, voltar, agradecer: o que se diz em casa',
+    regra: 'Em casa, cada momento tem a sua frase, sempre em par. Quem sai diz いってきます (já vou), e quem fica responde いってらっしゃい (vai e volte bem). Quem volta diz ただいま (cheguei), e quem está em casa responde おかえりなさい (que bom que voltou). Antes de comer, いただきます; depois, ごちそうさまでした. Com a família e os amigos, o obrigado é ありがとう, e o desculpa, ごめんなさい (ou só ごめん). Com quem não é próximo, use ありがとうございます e すみません. No trabalho, os mesmos pares valem ao sair para a rua e ao voltar.',
   },
 
   'wa-ga': {

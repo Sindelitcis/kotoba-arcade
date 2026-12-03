@@ -4,6 +4,7 @@
  * unidade (tests/curso.test.ts).
  */
 export const GRAMATICA_N5: Readonly<Record<string, string>> = {
+  aisatsu: 'cumprimentos: おはよう, こんにちは, ありがとう, すみません',
   desu: 'A は B です',
   wa: 'は marca o assunto',
   ka: 'か: pergunta',
@@ -40,6 +41,7 @@ export const GRAMATICA_N5: Readonly<Record<string, string>> = {
   'contraste-ni-de': 'に e で: onde está, para onde vai × onde acontece',
   'contador-nin': 'contar pessoas: ひとり, ふたり, 〜にん',
   'uchi-soto': 'palavras de família: as minhas e as dos outros',
+  'aisatsu-ie': 'em casa e com os próximos: いってきます, ただいま, ごめんなさい',
   'wa-ga': 'は e が: o assunto × o foco (だれが?)',
   'adj-i': 'adjetivos い',
   'adj-na': 'adjetivos な',
