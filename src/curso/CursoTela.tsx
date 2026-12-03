@@ -35,7 +35,7 @@ import { ganhoDaParte, type Ganho } from './ganho';
 import { cartaoDaPalavra, cartaoDaPalavraComKanji, cartaoDoKanji, cartaoDoPonto, falaDaPalavra } from './cartoes';
 import { imagemDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
-import { aquecimentoDa, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, estadoDasPartes, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, pausaDepois, proximaLicao, leiturasVistas, duracaoDaUnidade, registrarBloco, resumoDaParte, soOVisto, revendoParte, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
+import { aquecimentoDa, avaliarPonto, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, estadoDasPartes, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, pausaDepois, proximaLicao, leiturasVistas, duracaoDaUnidade, registrarBloco, resumoDaParte, soOVisto, revendoParte, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
 import { abrirImpresso } from './Impresso';
 import { lerCodigo, OPCOES_PROVA } from './prova';
 import { falaDoExemplo, type Dialogo, type Exemplo } from './exemplos';
@@ -49,7 +49,7 @@ import { LICAO_SONS } from './sons';
 import { DEPOIS_DO_A2 } from '../content/curso/depois-do-a2';
 import { SonsTela } from './SonsTela';
 import { ModuloZeroTela, TesteDoModulo, TreinoKana } from './ModuloZero';
-import { abaInicial, ateOndeFoi, freio, kanaDaRevisao, lacunasDaRevisao, podeNivelar, proximoPasso, revisaoDeHoje, revisouHaPouco, type AbaDoMapa } from './hoje';
+import { abaInicial, ateOndeFoi, freio, gramaticaDaRevisao, kanaDaRevisao, podeNivelar, proximoPasso, revisaoDeHoje, revisouHaPouco, type AbaDoMapa } from './hoje';
 import { AulaView, CompletarView, DitadoView, FormasView, LeituraView, MontarView } from './BlocosAula';
 import { contador } from './contador';
 import { Pratica } from './pratica';
@@ -1268,11 +1268,15 @@ function PraticaView({
  */
 function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
   const rev = useMemo(() => revisaoDeHoje(cursoSave(), app.data.cards, Date.now()), []);
-  const lacunas = useMemo(() => lacunasDaRevisao(rev.pontos, Math.random), [rev]);
-  type Fase = 'kana' | 'itens' | 'gramatica' | 'fim';
+  // Cada ponto no formato que cobra o próprio ponto: a forma, a peça dele ou montar a frase.
+  const gramatica = useMemo(() => gramaticaDaRevisao(rev.pontos, Math.random), [rev]);
+  const lacunas = gramatica.flatMap((g) => (g.tipo === 'lacuna' ? [g.lacuna] : []));
+  const formas = gramatica.flatMap((g) => (g.tipo === 'forma' ? [g.forma] : []));
+  const montar = gramatica.flatMap((g) => (g.tipo === 'montar' ? [g] : []));
+  type Fase = 'kana' | 'itens' | 'gramatica' | 'formas' | 'montar' | 'fim';
   const depoisDe = (f: Fase): Fase => {
-    const ordem: Fase[] = ['kana', 'itens', 'gramatica', 'fim'];
-    const tem: Record<Fase, boolean> = { kana: rev.kana.length > 0, itens: rev.itens.length > 0, gramatica: lacunas.length > 0, fim: true };
+    const ordem: Fase[] = ['kana', 'itens', 'gramatica', 'formas', 'montar', 'fim'];
+    const tem: Record<Fase, boolean> = { kana: rev.kana.length > 0, itens: rev.itens.length > 0, gramatica: lacunas.length > 0, formas: formas.length > 0, montar: montar.length > 0, fim: true };
     return ordem.slice(ordem.indexOf(f) + 1).find((x) => tem[x]) ?? 'fim';
   };
   const [fase, setFaseCru] = useState<Fase>(() => (rev.kana.length > 0 ? 'kana' : depoisDe('kana')));
@@ -1326,7 +1330,9 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
         rotulo="Revisão"
       />
     );
-  if (fase === 'gramatica') return <CompletarView lacunas={lacunas} rotulo="Revisão de gramática" onFim={() => setFase('fim')} />;
+  if (fase === 'gramatica') return <CompletarView lacunas={lacunas} rotulo="Revisão de gramática" onFim={() => setFase(depoisDe('gramatica'))} />;
+  if (fase === 'formas') return <FormasView unidade={UNIDADES.find((u) => u.ordem === ateOndeFoi(cursoSave())) ?? UNIDADES[0]!} pontos={[]} perguntas={formas} onFim={() => setFase(depoisDe('formas'))} />;
+  if (fase === 'montar') return <MontarDaRevisao itens={montar} onFim={() => setFase('fim')} />;
   return (
     <div class="koma lc-quadro" data-testid="cs-revisao-fim">
       <div class="lc-conteudo">
@@ -1341,6 +1347,28 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
         </button>
       </div>
     </div>
+  );
+}
+
+/**
+ * O ponto sem forma nem peça própria (いちばん, 〜てから) volta como frase para montar: uma por vez,
+ * e montar sem errar peça conta como acerto do ponto.
+ */
+function MontarDaRevisao({ itens, onFim }: { itens: readonly { ponto: string; exemplo: Exemplo }[]; onFim: () => void }) {
+  const [i, setI] = useState(0);
+  const item = itens[i];
+  if (!item) return null;
+  return (
+    <MontarView
+      key={i}
+      exemplos={[item.exemplo]}
+      onFim={(acertos) => {
+        avaliarPonto(app.data.cards, item.ponto, acertos > 0, Date.now());
+        commit();
+        if (i + 1 < itens.length) setI(i + 1);
+        else onFim();
+      }}
+    />
   );
 }
 

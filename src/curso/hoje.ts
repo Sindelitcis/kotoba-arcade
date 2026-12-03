@@ -2,7 +2,7 @@
  * O que o "Continuar o curso" faz hoje, nesta ordem:
  *
  * 1. a revisão de hoje, quando há o que rever: os kana do Módulo 0, as palavras e os kanji das
- *    unidades já começadas e os pontos de gramática (numa frase para completar) que venceram na
+ *    unidades já começadas e os pontos de gramática (na forma, na peça ou na frase do ponto) que venceram na
  *    memória. É curta (um teto de kana e de itens), não mostra contador de atrasadas e vem uma vez
  *    por sessão (`PAUSA_DA_REVISAO`): quem volta depois de dias recebe o que mais vale rever, uma
  *    rodada, e segue o curso. O que está nos passos de minutos do FSRS não conta, senão a revisão
@@ -21,8 +21,9 @@ import { foiApresentado } from '../core/ensino';
 import { isDue, retrievability, State, type CardState } from '../core/srs';
 import { kanaDaLicao, kanaFeitos, LOTES_DO_MODULO, licaoKanaPendente, licaoPelaMetade, type LicaoKana } from './modulo0';
 import { blocosDa, cartaDoPonto, itensAte, proximaLicao, type CursoSave, type ItemPratica, type Lugar } from './motor';
-import { exemplosDoPonto } from './exemplos';
-import { lacunaDo, type Lacuna } from './exercicios';
+import { exemplosDoPonto, unidadeDoPonto, type Exemplo } from './exemplos';
+import { lacunaDo, pecasDoPonto, type Lacuna } from './exercicios';
+import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { seededRng, shuffle, type Rng } from '../core/rng';
 
 /** Teto da revisão de hoje: uns poucos minutos, nunca uma pilha. */
@@ -51,7 +52,7 @@ export const FREIO_SOLTA = 30;
 export interface RevisaoDeHoje {
   kana: KanaItem[];
   itens: ItemPratica[];
-  /** Pontos de gramática vencidos: cada um volta numa frase para completar. */
+  /** Pontos de gramática vencidos: cada um volta num exercício do próprio ponto (`gramaticaDaRevisao`). */
   pontos: string[];
   /** Tudo o que venceu (kana, palavras, kanji, pontos), dentro ou fora desta rodada. */
   vencidos: number;
@@ -61,12 +62,12 @@ export interface RevisaoDeHoje {
   freio?: true;
 }
 
-/** Os pontos que dão frase para completar (todo ponto com exemplo que tem peça de gramática). */
+/** Os pontos que a revisão consegue cobrar (`gramaticaDoPonto` acha um formato para eles). */
 const pontosProntos = new Map<number, string[]>();
 function pontosAte(ordem: number): string[] {
   const pronto = pontosProntos.get(ordem);
   if (pronto) return pronto;
-  const out = UNIDADES.filter((u) => u.ordem <= ordem).flatMap((u) => u.gramatica.filter((g) => exemplosDoPonto(g).some((e) => lacunaDo(e, seededRng(1)) !== null)));
+  const out = UNIDADES.filter((u) => u.ordem <= ordem).flatMap((u) => u.gramatica.filter((g) => gramaticaDoPonto(g, seededRng(1)) !== null));
   pontosProntos.set(ordem, out);
   return out;
 }
@@ -189,18 +190,39 @@ export function freio(save: CursoSave, cards: Cards, now: number, lugar: Lugar, 
   return { ...revisao, freio: true };
 }
 
-/** A frase para completar de cada ponto da revisão: um exemplo do ponto, com a lacuna. */
-export function lacunasDaRevisao(pontos: readonly string[], rng: Rng): Lacuna[] {
-  const out: Lacuna[] = [];
-  for (const p of pontos)
-    for (const e of shuffle(rng, exemplosDoPonto(p))) {
-      const l = lacunaDo(e, rng);
-      if (l) {
-        out.push(l);
-        break;
-      }
-    }
-  return out;
+/**
+ * Como a revisão cobra um ponto de gramática. O que ela pergunta tem de ser o próprio ponto: antes a
+ * lacuna apagava qualquer peça da frase, e a revisão de 〜てください pedia o を de 「名前を書いてください」.
+ * Acertar a partícula marcava o ponto como lembrado (auditoria de 03/12/2026: 69 de 149 pontos
+ * nunca tinham a própria peça cobrada).
+ */
+export type GramaticaDaRevisao =
+  /** Ponto com tabela de formas (て, ない, passiva...): passar a palavra para a forma dele. */
+  | { tipo: 'forma'; ponto: string; forma: PerguntaDeForma }
+  /** Ponto com peça própria (は, より, ので...): a frase com essa peça apagada. */
+  | { tipo: 'lacuna'; ponto: string; lacuna: Lacuna }
+  /** Sem forma nem peça que dê para apagar (いちばん, 〜てから...): montar uma frase do ponto. */
+  | { tipo: 'montar'; ponto: string; exemplo: Exemplo };
+
+/** O formato de revisão do ponto, nesta ordem: forma, lacuna da peça dele, montar. `null` se nenhum serve. */
+export function gramaticaDoPonto(ponto: string, rng: Rng): GramaticaDaRevisao | null {
+  const u = unidadeDoPonto(ponto);
+  if (!u) return null;
+  const forma = perguntasDeForma(u, rng, 1, [ponto])[0];
+  if (forma) return { tipo: 'forma', ponto, forma };
+  const exemplos = shuffle(rng, exemplosDoPonto(ponto));
+  const dele = new Set(pecasDoPonto(ponto));
+  for (const e of exemplos) {
+    const l = dele.size ? lacunaDo(e, rng, undefined, dele) : null;
+    if (l && dele.has(l.resposta.t)) return { tipo: 'lacuna', ponto, lacuna: l };
+  }
+  const montar = exemplos.find((e) => e.pecas.filter((p) => p.t !== '、').length >= 3);
+  return montar ? { tipo: 'montar', ponto, exemplo: montar } : null;
+}
+
+/** A gramática da revisão: um exercício por ponto vencido, no formato que cobra o ponto. */
+export function gramaticaDaRevisao(pontos: readonly string[], rng: Rng): GramaticaDaRevisao[] {
+  return pontos.flatMap((p) => gramaticaDoPonto(p, rng) ?? []);
 }
 
 /** As abas do mapa: o Módulo 0 e um nível por aba. */

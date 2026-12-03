@@ -413,7 +413,10 @@ Tudo sai dos mesmos dados da lição, então o papel nunca fica diferente do sit
 ## Reforço depois da prova
 
 - **Revisão diária (FSRS):** o "dever de casa" que aparece na tela inicial: kana, palavras e kanji
-  e três pontos de gramática em lacunas (`lacunasDaRevisao`, em `hoje.ts`). A rodada leva metade
+  e três pontos de gramática, cada um cobrado pelo próprio ponto (`gramaticaDaRevisao`, em
+  `hoje.ts`): a forma dele quando tem tabela (て, ない, passiva), a lacuna da peça dele (は, より,
+  ので), ou a frase dele para montar (いちばん, 〜てから). Antes a lacuna apagava qualquer peça, e
+  acertar o を da frase marcava 〜てください como lembrado. A rodada leva metade
   das palavras e kanji vencidos, entre 10 e 30 (`tetoDeHoje`), e o fim dela diz quantos ainda faltam.
   Com mais de 60 vencidos, nenhum caminho (Continuar, "seguir" do fim da parte, mapa) abre parte
   nova de palavras ou de kanji até a fila baixar de 30 (`freio` em `hoje.ts` e no save); no lugar

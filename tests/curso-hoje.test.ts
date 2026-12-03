@@ -2,11 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import { apresentar, avaliar } from '../src/core/ensino';
 import { newCard, State, type CardState } from '../src/core/srs';
-import { abaInicial, FREIO_LIGA, FREIO_SOLTA, ITENS_DE_HOJE, ITENS_NO_MAXIMO, KANA_DE_HOJE, lacunasDaRevisao, PAUSA_DA_REVISAO, PONTOS_DE_HOJE, proximoPasso, revisaoDeHoje, tetoDeHoje, venceuParaRevisao } from '../src/curso/hoje';
+import { abaInicial, FREIO_LIGA, FREIO_SOLTA, ITENS_DE_HOJE, ITENS_NO_MAXIMO, KANA_DE_HOJE, gramaticaDaRevisao, gramaticaDoPonto, PAUSA_DA_REVISAO, PONTOS_DE_HOJE, proximoPasso, revisaoDeHoje, tetoDeHoje, venceuParaRevisao } from '../src/curso/hoje';
 import { avaliarPonto, blocosDa, cartaDoPonto, registrarProva } from '../src/curso/motor';
 import { UNIDADES } from '../src/content/curso';
 import { kanaFeitos, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana } from '../src/curso/modulo0';
 import { ensureCursoSave, itensAte } from '../src/curso/motor';
+import { pecasDoPonto } from '../src/curso/exercicios';
 import { seededRng } from '../src/core/rng';
 
 const DIA = 24 * 3600 * 1000;
@@ -130,7 +131,7 @@ describe('o que o Continuar abre hoje', () => {
   });
 
   // A gramática nunca voltava: a revisão de hoje só tinha kana, palavras e kanji.
-  it('ponto de gramática vencido volta numa frase para completar, e só ponto já visto', () => {
+  it('ponto de gramática vencido volta num exercício do ponto, e só ponto já visto', () => {
     const save = ensureCursoSave({});
     save.modulo0 = LOTES_DO_MODULO.length;
     save.feitos['a1-01'] = 99;
@@ -144,9 +145,35 @@ describe('o que o Continuar abre hoje', () => {
     expect(rev.pontos.length).toBeGreaterThan(0);
     expect(rev.pontos.length).toBeLessThanOrEqual(PONTOS_DE_HOJE);
     for (const p of rev.pontos) expect(pontos).toContain(p);
-    const lacunas = lacunasDaRevisao(rev.pontos, seededRng(2));
-    expect(lacunas.map((l) => l.exemplo.ponto)).toEqual(rev.pontos);
-    for (const l of lacunas) expect(l.opcoes).toContain(l.resposta.t);
+    const gramatica = gramaticaDaRevisao(rev.pontos, seededRng(2));
+    expect(gramatica.map((g) => g.ponto)).toEqual(rev.pontos);
+    for (const g of gramatica) if (g.tipo === 'lacuna') expect(g.lacuna.opcoes).toContain(g.lacuna.resposta.t);
+  });
+
+  // Auditoria de retenção, 03/12/2026: a lacuna apagava qualquer peça, e a revisão de 〜てください
+  // pedia o を de 「名前を書いてください」. 69 de 149 pontos nunca tinham a própria peça cobrada.
+  it('a revisão cobra o próprio ponto: a forma dele, a peça dele ou a frase dele para montar', () => {
+    const pontos = UNIDADES.flatMap((u) => u.gramatica);
+    let cobrados = 0;
+    for (const p of pontos)
+      for (let s = 1; s <= 5; s++) {
+        const g = gramaticaDoPonto(p, seededRng(s));
+        if (!g) continue;
+        cobrados++;
+        expect(g.ponto).toBe(p);
+        if (g.tipo === 'forma') {
+          expect(g.forma.ponto).toBe(p);
+          expect(g.forma.opcoes).toContain(g.forma.para.kana);
+        } else if (g.tipo === 'lacuna') {
+          expect(g.lacuna.exemplo.ponto).toBe(p);
+          expect(pecasDoPonto(p)).toContain(g.lacuna.resposta.t);
+        } else expect(g.exemplo.ponto).toBe(p);
+      }
+    // Quase todo ponto tem algum formato (antes, só os que tinham lacuna de qualquer peça).
+    expect(cobrados).toBeGreaterThan(pontos.length * 5 * 0.95);
+    // Os pontos de forma voltam como forma, não como a partícula da frase.
+    for (const p of ['te-kudasai', 'te-imasu', 'te-forma', 'nai-kei', 'ukemi', 'sonkeigo'].filter((x) => pontos.includes(x)))
+      expect(gramaticaDoPonto(p, seededRng(1))?.tipo, p).not.toBe('lacuna');
   });
 
   it('o completar dá a nota do ponto, só se ele já foi apresentado', () => {

@@ -21,7 +21,7 @@ import { tocarSequencia } from '../core/sequencia';
 import { confereDitado, lacunasDa, type Lacuna } from './exercicios';
 import { app, commit } from '../core/app';
 import { avaliarPonto, cartaDoPonto } from './motor';
-import { FORMAS, NOME_DO_TIPO, perguntasDeForma } from './formas';
+import { FORMAS, NOME_DO_TIPO, perguntasDeForma, type PerguntaDeForma } from './formas';
 import { exemplosDoPonto, falaDoExemplo, falaEscrita, pecasParaMontar, trechosDoQuadro, type Exemplo, type Leitura } from './exemplos';
 import { useTeclado } from './teclado';
 import { DICA_DO_MONTAR, erroDaForma, erroDoCompletar, erroDoDitado, erroDoMontar } from '../professor/erros';
@@ -236,8 +236,9 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
  * Transformar a forma: a palavra numa forma, a pessoa escolhe a outra. Errou: aparece a forma certa
  * escrita, a regra, e a pergunta volta uma vez no fim (como no treino de kana).
  */
-export function FormasView({ unidade, pontos, onFim }: { unidade: Unidade; pontos: readonly string[]; onFim: (acertos: number) => void }) {
-  const [fila, setFila] = useState(() => perguntasDeForma(unidade, Math.random, 8, pontos));
+export function FormasView({ unidade, pontos, perguntas, onFim }: { unidade: Unidade; pontos: readonly string[]; perguntas?: readonly PerguntaDeForma[]; onFim: (acertos: number) => void }) {
+  // `perguntas`: a revisão de hoje já escolhe uma por ponto (hoje.ts, gramaticaDaRevisao).
+  const [fila, setFila] = useState(() => (perguntas ? [...perguntas] : perguntasDeForma(unidade, Math.random, 8, pontos)));
   const [base] = useState(fila.length);
   const [i, setI] = useState(0);
   const [escolha, setEscolha] = useState<string | null>(null);

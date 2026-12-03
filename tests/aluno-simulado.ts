@@ -9,7 +9,7 @@ import { UNIDADES } from '../src/content/curso';
 import { apresentar, avaliar, notaDaPratica } from '../src/core/ensino';
 import { seededRng, shuffle, type Rng } from '../src/core/rng';
 import { retrievability, State, type CardState } from '../src/core/srs';
-import { ateOndeFoi, freio, kanaDaRevisao, lacunasDaRevisao, proximoPasso, revisaoDeHoje, revisouHaPouco, type RevisaoDeHoje } from '../src/curso/hoje';
+import { ateOndeFoi, freio, gramaticaDaRevisao, kanaDaRevisao, proximoPasso, revisaoDeHoje, revisouHaPouco, type RevisaoDeHoje } from '../src/curso/hoje';
 import { kanaDoLote, LOTES_DO_MODULO, perguntasDoLote, perguntasDosKana } from '../src/curso/modulo0';
 import { aquecimentoDa, avaliarPonto, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, ensureCursoSave, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, leiturasVistas, proximaLicao, registrarBloco, registrarProva, soOVisto, type CursoSave, type ItemPratica } from '../src/curso/motor';
 import { Pratica } from '../src/curso/pratica';
@@ -55,9 +55,16 @@ export function fazerRevisao(rev: RevisaoDeHoje, save: CursoSave, cards: Record<
     perguntas++;
   }
   perguntas += praticar(rev.itens, soOVisto(itensAte(Math.max(1, ateOndeFoi(save))), leiturasVistas(save)), cards, now, acerta, rng);
-  for (const l of lacunasDaRevisao(rev.pontos, rng)) {
-    avaliarPonto(cards, l.exemplo.ponto, acerta(cartaDoPonto(l.exemplo.ponto), l.opcoes.length), now());
+  for (const g of gramaticaDaRevisao(rev.pontos, rng)) {
+    const opcoes = g.tipo === 'lacuna' ? g.lacuna.opcoes.length : g.tipo === 'forma' ? g.forma.opcoes.length : 4;
+    const ok = acerta(cartaDoPonto(g.ponto), opcoes);
+    avaliarPonto(cards, g.ponto, ok, now());
     perguntas++;
+    // A forma errada volta uma vez no fim (FormasView).
+    if (!ok && g.tipo === 'forma') {
+      avaliarPonto(cards, g.ponto, acerta(cartaDoPonto(g.ponto), opcoes), now());
+      perguntas++;
+    }
   }
   save.revisouEm = now();
   return perguntas;
