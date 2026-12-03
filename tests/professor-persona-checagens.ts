@@ -43,9 +43,16 @@ export function numerosInventados(texto: string, contexto: string): string[] {
   const nums = semDiretor(texto)
     // As faixas de um plano ("Minuto 3–7") são o relógio da própria resposta, não dado do aluno.
     .replace(/minutos?\s*\d+\s*[–-]\s*\d+/giu, ' ')
+    // Quanto a tarefa leva ("leva 20 segundos") também é dela, não dado do aluno.
+    .replace(/\d+\s*(segundos?|minutos?)/giu, ' ')
+    // O número que ela pede para o aluno dizer em japonês é o exercício ("como você fala **306**?").
+    .replace(/como (você )?(fala|diz|escreve|lê)\s*\**\s*\d+/giu, ' ')
     .replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/gu, ' ')
     .match(/\d+/g) ?? [];
-  return [...new Set(nums)].filter((n) => !doContexto.has(n) && !NUMEROS_DA_PERSONA.has(n));
+  // A diferença entre dois números do retrato (86% contra 65%: subiu 21) é conta, não invenção.
+  const ctx = [...doContexto].map(Number);
+  const conta = (n: number) => ctx.some((a) => ctx.some((b) => a - b === n));
+  return [...new Set(nums)].filter((n) => !doContexto.has(n) && !NUMEROS_DA_PERSONA.has(n) && !conta(Number(n)));
 }
 
 export function checar(texto: string, contexto: string, ensinado: string, falhaPlantada: boolean): Checagem[] {

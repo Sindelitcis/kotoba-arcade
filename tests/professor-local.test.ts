@@ -343,6 +343,14 @@ describe('avaliação da persona: as checagens e as sondas (sem chamar a DeepSee
     expect(numerosInventados('Você acertou 7 de 12.', 'acertou 6 de 12')).toEqual(['7']);
   });
 
+  // Avaliação real de 03/12/2026 (25 sondas): três números certos marcados como inventados.
+  it('duração da tarefa, número do exercício e diferença do retrato não contam como inventados', () => {
+    expect(numerosInventados('Só ela, leva 20 segundos.', 'unidade a1-17')).toEqual([]);
+    expect(numerosInventados('Agora me responde: como você fala **306** em japonês?', 'unidade a1-02')).toEqual([]);
+    expect(numerosInventados('86% contra 65% da última vez. Você subiu 21 pontos.', 'nota 86%, antes 65%')).toEqual([]);
+    expect(numerosInventados('Você subiu 22 pontos.', 'nota 86%, antes 65%')).toEqual(['22']);
+  });
+
   it('nome de pessoa vai em kana se o kanji não foi ensinado', () => {
     expect(PERSONA).toContain('Nome de pessoa vai em kana');
   });
