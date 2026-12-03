@@ -53,3 +53,36 @@ describe('atendimento com a fala de atendimento', () => {
     expect(readFileSync('src/curso/PartesNovas.tsx', 'utf8')).toMatch(/f\.nota/);
   });
 });
+
+describe('papéis e registro', () => {
+  const a2 = UNIDADES.filter((x) => x.id.startsWith('a2-'));
+
+  // O Tanaka é o professor: o aluno o chama de 先生, nunca de たなかさん nem de たなかくん.
+  it('ao professor Tanaka ninguém diz たなかさん nem たなかくん', () => {
+    for (const f of tudo()) expect(f.jp, f.jp).not.toMatch(/たなか(さん|くん)/);
+  });
+
+  it('Rafael e Yamada, já amigos, falam no casual no A2', () => {
+    const entreAmigos = [
+      ...['a2-01', 'a2-07', 'a2-12', 'a2-15', 'a2-17'].flatMap((id) => dialogo(id)),
+      ...escuta('a2-13').tarefa!.falas,
+    ];
+    for (const f of entreAmigos) {
+      expect(['Rafael', 'Yamada'], f.jp).toContain(f.quem);
+      expect(f.jp, f.jp).not.toMatch(/です|ます|ください/);
+    }
+    for (const x of a2) {
+      const d = dialogoDa(x)?.falas ?? [];
+      if (d.some((f) => f.quem === 'Yamada')) expect(d.map((f) => f.jp).join(''), x.id).not.toContain('はじめまして');
+    }
+  });
+
+  it('mãe e filho falam no casual', () => {
+    const daMae = a2.flatMap((x) => escutaDa(x)?.imediatas ?? []).filter((i) => i.quem === 'Mãe');
+    expect(daMae.length).toBeGreaterThan(1);
+    for (const i of daMae) {
+      expect(i.fala.jp, i.fala.jp).not.toMatch(/です|ます|ください/);
+      expect(i.respostas[0]!.jp, i.respostas[0]!.jp).not.toMatch(/です|ます/);
+    }
+  });
+});

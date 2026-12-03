@@ -25,6 +25,10 @@ const VOZ_DE: Readonly<Record<string, string>> = {
   Funcionário: 'takeshi',
   Chefe: 'takeshi',
   Gerente: 'takeshi',
+  Vizinho: 'takeshi',
+  Rapaz: 'takeshi',
+  Colega: 'yui',
+  Senpai: 'sakura',
 };
 
 /** O retrato de quem não é um dos quatro da Conversa (o resto usa o retrato da voz). */

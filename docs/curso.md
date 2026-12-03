@@ -695,3 +695,9 @@ mas o aluno ouvia um japonês só, de livro. Desde então (`tests/curso-contexto
 - **Nota da fala:** a `nota` de uma fala (diálogo, escuta, Palavras em uso) diz quem fala, com quem
   ou o registro. A tela mostra: no diálogo e na escuta, junto da tradução; no Palavras em uso, acima
   da frase, antes da resposta.
+- **Papéis fixos:** o Tanaka é o professor; o aluno diz 先生 ou たなか先生, nunca たなかさん (e
+  たなかくん não existe). A Yamada é colega de classe e vira amiga na a1-16: dali em diante os dois
+  falam no casual (a2-01, a2-07, a2-12, a2-13 escuta, a2-15, a2-17). Mãe e filho, casual. Vizinho,
+  colega da konbini e desconhecido da festa são personagens próprios (`VOZ_DE` em
+  `conversa-da-unidade.ts` dá a voz deles). Nas frases soltas, família e telefone usam Yamada e
+  Suzuki. 〜てる e 好きじゃない aparecem só no casual do A2, com nota.
