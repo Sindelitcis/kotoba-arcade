@@ -73,6 +73,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Para dizer para onde vai, use {へ}, ou então {に} depois do lugar. As duas servem. A primeira se escreve com a letra {へ}, mas, como partícula, soa {え}.', tela: '駅へ (へ soa え) · 駅に', ex: 'he-ni-destino' },
     { fala: 'A partícula {で}, que já marcava o lugar da ação, também marca o meio: de trem, de ônibus, de carro.', ex: 'de-meio' },
     { fala: 'Três verbos de movimento: {いく}, ir. {くる}, vir. {かえる}, voltar para casa. Este último é voltar para o lugar a que você pertence: a sua casa, o seu país.', ex: 'iku-kuru-kaeru' },
+    { fala: 'A partícula {を} também marca o lugar de onde você sai e o caminho por onde passa. Sair de casa é {うちをでる}; descer do trem, {でんしゃをおりる}. Aqui ela não é a coisa que recebe a ação: é o espaço que você deixa.', tela: 'うちを 出る · 電車を おりる · 駅に つく (chegar) × 駅を 出る (sair)', ex: 'wo-keiro' },
     { fala: 'Para dizer o que vai fazer lá: o verbo sem o {ます}, mais {に}, mais ir. Comprar é {かいます}; vou comprar o bilhete é {きっぷをかいにいきます}.', tela: 'かいます → かいに 行きます · 見ます → 見に 行きます', ex: 'ni-iku-mokuteki' },
   ],
   'a1-08': [
@@ -146,12 +147,14 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Unidade dezoito: ir ao médico. Você vai dizer o que sente e entender um conselho.' },
     { fala: 'Já é {もう}. Ainda é {まだ}. Para responder que ainda não fez, basta dizer {まだです}.', ex: 'mada-mou' },
     { fala: 'Para aconselhar: o verbo no passado casual, como {のんだ}, mais {ほうがいいです}. É melhor fazer isso. Repare que o conselho usa a forma do passado, mesmo falando do futuro.', ex: 'hou-ga-ii' },
+    { fala: 'Para dizer o remédio que eu comprei, a frase inteira, na forma simples, vai antes do nome, como um adjetivo: {きのうかったくすり}. Não existe palavra para o nosso que. E quem faz a ação, dentro dela, vai com {が}: o livro que meu amigo escreveu.', tela: 'きのう かった 薬 · 日本語を 話す いしゃ · 友だちが 書いた 本', ex: 'meishi-shuushoku' },
     { fala: 'A ponta {んです}, no fim da frase, explica a situação. É o que você diz ao chegar no médico: é que estou com dor de cabeça. Soa mais natural do que a frase seca.', ex: 'ndesu' },
     { fala: 'A palavra {から}, depois de uma frase, quer dizer porque. Primeiro vem o motivo, depois o resultado: como estou com febre, não vou.', ex: 'kara-motivo' },
   ],
   'a1-19': [
     { fala: 'Unidade dezenove: tempo e estações. É a última com conteúdo novo deste nível.' },
     { fala: 'A ponta {でしょう} quer dizer provavelmente. É o que se ouve na previsão do tempo. Ela vem direto depois da palavra de coisa, do adjetivo sem {です} e do verbo de dicionário: chuva, {あめでしょう}; frio, {さむいでしょう}; vai cair, {ふるでしょう}.', tela: 'あめでしょう · さむいでしょう · しずかでしょう · ふるでしょう', ex: 'deshou' },
+    { fala: 'Para dar a sua opinião: a frase na forma simples, mais {とおもいます}. Acho que amanhã chove: {あしたはあめだとおもいます}. Palavra de coisa ganha {だ} antes do {と}. Para perguntar o que a pessoa acha: {どうおもいますか}.', tela: '雨だと おもいます · あついと おもいます · どう おもいますか', ex: 'to-omoimasu' },
     { fala: 'Para comparar, {より} marca com o que você compara: o verão é, em relação ao inverno, mais quente. Quando as duas coisas estão em jogo, a escolhida ganha {のほうが}.', tela: 'なつは ふゆより あつい · バスより 電車のほうが 安い', ex: 'yori-hikaku' },
     { fala: 'A palavra {いちばん} é o número um, o mais. Vem antes do adjetivo ou do gostar.', ex: 'ichiban' },
     { fala: 'Para dizer que algo ficou de outro jeito, o adjetivo do primeiro tipo troca a ponta e ganha {なる}: frio vira {さむくなる}. Com uma palavra de coisa, como primavera, é {になる}.', tela: 'さむい → さむくなりました · はるになりました', ex: 'ku-naru' },

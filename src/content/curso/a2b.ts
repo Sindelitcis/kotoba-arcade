@@ -12,7 +12,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
     numero: 6,
     titulo: 'Compras e trocas',
     consigo: 'comprar, reclamar de um produto e pedir troca',
-    gramatica: ['temo', 'noni', 'node', 'dake-shika'],
+    gramatica: ['temo', 'nakutemo', 'noni', 'node', 'dake-shika'],
     kanji: [
       { k: '売', leitura: 'う', em: '売る' },
       { k: '買', leitura: 'か', em: '買う' },
@@ -278,7 +278,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
     numero: 9,
     titulo: 'Primeiro dia de trabalho',
     consigo: 'me apresentar no trabalho com humildade e pedir para fazer algo',
-    gramatica: ['sasete-kudasai', 'te-shimau'],
+    gramatica: ['shieki', 'sasete-kudasai', 'te-shimau'],
     kanji: [
       { k: '始', leitura: 'はじ', em: '始める' },
       { k: '終', leitura: 'お', em: '終わる' },
@@ -345,6 +345,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'がくぶ|がくぶ|faculdade (curso)',
       'こうぎ|こうぎ|aula (na faculdade)',
       'そつぎょう|そつぎょう|formatura',
+      'させる|させる|fazer (alguém) fazer; deixar fazer',
     ],
     notas: [
       {
@@ -361,7 +362,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
     numero: 10,
     titulo: 'Regras do trabalho',
     consigo: 'entender o que é obrigatório, o que não precisa e o que é proibido',
-    gramatica: ['nakereba', 'nakutemo', 'shieki', 'meirei'],
+    gramatica: ['nakereba', 'meirei', 'hazu'],
     kanji: [
       { k: '注', leitura: 'ちゅう', em: '注意' },
       { k: '意', leitura: 'い', em: '注意' },
@@ -409,7 +410,6 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'きけん|きけん|perigo',
       'かならず|かならず|sem falta, sempre',
       'ぜったいに|ぜったいに|de jeito nenhum; com certeza',
-      'させる|させる|fazer (alguém) fazer; deixar fazer',
       'てぶくろ|てぶくろ|luva',
       'マスク|マスク|máscara',
       'しんぱい|しんぱい|preocupação',

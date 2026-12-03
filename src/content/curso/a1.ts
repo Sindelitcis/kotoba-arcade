@@ -462,7 +462,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 7,
     titulo: 'Trem e estação',
     consigo: 'pegar o trem, achar a saída certa e dizer aonde vou',
-    gramatica: ['he-ni-destino', 'de-meio', 'iku-kuru-kaeru', 'ni-iku-mokuteki'],
+    gramatica: ['he-ni-destino', 'de-meio', 'iku-kuru-kaeru', 'wo-keiro', 'ni-iku-mokuteki'],
     kanji: [
       { k: '行', leitura: 'い', em: '行く' },
       { k: '来', leitura: 'く', em: '来る' },
@@ -1004,6 +1004,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'みせ|みせ|loja',
       'すんでいます|すんでいます|moro (em)|Com に: ブラジルに すんでいます. Morar é estar num lugar, por isso não leva で.',
       'しっています|しっています|sei, conheço',
+      'しりません|しりません|não sei, não conheço|O não de しっています é しりません, no presente simples: しっていません não se usa.',
       'けっこんしています|けっこんしています|sou casado',
       'できる|できる|conseguir, saber fazer; ficar pronto',
       '分かる|わかる|entender|O que se entende vem com が: 日本語が分かります.',
@@ -1263,7 +1264,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 18,
     titulo: 'No médico',
     consigo: 'dizer o que estou sentindo e entender um conselho',
-    gramatica: ['mada-mou', 'hou-ga-ii', 'ndesu', 'kara-motivo'],
+    gramatica: ['mada-mou', 'hou-ga-ii', 'meishi-shuushoku', 'ndesu', 'kara-motivo'],
     kanji: [
       { k: '気', leitura: 'き', em: '元気' },
       { k: '元', leitura: 'げん', em: '元気', extra: true },
@@ -1315,7 +1316,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 19,
     titulo: 'Tempo e estações',
     consigo: 'falar do tempo, das estações e comparar',
-    gramatica: ['deshou', 'yori-hikaku', 'ichiban', 'ku-naru'],
+    gramatica: ['deshou', 'to-omoimasu', 'yori-hikaku', 'ichiban', 'ku-naru'],
     kanji: [
       { k: '天', leitura: 'てん', em: '天気' },
       { k: '雨', leitura: 'あめ', em: '雨' },
@@ -1364,6 +1365,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'なる|なる|ficar, tornar-se|さむくなる: ficar frio.',
       'たぶん|たぶん|talvez, provavelmente',
       'だんだん|だんだん|aos poucos',
+      'おもう|おもう|achar, pensar (opinião)|Na forma educada: おもいます.',
     ],
     notas: [
       {

@@ -46,6 +46,7 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
   'a2-06': [
     { fala: 'Unidade seis: compras e trocas. Para reclamar com educação, é preciso ligar as ideias: mesmo assim, apesar disso, por isso.' },
     { fala: 'A forma te mais {も} quer dizer mesmo que. O adjetivo troca a ponta {い} por {くても}: mesmo caro, {高くても|たかくても}.', tela: 'ふっても · 高くても · 安くても', ex: 'temo' },
+    { fala: 'E com o não: para não precisar, a forma do não troca a ponta {ない} por {なくても}, mais {いいです}: mesmo sem fazer, tudo bem.', tela: '来ない → 来なくてもいいです', ex: 'nakutemo' },
     { fala: 'A palavra {のに} quer dizer apesar de, e carrega um pouco de queixa ou de surpresa: é novo, e mesmo assim quebrou.', tela: '新しいのに、もうこわれました。', ex: 'noni' },
     { fala: 'Já {ので} dá o motivo, como {から}, mas soa mais suave e educado. É a escolha certa para explicar um pedido. Depois de verbo e de adjetivo com {い}, entra direto. Depois de palavra de coisa e de adjetivo com {な}, entra {な} antes: {がくせいなので}.', tela: 'きついので、こうかんしたいです。 · がくせいなので · しずかなので', ex: 'node' },
     { fala: 'Para dizer só, há dois jeitos. {だけ} é neutro: só um. {しか} pede o verbo no negativo e reforça a falta: só aceita dinheiro vivo, e mais nada.', tela: '一つだけ買いました · げんきんしか使えません', ex: 'dake-shika' },
@@ -68,21 +69,20 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
   ],
   'a2-09': [
     { fala: 'Unidade nove: o primeiro dia de trabalho. O keigo da unidade oito vai para o balcão: respeito para o cliente, humildade para você.' },
-    { fala: 'A forma causativa, que vem na próxima unidade, tem um uso educado já agora: {させてください} quer dizer deixe que eu faça.', tela: 'やらせてください · 休ませてください', ex: 'sasete-kudasai' },
+    { fala: 'A forma causativa é fazer ou deixar alguém fazer. No grupo do {かう}, a última vogal vira a, mais {せる}. No grupo do {食べる|たべる}, entra {させる}. E {する} vira {させる}.', tela: '食べる → 食べさせる · する → させる · 来る → こさせる', ex: 'shieki' },
+    { fala: 'A forma causativa tem um uso educado, de pedir licença: {させてください} quer dizer deixe que eu faça.', tela: 'やらせてください · 休ませてください', ex: 'sasete-kudasai' },
     { fala: 'A forma te mais {しまう} quer dizer acabar fazendo, quase sempre sem querer, com um tom de lamento: acabei esquecendo.', tela: 'わすれてしまいました。', ex: 'te-shimau' },
   ],
   'a2-10': [
     { fala: 'Unidade dez: as regras do trabalho. Saber o que é obrigatório, o que é opcional e o que é proibido evita muita confusão.' },
     { fala: 'Para ter de fazer, use a forma do não, troque a ponta {ない} por {なければ}, e acrescente {なりません}. Quer dizer, ao pé da letra: se não fizer, não dá.', tela: '起きない → 起きなければなりません', ex: 'nakereba' },
-    { fala: 'Para não precisar, a forma do não troca a ponta {ない} por {なくても}, mais {いいです}: mesmo sem fazer, tudo bem.', tela: '来ない → 来なくてもいいです', ex: 'nakutemo' },
-    { fala: 'A forma causativa é fazer ou deixar alguém fazer. No grupo do {かう}, a última vogal vira a, mais {せる}. No grupo do {食べる|たべる}, entra {させる}. E {する} vira {させる}.', tela: '食べる → 食べさせる · する → させる · 来る → こさせる', ex: 'shieki' },
     { fala: 'Nas placas e nos gritos de alerta aparece a forma de ordem, bem seca: {止まれ|とまれ}, pare. Em {起きる|おきる}, o {る} vira {ろ}: {起きろ|おきろ}, levanta. Os dois irregulares: {する} vira {しろ}, e {くる} vira {こい}. E o verbo de dicionário com {な} no fim é proibição: não faça. No dia a dia, ninguém fala assim com os outros.', tela: '止まる → 止まれ · 起きる → 起きろ · する → しろ · 来る → こい · すう → すうな', ex: 'meirei' },
+    { fala: 'A palavra {はず} é o que deveria ser, pela lógica: pelo que você sabe, deve ser assim. Se não acontece, a pessoa estranha.', tela: 'もう来るはずです · 休みのはずです', ex: 'hazu' },
   ],
 
   'a2-11': [
     { fala: 'Unidade onze: médico e farmácia. Aqui entram os jeitos de falar sem certeza: talvez, deve ser, parece, dizem que.' },
     { fala: 'A forma {かもしれません} é talvez, pode ser. Vem depois do verbo, do adjetivo ou de uma palavra de coisa, sem mudar nada antes.', tela: 'かぜかもしれません · ふるかもしれません', ex: 'kamoshirenai' },
-    { fala: 'A palavra {はず} é o que deveria ser, pela lógica: tomei o remédio, então devo sarar. Se não acontece, a pessoa estranha.', tela: 'なおるはずです · あくはずです', ex: 'hazu' },
     { fala: 'O final {ようです} é parece, por sinais que a própria pessoa nota: o corpo quente, a dor. Na conversa, o mesmo sentido vem com {みたい}, mais solto.', tela: 'ねつがあるようです · おれたみたいです', ex: 'you-da' },
     { fala: 'Depois da forma simples, {そうです} quer dizer dizem que, ouvi que. Não confunda com o parece da unidade dois, que gruda no adjetivo sem a ponta {い}.', tela: '入院したそうです (dizem que) · おいしそうです (parece)', ex: 'sou-ouvi' },
     { fala: 'E {らしい} é o parece de quem ouviu de outros e não tem certeza: dizem por aí que aquele hospital é bom.', tela: 'いいらしいです', ex: 'rashii' },

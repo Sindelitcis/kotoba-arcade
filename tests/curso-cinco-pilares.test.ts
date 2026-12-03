@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { palavrasDa, UNIDADES } from '../src/content/curso';
 import { REGRAS } from '../src/content/curso/regras';
+import { montarProva, planoDaProva, chaveDoErro, semFormato } from '../src/curso/prova';
 import { MODELOS } from '../src/content/curso/tarefas';
 import { dialogoDa, exemplosDaUnidade, exemplosDoPonto, leituraDa, montarLinha, usoDa, vocabularioAte, type Exemplo } from '../src/curso/exemplos';
 import { frasesDasPartesNovas } from '../src/curso/partes-novas';
@@ -19,7 +20,12 @@ function frasesDa(u: (typeof UNIDADES)[number]): Exemplo[] {
 function pontoDaForma(kana: string, base: string): string | undefined {
   // Adjetivo い (つまらない, おいしい): o passado dele é do ponto dos adjetivos.
   if (/い$/u.test(vocabularioAte(99).get(base)?.kana ?? '')) return /かった/u.test(kana) ? 'adj-negativo-passado' : undefined;
+  if (/なくても/u.test(kana)) return 'nakutemo';
   if (/なかった/u.test(kana)) return 'nakatta';
+  // Causativa (休ませて<休む, 食べさせる<食べる, させて<する): o que sobra do radical começa por (a)せ.
+  const b = vocabularioAte(99).get(base)?.kana ?? '';
+  const resto = b && kana.startsWith(b.slice(0, -1)) ? kana.slice(b.length - 1) : '';
+  if (!/せ/u.test(b) && /^[かがさただなばまらわ]せ(る|ま|て|た|な|ら)/u.test(resto)) return 'shieki';
   return undefined;
 }
 
@@ -68,5 +74,40 @@ describe('auditoria dos 5 pilares: progressão e dúvidas', () => {
     expect(pecas('casual')).toContain('じゃない');
     expect(pecas('ja-arimasen')).toContain('ではありません');
     expect(REGRAS['nai-kei']!.regra).toMatch(/nunca あらない/);
+  });
+
+  // Pilar 1: pontos cobrados antes de ensinados (relativa, opinião, causativa, なくても, を de percurso, 知りません).
+  it('cada ponto entra antes de ser cobrado: relativa, と思います, を de saída, しりません, causativa e なくても', () => {
+    const ordem = (g: string) => UNIDADES.find((u) => u.gramatica.includes(g))!.ordem;
+    expect(unidade('a1-18').gramatica).toContain('meishi-shuushoku');
+    expect(unidade('a1-19').gramatica).toContain('to-omoimasu');
+    expect(ordem('to-omoimasu')).toBeLessThan(ordem('to-omou'));
+    expect(unidade('a1-07').gramatica).toContain('wo-keiro');
+    expect(REGRAS['wo-keiro']!.regra).toMatch(/うちを でる/);
+    expect(palavra('a1-14', 'しりません')?.nota).toMatch(/しっていません não se usa/);
+    expect(REGRAS['te-imasu']!.regra).toContain('しりません');
+    const a209 = unidade('a2-09').gramatica;
+    expect(a209.indexOf('shieki')).toBeGreaterThanOrEqual(0);
+    expect(a209.indexOf('shieki')).toBeLessThan(a209.indexOf('sasete-kudasai'));
+    expect(REGRAS['sasete-kudasai']!.regra).not.toMatch(/próxima unidade/);
+    expect(ordem('nakutemo')).toBeLessThan(unidade('a2-07').ordem);
+    for (const g of ['meishi-shuushoku', 'to-omoimasu', 'wo-keiro']) expect(exemplosDoPonto(g).length, g).toBeGreaterThanOrEqual(4);
+  });
+
+  // A regra dizia "quem faz vem com に", e o exemplo trazia 子どもを あそばせます.
+  it('causativa: a regra explica に com を e を com verbo sem objeto, como nos exemplos', () => {
+    expect(REGRAS.shieki!.regra).toMatch(/こどもを あそばせる/);
+    for (const e of exemplosDoPonto('shieki')) {
+      const temObjeto = e.pecas.filter((p) => p.t === 'を').length > 1 || (e.pecas.some((p) => p.t === 'に') && e.pecas.some((p) => p.t === 'を'));
+      if (!temObjeto) expect(e.pecas.some((p) => p.t === 'に'), e.jp).toBe(false);
+    }
+  });
+
+  // A lacuna do simulado leva a chave do ponto que ensina a peça (に → ponto do A1), e a refação do
+  // simulado do A2 só procurava pontos do A2: quem errou o に não o via de novo.
+  it('a refação do simulado traz de volta a lacuna de um ponto do nível anterior', () => {
+    const u = unidade('a2-20');
+    const pb = montarProva(u, 'BCDE', planoDaProva(u, { reaproveitar: ['g:ni-tempo@completar'] }));
+    expect(pb.questoes.map((q) => semFormato(chaveDoErro(q)))).toContain('g:ni-tempo');
   });
 });

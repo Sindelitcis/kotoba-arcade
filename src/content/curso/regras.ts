@@ -127,6 +127,10 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   'de-meio': {
     regra: 'で também marca o meio, com o quê: でんしゃで (de trem), バスで (de ônibus). É a mesma で do lugar da ação.',
   },
+  'wo-keiro': {
+    pt: 'sair de, passar por',
+    regra: 'を também marca o lugar de onde se sai (うちを でる, sair de casa; でんしゃを おりる, descer do trem) e o caminho por onde se passa (みちを あるく, andar pela rua; こうさてんを わたる, atravessar o cruzamento). Aqui ele não é a coisa que recebe a ação: é o espaço que você deixa ou atravessa. Compare: えきに つく (chegar à estação) × えきを でる (sair da estação).',
+  },
   'ni-iku-mokuteki': {
     pt: 'ir fazer algo',
     regra: 'Para dizer o que você vai fazer lá: o verbo na forma ます sem o ます, mais に, mais いく, くる ou かえる. かいます → かい: きっぷを かいに いきます (vou comprar o bilhete). 見ます → 見: でんしゃを 見に いきます (vou ver os trens). O lugar continua com へ ou に: 駅へ きっぷを かいに いきます.',
@@ -234,7 +238,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
 
   /* Unidade 14 */
   'te-imasu': {
-    regra: 'A forma て mais います diz o que está acontecendo agora: よんでいます (estou lendo). Também diz um estado que continua: すんでいます (moro), けっこんしています (sou casado).',
+    regra: 'A forma て mais います diz o que está acontecendo agora: よんでいます (estou lendo). Também diz um estado que continua: すんでいます (moro), けっこんしています (sou casado). しる é especial: sei é しっています, mas não sei é しりません (しっていません não se usa).',
   },
 
   /* Unidade 15 */
@@ -303,6 +307,10 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   'hou-ga-ii': {
     regra: 'Para aconselhar: o verbo na forma た, mais ほうが いいです (é melhor fazer): くすりを のんだ ほうが いいです. Usa a forma do passado mesmo falando do que vem. Para dizer que é melhor não fazer, use a forma ない: のまない ほうが いいです.',
   },
+  'meishi-shuushoku': {
+    pt: 'o ... que (descrever um nome com uma frase)',
+    regra: 'Para descrever um nome com uma ação, ponha a frase inteira, na forma simples, logo antes dele: きのう かった くすり (o remédio que comprei ontem), にほんごを はなす いしゃ (um médico que fala japonês). Não há palavra de ligação como o nosso que: a frase gruda no nome, como o adjetivo (たかい くすり). Quem faz a ação, dentro dela, vai com が, nunca com は: ともだちが かいた ほん (o livro que o meu amigo escreveu). É o mesmo jeito de ねる まえに.',
+  },
   ndesu: {
     regra: 'んです no fim da frase explica a situação: あたまが いたいんです (é que estou com dor de cabeça). Vem depois do verbo na forma simples ou do adjetivo い, e soa mais natural do que a frase seca. Depois de palavra de coisa e de adjetivo な, entra な: かぜなんです (é que estou resfriado).',
   },
@@ -313,6 +321,10 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   /* Unidade 19 */
   deshou: {
     regra: 'でしょう no fim da frase quer dizer provavelmente. Vem direto depois da palavra de coisa (あしたは あめでしょう, amanhã provavelmente chove), do adjetivo い sem です (さむいでしょう), do adjetivo な sem だ (しずかでしょう) e do verbo na forma do dicionário (ゆきが ふるでしょう, provavelmente vai nevar).',
+  },
+  'to-omoimasu': {
+    pt: 'acho que (dar opinião)',
+    regra: 'Para dar a sua opinião: a frase na forma simples, と e おもいます. あしたは あめだと おもいます (acho que amanhã chove). Palavra de coisa e adjetivo な levam だ antes do と (がくせいだと おもいます); adjetivo い e verbo entram direto (あついと おもいます, こないと おもいます). Para perguntar a opinião: どう おもいますか. でしょう é o provavelmente de quem prevê; と おもいます deixa claro que é a sua opinião.',
   },
   'yori-hikaku': {
     regra: 'より marca com o que você compara: なつは ふゆより あついです (o verão é mais quente que o inverno). Para dizer qual dos dois ganha, use のほうが: バスより でんしゃのほうが やすいです.',
@@ -396,7 +408,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
     regra: 'たら é a forma た com ら no fim: ついたら, あったら. Serve para se e para quando, e funciona em quase tudo.',
   },
   ba: {
-    regra: 'ば é a condição pura: se isto, então aquilo. No verbo, o último som passa para o som em e, mais ば: おす → おせば; ある → あれば. No adjetivo い, troque o い por ければ: いい → よければ.',
+    regra: 'ば é a condição pura: se isto, então aquilo. No verbo, o último som passa para o som em e, mais ば: おす → おせば; ある → あれば. No adjetivo い, troque o い por ければ: いい → よければ. ない faz igual: おかねが なければ (se não tiver dinheiro), いかなければ (se não for).',
   },
   'to-condicao': {
     regra: 'と depois da forma do dicionário diz o que acontece sempre, como resultado natural: みぎに まがると、ぎんこうが あります (virando à direita, tem um banco). Não serve para pedido nem para vontade.',
@@ -452,7 +464,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
     regra: 'Para falar com humildade do que você mesmo faz: いく e くる viram まいる; する vira いたす; いう vira もうす (ラファエルと もうします, eu me chamo Rafael); いる vira おる. Para visitar ou perguntar a alguém acima, うかがう; para ver algo dele, はいけんする. Com outros verbos: お, o verbo sem ます e する: おもちします (eu levo para o senhor). Quem é da sua empresa conta como você: falando com alguém de fora, o seu chefe também leva humildade (ぶちょうは もうすぐ まいります), nunca いらっしゃる.',
   },
   'sasete-kudasai': {
-    regra: 'させて ください é deixe que eu faça: わたしに やらせて ください. É a forma de mandar ou deixar fazer, que vem na próxima unidade, com ください.',
+    regra: 'させて ください é deixe que eu faça: わたしに やらせて ください. É a forma causativa, do ponto anterior, na forma て, mais ください: やすむ → やすませる → やすませて ください (deixe-me descansar). Soa educado porque pede licença para fazer.',
   },
   'te-shimau': {
     regra: 'A forma て mais しまう é acabar fazendo, quase sempre sem querer, com um tom de lamento: わすれて しまいました (acabei esquecendo).',
@@ -463,11 +475,11 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
     regra: 'Para ter de: a forma ない troca o ない por なければ, mais なりません: おきない → おきなければ なりません (tenho de acordar). Ao pé da letra: se não fizer, não dá.',
   },
   nakutemo: {
-    regra: 'Para não precisa: a forma ない troca o ない por なくても, mais いいです: こない → こなくても いいです (não precisa vir).',
+    regra: 'Para não precisa: a forma ない troca o ない por なくても, mais いいです: こない → こなくても いいです (não precisa vir). É o ても do ponto anterior, no negativo. Com ある: けいけんが なくても いいです (não precisa ter experiência). Sem o も, なくて dá o motivo: わからなくて、こまりました (como não entendia, fiquei sem saída).',
   },
   shieki: {
     pt: 'mandar ou deixar alguém fazer (a forma causativa)',
-    regra: 'A forma causativa é mandar ou deixar alguém fazer. Grupo 1: o último som passa para o som em a, mais せる: やる → やらせる (う vira わ: かう → かわせる). Grupo 2: troque る por させる: たべる → たべさせる. する → させる; くる → こさせる. Quem faz vem com に.',
+    regra: 'A forma causativa é mandar ou deixar alguém fazer. Grupo 1: o último som passa para o som em a, mais せる: やる → やらせる (う vira わ: かう → かわせる). Grupo 2: troque る por させる: たべる → たべさせる. する → させる; くる → こさせる. Quem faz vem com に quando o verbo já tem uma coisa com を: こどもに やさいを たべさせる. Com verbo sem を (あそぶ, やすむ, いく), quem faz costuma vir com を: こどもを あそばせる; com に, a ideia é deixar, respeitando a vontade da pessoa.',
   },
   meirei: {
     pt: 'a ordem seca e a proibição',

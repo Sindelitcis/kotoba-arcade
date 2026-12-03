@@ -44,7 +44,7 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
     palavras: [
       '旅行|りょこう|viagem',
       '旅行する|りょこうする|viajar',
-      '思う|おもう|achar, pensar (opinião)',
+      '思う|おもう|achar, pensar (opinião)|É o おもう do A1, agora com o kanji.',
       '考える|かんがえる|pensar, refletir',
       '出発|しゅっぱつ|partida',
       '出発する|しゅっぱつする|partir',

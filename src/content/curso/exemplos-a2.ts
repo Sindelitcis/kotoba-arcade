@@ -286,9 +286,9 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
   ],
   nakutemo: [
     { pecas: ['土曜日', 'は', '来なくても=こなくても<来る', 'いい', 'です'], pt: 'No sábado não precisa vir.' },
-    { pecas: ['てぶくろ', 'は', '持ってこなくても=もってこなくても<持ってくる', 'いい', 'です'], pt: 'Não precisa trazer luvas.' },
-    { pecas: ['しんぱいしなくても<しんぱいする', 'いい', 'です'], pt: 'Não precisa se preocupar.' },
-    { pecas: ['あした', 'は', '早く=はやく<早い', '起きなくても=おきなくても<起きる', 'いい', 'です'], pt: 'Amanhã não precisa acordar cedo.' },
+    { pecas: ['レシート', 'は', 'なくても<あります', 'いい', 'です'], pt: 'Não precisa da nota fiscal.' },
+    { pecas: ['あした', 'は', '会社', 'に', '行かなくても=いかなくても<行く', 'いい', 'です'], pt: 'Amanhã não precisa ir à empresa.' },
+    { pecas: ['日本語', 'で', '書かなくても=かかなくても<書く', 'いい', 'です'], pt: 'Não precisa escrever em japonês.' },
     { pecas: ['ぜんぶ', '食べなくても=たべなくても<食べる', 'いい', 'です', 'よ'], pt: 'Não precisa comer tudo, viu?' },
   ],
   shieki: [
@@ -314,11 +314,11 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['ほね', 'が', 'おれている<おれる', 'かもしれません'], pt: 'Talvez o osso esteja quebrado.' },
   ],
   hazu: [
-    { pecas: ['薬', 'を', '飲んだ=のんだ<飲む', 'から', '、', 'もう', 'なおる', 'はず', 'です'], pt: 'Tomei o remédio, então já deve sarar.' },
-    { pecas: ['病院', 'は', '九時', 'に', 'あく', 'はず', 'です'], pt: 'O hospital deve abrir às nove.' },
-    { pecas: ['たなか', 'さん', 'は', 'もう', 'たいいん', 'した<する', 'はず', 'です'], pt: 'O Tanaka já deve ter tido alta.' },
+    { pecas: ['たなか', 'さん', 'は', 'もう', '来る', 'はず', 'です'], pt: 'O Tanaka já deve estar chegando.' },
     { pecas: ['あした', 'は', '休み', 'の', 'はず', 'です'], pt: 'Amanhã deve ser folga.' },
-    { pecas: ['うけつけ', 'は', '五時=ごじ<五', 'まで', 'の', 'はず', 'です'], pt: 'A recepção deve funcionar até as cinco.' },
+    { pecas: ['店長', 'は', 'その', 'こと', 'を', '知っている=しっている<知る', 'はず', 'です'], pt: 'O gerente deve saber disso.' },
+    { pecas: ['かぎ', 'は', 'かばん', 'の', '中', 'に', 'ある<あります', 'はず', 'です'], pt: 'A chave deve estar dentro da bolsa.' },
+    { pecas: ['この', 'みせ', 'は', 'きょう', '休み', 'じゃない', 'はず', 'です'], pt: 'Esta loja não deve estar fechada hoje.' },
   ],
   'you-da': [
     { pecas: ['ねつ', 'が', 'ある<あります', 'ようです'], pt: 'Parece que estou com febre.' },

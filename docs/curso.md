@@ -696,3 +696,10 @@ progressão e nas dúvidas (`tests/curso-cinco-pilares.test.ts`):
   a queda de は e を na regra `casual`; ではありません ao lado de じゃありません; ない de ある na
   `nai-kei`. まだ e もう foram para a a1-18. Um teste confere que a forma conjugada (なかった,
   なくても, causativa...) só aparece depois do ponto que a ensina; antes só a base era conferida.
+- **Ensinar antes de cobrar:** pontos novos `wo-keiro` (を de saída e percurso, a1-07),
+  `meishi-shuushoku` (frase que descreve um nome, a1-18) e `to-omoimasu` (opinião, a1-19, antes do
+  〜ようと思います da a2-01); しりません com nota na a1-14. A causativa (`shieki`) foi para a a2-09,
+  antes do させてください; `nakutemo` para a a2-06, antes da a2-07 que o usa; `hazu` saiu da a2-11 e
+  foi para a a2-10. A regra da causativa explica に (verbo com を) e を (verbo sem objeto), como
+  nos exemplos. O teste da forma conjugada também confere なくても e a causativa. A refação do
+  simulado traz de volta a lacuna cuja peça é de um ponto do nível anterior (に → `ni-tempo`).

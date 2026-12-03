@@ -10,7 +10,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
     numero: 11,
     titulo: 'Médico e farmácia',
     consigo: 'dizer o que sinto, o que parece e o que ouvi dizer',
-    gramatica: ['kamoshirenai', 'hazu', 'you-da', 'sou-ouvi', 'rashii'],
+    gramatica: ['kamoshirenai', 'you-da', 'sou-ouvi', 'rashii'],
     kanji: [
       { k: '医', leitura: 'い', em: '医者' },
       { k: '者', leitura: 'しゃ', em: '医者' },
