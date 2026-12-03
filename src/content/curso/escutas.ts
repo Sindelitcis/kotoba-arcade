@@ -758,8 +758,8 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
     },
     imediatas: [
       {
-        quem: 'Professor',
-        fala: { pecas: ['あなた', 'は', '学生', 'です', 'か'], fim: '？', pt: 'Você é estudante?' },
+        quem: 'Funcionária',
+        fala: { pecas: ['学生', 'です', 'か'], fim: '？', pt: 'O senhor é estudante?' },
         respostas: [
           { pecas: ['はい', '、', '学生', 'です'], pt: 'Sim, sou estudante.' },
           { pecas: ['はい', '、', '先生', 'です'], pt: 'Sim, sou professor.' },

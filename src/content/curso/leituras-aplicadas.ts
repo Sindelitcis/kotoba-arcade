@@ -378,7 +378,7 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
       { pecas: ['これ', 'は', '日本', 'だけ', 'の', '問題', 'じゃありません'], pt: 'Isso não é um problema só do Japão.' },
       { pecas: ['世界', 'に', 'も', '同じ', '問題', 'が', 'あります'], pt: 'No mundo também existe o mesmo problema.' },
       { pecas: ['今', 'から', '外国人', 'と', 'いっしょに', '働く', 'こと', 'が', '多く=おおく<多い', 'なる', 'でしょう'], pt: 'Daqui para frente, trabalhar junto com estrangeiros deve ficar mais comum.' },
-      { pecas: ['あなた', 'は', 'どう', '思います=おもいます<思う', 'か'], fim: '？', pt: 'O que você acha?' },
+      { pecas: ['みなさん', 'は', 'どう', '思います=おもいます<思う', 'か'], fim: '？', pt: 'E vocês, o que acham?' },
     ],
     perguntas: [
       { pt: 'O que está diminuindo no Japão?', certa: 'A população.', erradas: ['O número de estrangeiros.', 'O número de fábricas.'] },

@@ -86,3 +86,20 @@ describe('papéis e registro', () => {
     }
   });
 });
+
+describe('あなた e as reações curtas', () => {
+  // A nota do curso diz que o japonês evita あなた; as frases de diálogo, escuta e uso não podiam usar.
+  it('ninguém chama o outro de あなた na conversa', () => {
+    for (const f of tudo()) expect(f.jp, f.jp).not.toContain('あなた');
+  });
+
+  it('os diálogos reagem ao que ouvem: そうですか, いいですね, なるほど', () => {
+    const reage = /^(そうですか|いいですね|いいね|なるほど|ほんとう)/;
+    const com = UNIDADES.filter((x) => dialogoDa(x)?.falas.some((f) => reage.test(f.jp)));
+    expect(com.length).toBeGreaterThanOrEqual(10);
+    expect(dialogo('a1-02').map((f) => f.jp)).toContain('そうですか。');
+    expect(dialogo('a2-14').map((f) => f.jp)).toContain('なるほど。');
+    // Convite se aceita com いいですね, não com 見たいです.
+    expect(dialogo('a1-12').map((f) => f.jp)).not.toContain('見たいです。');
+  });
+});

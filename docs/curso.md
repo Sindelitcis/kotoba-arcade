@@ -701,3 +701,8 @@ mas o aluno ouvia um japonês só, de livro. Desde então (`tests/curso-contexto
   colega da konbini e desconhecido da festa são personagens próprios (`VOZ_DE` em
   `conversa-da-unidade.ts` dá a voz deles). Nas frases soltas, família e telefone usam Yamada e
   Suzuki. 〜てる e 好きじゃない aparecem só no casual do A2, com nota.
+- **あなた e reações:** diálogo, escuta e frase de uso não chamam ninguém de あなた (a frase de uso
+  da a1-01 mostra o sujeito omitido, com nota); あなた fica nos exemplos de gramática. Os diálogos
+  reagem ao que ouvem (そうですか, いいですね, なるほど), e convite se aceita com いいですね.
+  Atenção: uma frase de uso que muda de lote pode partir uma parte de uso em duas e mudar a
+  impressão das partes (`curso-motor`); confira antes de trocar palavras de uma frase.
