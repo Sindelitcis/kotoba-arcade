@@ -1179,7 +1179,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 17,
     titulo: 'Já fiz',
     consigo: 'contar experiências e a ordem das coisas',
-    gramatica: ['ta-kei', 'ta-koto-ga-aru', 'mae-ni-ato-de', 'te-kara', 'mada-mou'],
+    gramatica: ['ta-kei', 'nakatta', 'ta-koto-ga-aru', 'mae-ni-ato-de', 'te-kara'],
     kanji: [
       { k: '午', leitura: 'ご', em: '午前' },
       {
@@ -1263,7 +1263,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 18,
     titulo: 'No médico',
     consigo: 'dizer o que estou sentindo e entender um conselho',
-    gramatica: ['hou-ga-ii', 'ndesu', 'kara-motivo'],
+    gramatica: ['mada-mou', 'hou-ga-ii', 'ndesu', 'kara-motivo'],
     kanji: [
       { k: '気', leitura: 'き', em: '元気' },
       { k: '元', leitura: 'げん', em: '元気', extra: true },

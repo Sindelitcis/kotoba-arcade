@@ -137,13 +137,14 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
   'a1-17': [
     { fala: 'Unidade dezessete: experiências. Você vai contar o que fez e o que já fez alguma vez na vida.' },
     { fala: 'A forma ta é o passado da fala casual. Ela se forma como a forma te, só trocando a última vogal: {みて} vira {みた}.', tela: '見て → 見た · 行って → 行った', ex: 'ta-kei' },
+    { fala: 'E o não do passado, entre amigos: a forma nai troca o último som por {かった}. Não comi é {たべなかった}. Com palavra de coisa, era é {だった}, e não era é {じゃなかった}.', tela: '食べない → 食べなかった · 休みだった · ひまじゃなかった · ある → なかった', ex: 'nakatta' },
     { fala: 'A forma ta, mais {ことがあります}, é já fiz alguma vez. A frase diz, ao pé da letra: existe o fato de eu ter feito.', ex: 'ta-koto-ga-aru' },
     { fala: 'Antes de é {まえに}, e vem depois da forma do dicionário. Depois de é {あとで}, e vem depois da forma ta.', tela: 'ねる まえに · 食べた あとで', ex: 'mae-ni-ato-de' },
     { fala: 'A forma te, mais {から}, também é depois de, com a ideia de uma coisa só depois que a outra terminou.', ex: 'te-kara' },
-    { fala: 'Já é {もう}. Ainda é {まだ}. Para responder que ainda não fez, basta dizer {まだです}.', ex: 'mada-mou' },
   ],
   'a1-18': [
     { fala: 'Unidade dezoito: ir ao médico. Você vai dizer o que sente e entender um conselho.' },
+    { fala: 'Já é {もう}. Ainda é {まだ}. Para responder que ainda não fez, basta dizer {まだです}.', ex: 'mada-mou' },
     { fala: 'Para aconselhar: o verbo no passado casual, como {のんだ}, mais {ほうがいいです}. É melhor fazer isso. Repare que o conselho usa a forma do passado, mesmo falando do futuro.', ex: 'hou-ga-ii' },
     { fala: 'A ponta {んです}, no fim da frase, explica a situação. É o que você diz ao chegar no médico: é que estou com dor de cabeça. Soa mais natural do que a frase seca.', ex: 'ndesu' },
     { fala: 'A palavra {から}, depois de uma frase, quer dizer porque. Primeiro vem o motivo, depois o resultado: como estou com febre, não vou.', ex: 'kara-motivo' },

@@ -34,7 +34,7 @@ export interface ExemploLinha {
 /** Pedaços de gramática que entram como peça sem estar no vocabulário. */
 export const GRAMATICA_EM_KANA: ReadonlySet<string> = new Set([
   '、', 'は', 'が', 'を', 'に', 'で', 'へ', 'と', 'も', 'の', 'か', 'や', 'よ', 'ね', 'より',
-  'だ', 'です', 'でした', 'じゃありません', 'じゃありませんでした', 'さん', 'します', 'しています', 'いけません', 'こと', 'ほう',
+  'だ', 'です', 'でした', 'じゃありません', 'じゃありませんでした', 'ではありません', 'じゃない', 'だった', 'じゃなかった', 'さん', 'します', 'しています', 'いけません', 'こと', 'ほう',
   'んです', 'なりました', 'でしょう',
   // A2
   'し', 'という', 'って', 'かどうか', 'なら', 'ので', 'のに', 'しか', 'ため', 'ように', 'ございます',
@@ -73,6 +73,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['わたし', 'は', '学生', 'じゃありません'], pt: 'Eu não sou estudante.' },
     { pecas: ['たなか', 'さん', 'は', '会社員', 'じゃありません'], pt: 'O Tanaka não é funcionário de empresa.' },
     { pecas: ['いいえ', '、', '先生', 'じゃありません'], pt: 'Não, não sou professor.' },
+    { pecas: ['たなか', 'さん', 'は', '学生', 'ではありません'], pt: 'O Tanaka não é estudante.', nota: 'では é a forma escrita e mais formal de じゃ: avisos, livros e o JLPT usam では.' },
   ],
   no: [
     { pecas: ['わたし', 'の', '名前', 'は', 'ラファエル', 'です'], pt: 'Meu nome é Rafael.' },
@@ -515,6 +516,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['にく', 'は', '食べない=たべない<食べる'], pt: 'Carne eu não como.' },
     { pecas: ['テレビ', 'は', '見ない=みない<見る'], fim: '？', pt: 'Você não vê televisão?' },
     { pecas: ['きょう', 'は', 'およがない<およぐ'], pt: 'Hoje não vou nadar.' },
+    { pecas: ['お金', 'が', 'ない<あります'], pt: 'Não tenho dinheiro.', nota: 'O não de ある é só ない (nunca あらない).' },
   ],
   'naide-kudasai': [
     { pecas: ['ここ', 'に', 'すわらないで<すわる', 'ください'], pt: 'Não sente aqui, por favor.', tambem: ['で'] },
@@ -529,7 +531,8 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['うん', '、', 'たのしい'], pt: 'Estou, sim.' },
     { pecas: ['あした', '、', 'ひま'], fim: '？', pt: 'Amanhã você está livre?' },
     { pecas: ['ううん', '、', 'いそがしい'], pt: 'Não, estou ocupado.' },
-    { pecas: ['うん', '、', '行く'], pt: 'Vou, sim.' },
+    { pecas: ['ううん', '、', '休み', 'じゃない'], pt: 'Não, não é folga.', nota: 'じゃありません vira じゃない na fala casual.' },
+    { pecas: ['コーヒー', '、', '飲む'], fim: '？', pt: 'Vai um café?', nota: 'Entre amigos, は e を costumam cair: コーヒー(を)飲む？' },
   ],
 
   /* Unidade 17 */
@@ -539,6 +542,14 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['きのう', 'は', 'どこ', 'に', '行った=いった<行く'], fim: '？', pt: 'Aonde você foi ontem?' },
     { pecas: ['きょねん', '、', 'うみ', 'で', 'およいだ<およぐ'], pt: 'Ano passado nadei no mar.' },
     { pecas: ['駅', 'で', '友だち', 'に', '会った=あった<会う'], pt: 'Encontrei um amigo na estação.' },
+  ],
+  nakatta: [
+    { pecas: ['きのう', 'は', '休み', 'だった'], pt: 'Ontem foi folga.' },
+    { pecas: ['きのう', 'は', 'ひま', 'じゃなかった'], pt: 'Ontem eu não estava livre.' },
+    { pecas: ['きのう', '、', 'テレビ', 'を', '見なかった=みなかった<見る'], pt: 'Ontem não vi televisão.' },
+    { pecas: ['きょねん', 'は', '日本', 'に', '行かなかった=いかなかった<行く'], pt: 'Ano passado eu não fui ao Japão.' },
+    { pecas: ['その', 'えいが', 'は', 'おもしろくなかった<おもしろい'], pt: 'Aquele filme não foi interessante.' },
+    { pecas: ['もう', '時間', 'が', 'なかった<あります'], pt: 'Já não tinha tempo.' },
   ],
   'ta-koto-ga-aru': [
     { pecas: ['おんせん', 'に', '入った=はいった<入る', 'こと', 'が', 'あります'], pt: 'Já entrei num onsen.' },

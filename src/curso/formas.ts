@@ -26,6 +26,7 @@ export const FORMAS = {
   te: 'て',
   teimasu: 'ています',
   nai: 'ない',
+  nakatta: 'なかった',
   ta: 'た',
   ikou: 'よう (vamos)',
   kanou: 'potencial',
@@ -284,6 +285,8 @@ export function conjugar(p: Pick<Palavra, 'jp' | 'kana' | 'tipo'>, f: Forma): st
       return `${te}います`;
     case 'nai':
       return `${a}ない`;
+    case 'nakatta':
+      return `${a}なかった`;
     case 'nakereba':
       return `${a}なければ`;
     case 'ta':
@@ -401,6 +404,11 @@ export const TABELAS: Readonly<Record<string, TabelaDoPonto>> = {
     formas: ['dic', 'nai'],
     de: 'verbo',
     como: 'Grupo 2: tire o る e ponha ない. Grupo 1: o último som passa para o som em a e vem ない (のむ → のまない); quando é う, vira わ (かう → かわない). する → しない; くる → こない.',
+  },
+  nakatta: {
+    formas: ['nai', 'nakatta'],
+    de: 'verbo',
+    como: 'Faça a forma ない e troque o い por かった: のまない → のまなかった. ある → なかった.',
   },
   'ta-kei': {
     formas: ['dic', 'ta'],

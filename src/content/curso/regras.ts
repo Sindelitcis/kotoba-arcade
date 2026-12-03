@@ -33,7 +33,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
     regra: 'Para perguntar, ponha か no fim da frase. A ordem das palavras não muda: です vira ですか. No texto formal, a pergunta termina com 。; nos diálogos e nas mensagens, muita gente usa ？. O curso usa os dois.',
   },
   'ja-arimasen': {
-    regra: 'Para dizer que não é, troque です por じゃありません. Para responder que não, comece com いいえ: いいえ、にほんじんじゃありません (não, não sou japonês).',
+    regra: 'Para dizer que não é, troque です por じゃありません. Para responder que não, comece com いいえ: いいえ、にほんじんじゃありません (não, não sou japonês). じゃ é o では falado: na escrita, nos avisos e no JLPT aparece ではありません, com o mesmo sentido.',
   },
   no: {
     regra: 'の liga duas palavras, como o nosso de, mas na ordem contrária: primeiro o dono, depois a coisa. わたしの なまえ = o nome de mim = meu nome.',
@@ -254,14 +254,14 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   },
   'nai-kei': {
     pt: 'não (na fala casual)',
-    regra: 'A forma ない é o não da fala casual. Grupo 2: troque る por ない (たべる → たべない). Grupo 1: o último som passa para o som em a, mais ない (のむ → のまない; う vira わ: かう → かわない). する → しない; くる → こない.',
+    regra: 'A forma ない é o não da fala casual. Grupo 2: troque る por ない (たべる → たべない). Grupo 1: o último som passa para o som em a, mais ない (のむ → のまない; う vira わ: かう → かわない). する → しない; くる → こない. ある é exceção: o não dele é só ない (おかねが ない, não tenho dinheiro), nunca あらない.',
   },
   'naide-kudasai': {
     pt: 'não faça, por favor',
     regra: 'A forma ない mais で ください pede que a pessoa não faça: すわる → すわらない → すわらないで ください (não sente, por favor).',
   },
   casual: {
-    regra: 'Entre amigos, o です e o ます saem. Depois de adjetivo い, o です só cai: たかいです vira たかい (nunca たかいだ). Depois de palavra de coisa e de adjetivo な, ele vira だ: やすみだ, しずかだ. Os verbos vão na forma do dicionário ou na ない. A pergunta perde o か e o だ: basta subir a voz no fim. この えいが、おもしろい？ あした、やすみ？',
+    regra: 'Entre amigos, o です e o ます saem. Depois de adjetivo い, o です só cai: たかいです vira たかい (nunca たかいだ). Depois de palavra de coisa e de adjetivo な, ele vira だ: やすみだ, しずかだ. Os verbos vão na forma do dicionário ou na ない. A pergunta perde o か e o だ: basta subir a voz no fim. この えいが、おもしろい？ あした、やすみ？ O não também fica simples: じゃありません vira じゃない (やすみじゃない), e o adjetivo い fica com くない (たかくない). Entre amigos, は e を costumam cair: コーヒー、のむ？',
   },
   josuushi: {
     pt: 'contar coisas',
@@ -279,6 +279,10 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   'ta-kei': {
     pt: 'o passado na fala casual',
     regra: 'A forma た é o passado da fala casual. Faça a forma て e troque て por た, ou で por だ: みて → みた; いって → いった; のんで → のんだ.',
+  },
+  nakatta: {
+    pt: 'não fiz, era, não era (na fala casual)',
+    regra: 'No passado da fala casual, o não vira なかった: a forma ない troca o い por かった. たべない → たべなかった (não comi); いかない → いかなかった; ある → なかった (じかんが なかった, não tive tempo). Com palavra de coisa e adjetivo な, でした vira だった e じゃありませんでした vira じゃなかった: やすみだった (era folga), ひまじゃなかった. O adjetivo い você já conhece: たかかった, たかくなかった.',
   },
   'ta-koto-ga-aru': {
     regra: 'A forma た mais ことが あります diz que você já fez alguma vez na vida: いったことが あります (já fui). Para perguntar: いったことが ありますか.',

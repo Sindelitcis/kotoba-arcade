@@ -692,3 +692,7 @@ progressão e nas dúvidas (`tests/curso-cinco-pilares.test.ts`):
 - **Cumprimentos:** ponto `aisatsu` no fim da unidade 1 (おはようございます, こんにちは, こんばんは,
   おやすみなさい, さようなら, ありがとうございます, すみません, com nota de quando e com quem e o
   は que soa わ) e `aisatsu-ie` na 9, com a família (いってきます, ただいま, ごめんなさい, ありがとう).
+- **Casual completo:** ponto `nakatta` na a1-17 (〜なかった, だった, じゃなかった, com tabela); じゃない e
+  a queda de は e を na regra `casual`; ではありません ao lado de じゃありません; ない de ある na
+  `nai-kei`. まだ e もう foram para a a1-18. Um teste confere que a forma conjugada (なかった,
+  なくても, causativa...) só aparece depois do ponto que a ensina; antes só a base era conferida.
