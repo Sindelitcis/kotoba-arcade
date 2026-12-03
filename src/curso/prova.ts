@@ -160,10 +160,10 @@ export function numerosDasPecas(pecas: readonly { t: string }[], resposta: strin
 /** As peças escolhidas no montar viram uma resposta só, nesta forma. */
 export const juntarPecas = (pecas: readonly string[]): string => pecas.join(' ');
 
-/** A resposta vale? Na de escolher, a alternativa certa; na digitada, o mesmo som; no montar, uma ordem certa. */
+/** A resposta vale? Na de escolher, a alternativa certa; na digitada, a palavra em kana ou com kanji; no montar, uma ordem certa. */
 export function acertou(q: Questao, resposta: string | undefined): boolean {
   if (resposta === undefined) return false;
-  if (deProducao(q)) return digitada(q) ? q.aceitas.some((a) => confereKana(resposta, a)) : q.aceitas.includes(resposta);
+  if (deProducao(q)) return digitada(q) ? q.aceitas.some((a) => confereKana(resposta, a, q.alvo?.jp)) : q.aceitas.includes(resposta);
   return resposta === q.certa;
 }
 
@@ -503,8 +503,11 @@ export function montarProva(u: Unidade, semente: string, planoPedido: Partial<Pl
   const duasLeituras = sorteadas.filter((i) => i.tipo === 'kanji').slice(0, LEITURAS_MINIMAS);
   const daqui = [...daUnidade.filter((i) => voltar.has(i.id)), ...duasLeituras, ...sorteadas.filter((i) => !duasLeituras.includes(i))];
   const vocab: QuestaoDeItem[] = [];
+  // A palavra errada no ditado ou no escrever volta na produção (o outro dos dois), não aqui: sobram
+  // vagas para ela sair do vocabulário sem a seção encolher.
+  const digitadas = new Set([...voltar].filter(([, f]) => f === 'ditado' || f === 'escrever').map(([id]) => id));
   for (const item of daqui) {
-    if (vocab.length >= QUESTOES_DA_UNIDADE) break;
+    if (vocab.length >= QUESTOES_DA_UNIDADE + digitadas.size) break;
     const antes = voltar.get(item.id);
     const q = questaoDeItem(item, antes !== undefined ? outroFormato(item, antes, rng) : tipoSorteado(item, rng), ate, rng, 'vocabulario', idsDaUnidade);
     if (q) vocab.push(q);
@@ -536,8 +539,10 @@ export function montarProva(u: Unidade, semente: string, planoPedido: Partial<Pl
   const escutaAntes = ouvir.filter((e) => voltar.has(`f:${e.jp}`) && !usadas.has(e.jp));
   const escuta = questoesDeEscuta([...escutaAntes, ...shuffle(rng, ouvir.filter((e) => !escutaAntes.includes(e)))], frasesDaqui, doNivel, usadas, FRASES_DA_UNIDADE.escuta, rng, false);
   const producao = questoesDeProducao(daUnidade, ate, frasesDaqui, gramaticaAte(u.ordem), ['ditado', 'escrever', 'montar'], rng, usadas, voltar, escuta.map((q) => q.frase.jp));
-  const extra = acumulado ? questoesDoAcumulado(u, rng, usadas, new Set(vocab.map((q) => q.item.id)), new Set(gramatica.map((q) => q.certa)), voltar, naoVistos) : [];
-  return { codigo, unidade: u, questoes: numerar([...vocab, ...revisao, ...gramatica, ...escuta, ...producao, ...extra]) };
+  const naProducao = new Set(producao.flatMap((q) => (q.alvo && digitadas.has(q.alvo.id) ? [q.alvo.id] : [])));
+  const vocabulario = vocab.filter((q) => !naProducao.has(q.item.id)).slice(0, QUESTOES_DA_UNIDADE);
+  const extra = acumulado ? questoesDoAcumulado(u, rng, usadas, new Set(vocabulario.map((q) => q.item.id)), new Set(gramatica.map((q) => q.certa)), voltar, naoVistos) : [];
+  return { codigo, unidade: u, questoes: numerar([...vocabulario, ...revisao, ...gramatica, ...escuta, ...producao, ...extra]) };
 }
 
 const numerar = (qs: readonly Questao[]): Questao[] => qs.map((q, i) => ({ ...q, n: i + 1 }));
@@ -802,7 +807,7 @@ const CABE_NO_PEDACO: ReadonlySet<string> = new Set(['の', 'さん', 'と', '�
 /** Peças que ligam uma parte da frase à outra (razão, tempo, limite): com elas, só a ordem do exemplo vale. */
 const LIGA: ReadonlySet<string> = new Set(['から', 'まで', 'けど', 'ながら', 'たり', 'まえ', 'あと', 'ために']);
 /** Palavras de tempo que vão sem partícula (きょう 学校に 行きます): viram um pedaço sozinhas. */
-const TEMPO_SEM_PARTICULA: ReadonlySet<string> = new Set([
+export const TEMPO_SEM_PARTICULA: ReadonlySet<string> = new Set([
   'きょう', '今日', 'あした', '明日', 'きのう', '昨日', 'けさ', '今朝', 'こんばん', '今晩', 'まいにち', '毎日', 'まいあさ', '毎朝', 'まいばん',
   'まいしゅう', '毎週', 'まいつき', '毎月', 'まいとし', '毎年', 'いま', '今', 'こんしゅう', '今週', 'らいしゅう', '来週', 'せんしゅう', '先週',
   'こんげつ', '今月', 'らいげつ', '来月', 'せんげつ', '先月', 'ことし', '今年', 'らいねん', '来年', 'きょねん', '去年', 'いつも', 'ときどき', 'よく',
@@ -891,7 +896,8 @@ function questoesDeProducao(
   const usadasPalavras = new Set<string>();
   for (const tipo of tipos) {
     if (tipo === 'montar') {
-      const voltou = frases.filter((e) => voltar.has(`g:${e.ponto}`) && voltar.get(`g:${e.ponto}`) !== 'montar');
+      // O ponto errado volta a ser montado (também o que errou no montar: produção volta como produção).
+      const voltou = frases.filter((e) => voltar.has(`g:${e.ponto}`));
       for (const e of [...shuffle(rng, voltou), ...shuffle(rng, frases)]) {
         if (usadas.has(e.jp) || contemOuvida(e)) continue;
         const q = questaoDeMontar(e, conhecidas, rng);
@@ -1303,8 +1309,8 @@ export function explicarErro(q: Questao, marcada: string | undefined): string | 
 
 /**
  * As perguntas da prática do que errou, antes da segunda tentativa: uma por coisa errada, em outro
- * formato, com três alternativas e a resposta na tela logo depois (é prática, não prova). Cada uma
- * precisa ser acertada uma vez.
+ * formato, com três alternativas e a resposta na tela logo depois (é prática, não prova). O erro de
+ * produção (ditado, escrever, montar) volta como produção. Cada uma precisa ser acertada uma vez.
  */
 export function praticaDosErros(u: Unidade, chaves: readonly string[], rng: Rng): Questao[] {
   const ate = itensAte(u.ordem);
@@ -1317,8 +1323,23 @@ export function praticaDosErros(u: Unidade, chaves: readonly string[], rng: Rng)
     if (vistos.has(id)) continue;
     vistos.add(id);
     const item = porId.get(id);
+    const formato = formatoDe(c);
+    // Erro de produção volta como produção: escrever de novo (ou ouvir e escrever), não escolher.
+    if (item && (formato === 'ditado' || formato === 'escrever')) {
+      out.push(questaoDeDigitar(formato, item));
+      continue;
+    }
+    if (id.startsWith('g:') && formato === 'montar') {
+      const q = shuffle(rng, exemplosDoPonto(id.slice(2)).filter((e) => e.unidade.ordem <= u.ordem))
+        .map((e) => questaoDeMontar(e, conhecidas, rng))
+        .find((x) => x !== null);
+      if (q) {
+        out.push(q);
+        continue;
+      }
+    }
     if (item) {
-      const q = questaoDeItem(item, outroFormato(item, formatoDe(c), rng), ate, rng, 'vocabulario');
+      const q = questaoDeItem(item, outroFormato(item, formato, rng), ate, rng, 'vocabulario');
       if (q) out.push(cortar(q, rng));
       continue;
     }

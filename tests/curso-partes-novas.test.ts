@@ -2,13 +2,14 @@
 import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { CONTRASTES, LACUNA } from '../src/content/curso/contrastes';
+import { DIALOGOS } from '../src/content/curso/dialogos';
 import { ESCUTAS } from '../src/content/curso/escutas';
 import { LEITURAS_APLICADAS } from '../src/content/curso/leituras-aplicadas';
 import { GRAMATICA_EM_KANA, type ExemploLinha } from '../src/content/curso/exemplos';
 import { problemasDaLinha } from '../src/curso/exemplos';
 import { gramaticaAte } from '../src/curso/exercicios';
 import { blocosDa } from '../src/curso/motor';
-import { contrasteDa, escutaDa, frasesDasPartesNovas, leituraAplicadaDa, tamanhoDaLeitura } from '../src/curso/partes-novas';
+import { contrasteDa, escutaDa, frasesDasPartesNovas, leituraAplicadaDa, opcoesDoItem, tamanhoDaLeitura } from '../src/curso/partes-novas';
 
 const unidade = (id: string) => UNIDADES.find((u) => u.id === id)!;
 
@@ -16,7 +17,7 @@ const unidade = (id: string) => UNIDADES.find((u) => u.id === id)!;
 function linhas(): { id: string; rotulo: string; l: ExemploLinha }[] {
   const out: { id: string; rotulo: string; l: ExemploLinha }[] = [];
   for (const [id, c] of Object.entries(CONTRASTES))
-    for (const it of c.itens) for (const o of it.opcoes) out.push({ id, rotulo: `contraste ${id}`, l: { pecas: it.pecas.map((p) => (p === LACUNA ? o : p)), pt: it.pt } });
+    for (const it of c.itens) for (const o of opcoesDoItem(it).opcoes) out.push({ id, rotulo: `contraste ${id}`, l: { pecas: it.pecas.map((p) => (p === LACUNA ? o : p)), pt: it.pt } });
   for (const [id, e] of Object.entries(ESCUTAS)) {
     for (const f of e.tarefa?.falas ?? []) out.push({ id, rotulo: `escuta ${id}`, l: f });
     for (const i of e.imediatas) for (const l of [i.fala, ...i.respostas]) out.push({ id, rotulo: `imediata ${id}`, l });
@@ -55,6 +56,21 @@ describe('partes novas: contraste, escuta e leitura aplicada', () => {
         expect(it.porque.length, it.pt).toBeGreaterThan(10);
       }
     }
+  });
+
+  // Auditoria de 03/12/2026 (pilar 4): 14 dos 15 itens tinham 2 opções (50% de chute).
+  it('o contraste mostra 4 partículas da mesma família, e へ no destino aceita に', () => {
+    for (const id of ['a1-08', 'a1-09'])
+      for (const it of contrasteDa(unidade(id))!.itens) {
+        expect(it.opcoes, it.pt).toHaveLength(4);
+        expect(new Set(it.opcoes).size).toBe(4);
+        for (const c of it.certas) expect(it.opcoes).toContain(c);
+        expect(it.certas.length).toBeLessThan(4);
+      }
+    const volta = contrasteDa(unidade('a1-08'))!.itens.find((i) => i.pt.startsWith('Volto para casa'))!;
+    expect([...volta.certas].sort()).toEqual(['に', 'へ']);
+    const casa = contrasteDa(unidade('a1-08'))!.itens.find((i) => i.pt === 'Estou em casa.')!;
+    expect(casa.certas).toEqual(['に']);
   });
 
   it('contraste de に × で na unidade 8 e de は × が na 9, antes do completar', () => {
@@ -105,5 +121,18 @@ describe('partes novas: contraste, escuta e leitura aplicada', () => {
 
   it('frases das partes novas montadas com leitura em kana', () => {
     for (const u of UNIDADES) for (const e of frasesDasPartesNovas(u)) expect(e.kana, e.jp).toMatch(/^[ぁ-ゖァ-ヺー、。？]+$/u);
+  });
+
+  // Auditoria de 03/12/2026 (pilar 4): a certa era a mais longa em 39% a 53% das perguntas (acaso: 33%),
+  // e "marcar a mais longa" virava estratégia.
+  it('a certa não é a mais longa mais do que o acaso nas perguntas de diálogo, escuta e leitura aplicada', () => {
+    const mais = (ps: { certa: string; erradas: readonly string[] }[]) => ps.filter((p) => p.erradas.every((e) => [...p.certa].length > [...e].length)).length / ps.length;
+    const dialogo = Object.values(DIALOGOS).map((d) => d.pergunta);
+    const tarefa = Object.values(ESCUTAS).flatMap((e) => (e.tarefa ? [e.tarefa.pergunta] : []));
+    const aplicada = Object.values(LEITURAS_APLICADAS).flatMap((a) => a.perguntas);
+    for (const [nome, ps] of [['diálogo', dialogo], ['escuta de tarefa', tarefa], ['leitura aplicada', aplicada]] as const) {
+      expect(ps.length, nome).toBeGreaterThan(15);
+      expect(mais(ps), nome).toBeLessThanOrEqual(1 / 3);
+    }
   });
 });

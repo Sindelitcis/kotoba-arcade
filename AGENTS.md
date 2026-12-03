@@ -40,7 +40,7 @@ Estado em 02/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   [docs/curso.md](docs/curso.md#conteúdo-do-a2).
 - **Motor** em `src/curso/`: a tela inicial abre com "Continuar o curso" (Enter), o tocador percorre
   a unidade em partes curtas (palavras com figura, kanji e, intercalados com eles, aula falada, gramática com
-  exemplo, formas, montar frases e palavras em uso; no fim, completar, ditado, leitura com shadowing, notas, diálogo, mini-teste) e o progresso
+  exemplo, formas, montar frases e palavras em uso; no fim, completar, ditado, leitura com shadowing, notas, diálogo, escrever do português para o japonês e escrita livre pulável, mini-teste) e o progresso
   fica salvo. O Módulo 0 (kana e sons, onze lições de 3 a 7 lotes, pequenos antes dos combinados, exemplos só com kana já vistos) fica no alto do mapa e não tranca o A1. Os exemplos só usam o que já foi ensinado
   (`tests/curso-exemplos.test.ts`). Detalhes em [docs/curso.md](docs/curso.md#o-motor-do-curso).
 - **Provas e impressos** em `src/curso/prova.ts`, `ProvaTela.tsx` e `Impresso.tsx`: cada unidade
@@ -99,6 +99,13 @@ Estado em 02/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
     sem aumentar o contador (`curso/contador.ts` em toda parte com fila), contraste e furigana mínimos,
     celular sem dica de teclado (some a dica inteira, `.so-teclado`), cadeado e "Abre depois da
     unidade X" no cartão do jogo, volta para a tela inicial chamada "Início".
+- **A fala não é avaliada (auditoria de 03/12/2026, pilar 4).** O shadowing da leitura, do diálogo e
+  do "Ouça e repita" do montar só toca, pausa e toca de novo: nada é gravado nem conferido. O
+  microfone só existe na Conversa (`games/conversa/microfone.ts`), onde o Whisper vira texto e a IA
+  responde ao texto; pronúncia, pitch, vogal longa e っ nunca recebem retorno. Ficou assim porque
+  não há como dar nota de pronúncia com segurança sem servidor: o reconhecimento do navegador não
+  existe no Brave e, no Chrome, manda o áudio para fora, e errar a nota de fala ensina errado. Não
+  prometer avaliação de fala até existir uma que acerte.
 - **Navegação** (`CursoTela.tsx`): mapa em abas (Módulo 0, A1, A2) e página da unidade com as partes
   em etapas; parte feita abre em modo rever (não conta de novo nem dá moeda). Ritmo pensado para TDAH:
   revisão de hoje uma vez a cada 3 h, partes curtas, nunca mais de 2 partes de palavras seguidas

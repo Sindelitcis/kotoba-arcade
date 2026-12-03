@@ -79,7 +79,13 @@ export interface Lacuna {
   depois: Peca[];
   /** As quatro opções (ou menos, se ainda não há tantas), já embaralhadas; a certa entre elas. */
   opcoes: string[];
+  /** Contraste (に×へ×で, は×が): as que ficam certas (に e へ no destino) e o porquê. */
+  certas?: string[];
+  porque?: string;
 }
+
+/** As peças que valem na lacuna: a do exemplo e, no contraste, as outras certas. */
+export const certasDa = (l: Lacuna): readonly string[] => l.certas ?? [l.resposta.t];
 
 /** A frase com uma lacuna. `null` se ela não tem peça de gramática que dê para apagar. */
 export function lacunaDo(e: Exemplo, rng: Rng, conhecidas = gramaticaAte(e.unidade.ordem), preferir?: ReadonlySet<string>): Lacuna | null {
@@ -146,28 +152,201 @@ export function lacunasDa(u: Unidade, rng: Rng, max = 6): Lacuna[] {
   return out;
 }
 
+/* ───────── Contraste depois da a1-09 ───────── */
+
+const PERGUNTA: ReadonlySet<string> = new Set(['だれ', 'どなた', 'なに', 'なん', '何', 'どれ', 'どこ', 'いつ', 'どちら', 'どっち']);
+const VAI_PARA: ReadonlySet<string> = new Set(['行く', 'いく', '来る', 'くる', '帰る', 'かえる', 'もどる', '戻る']);
+const ESTA_EM: ReadonlySet<string> = new Set(['いる', 'ある', '住む', 'すむ']);
+/** Verbos de passar por um lugar: com eles o lugar leva を (公園をさんぽする), e o contraste confundiria.
+ * Kanji só como o conteúdo escreve: palavra com kanji fora dele pede furigana e fonte novas. */
+const PASSA_POR: ReadonlySet<string> = new Set(['さんぽする', '散歩', 'あるく', '歩く', 'はしる', '走る', 'わたる', 'とおる', '通る', 'でる', '出る', 'およぐ', '泳ぐ']);
+const EXISTENCIA = /^(い|あり)(ます|ません|ました|ませんでした)$/u;
+const TEMPO_MARCADO = /(時|分|曜日|ようび|[一二三四五六七八九十]月)$/u;
+const FAMILIA_LUGAR = ['に', 'へ', 'で', 'を'] as const;
+const FAMILIA_ASSUNTO = ['は', 'が', 'を', 'に'] as const;
+
+/** A unidade em que は × が foi ensinado em contraste: depois dela, o completar volta a cobrar. */
+export const CONTRASTE_DESDE = 'a1-09';
+
+const nome = (p: Peca | undefined): boolean => !!p && !p.base && !GRAMATICA_EM_KANA.has(p.t) && p.t !== '、';
+
+/**
+ * A lacuna de contraste da frase, se ela tem um caso claro: に de estar, de hora ou de destino; へ de
+ * destino; で de ação; が depois de palavra de pergunta; は antes de "palavra de pergunta + です".
+ * Os outros usos (に de 会う, de あげる...) ficam de fora: lá へ ou で às vezes também se dizem. As
+ * quatro opções são da mesma família (に, へ, で, を ou は, が, を, に), e a tradução fica na tela.
+ */
+export function lacunaDeContraste(e: Exemplo, rng: Rng, conhecidas = gramaticaAte(e.unidade.ordem)): Lacuna | null {
+  const casos: { i: number; certas: string[]; porque: string; familia: readonly string[] }[] = [];
+  e.pecas.forEach((p, i) => {
+    const antes = e.pecas[i - 1];
+    const depois = e.pecas[i + 1];
+    if (!antes || !depois || depois.t === '、' || depois.t === 'は' || depois.t === 'も') return;
+    const j = e.pecas.findIndex((q, k) => k > i && (q.base || EXISTENCIA.test(q.t)));
+    const verbo = e.pecas[j];
+    // Entre a partícula e o verbo, outra de lugar (兄に日本へ来てほしい) ou um "passar por" (さんぽ):
+    // a lacuna seria de outra coisa, ou を também caberia.
+    const meio = j < 0 ? [] : e.pecas.slice(i + 1, j);
+    const limpo = !meio.some((q) => ['に', 'へ', 'で'].includes(q.t) || PASSA_POR.has(q.t) || PASSA_POR.has(`${q.t}する`)) && depois.t !== 'いい';
+    const base = verbo && limpo ? (verbo.base ?? (verbo.t.startsWith('あ') ? 'ある' : 'いる')) : undefined;
+    if (p.t === 'が' && PERGUNTA.has(antes.t)) casos.push({ i, certas: ['が'], porque: 'Palavra de pergunta (だれ, 何, どれ, どこ) vem com が, nunca com は.', familia: FAMILIA_ASSUNTO });
+    if (p.t === 'は' && nome(antes) && PERGUNTA.has(depois.t) && /^(です|でした|だ)$/u.test(e.pecas[i + 2]?.t ?? ''))
+      casos.push({ i, certas: ['は'], porque: 'O assunto vem com は, e a pergunta vem depois dele: 〜はどこですか.', familia: FAMILIA_ASSUNTO });
+    if (!nome(antes) || !base) return;
+    if (p.t === 'で' && !PASSA_POR.has(base)) casos.push({ i, certas: ['で'], porque: 'で marca onde a ação acontece, ou com o quê ela é feita.', familia: FAMILIA_LUGAR });
+    if (p.t === 'へ') casos.push({ i, certas: ['へ', 'に'], porque: 'Para onde se vai: へ ou に, as duas servem.', familia: FAMILIA_LUGAR });
+    if (p.t === 'に') {
+      if (TEMPO_MARCADO.test(antes.t)) casos.push({ i, certas: ['に'], porque: 'Hora, dia da semana e mês marcados levam に.', familia: FAMILIA_LUGAR });
+      else if (VAI_PARA.has(base)) casos.push({ i, certas: ['に', 'へ'], porque: 'Para onde se vai: に ou へ, as duas servem.', familia: FAMILIA_LUGAR });
+      else if (ESTA_EM.has(base)) casos.push({ i, certas: ['に'], porque: 'Estar, existir e morar (います, あります, 住む) levam o lugar com に.', familia: FAMILIA_LUGAR });
+    }
+  });
+  for (const c of shuffle(rng, casos)) {
+    const certas = [...c.certas, ...(e.tambem ?? []).filter((x) => c.familia.includes(x) && !c.certas.includes(x))];
+    const opcoes = c.familia.filter((x) => certas.includes(x) || conhecidas.has(x));
+    if (opcoes.length < 4) continue;
+    const p = e.pecas[c.i]!;
+    return { exemplo: e, antes: e.pecas.slice(0, c.i), resposta: p, depois: e.pecas.slice(c.i + 1), opcoes: shuffle(rng, opcoes), certas: certas.filter((x) => opcoes.includes(x)), porque: c.porque };
+  }
+  return null;
+}
+
+/**
+ * Até `max` lacunas de contraste para a unidade (uma de lugar e uma de は × が, quando há): primeiro
+ * das frases dela, depois das anteriores desde a a1-08 (revisão espaçada do contraste). Antes da
+ * a1-09 e depois, nada: era só nas partes de contraste da a1-08 e da a1-09, e nunca mais.
+ */
+export function contrastesDa(u: Unidade, rng: Rng, max = 2): Lacuna[] {
+  const desde = UNIDADES.find((x) => x.id === CONTRASTE_DESDE)?.ordem ?? Infinity;
+  if (u.ordem <= desde || u.revisao) return [];
+  const conhecidas = gramaticaAte(u.ordem);
+  const anteriores = UNIDADES.filter((x) => x.ordem >= desde - 1 && x.ordem < u.ordem && !x.revisao).flatMap(exemplosDaUnidade);
+  const out: Lacuna[] = [];
+  const familias = new Set<string>();
+  for (const e of [...shuffle(rng, exemplosDaUnidade(u)), ...shuffle(rng, anteriores)]) {
+    if (out.length >= max) break;
+    const l = lacunaDeContraste(e, rng, conhecidas);
+    if (!l) continue;
+    const f = l.resposta.t === 'は' || l.resposta.t === 'が' ? 'assunto' : 'lugar';
+    if (familias.has(f)) continue;
+    familias.add(f);
+    out.push(l);
+  }
+  return out;
+}
+
+/** O completar da unidade: as lacunas de gramática e, depois da a1-09, duas de contraste no meio, seis ao todo. */
+export function completarDa(u: Unidade, rng: Rng, max = 6): Lacuna[] {
+  const cs = contrastesDa(u, rng);
+  const ls = lacunasDa(u, rng, max - cs.length);
+  return [...ls.slice(0, 2), ...cs.slice(0, 1), ...ls.slice(2, 4), ...cs.slice(1), ...ls.slice(4)];
+}
+
 /** As frases do ditado: as mais curtas da unidade (ditado longo cansa e não ensina mais). */
 export function ditadoDa(u: Unidade, max = 3): Exemplo[] {
   return [...exemplosDaUnidade(u)].sort((a, b) => a.kana.length - b.kana.length || a.jp.localeCompare(b.jp)).slice(0, max);
 }
 
-/** Só o som: sem pontuação nem espaço, katakana como hiragana, を como お. */
-const soSom = (s: string) => kataToHira(s).replace(/[\s、。，．,.？?！!「」・]/gu, '').replace(/を/g, 'お');
+/* ───────── Conferir o que foi digitado ───────── */
 
-/** O que a pessoa pode escrever: como se escreve (は, へ) ou como se fala (わ, え). */
-export function respostasDoDitado(e: Exemplo): string[] {
-  const escrita = soSom(e.kana);
-  const falada = soSom(e.pecas.map((p) => (p.t === 'は' ? 'わ' : p.t === 'へ' ? 'え' : p.kana)).join(''));
-  return escrita === falada ? [escrita] : [escrita, falada];
+const PONTUACAO = /[\s、。，．,.？?！!「」『』・〜～]/gu;
+
+/** A vogal de cada kana, para o ー (コーヒー digitado como こおひい). */
+const VOGAL = new Map<string, string>();
+for (const [v, ks] of [
+  ['あ', 'あかさたなはまやらわがざだばぱぁゃゎ'],
+  ['い', 'いきしちにひみりぎじぢびぴぃ'],
+  ['う', 'うくすつぬふむゆるぐずづぶぷぅゅゔ'],
+  ['え', 'えけせてねへめれげぜでべぺぇ'],
+  ['お', 'おこそとのほもよろをごぞどぼぽぉょ'],
+] as const)
+  for (const k of ks) VOGAL.set(k, v);
+
+/**
+ * Para comparar: katakana como hiragana (o romaji só dá hiragana), sem pontuação nem espaço, e o ー
+ * como a vogal de antes (ラーメン e らあめん são a mesma coisa digitada). Kanji fica como está.
+ */
+export function normalizar(s: string): string {
+  let out = '';
+  for (const c of kataToHira(s).replace(PONTUACAO, '')) out += c === 'ー' ? (VOGAL.get(out.slice(-1)) ?? c) : c;
+  return out;
 }
 
-export function confereDitado(digitado: string, e: Exemplo): boolean {
-  const d = soSom(digitado);
-  return d.length > 0 && respostasDoDitado(e).includes(d);
+/** Um jeito de escrever uma peça: como no exemplo (com kanji), em kana, ou a partícula como se fala. */
+export interface Escrita {
+  t: string;
+  /** A partícula escrita como se fala (わ por は): vale, mas a tela avisa como se escreve. */
+  falada?: string;
 }
 
-/** A palavra digitada em kana bate com `kana`, só pelo som (katakana como hiragana, sem pontuação). */
-export function confereKana(digitado: string, kana: string): boolean {
-  const d = soSom(digitado);
-  return d.length > 0 && d === soSom(kana);
+/** Cada vaga da frase com os jeitos que valem; a vaga com `''` pode ficar vazia. */
+export type Molde = readonly (readonly Escrita[])[];
+
+const SOM_DA_PARTICULA: Readonly<Record<string, string>> = { は: 'わ', へ: 'え', を: 'お' };
+
+/** Os jeitos de escrever a peça: com kanji ou em kana (o teclado japonês converte, o romaji não). */
+export function escritasDa(p: { t: string; kana: string }): Escrita[] {
+  const out: Escrita[] = [];
+  for (const t of [normalizar(p.t), normalizar(p.kana)]) if (!out.some((x) => x.t === t)) out.push({ t });
+  const som = SOM_DA_PARTICULA[p.t];
+  if (som) out.push({ t: som, falada: p.t });
+  return out;
+}
+
+/** O molde de uma frase: uma vaga por peça, na ordem dela. */
+export const moldeDe = (pecas: readonly { t: string; kana: string }[]): Escrita[][] => pecas.filter((p) => normalizar(p.t) !== '').map(escritasDa);
+
+export interface Conferencia {
+  /** As partículas escritas como se falam (は escrita わ), para o aviso. */
+  faladas: string[];
+}
+
+/**
+ * O texto digitado cabe no molde? Cada vaga aceita qualquer um dos seus jeitos, então kanji e kana
+ * se misturam como o teclado japonês deixar (学生 ou がくせい, 食べます ou たべます). Devolve `null`
+ * se não cabe; se cabe, as partículas escritas como se fala (o caminho com menos delas).
+ */
+export function casar(digitado: string, molde: Molde): Conferencia | null {
+  const d = normalizar(digitado);
+  if (d.length === 0) return null;
+  let estados = new Map<number, string[]>([[0, []]]);
+  for (const vaga of molde) {
+    const prox = new Map<number, string[]>();
+    for (const [pos, faladas] of estados)
+      for (const e of vaga) {
+        if (!d.startsWith(e.t, pos)) continue;
+        const f = e.falada ? [...faladas, e.falada] : faladas;
+        const n = pos + e.t.length;
+        const ja = prox.get(n);
+        if (!ja || f.length < ja.length) prox.set(n, f);
+      }
+    if (prox.size === 0) return null;
+    estados = prox;
+  }
+  const f = estados.get(d.length);
+  return f ? { faladas: f } : null;
+}
+
+/**
+ * O ditado: vale a frase como no exemplo, com kanji ou em kana (peça por peça), e a partícula como
+ * se fala (わ, え, お), com aviso. Antes só o som contava: わたしは学生です, digitada com o teclado
+ * japonês que a tela sugere, dava errado.
+ */
+export function conferirDitado(digitado: string, e: Exemplo): Conferencia | null {
+  return casar(digitado, moldeDe(e.pecas));
+}
+
+export const confereDitado = (digitado: string, e: Exemplo): boolean => conferirDitado(digitado, e) !== null;
+
+/** A palavra digitada bate com o kana dela ou com a escrita com kanji (`jp`), sem ligar para katakana nem pontuação. */
+export function confereKana(digitado: string, kana: string, jp?: string): boolean {
+  const d = normalizar(digitado);
+  return d.length > 0 && (d === normalizar(kana) || (jp !== undefined && d === normalizar(jp)));
+}
+
+/** O aviso de quando a partícula foi escrita como se fala: vale, mas a escrita é outra. */
+export function avisoDasFaladas(c: Conferencia | null): string {
+  if (!c || c.faladas.length === 0) return '';
+  const ps = [...new Set(c.faladas)];
+  return ` Só um detalhe: a partícula se escreve ${ps.map((p) => `${p} (soa ${SOM_DA_PARTICULA[p]})`).join(' e ')}.`;
 }

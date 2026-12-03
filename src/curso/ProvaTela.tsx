@@ -154,7 +154,7 @@ function pontoDa(q: Questao): string | undefined {
  * Onde a pessoa responde: as alternativas, o campo de digitar (romaji vira kana, como no ditado) ou
  * as peças do montar. `valor` é a resposta atual; `onResposta` recebe a nova (ou `undefined`).
  */
-function Resposta({ q, valor, onResposta, testid, mostrarCerta }: { q: Questao; valor: string | undefined; onResposta: (r: string | undefined) => void; testid: string; mostrarCerta?: boolean }) {
+function Resposta({ q, valor, onResposta, testid, mostrarCerta, onEnter }: { q: Questao; valor: string | undefined; onResposta: (r: string | undefined) => void; testid: string; mostrarCerta?: boolean; onEnter?: () => void }) {
   const [texto, setTexto] = useState('');
   const [postas, setPostas] = useState<number[]>([]);
   const campo = useRef<HTMLInputElement>(null);
@@ -176,6 +176,13 @@ function Resposta({ q, valor, onResposta, testid, mostrarCerta }: { q: Questao; 
             setTexto(t);
             const k = romajiToHiragana(t, true).trim();
             onResposta(k ? k : undefined);
+          }}
+          onKeyDown={(ev) => {
+            // Na prática do que errou, o Enter do campo confere (o teclado do curso deixa o Enter dele para ele).
+            if (onEnter && ev.key === 'Enter' && !ev.isComposing) {
+              ev.preventDefault();
+              onEnter();
+            }
           }}
           aria-label="Sua resposta em kana"
           autocomplete="off"
@@ -704,6 +711,8 @@ function PraticaDosErros({ unidade, chaves, onFim, onSair }: { unidade: Unidade;
   const [fila, setFila] = useState(() => praticaDosErros(unidade, chaves, Math.random));
   const [i, setI] = useState(0);
   const [escolha, setEscolha] = useState<string | undefined>(undefined);
+  // Na produção (digitar, montar), a resposta se forma aos poucos e só vale no Conferir.
+  const [rascunho, setRascunho] = useState<string | undefined>(undefined);
   const q = fila[i];
   // Prática vazia não conta como feita: volta para a página sem liberar a próxima tentativa.
   useLayoutEffect(() => {
@@ -729,14 +738,21 @@ function PraticaDosErros({ unidade, chaves, onFim, onSair }: { unidade: Unidade;
     if (i + 1 < fila.length) {
       setI(i + 1);
       setEscolha(undefined);
+      setRascunho(undefined);
     } else onFim();
   };
+  const producao = !!q && deProducao(q);
   useTeclado((tecla, ev) => {
     if (tecla === 'Escape') {
       onSair();
       return true;
     }
     if (q && escolha === undefined && teclaDaResposta(q, tecla, ev, escolher)) return true;
+    if (tecla === 'Enter' && producao && escolha === undefined) {
+      escolher(rascunho);
+      return true;
+    }
+    if (ev.target instanceof HTMLInputElement && tecla !== 'Enter') return false;
     if (tecla === 'Enter' || tecla === ' ') {
       seguir();
       return true;
@@ -750,7 +766,7 @@ function PraticaDosErros({ unidade, chaves, onFim, onSair }: { unidade: Unidade;
   if (!q) return null;
   const certa = escolha !== undefined && acertou(q, escolha);
   return (
-    <div class="koma lc-quadro" data-testid="pv-pratica" data-i={i}>
+    <div class="koma lc-quadro" data-testid="pv-pratica" data-i={i} data-resposta={deProducao(q) ? q.certa : undefined}>
       <div class="lc-conteudo">
         <span class="gr-tag">
           Praticar o que errou · {i + 1} de {fila.length}
@@ -762,7 +778,7 @@ function PraticaDosErros({ unidade, chaves, onFim, onSair }: { unidade: Unidade;
             <Icone nome="volume-2" /> Ouvir de novo <kbd>R</kbd>
           </button>
         )}
-        <Resposta q={q} valor={escolha} onResposta={escolher} testid="pv-pratica" mostrarCerta={escolha !== undefined} />
+        <Resposta q={q} valor={producao ? (escolha ?? rascunho) : escolha} onResposta={producao ? setRascunho : escolher} testid="pv-pratica" mostrarCerta={escolha !== undefined} onEnter={() => (escolha === undefined ? escolher(rascunho) : seguir())} />
         {escolha !== undefined && (
           <p class={certa ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="pv-pratica-retorno">
             {certa ? (
@@ -776,9 +792,15 @@ function PraticaDosErros({ unidade, chaves, onFim, onSair }: { unidade: Unidade;
         )}
       </div>
       <div class="actions center">
-        <button class="primary" disabled={escolha === undefined} onClick={seguir} data-testid="pv-pratica-seguir">
-          Seguir <kbd>Enter</kbd>
-        </button>
+        {producao && escolha === undefined ? (
+          <button class="primary" disabled={rascunho === undefined} onClick={() => escolher(rascunho)} data-testid="pv-pratica-conferir">
+            Conferir <kbd>Enter</kbd>
+          </button>
+        ) : (
+          <button class="primary" disabled={escolha === undefined} onClick={seguir} data-testid="pv-pratica-seguir">
+            Seguir <kbd>Enter</kbd>
+          </button>
+        )}
       </div>
     </div>
   );

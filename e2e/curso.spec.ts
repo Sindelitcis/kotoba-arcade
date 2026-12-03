@@ -225,7 +225,15 @@ async function praticarErros(page: Page): Promise<void> {
   await expect(pratica).toBeVisible();
   for (let n = 0; n < 80 && (await pratica.isVisible()); n++) {
     const i = await pratica.getAttribute('data-i');
-    await page.locator('[data-testid="pv-pratica-opcao"][data-certa="1"]').click();
+    // O erro de produção volta como produção: digitar ou montar, e conferir.
+    const resposta = await pratica.getAttribute('data-resposta');
+    if (resposta !== null && (await page.getByTestId('pv-pratica-campo').count()) > 0) {
+      await page.getByTestId('pv-pratica-campo').fill(resposta);
+      await page.getByTestId('pv-pratica-conferir').click();
+    } else if (resposta !== null) {
+      for (const t of resposta.split(' ')) await page.locator(`[data-testid="pv-pratica-peca"][data-t="${t}"]:not([disabled])`).first().click();
+      await page.getByTestId('pv-pratica-conferir').click();
+    } else await page.locator('[data-testid="pv-pratica-opcao"][data-certa="1"]').click();
     await expect(page.getByTestId('pv-pratica-retorno')).toBeVisible();
     await page.getByTestId('pv-pratica-seguir').click();
     if (await pratica.isVisible()) await expect(pratica).not.toHaveAttribute('data-i', i ?? '');
@@ -484,6 +492,39 @@ async function irParaParte(page: Page, nome: string, unidade = 'a1-01'): Promise
   }
   throw new Error(`parte ${nome} não encontrada`);
 }
+
+// Auditoria de 03/12/2026: no caminho obrigatório não havia português → japonês digitado nem escrita livre.
+test('escrever: do português para o japonês digitando, e a escrita livre comparada com o modelo', async ({ page }) => {
+  test.setTimeout(90_000);
+  await irParaParte(page, 'Escrever');
+  const esc = page.getByTestId('cs-escrever');
+  await expect(esc).toHaveAttribute('data-tipo', 'palavra');
+  const campo = page.getByTestId('cs-escrever-campo');
+  await expect(campo).toBeFocused();
+  // A errada mostra a certa e volta no fim.
+  await campo.fill('a');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('cs-retorno')).toContainText('volta no fim');
+  await page.keyboard.press('Enter');
+  for (let volta = 0; volta < 10 && (await esc.isVisible()); volta++) {
+    await campo.fill((await esc.getAttribute('data-resposta')) ?? '');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('cs-retorno')).toContainText('Isso');
+    await page.keyboard.press('Enter');
+  }
+  // Sua vez: curta, pulável, e sem IA a comparação é com um jeito de responder.
+  const livre = page.getByTestId('cs-escrever-livre');
+  await expect(livre).toBeVisible();
+  await expect(page.getByTestId('cs-escrever-pular')).toBeVisible();
+  await expect(page.getByTestId('cs-escrever-comparar')).toBeDisabled();
+  await page.getByTestId('cs-escrever-texto').fill('watashi ha raphaeru desu');
+  await expect(page.getByTestId('cs-escrever-kana')).toContainText('わたし');
+  await page.getByTestId('cs-escrever-comparar').click();
+  await expect(page.getByTestId('cs-escrever-modelo')).toContainText('Um jeito de responder');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-escrever.png` });
+  await page.keyboard.press('Enter');
+  await expect(livre).toHaveCount(0);
+});
 
 test('diálogo: ouvir sem tradução, responder e só depois repetir com a tradução', async ({ page }) => {
   test.setTimeout(60_000);

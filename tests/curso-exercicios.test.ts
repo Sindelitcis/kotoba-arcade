@@ -3,12 +3,54 @@ import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { seededRng } from '../src/core/rng';
 import { exemplosDaUnidade, exemplosDoPonto } from '../src/curso/exemplos';
-import { confereDitado, ditadoDa, gramaticaAte, lacunaDo, lacunasDa, respostasDoDitado } from '../src/curso/exercicios';
+import { avisoDasFaladas, certasDa, completarDa, CONTRASTE_DESDE, contrastesDa, lacunaDeContraste, confereDitado, confereKana, conferirDitado, ditadoDa, gramaticaAte, lacunaDo, lacunasDa, normalizar } from '../src/curso/exercicios';
 import { blocosDa } from '../src/curso/motor';
 
 const conteudo = UNIDADES.filter((u) => !u.revisao);
 const PARECIDAS = [['は', 'が', 'も', 'を'], ['に', 'へ'], ['と', 'や'], ['か', 'よ', 'ね', 'です', 'でした', 'じゃありません', 'だ']];
 const exemplo = (jp: string) => conteudo.flatMap(exemplosDaUnidade).find((e) => e.jp === jp)!;
+
+describe('contraste no completar (auditoria de 03/12/2026)', () => {
+  const desde = UNIDADES.find((u) => u.id === CONTRASTE_DESDE)!.ordem;
+  const linha = (jp: string) => UNIDADES.flatMap(exemplosDaUnidade).find((e) => e.jp.replace(/[。？]$/u, '') === jp)!;
+
+  it('toda unidade depois da a1-09 cobra は × が ou に × へ × で no completar, com 4 opções', () => {
+    for (const u of conteudo) {
+      const cs = contrastesDa(u, seededRng(1));
+      if (u.ordem <= desde) {
+        expect(cs, u.id).toEqual([]);
+        continue;
+      }
+      expect(cs.length, u.id).toBeGreaterThanOrEqual(1);
+      const conhecidas = gramaticaAte(u.ordem);
+      for (const l of cs) {
+        expect(l.opcoes).toHaveLength(4);
+        for (const o of l.opcoes) expect(conhecidas.has(o), `${u.id} ${o}`).toBe(true);
+        for (const c of certasDa(l)) expect(l.opcoes).toContain(c);
+        expect(certasDa(l)).toContain(l.resposta.t);
+        expect(l.porque).toBeTruthy();
+        expect(l.exemplo.unidade.ordem).toBeLessThanOrEqual(u.ordem);
+      }
+      const todas = completarDa(u, seededRng(1));
+      expect(todas.length).toBeLessThanOrEqual(6);
+      expect(todas.filter((l) => l.certas)).toHaveLength(cs.length);
+    }
+  });
+
+  it('só os casos claros: destino aceita に e へ, ação só で, pergunta só が', () => {
+    const r = seededRng(2);
+    const ir = lacunaDeContraste(linha('日本に行きたいです'), r)!;
+    expect([...certasDa(ir)].sort()).toEqual(['に', 'へ']);
+    const trabalhar = lacunaDeContraste(linha('日本ではたらきたいです'), r)!;
+    expect(certasDa(trabalhar)).toEqual(['で']);
+    const quem = lacunaDeContraste(linha('だれが来ますか'), r)!;
+    expect(certasDa(quem)).toEqual(['が']);
+    expect(quem.opcoes).toContain('は');
+    // に de pessoa (兄に〜てほしい) não é de lugar: fica de fora.
+    const irmao = lacunaDeContraste(linha('兄に日本へ来てほしいです'), r);
+    expect(irmao?.antes.map((p) => p.t).join('')).not.toBe('兄');
+  });
+});
 
 describe('completar', () => {
   it('toda unidade de conteúdo tem lacunas, com a resposta entre as opções e ao menos três opções', () => {
@@ -87,16 +129,47 @@ describe('ditado', () => {
     }
   });
 
-  it('aceita a partícula escrita (は, へ) ou falada (わ, え), sem ligar para pontuação nem katakana', () => {
+  it('aceita a partícula escrita (は, へ) ou falada (わ, え), com aviso, sem ligar para pontuação nem katakana', () => {
     const e = exemplo('母は先生です。');
-    expect(respostasDoDitado(e)).toEqual(['はははせんせいです', 'ははわせんせいです']);
     expect(confereDitado('はははせんせいです', e)).toBe(true);
+    expect(avisoDasFaladas(conferirDitado('はははせんせいです', e))).toBe('');
     expect(confereDitado('ははわせんせいです。', e)).toBe(true);
+    // A partícula escrita como se fala vale, mas a tela diz como se escreve.
+    expect(avisoDasFaladas(conferirDitado('ははわせんせいです。', e))).toContain('は (soa わ)');
     expect(confereDitado('ははせんせいです', e)).toBe(false);
     expect(confereDitado('', e)).toBe(false);
     const k = exemplo('コンビニでアルバイトをしています。');
     expect(confereDitado('こんびにであるばいとをしています', k)).toBe(true);
     expect(confereDitado('こんびにであるばいとおしています', k)).toBe(true);
+    expect(avisoDasFaladas(conferirDitado('こんびにであるばいとおしています', k))).toContain('を (soa お)');
+  });
+
+  // Auditoria de 03/12/2026 (pilar 4): a frase certa digitada com o teclado japonês, que converte para
+  // kanji, dava errado, porque só o som era comparado.
+  it('aceita a frase com kanji ou em kana, peça por peça, como o teclado japonês deixar', () => {
+    const e = exemplo('母は先生です。');
+    expect(confereDitado('母は先生です。', e)).toBe(true);
+    expect(confereDitado('ははは先生です', e)).toBe(true);
+    expect(confereDitado('母はせんせいです', e)).toBe(true);
+    // Outro kanji, outra palavra ou peça faltando continuam errados.
+    expect(confereDitado('父は先生です', e)).toBe(false);
+    expect(confereDitado('母が先生です', e)).toBe(false);
+    expect(confereDitado('母は先生でした', e)).toBe(false);
+    // Em todas as frases do ditado, a escrita do exemplo e a do kana valem.
+    for (const u of conteudo) for (const d of ditadoDa(u)) {
+      expect(confereDitado(d.jp, d), d.jp).toBe(true);
+      expect(confereDitado(d.kana, d), d.kana).toBe(true);
+    }
+  });
+
+  it('a palavra digitada vale em kana ou com kanji; o ー vale como a vogal', () => {
+    expect(confereKana('朝ごはん', 'あさごはん', '朝ごはん')).toBe(true);
+    expect(confereKana('あさごはん', 'あさごはん', '朝ごはん')).toBe(true);
+    expect(confereKana('昼ごはん', 'あさごはん', '朝ごはん')).toBe(false);
+    expect(confereKana('らあめん', 'ラーメン')).toBe(true);
+    expect(confereKana('ラーメン', 'ラーメン')).toBe(true);
+    expect(normalizar('コーヒー。')).toBe('こおひい');
+    expect(confereKana('', 'みず')).toBe(false);
   });
 
   it('completar e ditado vêm depois de todas as palavras e de toda a gramática, antes da cultura', () => {

@@ -522,6 +522,8 @@ describe('progresso e liberação', () => {
 
   // Mudar as partes sem subir VERSAO_DAS_PARTES deixa quem está no meio de uma unidade pular a
   // parte que passou para antes. A impressão abaixo trava a ordem: mudou, sobe a versão e atualiza.
+  // A parte Escrever (03/12/2026) entrou sem subir: ela vem logo antes da última parte, então nenhuma
+  // contagem `feitos` de quem está no meio passa por cima dela (curso-escrever.test.ts).
   it('a ordem das partes só muda junto com VERSAO_DAS_PARTES', () => {
     const texto = UNIDADES.map((u) =>
       blocosDa(u)
@@ -530,7 +532,7 @@ describe('progresso e liberação', () => {
     ).join('|');
     let h = 0x811c9dc5;
     for (const c of texto) h = Math.imul(h ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
-    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 12, impressao: 'd51d27c1' });
+    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 12, impressao: '86593340' });
   });
 
   // O aluno do zero, terceira rodada: na unidade 1, seis pontos de gramática seguidos, sem pausa, e

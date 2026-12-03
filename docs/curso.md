@@ -124,7 +124,10 @@ próxima parte; a tecla U mostra o mapa das unidades.
   unidade, feitas só com o que já foi ensinado; cada uma entra logo depois do lote da última palavra
   dela e do cartão da gramática nova que ela usa (`trechoDoUso`), e nunca há mais de 2 partes de
   palavras seguidas sem uma de uso, completar ou diálogo (`PALAVRAS_SEGUIDAS`). A pessoa ouve e escolhe
-  a tradução entre três, e a frase errada volta no fim da fila (`tests/curso-uso.test.ts`). Na unidade dos números vem também "Ouvir números" (`curso/numeros.ts`):
+  a tradução entre três, e a frase errada volta no fim da fila (`tests/curso-uso.test.ts`). As
+  erradas são traduções de outras frases do curso até ali que repetem as palavras da certa
+  (`perguntasDeUso`): quem só reconhece ねこ não acerta 小さなねこがいます. Reconhecer uma palavra só
+  resolvia 87% das perguntas; agora resolve 43% (o resto tem palavra que nenhuma outra frase traz). Na unidade dos números vem também "Ouvir números" (`curso/numeros.ts`):
   oito perguntas, seis números de 11 a 100 e dois telefones ditos algarismo por algarismo, com
   erradas parecidas (45 e 54, 14 e 40); o errado volta no fim com o kana do que foi dito. O kanji que é
   a própria palavra com a mesma leitura (一, いち) entra no cartão da palavra ("Palavra e kanji"), sem
@@ -132,7 +135,7 @@ próxima parte; a tecla U mostra o mapa das unidades.
   leitura graduada com shadowing, as notas culturais, o diálogo da situação (`content/curso/dialogos.ts`, um em
   toda unidade com conteúdo novo, feito só com o que já foi ensinado, conferido em `tests/curso-leituras.test.ts`:
   primeiro a conversa inteira sem tradução e uma pergunta de compreensão, depois o shadowing fala por fala, com a
-  tradução) e, no fim, o mini-teste (8 perguntas da unidade, com quatro alternativas, como na
+  tradução), a parte Escrever e, no fim, o mini-teste (8 perguntas da unidade, com quatro alternativas, como na
   prova). A unidade de revisão tem só o objetivo e uma prática com o que já foi visto. O progresso
   conta as partes feitas; quando a ordem delas muda, `VERSAO_DAS_PARTES` sobe e quem estava no meio
   de uma unidade volta para a primeira parte que não é de palavras: pode rever, nunca pular. Na
@@ -156,7 +159,11 @@ próxima parte; a tecla U mostra o mapa das unidades.
   `tests/curso-re-revisao.test.ts`.
 - **Partes novas da versão 11** (`partes-novas.ts`, `PartesNovas.tsx`, conteúdo em `content/curso/`):
   - **Contraste** (`contrastes.ts`): a mesma frase e a partícula que dá o sentido pedido; o erro
-    diz o porquê. に × へ × で no fim da unidade 8 e は × が na 9, antes do completar.
+    diz o porquê. に × へ × で no fim da unidade 8 e は × が na 9, antes do completar, sempre com 4
+    partículas da mesma família (`opcoesDoItem`; へ de destino aceita に). Depois da 9, o completar
+    de toda unidade traz até 2 lacunas de contraste (`contrastesDa`), uma de lugar e uma de は × が,
+    das frases dela ou das anteriores: só os casos claros (に de estar, de hora e de destino, へ, で de
+    ação, が depois de palavra de pergunta, は antes de "pergunta + です"), com o porquê no retorno.
   - **Escuta** (`escutas.ts`): uma conversa de 6 a 10 falas só no áudio, com uma pergunta do tipo
     "o que a pessoa vai fazer primeiro?" (課題理解), e respostas imediatas (即時応答): uma fala e
     três respostas, a pessoa escolhe a que cabe. Vem depois do diálogo, em todas as unidades do A1
@@ -166,6 +173,20 @@ próxima parte; a tecla U mostra o mapa das unidades.
     anúncio de vaga, saquinho de remédio), de 150 a 300 caracteres, com 2 ou 3 perguntas. Vem
     depois da leitura graduada.
   - As frases delas entram na lista de vozes e de furigana (`frasesDasPartesNovas`).
+  - **Escrever** (`escrever.ts`, desde 03/12/2026, sem subir a versão: entra logo antes do
+    mini-teste, então nenhuma contagem `feitos` passa por cima dela): do português para o japonês
+    digitando, 2 palavras da unidade e 2 frases curtas dela (3 a 6 peças, de pontos diferentes, fora
+    as do ditado). A frase vale em qualquer ordem certa dos pedaços (`ordensAceitas`), sem わたしは,
+    com は no lugar de が antes de すき/わかる/できる e de を no negativo, sem o は depois de palavra de
+    tempo; partícula trocada (に × で), fim faltando ou outra forma continuam erradas. A errada mostra
+    a certa e volta uma vez no fim; só a primeira tentativa conta. Depois, "Sua vez": a primeira
+    tarefa de uso da unidade com modelo, em escrita livre (uma frase já vale), pulável sem custo.
+    Sem IA: "Comparar com o modelo" mostra um jeito de responder e quais palavras dele a pessoa
+    usou (`comparaComModelo`); a Fuku corrige só se a pessoa pedir. Não vale nota.
+  - Nas perguntas em português do diálogo, da escuta de tarefa e da leitura aplicada, a certa não é
+    a mais longa mais do que o acaso (até 1/3, `tests/curso-partes-novas.test.ts`). As respostas
+    imediatas são frases japonesas já gravadas: a certa é a mais longa em 31 de 77 (40%), e
+    equilibrar pede frase nova com voz.
 - **Cartões.** `cartoes.ts` monta a apresentação direto do currículo, no mesmo cartão dos jogos
   (`core/Apresentacao.tsx`). O do kanji mostra a leitura usada na palavra, a explicação da troca
   quando ela muda e as outras leituras do curso, separadas em já vistas, desta unidade e mais
@@ -224,7 +245,10 @@ Feito na fase 4, em `src/content/curso/`:
   gramática apagada e quatro opções, todas já apresentadas. Peças que se trocam sem a frase ficar
   errada (は, が, も e を; に e へ; と e や; os fins de frase) nunca são opção errada uma da outra, e a
   tradução desfaz o resto. No ditado, a frase só toca; a pessoa digita em romaji (vira kana na
-  hora) ou usa o teclado japonês. Vale a partícula escrita (は, へ) ou falada (わ, え), e を ou お.
+  hora) ou usa o teclado japonês. Cada peça vale com kanji ou em kana (学生 ou がくせい), como o teclado
+  deixar; a partícula escrita como se fala (わ, え, お) vale, com o aviso de como se escreve. O mesmo
+  vale para a palavra digitada na prova (`confereKana`). Katakana digitado em hiragana vale (o romaji
+  não dá katakana), e o ー vale como a vogal (らあめん).
   A frase errada mostra a certa e volta uma vez no fim, depois das outras; só a primeira tentativa
   conta na nota.
 - **Conversa da unidade** (`src/curso/conversa-da-unidade.ts`): "Conversar sobre a unidade", no fim
@@ -355,7 +379,10 @@ está em `src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
 - **Reprovou (`tentativas.ts`, `games.cursoTentativas` no save):** a pessoa vê o que errou, revê os
   cartões e pratica cada coisa errada até acertar uma vez, em outro formato e com três
   alternativas (`praticaDosErros`, que também tem pergunta para a leitura e a compreensão e nunca
-  sai vazia; prática vazia não conta). Só então vem a prova nova, que volta a pelo menos metade do
+  sai vazia; prática vazia não conta). O erro de produção volta como produção: o ditado e o escrever
+  errados são digitados de novo, e o montar errado monta outra frase do ponto, com Conferir; na
+  prova nova, a palavra errada no digitar volta digitada (ditado ↔ escrever), não como alternativa.
+  Só então vem a prova nova, que volta a pelo menos metade do
   que ela errou, em outro formato: os erros vão na ordem de `errosParaVoltar` (primeiro metade de
   cada seção abaixo do mínimo, depois metade das outras, depois o resto) e o código leva até 30. Na terceira reprovação do dia na mesma prova, a
   próxima tentativa fica para o dia seguinte, com uma explicação calma. A aprovação nunca se perde
