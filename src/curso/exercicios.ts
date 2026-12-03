@@ -151,23 +151,106 @@ export function ditadoDa(u: Unidade, max = 3): Exemplo[] {
   return [...exemplosDaUnidade(u)].sort((a, b) => a.kana.length - b.kana.length || a.jp.localeCompare(b.jp)).slice(0, max);
 }
 
-/** Só o som: sem pontuação nem espaço, katakana como hiragana, を como お. */
-const soSom = (s: string) => kataToHira(s).replace(/[\s、。，．,.？?！!「」・]/gu, '').replace(/を/g, 'お');
+/* ───────── Conferir o que foi digitado ───────── */
 
-/** O que a pessoa pode escrever: como se escreve (は, へ) ou como se fala (わ, え). */
-export function respostasDoDitado(e: Exemplo): string[] {
-  const escrita = soSom(e.kana);
-  const falada = soSom(e.pecas.map((p) => (p.t === 'は' ? 'わ' : p.t === 'へ' ? 'え' : p.kana)).join(''));
-  return escrita === falada ? [escrita] : [escrita, falada];
+const PONTUACAO = /[\s、。，．,.？?！!「」『』・〜～]/gu;
+
+/** A vogal de cada kana, para o ー (コーヒー digitado como こおひい). */
+const VOGAL = new Map<string, string>();
+for (const [v, ks] of [
+  ['あ', 'あかさたなはまやらわがざだばぱぁゃゎ'],
+  ['い', 'いきしちにひみりぎじぢびぴぃ'],
+  ['う', 'うくすつぬふむゆるぐずづぶぷぅゅゔ'],
+  ['え', 'えけせてねへめれげぜでべぺぇ'],
+  ['お', 'おこそとのほもよろをごぞどぼぽぉょ'],
+] as const)
+  for (const k of ks) VOGAL.set(k, v);
+
+/**
+ * Para comparar: katakana como hiragana (o romaji só dá hiragana), sem pontuação nem espaço, e o ー
+ * como a vogal de antes (ラーメン e らあめん são a mesma coisa digitada). Kanji fica como está.
+ */
+export function normalizar(s: string): string {
+  let out = '';
+  for (const c of kataToHira(s).replace(PONTUACAO, '')) out += c === 'ー' ? (VOGAL.get(out.slice(-1)) ?? c) : c;
+  return out;
 }
 
-export function confereDitado(digitado: string, e: Exemplo): boolean {
-  const d = soSom(digitado);
-  return d.length > 0 && respostasDoDitado(e).includes(d);
+/** Um jeito de escrever uma peça: como no exemplo (com kanji), em kana, ou a partícula como se fala. */
+export interface Escrita {
+  t: string;
+  /** A partícula escrita como se fala (わ por は): vale, mas a tela avisa como se escreve. */
+  falada?: string;
 }
 
-/** A palavra digitada em kana bate com `kana`, só pelo som (katakana como hiragana, sem pontuação). */
-export function confereKana(digitado: string, kana: string): boolean {
-  const d = soSom(digitado);
-  return d.length > 0 && d === soSom(kana);
+/** Cada vaga da frase com os jeitos que valem; a vaga com `''` pode ficar vazia. */
+export type Molde = readonly (readonly Escrita[])[];
+
+const SOM_DA_PARTICULA: Readonly<Record<string, string>> = { は: 'わ', へ: 'え', を: 'お' };
+
+/** Os jeitos de escrever a peça: com kanji ou em kana (o teclado japonês converte, o romaji não). */
+export function escritasDa(p: { t: string; kana: string }): Escrita[] {
+  const out: Escrita[] = [];
+  for (const t of [normalizar(p.t), normalizar(p.kana)]) if (!out.some((x) => x.t === t)) out.push({ t });
+  const som = SOM_DA_PARTICULA[p.t];
+  if (som) out.push({ t: som, falada: p.t });
+  return out;
+}
+
+/** O molde de uma frase: uma vaga por peça, na ordem dela. */
+export const moldeDe = (pecas: readonly { t: string; kana: string }[]): Escrita[][] => pecas.filter((p) => normalizar(p.t) !== '').map(escritasDa);
+
+export interface Conferencia {
+  /** As partículas escritas como se falam (は escrita わ), para o aviso. */
+  faladas: string[];
+}
+
+/**
+ * O texto digitado cabe no molde? Cada vaga aceita qualquer um dos seus jeitos, então kanji e kana
+ * se misturam como o teclado japonês deixar (学生 ou がくせい, 食べます ou たべます). Devolve `null`
+ * se não cabe; se cabe, as partículas escritas como se fala (o caminho com menos delas).
+ */
+export function casar(digitado: string, molde: Molde): Conferencia | null {
+  const d = normalizar(digitado);
+  if (d.length === 0) return null;
+  let estados = new Map<number, string[]>([[0, []]]);
+  for (const vaga of molde) {
+    const prox = new Map<number, string[]>();
+    for (const [pos, faladas] of estados)
+      for (const e of vaga) {
+        if (!d.startsWith(e.t, pos)) continue;
+        const f = e.falada ? [...faladas, e.falada] : faladas;
+        const n = pos + e.t.length;
+        const ja = prox.get(n);
+        if (!ja || f.length < ja.length) prox.set(n, f);
+      }
+    if (prox.size === 0) return null;
+    estados = prox;
+  }
+  const f = estados.get(d.length);
+  return f ? { faladas: f } : null;
+}
+
+/**
+ * O ditado: vale a frase como no exemplo, com kanji ou em kana (peça por peça), e a partícula como
+ * se fala (わ, え, お), com aviso. Antes só o som contava: わたしは学生です, digitada com o teclado
+ * japonês que a tela sugere, dava errado.
+ */
+export function conferirDitado(digitado: string, e: Exemplo): Conferencia | null {
+  return casar(digitado, moldeDe(e.pecas));
+}
+
+export const confereDitado = (digitado: string, e: Exemplo): boolean => conferirDitado(digitado, e) !== null;
+
+/** A palavra digitada bate com o kana dela ou com a escrita com kanji (`jp`), sem ligar para katakana nem pontuação. */
+export function confereKana(digitado: string, kana: string, jp?: string): boolean {
+  const d = normalizar(digitado);
+  return d.length > 0 && (d === normalizar(kana) || (jp !== undefined && d === normalizar(jp)));
+}
+
+/** O aviso de quando a partícula foi escrita como se fala: vale, mas a escrita é outra. */
+export function avisoDasFaladas(c: Conferencia | null): string {
+  if (!c || c.faladas.length === 0) return '';
+  const ps = [...new Set(c.faladas)];
+  return ` Só um detalhe: a partícula se escreve ${ps.map((p) => `${p} (soa ${SOM_DA_PARTICULA[p]})`).join(' e ')}.`;
 }

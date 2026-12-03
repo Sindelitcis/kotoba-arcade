@@ -201,6 +201,8 @@ describe('C5: produção na prova', () => {
             expect(acertou(q, 'ん')).toBe(false);
             // Digitar em katakana o que é hiragana vale: o som é o mesmo.
             expect(acertou(q, q.certa.replace(/[ぁ-ゖ]/gu, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)))).toBe(true);
+            // Auditoria de 03/12/2026: a palavra com kanji, como o teclado japonês converte, também vale.
+            expect(deProducao(q) && acertou(q, q.alvo!.jp)).toBe(true);
           }
         }
       }

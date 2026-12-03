@@ -18,7 +18,7 @@ import { Icone } from '../core/Icone';
 import { useSemLegenda } from '../core/LegendaVoz';
 import { romajiToHiragana } from '../core/kana';
 import { tocarSequencia } from '../core/sequencia';
-import { confereDitado, lacunasDa, type Lacuna } from './exercicios';
+import { avisoDasFaladas, conferirDitado, lacunasDa, type Lacuna } from './exercicios';
 import { app, commit } from '../core/app';
 import { avaliarPonto, cartaDoPonto } from './motor';
 import { FORMAS, NOME_DO_TIPO, perguntasDeForma } from './formas';
@@ -427,6 +427,7 @@ export function DitadoView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
   const [i, setI] = useState(0);
   const [texto, setTexto] = useState('');
   const [conferido, setConferido] = useState<boolean | null>(null);
+  const [aviso, setAviso] = useState('');
   const [acertos, setAcertos] = useState(0);
   const campo = useRef<HTMLInputElement>(null);
   const e = exemplos[fila[i] ?? -1];
@@ -443,8 +444,10 @@ export function DitadoView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
   const kana = romajiToHiragana(texto, true);
   const conferir = () => {
     if (!e || conferido !== null || !texto.trim()) return;
-    const ok = confereDitado(kana, e);
+    const c = conferirDitado(kana, e);
+    const ok = c !== null;
     setConferido(ok);
+    setAviso(avisoDasFaladas(c));
     // Só a primeira tentativa conta na nota; a segunda é para fixar.
     if (ok && !deNovo) setAcertos((a) => a + 1);
     if (!ok && !deNovo) setFila((f) => [...f, f[i]!]);
@@ -479,7 +482,7 @@ export function DitadoView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
         <span class="gr-tag">
           Ditado · {contador(i, fila.length, exemplos.length)}
         </span>
-        <p class="lc-enunciado">Ouça e escreva a frase em kana. Digite em romaji (watashi) ou use o teclado japonês.</p>
+        <p class="lc-enunciado">Ouça e escreva a frase. Digite em romaji (watashi vira わたし) ou use o teclado japonês, com ou sem kanji.</p>
         <input
           ref={campo}
           class="cs-ditado-campo"
@@ -505,7 +508,7 @@ export function DitadoView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
           <>
             <p class={conferido ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
               {conferido
-                ? 'Isso, igual ao áudio.'
+                ? `Isso, igual ao áudio.${aviso}`
                 : deNovo
                   ? 'Ainda não. Compare com a frase certa e ouça de novo.'
                   : 'Quase. Compare com a frase certa e ouça de novo. Ela volta no fim para você tentar outra vez.'}

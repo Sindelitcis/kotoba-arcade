@@ -224,7 +224,10 @@ Feito na fase 4, em `src/content/curso/`:
   gramática apagada e quatro opções, todas já apresentadas. Peças que se trocam sem a frase ficar
   errada (は, が, も e を; に e へ; と e や; os fins de frase) nunca são opção errada uma da outra, e a
   tradução desfaz o resto. No ditado, a frase só toca; a pessoa digita em romaji (vira kana na
-  hora) ou usa o teclado japonês. Vale a partícula escrita (は, へ) ou falada (わ, え), e を ou お.
+  hora) ou usa o teclado japonês. Cada peça vale com kanji ou em kana (学生 ou がくせい), como o teclado
+  deixar; a partícula escrita como se fala (わ, え, お) vale, com o aviso de como se escreve. O mesmo
+  vale para a palavra digitada na prova (`confereKana`). Katakana digitado em hiragana vale (o romaji
+  não dá katakana), e o ー vale como a vogal (らあめん).
   A frase errada mostra a certa e volta uma vez no fim, depois das outras; só a primeira tentativa
   conta na nota.
 - **Conversa da unidade** (`src/curso/conversa-da-unidade.ts`): "Conversar sobre a unidade", no fim

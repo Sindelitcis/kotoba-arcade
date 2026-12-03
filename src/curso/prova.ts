@@ -160,10 +160,10 @@ export function numerosDasPecas(pecas: readonly { t: string }[], resposta: strin
 /** As peças escolhidas no montar viram uma resposta só, nesta forma. */
 export const juntarPecas = (pecas: readonly string[]): string => pecas.join(' ');
 
-/** A resposta vale? Na de escolher, a alternativa certa; na digitada, o mesmo som; no montar, uma ordem certa. */
+/** A resposta vale? Na de escolher, a alternativa certa; na digitada, a palavra em kana ou com kanji; no montar, uma ordem certa. */
 export function acertou(q: Questao, resposta: string | undefined): boolean {
   if (resposta === undefined) return false;
-  if (deProducao(q)) return digitada(q) ? q.aceitas.some((a) => confereKana(resposta, a)) : q.aceitas.includes(resposta);
+  if (deProducao(q)) return digitada(q) ? q.aceitas.some((a) => confereKana(resposta, a, q.alvo?.jp)) : q.aceitas.includes(resposta);
   return resposta === q.certa;
 }
 
