@@ -225,7 +225,15 @@ async function praticarErros(page: Page): Promise<void> {
   await expect(pratica).toBeVisible();
   for (let n = 0; n < 80 && (await pratica.isVisible()); n++) {
     const i = await pratica.getAttribute('data-i');
-    await page.locator('[data-testid="pv-pratica-opcao"][data-certa="1"]').click();
+    // O erro de produção volta como produção: digitar ou montar, e conferir.
+    const resposta = await pratica.getAttribute('data-resposta');
+    if (resposta !== null && (await page.getByTestId('pv-pratica-campo').count()) > 0) {
+      await page.getByTestId('pv-pratica-campo').fill(resposta);
+      await page.getByTestId('pv-pratica-conferir').click();
+    } else if (resposta !== null) {
+      for (const t of resposta.split(' ')) await page.locator(`[data-testid="pv-pratica-peca"][data-t="${t}"]:not([disabled])`).first().click();
+      await page.getByTestId('pv-pratica-conferir').click();
+    } else await page.locator('[data-testid="pv-pratica-opcao"][data-certa="1"]').click();
     await expect(page.getByTestId('pv-pratica-retorno')).toBeVisible();
     await page.getByTestId('pv-pratica-seguir').click();
     if (await pratica.isVisible()) await expect(pratica).not.toHaveAttribute('data-i', i ?? '');

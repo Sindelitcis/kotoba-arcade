@@ -365,7 +365,10 @@ está em `src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
 - **Reprovou (`tentativas.ts`, `games.cursoTentativas` no save):** a pessoa vê o que errou, revê os
   cartões e pratica cada coisa errada até acertar uma vez, em outro formato e com três
   alternativas (`praticaDosErros`, que também tem pergunta para a leitura e a compreensão e nunca
-  sai vazia; prática vazia não conta). Só então vem a prova nova, que volta a pelo menos metade do
+  sai vazia; prática vazia não conta). O erro de produção volta como produção: o ditado e o escrever
+  errados são digitados de novo, e o montar errado monta outra frase do ponto, com Conferir; na
+  prova nova, a palavra errada no digitar volta digitada (ditado ↔ escrever), não como alternativa.
+  Só então vem a prova nova, que volta a pelo menos metade do
   que ela errou, em outro formato: os erros vão na ordem de `errosParaVoltar` (primeiro metade de
   cada seção abaixo do mínimo, depois metade das outras, depois o resto) e o código leva até 30. Na terceira reprovação do dia na mesma prova, a
   próxima tentativa fica para o dia seguinte, com uma explicação calma. A aprovação nunca se perde

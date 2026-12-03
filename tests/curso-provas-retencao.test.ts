@@ -280,6 +280,37 @@ describe('retentativa', () => {
     }
   });
 
+  // Auditoria de 03/12/2026 (pilar 4): quem errou o escrever ou o montar praticava escolhendo.
+  it('erro de produção volta como produção: na prática e na prova seguinte', () => {
+    for (const u of CONTEUDO.slice(2, 12)) {
+      const p = montarProva(u, 'K7QH');
+      const prod = p.questoes.filter((q) => deProducao(q) && q.secao === 'producao');
+      const erros = prod.map(chaveDoErro);
+      expect(erros.length, u.id).toBe(3);
+      const pr = praticaDosErros(u, erros, seededRng(3));
+      expect(pr, u.id).toHaveLength(prod.length);
+      for (const q of pr) {
+        expect(deProducao(q), `${u.id} ${q.tipo}`).toBe(true);
+        expect(q.opcoes).toEqual([]);
+        expect(acertou(q, q.certa)).toBe(true);
+      }
+      expect(pr.map((q) => q.tipo).sort()).toEqual(prod.map((q) => q.tipo).sort());
+      // Na prova seguinte, a palavra errada no digitar volta digitada (no outro formato) e não como alternativa.
+      const palavras = prod.flatMap((q) => (deProducao(q) && q.alvo ? [q.alvo.id] : []));
+      const nova = montarProva(u, 'ZZ22', { voltar: erros });
+      const deItens = nova.questoes.filter((q) => deItem(q) && q.secao === 'vocabulario').map((q) => (deItem(q) ? q.item.id : ''));
+      const digitadas = nova.questoes.filter((q) => deProducao(q) && q.alvo && q.secao === 'producao');
+      expect(digitadas.length, u.id).toBe(2);
+      for (const id of palavras) {
+        expect(deItens, `${u.id} ${id}`).not.toContain(id);
+        const q = digitadas.find((x) => deProducao(x) && x.alvo!.id === id);
+        expect(q, `${u.id} ${id}`).toBeTruthy();
+        expect(`${id}@${q!.tipo}`).not.toBe(erros.find((c) => semFormato(c) === id));
+      }
+      expect(nova.questoes.filter((q) => q.secao === 'vocabulario' && deItem(q)).length).toBe(p.questoes.filter((q) => q.secao === 'vocabulario' && deItem(q)).length);
+    }
+  });
+
   it('o resultado explica a alternativa errada', () => {
     const p = montarProva(CONTEUDO[4]!, 'K7QH');
     const q = p.questoes.find((x) => deItem(x) && x.origem && Object.keys(x.origem).length > 0)!;
