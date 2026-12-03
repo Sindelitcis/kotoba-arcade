@@ -429,6 +429,10 @@ Tudo sai dos mesmos dados da lição, então o papel nunca fica diferente do sit
   carta `#meaning` do kanji não é mais criada: nada a cobrava.
 - **Mini-simulado nas unidades 5, 10 e 15:** a revisão do meio do nível não é unidade nova: a
   prova dessas unidades traz um mini-simulado de 20 questões com tudo do nível até ali (`prova.ts`).
+- **O A1 dentro do A2:** o simulado e os mini-simulados do A2 trazem um quarto do vocabulário e um
+  ponto ou mais de gramática do A1 (`MISTURA_DO_NIVEL_ANTERIOR`; o ponto do A1 só entra cobrado pela
+  peça ou forma dele), e a revisão de hoje no A2 guarda um quarto da rodada para o A1 vencido
+  (`PARTE_DO_NIVEL_ANTERIOR`, em `hoje.ts`). O N4 pressupõe o N5.
 - **Jogos livres:** KanjiMon, Kana Beat, Memória, Cena Viva e os outros, só com o que já foi estudado.
   A coleção do KanjiMon cresce com os kanji das lições.
 - **Uso:** conversa por voz com a IA sobre os temas já vistos, leitura graduada e shadowing.

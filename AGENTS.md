@@ -77,7 +77,8 @@ Estado em 02/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
     por dia; nota do FSRS pelo formato (2-3 opções = difícil) em todo lugar, inclusive Módulo 0 e
     espelho da carta do kanji, mas nos passos de aprendizagem a dica vale bom (senão a carta não se
     forma; `tests/curso-semanas.test.ts` simula meses de "Continuar" com `tests/aluno-simulado.ts`);
-    a revisão de gramática cobra o próprio ponto (forma, peça dele ou montar; `gramaticaDaRevisao`); revisão diária com teto dinâmico; freio de parte nova de palavras e
+    a revisão de gramática cobra o próprio ponto (forma, peça dele ou montar; `gramaticaDaRevisao`);
+    no A2, o simulado, os mini-simulados e a revisão de hoje também trazem o A1 (um quarto); revisão diária com teto dinâmico; freio de parte nova de palavras e
     kanji com fila grande, por qualquer caminho (`hoje.ts`, `freio`); uma carta de leitura por par
     kanji e leitura (`leituras-por-par.ts`; na migração, kanji com 2+ leituras entra como difícil).
   - **Re-revisão das provas:** testes com as estratégias de chute em

@@ -122,12 +122,49 @@ export function revisouHaPouco(save: CursoSave, now: number): boolean {
   return save.revisouEm !== undefined && now >= save.revisouEm && now - save.revisouEm < PAUSA_DA_REVISAO;
 }
 
+/**
+ * No A2, pelo menos esta parte da rodada é do que venceu do A1 (quando há). Ordenada só pela chance
+ * de lembrar, a rodada enchia com as palavras novas do A2, e as do A1 esperavam (auditoria de
+ * retenção, 03/12/2026).
+ */
+export const PARTE_DO_NIVEL_ANTERIOR = 0.25;
+
+/** Os primeiros `n` de `xs`, com a parte garantida de `deAntes` no lugar dos últimos do nível. */
+export function comNivelAnterior<T>(xs: readonly T[], n: number, deAntes: (x: T) => boolean): T[] {
+  const rodada = xs.slice(0, n);
+  const garantidos = Math.min(xs.filter(deAntes).length, Math.ceil(n * PARTE_DO_NIVEL_ANTERIOR));
+  const falta = garantidos - rodada.filter(deAntes).length;
+  if (falta <= 0) return rodada;
+  const entram = xs.slice(n).filter(deAntes).slice(0, falta);
+  // Saem os do nível menos esquecidos (os últimos da rodada).
+  const saem = new Set(rodada.filter((x) => !deAntes(x)).slice(-entram.length));
+  return [...rodada.filter((x) => !saem.has(x)), ...entram];
+}
+
+/** O que é de nível anterior ao da unidade mais adiantada (vazio no A1). */
+const niveisAnteriores = new Map<number, { itens: ReadonlySet<string>; pontos: ReadonlySet<string> }>();
+function deNivelAnterior(ate: number): { itens: ReadonlySet<string>; pontos: ReadonlySet<string> } {
+  const pronto = niveisAnteriores.get(ate);
+  if (pronto) return pronto;
+  const nivel = UNIDADES.find((u) => u.ordem === ate)?.nivel;
+  const antes = UNIDADES.filter((u) => u.ordem <= ate && u.nivel !== nivel);
+  const doNivel = new Set(itensAte(ate, nivel).map((i) => i.carta));
+  const out = { itens: new Set(antes.length ? itensAte(ate).filter((i) => !doNivel.has(i.carta)).map((i) => i.carta) : []), pontos: new Set(antes.flatMap((u) => u.gramatica)) };
+  niveisAnteriores.set(ate, out);
+  return out;
+}
+
 export function revisaoDeHoje(save: CursoSave, cards: Cards, now: number): RevisaoDeHoje {
   const ate = ateOndeFoi(save);
   const kana = vencidos(kanaDaRevisao(save, cards), (k) => k.carta, cards, now);
   const itens = ate > 0 ? vencidos(itensAte(ate), (i) => i.carta, cards, now) : [];
   const pontos = ate > 0 ? vencidos(pontosAte(ate), cartaDoPonto, cards, now) : [];
-  const rodada = { kana: kana.slice(0, KANA_DE_HOJE), itens: itens.slice(0, tetoDeHoje(itens.length)), pontos: pontos.slice(0, PONTOS_DE_HOJE) };
+  const antes = deNivelAnterior(ate);
+  const rodada = {
+    kana: kana.slice(0, KANA_DE_HOJE),
+    itens: comNivelAnterior(itens, tetoDeHoje(itens.length), (i) => antes.itens.has(i.carta)),
+    pontos: comNivelAnterior(pontos, PONTOS_DE_HOJE, (p) => antes.pontos.has(p)),
+  };
   const total = kana.length + itens.length + pontos.length;
   return { ...rodada, vencidos: total, faltam: total - rodada.kana.length - rodada.itens.length - rodada.pontos.length };
 }

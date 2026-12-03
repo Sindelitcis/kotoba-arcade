@@ -154,9 +154,10 @@ describe('montagem da prova', () => {
     }
   });
 
-  it('no simulado, as frases só usam o que o nível ensinou, e a escuta não repete frase da gramática', () => {
+  it('no simulado, as frases só usam o que já foi ensinado, e a escuta não repete frase da gramática', () => {
     for (const u of SIMULADOS) {
-    const doNivel = new Set(UNIDADES.filter((x) => x.nivel === u.nivel && x.ordem < u.ordem).flatMap(exemplosDaUnidade).map((e) => e.jp));
+    // A gramática do A2 também traz pontos do A1 (MISTURA_DO_NIVEL_ANTERIOR); nada de depois.
+    const doNivel = new Set(UNIDADES.filter((x) => x.ordem < u.ordem).flatMap(exemplosDaUnidade).map((e) => e.jp));
     for (const s of SEMENTES) {
       const frases = montarProva(u, s).questoes.filter((q) => !deItem(q));
       for (const q of frases.filter(deFrase)) if (q.tipo !== 'texto' && q.tipo !== 'compreensao') expect(doNivel.has(q.frase.jp), q.frase.jp).toBe(true);
@@ -164,6 +165,30 @@ describe('montagem da prova', () => {
       for (const q of frases.filter(deFrase).filter((x) => x.secao === 'escuta')) expect(gram.has(q.frase.jp)).toBe(false);
     }
     }
+  });
+
+  // Auditoria de retenção, 03/12/2026: o simulado e os mini-simulados do A2 não tinham nada do A1,
+  // e o N4 de verdade pressupõe o N5.
+  it('o simulado e os mini-simulados do A2 também cobram palavras e pontos do A1', () => {
+    const a1 = new Set(itensAte(Math.max(...UNIDADES.filter((x) => x.nivel === 'A1').map((x) => x.ordem)), 'A1').map((i) => i.id));
+    const pontosA1 = new Set(UNIDADES.filter((x) => x.nivel === 'A1').flatMap((x) => x.gramatica));
+    const frasesA1 = new Map(UNIDADES.filter((x) => x.nivel === 'A1').flatMap(exemplosDaUnidade).map((e) => [e.jp, e.ponto]));
+    const provas = UNIDADES.filter((x) => x.nivel === 'A2' && (x.revisao || [5, 10, 15].includes(x.numero)));
+    expect(provas.length).toBe(4);
+    for (const u of provas)
+      for (const s of SEMENTES) {
+        const qs = montarProva(u, s).questoes;
+        const itensA1 = qs.filter(deItem).filter((q) => a1.has(q.item.id));
+        expect(itensA1.length, `${u.id} ${s}: palavras do A1`).toBeGreaterThanOrEqual(u.revisao ? 4 : 3);
+        // Ponto do A1 cobrado pela própria peça (ou pela forma).
+        const gramA1 = qs.filter((q) => !deItem(q) && (q.secao === 'gramatica' || q.secao === 'acumulado') && (q.tipo === 'forma' ? pontosA1.has(q.forma.ponto) : deFrase(q) && q.tipo === 'completar' && frasesA1.has(q.frase.jp)));
+        expect(gramA1.length, `${u.id} ${s}: gramática do A1`).toBeGreaterThanOrEqual(1);
+        // E nada do A1 tira o nível do centro: três quartos ou mais continuam do A2.
+        expect(itensA1.length).toBeLessThanOrEqual(qs.filter(deItem).length / 2);
+      }
+    // O A1 não muda: nada de outro nível no simulado dele.
+    const simA1 = UNIDADES.find((x) => x.nivel === 'A1' && x.revisao)!;
+    for (const q of montarProva(simA1, 'K7QH').questoes.filter(deItem)) expect(a1.has(q.item.id)).toBe(true);
   });
 
   it('na leitura, a certa é uma frase do texto e as erradas não estão nele', () => {

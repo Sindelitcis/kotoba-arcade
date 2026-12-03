@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { apresentar, avaliar } from '../src/core/ensino';
 import { newCard, State, type CardState } from '../src/core/srs';
-import { abaInicial, FREIO_LIGA, FREIO_SOLTA, ITENS_DE_HOJE, ITENS_NO_MAXIMO, KANA_DE_HOJE, gramaticaDaRevisao, gramaticaDoPonto, PAUSA_DA_REVISAO, PONTOS_DE_HOJE, proximoPasso, revisaoDeHoje, tetoDeHoje, venceuParaRevisao } from '../src/curso/hoje';
+import { abaInicial, FREIO_LIGA, FREIO_SOLTA, ITENS_DE_HOJE, ITENS_NO_MAXIMO, KANA_DE_HOJE, gramaticaDaRevisao, gramaticaDoPonto, PARTE_DO_NIVEL_ANTERIOR, PAUSA_DA_REVISAO, PONTOS_DE_HOJE, proximoPasso, revisaoDeHoje, tetoDeHoje, venceuParaRevisao } from '../src/curso/hoje';
 import { avaliarPonto, blocosDa, cartaDoPonto, registrarProva } from '../src/curso/motor';
 import { UNIDADES } from '../src/content/curso';
 import { kanaFeitos, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana } from '../src/curso/modulo0';
@@ -174,6 +174,34 @@ describe('o que o Continuar abre hoje', () => {
     // Os pontos de forma voltam como forma, não como a partícula da frase.
     for (const p of ['te-kudasai', 'te-imasu', 'te-forma', 'nai-kei', 'ukemi', 'sonkeigo'].filter((x) => pontos.includes(x)))
       expect(gramaticaDoPonto(p, seededRng(1))?.tipo, p).not.toBe('lacuna');
+  });
+
+  // Auditoria de retenção, 03/12/2026: no A2, a rodada (pela chance de lembrar) enchia com as
+  // palavras novas do A2 e o A1 vencido ficava para depois.
+  it('no A2, parte da rodada é do A1 vencido, mesmo com o A2 mais esquecido', () => {
+    const a1 = UNIDADES.filter((u) => u.nivel === 'A1');
+    const fimA1 = Math.max(...a1.map((u) => u.ordem));
+    const u2 = UNIDADES.find((u) => u.nivel === 'A2' && u.numero === 3)!;
+    const save = ensureCursoSave({});
+    save.modulo0 = LOTES_DO_MODULO.length;
+    for (const u of UNIDADES.filter((x) => x.ordem <= u2.ordem)) save.feitos[u.id] = 99;
+    const doA1 = itensAte(fimA1).slice(0, 30).map((i) => i.carta);
+    const doA2 = itensAte(u2.ordem, 'A2').slice(0, 40).map((i) => i.carta);
+    const pontosA1 = a1.flatMap((u) => u.gramatica).slice(0, 6);
+    const pontosA2 = UNIDADES.filter((u) => u.nivel === 'A2' && u.ordem <= u2.ordem).flatMap((u) => u.gramatica);
+    // O A1 venceu há pouco (chance alta); o A2 venceu há muito (chance baixa).
+    const cards = vistas([...doA1, ...pontosA1.map(cartaDoPonto)]);
+    const depois = T0 + 30 * DIA;
+    for (const k of [...doA1, ...pontosA1.map(cartaDoPonto)]) cards[k] = { ...cards[k]!, state: State.Review, stability: 20, last_review: depois - 21 * DIA, due: depois - DIA };
+    apresentar(cards, [...doA2, ...pontosA2.map(cartaDoPonto)], T0 - 60 * DIA);
+    for (const k of [...doA2, ...pontosA2.map(cartaDoPonto)]) avaliar(cards, k, { correct: true }, T0 - 60 * DIA);
+    const rev = revisaoDeHoje(save, cards, depois);
+    const a1Ids = new Set(doA1);
+    const naRodada = rev.itens.filter((i) => a1Ids.has(i.carta)).length;
+    expect(naRodada).toBeGreaterThanOrEqual(Math.ceil(rev.itens.length * PARTE_DO_NIVEL_ANTERIOR));
+    expect(naRodada).toBeLessThan(rev.itens.length);
+    expect(rev.pontos.some((p) => pontosA1.includes(p))).toBe(true);
+    expect(rev.pontos.length).toBe(PONTOS_DE_HOJE);
   });
 
   it('o completar dá a nota do ponto, só se ele já foi apresentado', () => {

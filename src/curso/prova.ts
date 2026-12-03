@@ -922,7 +922,10 @@ function questoesDeProducao(
  * unidades voltava a menos da metade do que tinha errado.
  */
 function questoesDoAcumulado(u: Unidade, rng: Rng, frasesUsadas: Set<string>, itensUsados: ReadonlySet<string>, certasUsadas: ReadonlySet<string>, voltar: ReadonlyMap<string, string>, naoVistos: ReadonlySet<string>): Questao[] {
-  const pool = itensAte(u.ordem, u.nivel).filter((i) => !naoVistos.has(i.id));
+  const doNivel = itensAte(u.ordem, u.nivel).filter((i) => !naoVistos.has(i.id));
+  // No A2, o nível de antes também volta (MISTURA_DO_NIVEL_ANTERIOR): o mesmo que o simulado.
+  const deAntes = itensDeAntesDoNivel(u, naoVistos);
+  const pool = deAntes.length ? [...deAntes, ...doNivel] : doNivel;
   const unidades = UNIDADES.filter((x) => x.nivel === u.nivel && x.ordem <= u.ordem && !x.revisao);
   const itens: QuestaoDeItem[] = [];
   const jaVieram = new Set(itensUsados);
@@ -935,10 +938,18 @@ function questoesDoAcumulado(u: Unidade, rng: Rng, frasesUsadas: Set<string>, it
       jaVieram.add(item.id);
     }
   }
+  for (const item of deAntes.length ? shuffle(rng, deAntes.filter((i) => !jaVieram.has(i.id))) : []) {
+    if (itens.filter((q) => !doNivel.includes(q.item)).length >= Math.round(14 * MISTURA_DO_NIVEL_ANTERIOR)) break;
+    const q = questaoDeItem(item, tipoSorteado(item, rng), pool, rng, 'acumulado');
+    if (q) {
+      itens.push(q);
+      jaVieram.add(item.id);
+    }
+  }
   const porUnidade = unidades.map((x) => {
     const antes = new Set(itensAte(x.ordem - 1).map((y) => y.id));
     const ate = new Set(itensAte(x.ordem).map((y) => y.id));
-    return shuffle(rng, pool.filter((i) => ate.has(i.id) && !antes.has(i.id) && !jaVieram.has(i.id)));
+    return shuffle(rng, doNivel.filter((i) => ate.has(i.id) && !antes.has(i.id) && !jaVieram.has(i.id)));
   });
   for (let r = 0; itens.length < 14 && porUnidade.some((xs) => xs.length > r); r++)
     for (const xs of porUnidade) {
@@ -950,6 +961,19 @@ function questoesDoAcumulado(u: Unidade, rng: Rng, frasesUsadas: Set<string>, it
   const frases = unidades.flatMap(exemplosDaUnidade).filter((e) => !frasesUsadas.has(e.jp));
   const conhecidas = gramaticaAte(u.ordem);
   const completar: QuestaoDeFrase[] = [];
+  // Um ponto do nível de antes, cobrado pela peça dele.
+  for (const g of shuffle(rng, pontosDeAntesDoNivel(u))) {
+    const dele = new Set(pecasDoPonto(g));
+    const q = shuffle(rng, exemplosDoPonto(g))
+      .filter((e) => !frasesUsadas.has(e.jp))
+      .map((e) => questaoDeCompletar(e, rng, conhecidas, dele, false))
+      .find((x) => x && dele.has(x.certa) && !certasUsadas.has(x.certa));
+    if (q) {
+      completar.push({ ...q, secao: 'acumulado' });
+      frasesUsadas.add(q.frase.jp);
+      break;
+    }
+  }
   // O ponto errado da última vez primeiro; a peça que já caiu na gramática desta prova só volta se não houver outra.
   const doPonto = (e: Exemplo) => voltar.has(`g:${e.ponto}`);
   const embaralhadas = [...shuffle(rng, frases.filter(doPonto)), ...shuffle(rng, frases.filter((e) => !doPonto(e)))];
@@ -975,40 +999,94 @@ export function kanjiAte(ordem: number): string[] {
   return [...new Set(UNIDADES.filter((x) => x.ordem <= ordem).flatMap((x) => x.kanji.map((k) => k.k)))];
 }
 
+/**
+ * Quanto do nível de antes volta no simulado e no mini-simulado do nível seguinte: o N4 de verdade
+ * pressupõe o N5, e o simulado do A2 não tinha nada do A1 (auditoria de retenção, 03/12/2026).
+ */
+export const MISTURA_DO_NIVEL_ANTERIOR = 0.25;
+
+/** Os itens dos níveis anteriores ao da unidade (vazio no A1). */
+const itensDeAntesDoNivel = (u: Unidade, naoVistos: ReadonlySet<string>): ItemPratica[] => {
+  const doNivel = new Set(itensAte(u.ordem, u.nivel).map((i) => i.id));
+  return itensAte(u.ordem - 1).filter((i) => !doNivel.has(i.id) && !naoVistos.has(i.id));
+};
+
+/**
+ * Os pontos de gramática dos níveis anteriores ao da unidade (vazio no A1) que a prova consegue
+ * cobrar pelo próprio ponto: com tabela de formas ou com lacuna da peça dele.
+ */
+const pontosDeAntesDoNivel = (u: Unidade): string[] => UNIDADES.filter((x) => x.ordem < u.ordem && x.nivel !== u.nivel).flatMap((x) => x.gramatica.filter((g) => cobravelPeloPonto(g, x)));
+
+const cobraveis = new Map<string, boolean>();
+function cobravelPeloPonto(g: string, dono: Unidade): boolean {
+  let ok = cobraveis.get(g);
+  if (ok === undefined) {
+    // Sorteio próprio: conferir não pode mexer no sorteio da prova (o código gera a mesma prova).
+    const rng = seededRng(1);
+    const dele = new Set(pecasDoPonto(g));
+    ok = perguntasDeForma(dono, rng, 1, [g]).length > 0 || exemplosDoPonto(g).some((e) => dele.has(lacunaDo(e, rng, gramaticaAte(dono.ordem), dele)?.resposta.t ?? ''));
+    cobraveis.set(g, ok);
+  }
+  return ok;
+}
+
+/** `doNivel` com um de `deAntes` a cada `cada` posições (o 4º, o 8º...), até acabar `deAntes`. */
+function intercalar<T>(doNivel: readonly T[], deAntes: readonly T[], cada: number): T[] {
+  const out: T[] = [];
+  let a = 0;
+  for (const x of doNivel) {
+    if (a < deAntes.length && out.length % cada === cada - 1) out.push(deAntes[a++] as T);
+    out.push(x);
+  }
+  return [...out, ...deAntes.slice(a)];
+}
+
 function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[] {
   const nivel = UNIDADES.filter((x) => x.nivel === u.nivel && x.ordem < u.ordem && !x.revisao);
   const naoVistos = kanjiNaoVistos(plano);
   const anteriores = itensAte(u.ordem - 1, u.nivel).filter((i) => !naoVistos.has(i.id));
   const voltar = new Map(plano.voltar.map((c) => [semFormato(c), formatoDe(c)]));
+  // No A2, um quarto do vocabulário e da gramática vem do A1, espalhado entre as do nível.
+  const deAntes = itensDeAntesDoNivel(u, naoVistos);
+  const cada = Math.round(1 / MISTURA_DO_NIVEL_ANTERIOR);
+  const todos = deAntes.length ? [...deAntes, ...anteriores] : anteriores;
+  const doNivel = (i: ItemPratica) => !deAntes.length || anteriores.includes(i);
+  const sorteados = deAntes.length ? intercalar(shuffle(rng, anteriores), shuffle(rng, deAntes).slice(0, Math.round(SIMULADO.vocabulario * MISTURA_DO_NIVEL_ANTERIOR)), cada) : shuffle(rng, anteriores);
   const vocab: QuestaoDeItem[] = [];
-  for (const item of [...anteriores.filter((i) => voltar.has(i.id)), ...shuffle(rng, anteriores)]) {
+  for (const item of [...todos.filter((i) => voltar.has(i.id)), ...sorteados]) {
     if (vocab.length >= SIMULADO.vocabulario) break;
     if (vocab.some((q) => q.item.id === item.id)) continue;
     const antes = voltar.get(item.id);
-    const q = questaoDeItem(item, antes !== undefined ? outroFormato(item, antes, rng) : tipoSorteado(item, rng), anteriores, rng, 'vocabulario');
+    const q = questaoDeItem(item, antes !== undefined ? outroFormato(item, antes, rng) : tipoSorteado(item, rng), doNivel(item) ? anteriores : todos, rng, 'vocabulario');
     if (q) vocab.push(q);
   }
 
   // Gramática: um ponto por questão, três de transformar a forma; metade sem a tradução.
   const conhecidas = gramaticaAte(u.ordem);
   // O ponto errado da última vez vem primeiro (antes o simulado novo não olhava para isso).
-  const todosPontos = shuffle(rng, nivel.flatMap((x) => x.gramatica));
-  const pontos = [...todosPontos.filter((g) => voltar.has(`g:${g}`)), ...todosPontos.filter((g) => !voltar.has(`g:${g}`))];
+  const pontosDeAntes = pontosDeAntesDoNivel(u);
+  const todosPontos = pontosDeAntes.length
+    ? intercalar(shuffle(rng, nivel.flatMap((x) => x.gramatica)), shuffle(rng, pontosDeAntes).slice(0, Math.round(SIMULADO.gramatica * MISTURA_DO_NIVEL_ANTERIOR)), cada)
+    : shuffle(rng, nivel.flatMap((x) => x.gramatica));
+  const pontos = [...[...pontosDeAntes, ...nivel.flatMap((x) => x.gramatica)].filter((g) => voltar.has(`g:${g}`)), ...todosPontos.filter((g) => !voltar.has(`g:${g}`))];
   const gramatica: (QuestaoDeFrase | QuestaoDeForma)[] = [];
   let formas = 0;
   let semTraducao = SIMULADO.gramatica / 2 - 3;
   for (const g of pontos) {
     if (gramatica.length >= SIMULADO.gramatica) break;
-    const dono = nivel.find((x) => x.gramatica.includes(g))!;
+    const dono = UNIDADES.find((x) => x.gramatica.includes(g))!;
     const f = formas < 3 ? perguntasDeForma(dono, rng, 1, [g])[0] : undefined;
     if (f) {
       formas++;
       gramatica.push(questaoDeForma(f));
       continue;
     }
+    const dele = new Set(pecasDoPonto(g));
     for (const e of shuffle(rng, exemplosDoPonto(g))) {
-      const q = questaoDeCompletar(e, rng, conhecidas, new Set(pecasDoPonto(g)), semTraducao > 0);
+      const q = questaoDeCompletar(e, rng, conhecidas, dele, semTraducao > 0);
       if (!q || gramatica.some((x) => deFrase(x) && x.certa === q.certa)) continue;
+      // O ponto do nível de antes só entra se a lacuna é dele (senão a questão não cobra o A1).
+      if (dono.nivel !== u.nivel && !dele.has(q.certa)) continue;
       if (q.semTraducao) semTraducao--;
       gramatica.push(q);
       break;
