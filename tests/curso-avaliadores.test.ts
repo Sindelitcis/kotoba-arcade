@@ -48,7 +48,8 @@ describe('prova', () => {
     for (const u of UNIDADES)
       for (const s of SEMENTES)
         for (const q of montarProva(u, s).questoes.filter(deItem)) expect(q.opcoes.includes('はい') && q.opcoes.includes('うん'), `${u.id} ${s}`).toBe(false);
-  });
+    // Monta a prova de cada unidade com cada semente: uns 20 s, no limite do padrão (falhava por tempo).
+  }, 90_000);
 
   // Na unidade 8, as três lacunas eram が.
   it('a mesma peça não cai em duas lacunas da prova quando há outras', () => {
