@@ -54,16 +54,16 @@ Estado em 02/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   nota) só usa o que já foi apresentado, pela `ordem` (`tests/curso-motor.test.ts` e os outros `curso-` de `tests/`). Gramática entra
   intercalada com as palavras, em grupos de até 2 pontos, com regra própria (`content/curso/regras.ts`),
   4 a 6 exemplos, tabela de formas e exercício de transformar. Erro reabre o cartão do ponto.
-- **Auditoria de 29/11/2026** (4 revisores: interface, ensino, provas, professora; relatório fora do
-  repositório). Tudo o que ela pediu entrou em 30/11 e 02/12:
+- **Auditoria de 29/11/2026 e re-revisão de 02/12/2026** (4 revisores: interface, ensino, provas,
+  professora; relatórios fora do repositório). Tudo o que pediram entrou até 02/12:
   - **Conteúdo:** regras de が, casual, でしょう, がる e as rasas corrigidas; pontos novos
-    contraste-ni-de (a1-08), wa-ga (a1-09), josuushi (a1-04), ni-iku-mokuteki (a1-07), adj-te (a1-10)
+    contraste-ni-de (a1-08), wa-ga (a1-09), josuushi (hoje na a1-11), ni-iku-mokuteki (a1-07), adj-te (a1-10)
     e jidou-tadou (a2-03); parte "Contraste" (に×へ×で, は×が); よ/ね na a1-04; entrevista da a2-08 com
     keigo de verdade; a1-16 e a2-05 mais leves; 今 年 毎 半 午 後 passaram para a a1-17 (antes, em
     kana); leitura aplicada e escuta de tarefa com respostas imediatas no A2 e em parte do A1; lição
     "Sons que o brasileiro troca" com pares mínimos no Módulo 0. Partes versão 11, com migração
     conferida contra retratos da 9 e da 10 (`src/curso/retratos/`). Ver docs/curso.md.
-  - **Re-revisão de 02/12** (`tests/curso-re-revisao.test.ts`): keigo de dentro e de fora, carga
+  - **Conteúdo, re-revisão** (`tests/curso-re-revisao.test.ts`): keigo de dentro e de fora, carga
     igualada (も na a1-02, josuushi na a1-11, 今 半 na a1-16, と condicional na a2-16), escuta em
     todo o A1 com erradas plausíveis, かぜ = resfriado, aulas faladas em dia. Partes versão 12,
     com retrato da 11.
@@ -78,14 +78,14 @@ Estado em 02/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
     espelho da carta do kanji; revisão diária com teto dinâmico; freio de parte nova de palavras e
     kanji com fila grande, por qualquer caminho (`hoje.ts`, `freio`); uma carta de leitura por par
     kanji e leitura (`leituras-por-par.ts`; na migração, kanji com 2+ leituras entra como difícil).
-- **Re-revisão de provas e retenção (02/12/2026):** testes com as estratégias de chute em
-  `tests/curso-re-revisao-provas.test.ts`. Lacuna sem tradução só com partículas que ali não cabem;
-  montar só troca pedaços que são nomes; erradas = uma parecida com a certa, uma sorteada e uma
-  parecida com a sorteada; prova aberta fica no save (`cursoTentativas[u].emAndamento`) e volta igual,
-  e o gabarito dela só abre depois de entregar (a folha impressa é outra prova, de treino); refação
-  traz primeiro o que reprovou (`errosParaVoltar`); nivelamento um por dia, pendente só conta com
-  checagem, kanji só com 2 leituras e 75%; código com 2 letras de conferência e as unidades
-  `semKanji` no plano; gramática da prova cobre cada ponto (montar quando não há lacuna nem forma).
+  - **Re-revisão das provas:** testes com as estratégias de chute em
+    `tests/curso-re-revisao-provas.test.ts`. Lacuna sem tradução só com partículas que ali não cabem;
+    montar só troca pedaços que são nomes; erradas = uma parecida com a certa, uma sorteada e uma
+    parecida com a sorteada; prova aberta fica no save (`cursoTentativas[u].emAndamento`) e volta igual,
+    e o gabarito dela só abre depois de entregar (a folha impressa é outra prova, de treino); refação
+    traz primeiro o que reprovou (`errosParaVoltar`); nivelamento um por dia, pendente só conta com
+    checagem, kanji só com 2 leituras e 75%; código com 2 letras de conferência e as unidades
+    `semKanji` no plano; gramática da prova cobre cada ponto (montar quando não há lacuna nem forma).
   - **Interface:** boas-vindas, destaque com a parte atual, fliperama só com o que o curso já ensinou
     (`curso/ensinado.ts`, inclusive Jornada, Cena Viva e Kana em imagens; as lições em quadrinhos e o
     Ouvir pelo `jornada/recorte.ts`, com cadeado e "Abre depois da unidade X" antes do clique), moeda e XP por parte, erro
