@@ -292,7 +292,7 @@ function EscutaView({ escuta, onFim }: { escuta: Escuta; onFim: Fim }) {
 
 /* ───────── Leitura aplicada ───────── */
 
-function AplicadaView({ leitura, onFim }: { leitura: LeituraAplicada; onFim: Fim }) {
+export function AplicadaView({ leitura, onFim }: { leitura: LeituraAplicada; onFim: Fim }) {
   const [i, setI] = useState(-1);
   const [escolha, setEscolha] = useState<string | null>(null);
   const [acertos, setAcertos] = useState(0);

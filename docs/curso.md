@@ -163,8 +163,11 @@ próxima parte; a tecla U mostra o mapa das unidades.
     e do A2. A conversa da escuta não repete o diálogo da unidade, e as respostas erradas são
     plausíveis (o mesmo verbo no tempo errado, sim e não trocados), nunca absurdas.
   - **Leitura aplicada** (`leituras-aplicadas.ts`): um texto da vida real (aviso do prédio,
-    anúncio de vaga, saquinho de remédio), de 150 a 300 caracteres, com 2 ou 3 perguntas. Vem
-    depois da leitura graduada.
+    anúncio de vaga, saquinho de remédio), de 150 a 450 caracteres, com 2 ou 3 perguntas. Vem
+    depois da leitura graduada; a2-18 e a2-19 passam de 300, rumo ao tamanho do N4. No A1 (a1-05,
+    a1-06, a1-07, a1-15) é um texto da rua curto (cardápio, cartaz de horário, placa da estação,
+    aviso do onsen) e vai dentro da parte de leitura, logo depois do texto graduado: a ordem das
+    partes não muda.
   - As frases delas entram na lista de vozes e de furigana (`frasesDasPartesNovas`).
 - **Cartões.** `cartoes.ts` monta a apresentação direto do currículo, no mesmo cartão dos jogos
   (`core/Apresentacao.tsx`). O do kanji mostra a leitura usada na palavra, a explicação da troca
@@ -366,7 +369,8 @@ está em `src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
   unidade em `semKanji` (ele vai no código).
 - **Simulado do nível:** é a prova da unidade de revisão, nas partes do JLPT, em ordem e sem tempo
   marcado: vocabulário (文字・語彙, 16), gramática (文法, 12), leitura (読解, 8: duas perguntas de
-  compreensão escritas à mão para cada texto da leitura graduada, em `compreensao.ts`), escuta
+  compreensão em cada um de quatro textos novos, que nenhuma unidade mostra, em
+  `leituras-simulado.ts`; sem eles, a leitura graduada com `compreensao.ts`), escuta
   (聴解, 10) e produção (4). Os kanji já ensinados ficam sem furigana, como no JLPT. Passa com 80% no
   total, 60% em cada parte e acima dos mínimos do JLPT na conta proporcional (120 de conhecimento e
   leitura, 60 de escuta; no N5, 80, 38 e 19). O certificado só sai com as duas coisas.

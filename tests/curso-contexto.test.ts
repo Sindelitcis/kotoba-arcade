@@ -8,6 +8,11 @@ import { readFileSync } from 'node:fs';
 import { UNIDADES, type Unidade } from '../src/content/curso';
 import { dialogoDa, usoDa } from '../src/curso/exemplos';
 import { escutaDa, frasesDaEscuta } from '../src/curso/partes-novas';
+import { blocosDa } from '../src/curso/motor';
+import { leituraDa } from '../src/curso/exemplos';
+import { leituraAplicadaDa, tamanhoDaLeitura } from '../src/curso/partes-novas';
+import { montarProva } from '../src/curso/prova';
+import { textosDoSimulado } from '../src/curso/leituras-do-simulado';
 
 const u = (id: string): Unidade => UNIDADES.find((x) => x.id === id)!;
 const dialogo = (id: string) => dialogoDa(u(id))!.falas;
@@ -125,5 +130,43 @@ describe('falas que um nativo diria', () => {
       expect(usoDa(u('a1-15')).concat(usoDa(u('a1-05'))).find((e) => e.jp === jp)?.nota, jp).toBeTruthy();
     }
     expect(usoDa(u('a2-03')).find((e) => e.jp === 'しつれいですよ。')?.nota).toBeTruthy();
+  });
+});
+
+describe('leitura do mundo real', () => {
+  it('o A1 lê textos da rua (cardápio, cartaz, placa, aviso) dentro da parte de leitura', () => {
+    const tipos = UNIDADES.filter((x) => x.nivel === 'A1').flatMap((x) => blocosDa(x).flatMap((b) => (b.tipo === 'leitura' && b.aplicada ? [b.aplicada.tipo] : [])));
+    for (const t of ['Cardápio', 'Cartaz na porta', 'Placa na estação', 'Aviso no onsen']) expect(tipos).toContain(t);
+    // Dentro da parte de leitura: no A1 não há parte "aplicada" à parte, e a ordem das partes não muda.
+    for (const x of UNIDADES.filter((y) => y.nivel === 'A1')) expect(blocosDa(x).some((b) => b.tipo === 'aplicada'), x.id).toBe(false);
+  });
+
+  it('o fim do A2 lê texto com mais de 300 caracteres, rumo ao tamanho do N4', () => {
+    for (const id of ['a2-18', 'a2-19']) expect(tamanhoDaLeitura(leituraAplicadaDa(u(id))!), id).toBeGreaterThanOrEqual(300);
+  });
+
+  // O simulado lia a leitura graduada das unidades: texto já lido, ouvido e traduzido.
+  it('o simulado lê textos novos, que nenhuma unidade mostrou', () => {
+    const daUnidade = new Set([...UNIDADES.flatMap((x) => leituraDa(x)?.frases ?? []), ...tudo(), ...UNIDADES.flatMap((x) => leituraAplicadaDa(x)?.frases ?? [])].map((f) => f.jp));
+    for (const sim of UNIDADES.filter((x) => x.revisao)) {
+      const textos = textosDoSimulado(sim);
+      expect(textos.length, sim.id).toBeGreaterThanOrEqual(4);
+      for (const { t, perguntas } of textos) {
+        // Cabeçalho curto ("ラファエルさんへ") pode repetir; frase de verdade, não.
+        for (const f of t.frases) if ([...f.jp].length > 9) expect(daUnidade.has(f.jp), f.jp).toBe(false);
+        expect(perguntas.length, t.titulo).toBeGreaterThanOrEqual(2);
+        for (const p of perguntas) {
+          expect(t.frases[p.apoio], p.pergunta).toBeDefined();
+          expect(new Set([p.certa, ...p.erradas]).size).toBe(4);
+          expect(`${p.pergunta}${p.certa}${p.erradas.join('')}`).not.toMatch(/[぀-ヿ一-鿿]/u);
+        }
+      }
+      const novas = new Set(textos.flatMap((x) => x.t.frases.map((f) => f.jp)));
+      for (const codigo of ['K7QH', 'A2B3', 'ZZ99']) {
+        const leitura = montarProva(sim, codigo).questoes.filter((q) => q.secao === 'leitura');
+        expect(leitura.length, sim.id).toBeGreaterThan(0);
+        for (const q of leitura) if ('frase' in q && q.frase) expect(novas.has(q.frase.jp), `${sim.id} ${q.frase.jp}`).toBe(true);
+      }
+    }
   });
 });

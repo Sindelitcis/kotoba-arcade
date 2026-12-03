@@ -38,7 +38,7 @@ import { figuraUrl, temFigura } from '../core/figuras';
 import { aquecimentoDa, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, estadoDasPartes, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, pausaDepois, proximaLicao, leiturasVistas, duracaoDaUnidade, registrarBloco, resumoDaParte, soOVisto, revendoParte, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
 import { abrirImpresso } from './Impresso';
 import { lerCodigo, OPCOES_PROVA } from './prova';
-import { falaDoExemplo, type Dialogo, type Exemplo } from './exemplos';
+import { falaDoExemplo, type Dialogo, type Exemplo, type Leitura } from './exemplos';
 import { NivelamentoTela, ProvaTela } from './ProvaTela';
 import { useTeclado } from './teclado';
 import { BotoesPraticar } from './PraticarUnidade';
@@ -53,7 +53,8 @@ import { abaInicial, ateOndeFoi, freio, kanaDaRevisao, lacunasDaRevisao, podeNiv
 import { AulaView, CompletarView, DitadoView, FormasView, LeituraView, MontarView } from './BlocosAula';
 import { contador } from './contador';
 import { Pratica } from './pratica';
-import { BlocoNovo } from './PartesNovas';
+import { AplicadaView, BlocoNovo } from './PartesNovas';
+import type { LeituraAplicada } from './partes-novas';
 import './curso.css';
 
 const voltarAoHub = () => {
@@ -855,11 +856,17 @@ function BlocoView({ unidade, bloco, revendo = false, onFim }: { unidade: Unidad
     case 'ditado':
       return <DitadoView exemplos={bloco.exemplos} onFim={onFim} />;
     case 'leitura':
-      return <LeituraView leitura={bloco.leitura} onFim={() => onFim()} />;
+      return bloco.aplicada ? <LeituraEAplicada leitura={bloco.leitura} aplicada={bloco.aplicada} onFim={onFim} /> : <LeituraView leitura={bloco.leitura} onFim={() => onFim()} />;
     default:
       // Contraste, escuta e leitura aplicada (PartesNovas.tsx).
       return <BlocoNovo unidade={unidade} bloco={bloco} onFim={onFim} />;
   }
+}
+
+/** A leitura do A1 e, em seguida, o texto da rua (cartaz, cardápio, placa) da mesma unidade. */
+function LeituraEAplicada({ leitura, aplicada, onFim }: { leitura: Leitura; aplicada: LeituraAplicada; onFim: (acertos?: number) => void }) {
+  const [rua, setRua] = useState(false);
+  return rua ? <AplicadaView leitura={aplicada} onFim={onFim} /> : <LeituraView leitura={leitura} onFim={() => setRua(true)} />;
 }
 
 /** Entre um bloco e outro: o que foi feito e o que vem. Enter segue, Esc para. */

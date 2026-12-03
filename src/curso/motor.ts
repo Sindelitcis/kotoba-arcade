@@ -14,7 +14,8 @@
  *   uso         palavras em uso: frases com as palavras que acabaram de entrar, logo depois do lote
  *   notas       notas culturais já conferidas contra a fonte (as outras ficam de fora)
  *   contraste   a mesma frase com duas partículas para escolher (に × で, は × が), com o porquê
- *   aplicada    leitura aplicada do A2: um aviso, um e-mail ou um folheto, com perguntas
+ *   aplicada    leitura aplicada do A2: um aviso, um e-mail ou um folheto, com perguntas (a do A1 vai
+ *               dentro da parte de leitura)
  *   dialogo     a situação da unidade: escuta sem tradução, pergunta de compreensão e repetição
  *   escuta      escuta de tarefa (o que a pessoa vai fazer primeiro?) e resposta imediata
  *   miniteste   小テスト: perguntas da unidade com todas as alternativas, sem perder nada
@@ -65,7 +66,8 @@ export type Bloco =
   | { tipo: 'numeros'; id: string }
   | { tipo: 'completar'; id: string }
   | { tipo: 'ditado'; id: string; exemplos: readonly Exemplo[] }
-  | { tipo: 'leitura'; id: string; leitura: Leitura }
+  /** No A1, `aplicada` é um texto da rua (cartaz, cardápio, placa) lido logo depois, na mesma parte. */
+  | { tipo: 'leitura'; id: string; leitura: Leitura; aplicada?: LeituraAplicada }
   | { tipo: 'notas'; id: string; notas: readonly Nota[] }
   | { tipo: 'dialogo'; id: string; dialogo: Dialogo }
   | { tipo: 'contraste'; id: string; contraste: Contraste }
@@ -372,9 +374,11 @@ export function montarBlocos(u: Unidade, palavras: readonly Palavra[], tamanho: 
   const ditado = ditadoDa(u);
   if (ditado.length > 0) out.push({ tipo: 'ditado', id: `${u.id}:ditado`, exemplos: ditado });
   const leitura = leituraDa(u);
-  if (leitura) out.push({ tipo: 'leitura', id: `${u.id}:leitura`, leitura });
   const aplicada = leituraAplicadaDa(u);
-  if (aplicada) out.push({ tipo: 'aplicada', id: `${u.id}:aplicada`, leitura: aplicada });
+  // No A1 o texto da rua vai dentro da parte de leitura: a ordem das partes não muda.
+  const junto = aplicada && leitura && u.nivel === 'A1' ? aplicada : undefined;
+  if (leitura) out.push({ tipo: 'leitura', id: `${u.id}:leitura`, leitura, ...(junto ? { aplicada: junto } : {}) });
+  if (aplicada && !junto) out.push({ tipo: 'aplicada', id: `${u.id}:aplicada`, leitura: aplicada });
   const notas = u.notas.filter((n) => n.conferida);
   if (notas.length > 0) out.push({ tipo: 'notas', id: `${u.id}:notas`, notas });
   const dialogo = dialogoDa(u);

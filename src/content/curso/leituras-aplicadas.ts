@@ -1,6 +1,6 @@
 /**
  * Leitura aplicada do A2 (auditoria de 29/11/2026): um texto da vida real por unidade (aviso, cartaz,
- * e-mail do 店長, folheto da prefeitura), de 150 a 300 caracteres, com 2 ou 3 perguntas de
+ * e-mail do 店長, folheto da prefeitura), de 150 a 450 caracteres, com 2 ou 3 perguntas de
  * compreensão em português. Só com o que já foi ensinado até a unidade
  * (tests/curso-partes-novas.test.ts confere peça por peça e o tamanho).
  */
@@ -22,6 +22,64 @@ export interface LeituraAplicadaLinhas {
 }
 
 export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>> = {
+  // A1: textos da rua, curtos (cardápio, cartaz, placa, aviso). Vão dentro da parte de leitura.
+  'a1-05': {
+    tipo: 'Cardápio',
+    titulo: 'O cardápio do café',
+    frases: [
+      { pecas: ['コーヒー', 'と', 'こうちゃ', 'は', '三百円=さんびゃくえん<百円', 'です'], pt: 'Café e chá preto: 300 ienes.' },
+      { pecas: ['ぎゅうにゅう', 'は', '二百円=にひゃくえん<百円', 'です'], pt: 'Leite: 200 ienes.' },
+      { pecas: ['パン', 'と', 'たまご', 'は', '四百円=よんひゃくえん<百円', 'です'], pt: 'Pão com ovo: 400 ienes.' },
+      { pecas: ['カレー', 'は', '八百円=はっぴゃくえん<百円', 'です'], pt: 'Curry: 800 ienes.' },
+      { pecas: ['からい', 'カレー', 'は', '九百円=きゅうひゃくえん<百円', 'です'], pt: 'Curry apimentado: 900 ienes.' },
+    ],
+    perguntas: [
+      { pt: 'Quanto custa o chá preto?', certa: '300 ienes.', erradas: ['200 ienes.', '400 ienes.'] },
+      { pt: 'O que é mais caro?', certa: 'O curry apimentado.', erradas: ['O curry.', 'O pão com ovo.'] },
+    ],
+  },
+  'a1-06': {
+    tipo: 'Cartaz na porta',
+    titulo: 'Horário da loja',
+    frases: [
+      { pecas: ['月曜日', 'から', '金曜日', 'まで', 'は', '、', 'ごぜん', '十時=じゅうじ<十', 'から', 'ごご', '八時=はちじ<八', 'まで', 'です'], pt: 'De segunda a sexta, das dez da manhã às oito da noite.' },
+      { pecas: ['土曜日', 'は', 'ごぜん', '十時=じゅうじ<十', 'から', 'ごご', '五時=ごじ<五', 'まで', 'です'], pt: 'Sábado, das dez às cinco da tarde.' },
+      { pecas: ['日曜日', 'は', '休み', 'です'], pt: 'Domingo: fechado.' },
+    ],
+    perguntas: [
+      { pt: 'Até que horas a loja abre no sábado?', certa: 'Até as cinco da tarde.', erradas: ['Até as oito da noite.', 'Até as dez da manhã.'] },
+      { pt: 'Que dia a loja fecha?', certa: 'Domingo.', erradas: ['Sábado.', 'Segunda.'] },
+    ],
+  },
+  'a1-07': {
+    tipo: 'Placa na estação',
+    titulo: 'Saídas da estação',
+    frases: [
+      { pecas: ['バス', 'は', '西口', 'から', '出ます=でます<出る'], pt: 'Os ônibus saem pela saída oeste.' },
+      { pecas: ['タクシー', 'は', '東口', 'です'], pt: 'Táxi: saída leste.' },
+      { pecas: ['ちかてつ', 'の', 'のりかえ', 'は', '北口', 'です'], pt: 'Baldeação para o metrô: saída norte.' },
+      { pecas: ['南口', 'は', 'ごご', '十時=じゅうじ<十', 'まで', 'です'], pt: 'A saída sul fica aberta até as dez da noite.' },
+    ],
+    perguntas: [
+      { pt: 'Por qual saída saem os ônibus?', certa: 'Pela oeste.', erradas: ['Pela leste.', 'Pela norte.'] },
+      { pt: 'Onde se faz a baldeação para o metrô?', certa: 'Na saída norte.', erradas: ['Na saída sul.', 'Na saída oeste.'] },
+    ],
+  },
+  'a1-15': {
+    tipo: 'Aviso no onsen',
+    titulo: 'Regras do banho',
+    frases: [
+      { pecas: ['おんせん', 'は', 'ごぜん', '六時=ろくじ<六', 'から', 'ごご', '十一時=じゅういちじ<十', 'まで', 'です'], pt: 'O onsen funciona das seis da manhã às onze da noite.' },
+      { pecas: ['げんかん', 'で', 'くつ', 'を', 'ぬいで<ぬぐ', 'ください'], pt: 'Tirem os sapatos na entrada.' },
+      { pecas: ['おんせん', 'で', 'しゃしん', 'を', 'とっては<とる', 'いけません'], pt: 'É proibido tirar fotos no onsen.' },
+      { pecas: ['たばこ', 'は', 'にわ', 'で', 'すって<すう', 'ください'], pt: 'Para fumar, usem o jardim.' },
+      { pecas: ['ゴミ', 'は', 'ここ', 'に', '出して=だして<出す', 'ください'], pt: 'Ponham o lixo aqui.' },
+    ],
+    perguntas: [
+      { pt: 'O que não se pode fazer no onsen?', certa: 'Tirar fotos.', erradas: ['Fumar no jardim.', 'Tirar os sapatos.'] },
+      { pt: 'Onde se tiram os sapatos?', certa: 'Na entrada.', erradas: ['No jardim.', 'No corredor.'] },
+    ],
+  },
   'a2-01': {
     tipo: 'Programa da excursão',
     titulo: 'Viagem para a ilha',
@@ -374,7 +432,12 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
       { pecas: ['子ども', 'が', '少なく=すくなく<少ない', 'なって<なる', 'いる', 'から', 'です'], pt: 'É porque há cada vez menos crianças.' },
       { pecas: ['外国', 'から', '来る', '人', 'は', 'ふえて<ふえる', 'います'], pt: 'Já as pessoas que vêm do exterior estão aumentando.' },
       { pecas: ['工場', 'や', 'コンビニ', 'で', '働く', '外国人', 'も', '多い', 'です'], pt: 'Muitos estrangeiros trabalham em fábricas e konbinis.' },
+      { pecas: ['でも', '、', '日本語', 'が', '分からなくて=わからなくて<分かる', 'こまって<こまる', 'いる', '人', 'も', '多い', 'そうです'], pt: 'Mas dizem que muitos passam aperto por não entender japonês.' },
+      { pecas: ['それで', '、', '外国人', 'に', '日本語', 'を', 'おしえる', 'きょうしつ', 'を', '作った=つくった<作る', '町', 'も', 'あります'], pt: 'Por isso, há cidades que abriram aulas de japonês para estrangeiros.' },
       { pecas: ['小さい', '町', 'で', 'は', '人', 'が', '少ない', 'ので', '、', 'みせ', 'が', 'しまって<しまる', 'います'], pt: 'Nas cidades pequenas, como há pouca gente, as lojas estão fechadas.' },
+      { pecas: ['わかい', '人', 'は', '仕事', 'を', 'さがして<さがす', '、', '大きい', '町', 'へ', '行って=いって<行く', 'しまいます<しまう'], pt: 'Os jovens vão embora para as cidades grandes procurando trabalho.' },
+      { pecas: ['おじいさん', 'や', 'おばあさん', 'しか', 'いない', '町', 'も', 'ふえて<ふえる', 'います'], pt: 'Aumentam as cidades onde só há idosos.' },
+      { pecas: ['そんな', '町', 'で', 'は', '、', 'バス', 'も', '少なく=すくなく<少ない', 'なって<なる', '、', '買い物', 'が', 'むずかしく<むずかしい', 'なります<なる'], pt: 'Nessas cidades, os ônibus também ficam escassos e fazer compras fica difícil.' },
       { pecas: ['これ', 'は', '日本', 'だけ', 'の', '問題', 'じゃありません'], pt: 'Isso não é um problema só do Japão.' },
       { pecas: ['世界', 'に', 'も', '同じ', '問題', 'が', 'あります'], pt: 'No mundo também existe o mesmo problema.' },
       { pecas: ['今', 'から', '外国人', 'と', 'いっしょに', '働く', 'こと', 'が', '多く=おおく<多い', 'なる', 'でしょう'], pt: 'Daqui para frente, trabalhar junto com estrangeiros deve ficar mais comum.' },
@@ -393,11 +456,16 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
       { pecas: ['一年', 'の', 'あいだ', '、', 'ほんとうに<ほんとう', 'おせわになりました'], pt: 'Muito obrigado por tudo neste ano.' },
       { pecas: ['さいしょ', 'は', '日本語', 'が', '分からなくて=わからなくて<分かる', '、', 'こまりました<こまる'], pt: 'No começo eu não entendia japonês e passei aperto.' },
       { pecas: ['やまだ', 'さん', 'が', 'いつも', 'てつだって<てつだう', 'くれました<くれる'], pt: 'Você sempre me ajudou.' },
+      { pecas: ['日本語', 'の', 'しゅくだい', 'も', '、', 'よく', 'いっしょに', 'して<する', 'くれました<くれる', 'ね'], pt: 'Muitas vezes você fez a lição de japonês comigo, lembra?' },
       { pecas: ['店', 'で', 'は', 'よく', 'しっぱいして<しっぱいする', '、', '店長', 'に', 'しかられました<しかる'], pt: 'Na loja, eu errava muito e levava bronca do gerente.' },
-      { pecas: ['でも', '、', '今', 'は', 'いい', '思い出', 'です'], pt: 'Mas hoje é uma boa lembrança.' },
+      { pecas: ['でも', '、', '店長', 'は', 'いつも', 'ていねいに<ていねい', 'おしえて<おしえる', 'くれました<くれる'], pt: 'Mas o gerente sempre me ensinou com paciência.' },
+      { pecas: ['仕事', 'の', 'あとで', '、', 'みんな', 'で', 'よく', 'ばんごはん', 'を', '食べ=たべ<食べる', 'に', '行きました=いきました<行く', 'ね'], pt: 'Depois do trabalho, a gente sempre ia jantar junto, lembra?' },
+      { pecas: ['でも', '、', '今', 'は', 'とても', 'いい', '思い出', 'です'], pt: 'Mas hoje é uma lembrança muito boa.' },
       { pecas: ['東京', 'の', 'お正月', 'も', '花見', 'も', '楽しかった=たのしかった<楽しい', 'です'], pt: 'O Ano-Novo e o hanami em Tóquio foram muito bons.' },
       { pecas: ['もっと', '旅行すれば=りょこうすれば<旅行する', 'よかった<いい', 'です'], pt: 'Devia ter viajado mais.' },
       { pecas: ['ブラジル', 'に', '帰っても=かえっても<帰る', '、', '日本語', 'の', '勉強', 'を', 'つづけます<つづける'], pt: 'Mesmo voltando ao Brasil, vou continuar estudando japonês.' },
+      { pecas: ['ブラジル', 'に', '来たら=きたら<来る', '、', 'ぜひ', 'れんらくして<れんらくする', 'ください'], pt: 'Se vier ao Brasil, me avise sem falta.' },
+      { pecas: ['ぼく', 'の', '町', 'を', 'あんないします<あんないする'], pt: 'Eu te mostro a minha cidade.' },
       { pecas: ['いつか', 'また', '会いましょう=あいましょう<会う'], pt: 'Vamos nos ver de novo algum dia.' },
       { pecas: ['ラファエル', 'より'], pt: 'Do Rafael.' },
     ],
