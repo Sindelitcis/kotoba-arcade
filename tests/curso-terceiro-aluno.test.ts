@@ -43,6 +43,11 @@ describe('a peça de gramática e o ponto que a ensina', () => {
     expect(vistas).toBeGreaterThan(0);
   });
 
+  // O nome 〜がすき cola o が na palavra, e a prova deixava de ver o が como gramática da a1-05.
+  it('o が de 〜がすき conta como peça do ponto', () => {
+    expect(pecasDoPonto('ga-suki')).toContain('が');
+  });
+
   // Quase toda lacuna da prova caía em は ou です, qualquer que fosse a unidade.
   it('as lacunas da prova preferem a gramática da própria unidade', () => {
     const u = unidade('a1-05');

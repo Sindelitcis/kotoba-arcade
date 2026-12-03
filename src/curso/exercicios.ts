@@ -106,8 +106,12 @@ export function lacunaDo(e: Exemplo, rng: Rng, conhecidas = gramaticaAte(e.unida
  * lacuna abrir o cartão da peça apagada.
  */
 export function pecasDoPonto(ponto: string): string[] {
-  return (GRAMATICA[ponto] ?? '').split(/[\s・、,+〜:]+/u).filter((t) => GRAMATICA_EM_KANA.has(t));
+  const ps = (GRAMATICA[ponto] ?? '').split(/[\s・、,+〜:]+/u).filter((t) => GRAMATICA_EM_KANA.has(t));
+  return [...ps, ...(PECAS_A_MAIS[ponto] ?? []).filter((t) => !ps.includes(t))];
 }
+
+/** Pontos cujo nome cola a partícula na palavra (`〜がすき`): a peça que ele ensina vai aqui. */
+const PECAS_A_MAIS: Readonly<Record<string, readonly string[]>> = { 'ga-suki': ['が'] };
 
 /**
  * O ponto que ensina a peça, até a unidade de ordem `ordem`: o de nome mais curto entre os que
