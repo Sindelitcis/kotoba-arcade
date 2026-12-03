@@ -1487,6 +1487,12 @@ function UsoView({ unidade, exemplos, onFim }: { unidade: Unidade; exemplos: rea
           Palavras em uso · {contador(vistas, base + voltas, base)}
         </span>
         <p class="lc-enunciado">O que quer dizer esta frase?</p>
+        {/* Quem fala, com quem e onde: o registro depende disso (auditoria de 03/12/2026). */}
+        {q.exemplo.nota && (
+          <p class="lc-ex-nota" data-testid="cs-uso-situacao">
+            {q.exemplo.nota}
+          </p>
+        )}
         <p class="cs-montada" lang="ja">
           <Furigana texto={q.exemplo.jp} leitura={q.exemplo.kana} />
         </p>
@@ -1595,6 +1601,11 @@ function DialogoView({ dialogo: s, onFim }: { dialogo: Dialogo; onFim: () => voi
         <Furigana texto={f.jp} leitura={f.kana} />
       </span>
       {comPt && <span class="lc-ex-pt">{f.pt}</span>}
+      {comPt && f.nota && (
+        <span class="lc-ex-nota" data-testid="cs-dialogo-nota">
+          {f.nota}
+        </span>
+      )}
     </li>
   );
   const resposta = falas[q.fala];

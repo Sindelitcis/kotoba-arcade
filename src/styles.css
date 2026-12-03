@@ -1020,6 +1020,7 @@ input[type='text'], input:not([type]) { color: var(--text); }
 .lc-linha { font-size: 1.1rem; }
 .lc-exemplos { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 1.2rem; }
 .lc-ex-pt { color: var(--text-2); font-size: 0.95rem; }
+.lc-ex-nota { display: block; color: var(--text-2); font-size: 0.9rem; font-style: italic; }
 .lc-enunciado { font-size: 1.15rem; font-weight: 800; }
 .lc-opcoes { display: grid; gap: 10px; width: 100%; }
 .lc-opcao { text-align: left; font-size: 1.12rem; display: flex; align-items: center; gap: 10px; border-radius: var(--r-m); }

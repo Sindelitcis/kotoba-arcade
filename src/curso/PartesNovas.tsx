@@ -221,6 +221,7 @@ function EscutaView({ escuta, onFim }: { escuta: Escuta; onFim: Fim }) {
                       <Frase e={f} />
                     </span>
                     {respondeu && <span class="lc-ex-pt">{f.pt}</span>}
+                    {respondeu && f.nota && <span class="lc-ex-nota">{f.nota}</span>}
                   </li>
                 ))}
               </ol>

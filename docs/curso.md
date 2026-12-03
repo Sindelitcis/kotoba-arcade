@@ -681,3 +681,17 @@ Depois, ainda em 29/11, as duas pendências que o professor pôs como as mais im
 
 Ficou para depois: espalhar os kanji das unidades 1 a 3, separar as quatro condicionais da a2-05 e
 leituras graduadas mais longas.
+
+## Contexto de uso
+
+A auditoria dos 5 pilares (03/12/2026, pilar 2) achou que o curso explicava o registro nas notas,
+mas o aluno ouvia um japonês só, de livro. Desde então (`tests/curso-contexto.test.ts`):
+
+- **Atendimento:** quem atende fala como atendente. お持ちですか na prefeitura, na loja e no
+  hospital (a2-04, a2-06, a2-11), おまちください e おかきください na recepção, しょうしょうおまちください
+  no lugar de しょうしょうまってください, e o primeiro dia na konbini (a2-09) ensina いらっしゃいませ,
+  かしこまりました e きょうから おせわになります. Antes do keigo (a2-08), a forma de atendimento entra
+  com uma nota que diz o que ela é.
+- **Nota da fala:** a `nota` de uma fala (diálogo, escuta, Palavras em uso) diz quem fala, com quem
+  ou o registro. A tela mostra: no diálogo e na escuta, junto da tradução; no Palavras em uso, acima
+  da frase, antes da resposta.
