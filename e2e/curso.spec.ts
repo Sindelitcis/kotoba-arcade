@@ -561,11 +561,18 @@ test('diálogo: ouvir sem tradução, responder e só depois repetir com a tradu
 
 test('palavras em uso: a frase errada volta no fim, e a parte só acaba com todas certas', async ({ page }) => {
   test.setTimeout(90_000);
-  await irParaParte(page, 'Palavras em uso');
   const uso = page.getByTestId('cs-uso');
   // O contador é "1 de N": o erro não aumenta o N, aparece à parte ("+1 para rever").
   const deN = async () => Number(((await uso.locator('.gr-tag').textContent()) ?? '').match(/de (\d+)/)?.[1]);
-  const total = await deN();
+  // A frase de uso vai logo depois do trecho que ensina tudo o que ela usa, então há parte de uso
+  // com uma frase só (a primeira da a1-01, desde os cumprimentos): aqui vale a primeira com mais.
+  let total = 0;
+  for (let parte = 1; parte < 40 && total < 2; parte++) {
+    await comCurso(page, { feitos: { 'a1-01': parte }, concluidas: {}, provas: {}, modulo0: 99 });
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('cs-parte')).toBeVisible();
+    if (((await page.getByTestId('cs-parte').textContent()) ?? '').includes('Palavras em uso')) total = await deN();
+  }
   expect(total).toBeGreaterThan(1);
   // Sem responder, não segue.
   await page.keyboard.press('Enter');
