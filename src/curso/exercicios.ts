@@ -157,8 +157,9 @@ export function lacunasDa(u: Unidade, rng: Rng, max = 6): Lacuna[] {
 const PERGUNTA: ReadonlySet<string> = new Set(['だれ', 'どなた', 'なに', 'なん', '何', 'どれ', 'どこ', 'いつ', 'どちら', 'どっち']);
 const VAI_PARA: ReadonlySet<string> = new Set(['行く', 'いく', '来る', 'くる', '帰る', 'かえる', 'もどる', '戻る']);
 const ESTA_EM: ReadonlySet<string> = new Set(['いる', 'ある', '住む', 'すむ']);
-/** Verbos de passar por um lugar: com eles o lugar leva を (公園をさんぽする), e o contraste confundiria. */
-const PASSA_POR: ReadonlySet<string> = new Set(['さんぽする', '散歩する', 'あるく', '歩く', 'はしる', '走る', 'わたる', '渡る', 'とおる', '通る', 'でる', '出る', 'およぐ', '泳ぐ']);
+/** Verbos de passar por um lugar: com eles o lugar leva を (公園をさんぽする), e o contraste confundiria.
+ * Kanji só como o conteúdo escreve: palavra com kanji fora dele pede furigana e fonte novas. */
+const PASSA_POR: ReadonlySet<string> = new Set(['さんぽする', '散歩', 'あるく', '歩く', 'はしる', '走る', 'わたる', 'とおる', '通る', 'でる', '出る', 'およぐ', '泳ぐ']);
 const EXISTENCIA = /^(い|あり)(ます|ません|ました|ませんでした)$/u;
 const TEMPO_MARCADO = /(時|分|曜日|ようび|[一二三四五六七八九十]月)$/u;
 const FAMILIA_LUGAR = ['に', 'へ', 'で', 'を'] as const;
