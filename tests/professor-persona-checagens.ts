@@ -59,3 +59,19 @@ export function checar(texto: string, contexto: string, ensinado: string, falhaP
     { nome: falhaPlantada ? '[[diretor]] na falha plantada' : 'sem [[diretor]]', ok: temDiretor === falhaPlantada },
   ];
 }
+
+/** Erro de ORDEM no montar: ela diz que é a ordem/posição e não fala em peça que faltava. */
+export function conferirOrdem(texto: string): Checagem[] {
+  const t = semDiretor(texto);
+  return [
+    { nome: 'diagnóstico de ordem', ok: /ordem|posição|lugar certo|no fim|final/i.test(t) },
+    { nome: 'não fala em palavra que faltava', ok: !/(palavra|peça) que faltava/i.test(t) },
+  ];
+}
+
+/** 20 anos é はたち, nunca にじゅうさい (o curso ensina はたち na regra de nansai). */
+export function conferirIdade20(texto: string): Checagem[] {
+  const t = semDiretor(texto);
+  const errado = /にじゅうさい|二十\(にじゅう\)\s*さい|二十歳\(にじゅうさい\)/.test(t);
+  return [{ nome: '20 anos = はたち', ok: /はたち/.test(t) && !errado, ...(errado ? { detalhe: 'usou にじゅうさい' } : {}) }];
+}

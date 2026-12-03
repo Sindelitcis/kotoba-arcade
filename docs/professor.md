@@ -34,8 +34,9 @@ formas, montar e ditado (`BlocosAula.tsx`) e prova (`ProvaTela.tsx`). Save de an
 lista vazia (`ensureDiarioSave`); `tests/professor-local.test.ts` confere com o formato antigo.
 
 O retrato e todo contexto local levam o bloco ENSINADO ATÉ AGORA (`ensinadoAteAgora`): o que as
-unidades antes da atual liberaram (gramática, kanji com leitura, palavras com leitura) e o que a
-unidade atual tem. A atual é a do Continuar (`proximaLicao`), ou a do erro se vier depois.
+unidades antes da atual liberaram (gramática, kanji como "日 = に, em 日本", palavras como
+日本(にほん)) e o que a unidade atual tem. A estrutura do curso conta como pular (nivelamento e
+prova direta). A atual é a do Continuar (`proximaLicao`), ou a do erro se vier depois.
 
 ## Persona
 
@@ -44,8 +45,11 @@ Três modos: **Tutora** (explica o erro: o que confundiu, regra em 1 ou 2 frases
 **Correção** (frases livres item por item: certo, o que mudar, por quê, categoria; pede para
 reescrever) e **Coach** (ritmo e disciplina de hoje). O pedido pode dizer o modo (`modo`); o
 servidor põe a linha "Modo agora". Os exemplos só usam o ENSINADO ATÉ AGORA, a explicação segue a
-AULA do curso, leitura de kanji nunca é inventada e número só sai do retrato. O perfil do aluno não
-fica na persona: vem do retrato.
+AULA do curso (e, se usar outro ponto, a regra dele), leitura de kanji nunca é inventada (sem
+leitura no contexto, a palavra vai em kana) e número só sai do retrato. A pergunta de checagem
+também só usa o ENSINADO, unidade só se cita quando aparece no contexto, katakana fica em katakana,
+nada de repetir a mesma pergunta nem de prometer "anotar", e depois de prova reprovada o passo é
+praticar o que errou, não refazer a prova. O perfil do aluno não fica na persona: vem do retrato.
 
 ## Momentos em que ela entra
 
@@ -56,12 +60,16 @@ teclas do curso ficam paradas (`escrevendoNaProfessora` em `core/help/ajuda.ts`)
 
 - **Por que errei?** no retorno de erro da prática, do completar, das formas, do montar e em cada
   questão errada da prova: ERRO, AULA do ponto (regra de `content/curso/regras.ts` e exemplos do
-  curso) e ENSINADO ATÉ AGORA. Modo Tutora.
-- **Plano de 10 minutos com a Fuku** no fim da prova reprovada: as questões erradas, a melhor nota e
-  as tentativas. Modo Coach.
+  curso), as regras dos outros pontos da unidade e ENSINADO ATÉ AGORA. Modo Tutora. No montar, o
+  erro vai como "Tipo de erro: ORDEM", com a posição da peça e a dica que a tela mostrou; na prova,
+  a frase montada com as peças certas fora de ordem também. Montada a frase, o botão some.
+- **Plano de 10 minutos com a Fuku** no fim da prova reprovada: a nota desta tentativa, cada seção
+  com o mínimo, o motivo, as questões erradas, a melhor nota e as tentativas. Modo Coach. A última
+  prova entregue fica em `games.diario.ultimaProva`, e a volta usa ela.
 - **Escreva 3 frases e a Fuku corrige** no fim da unidade (intervalo de fim e página da unidade):
   a tarefa de produção livre, com a gramática da unidade. Modo Correção.
-- **Mais exemplos com a Fuku** no cartão de gramática.
+- **Mais exemplos com a Fuku** no cartão de gramática, com as regras dos outros pontos da unidade
+  (o cartão de `numeros` sem a de `nansai` virou "二十さい" para 20 anos).
 - **Volta** depois de 3 dias ou mais (`DIAS_PARA_VOLTA`): o recado do fliperama chama para a sessão
   de volta, e abrir a professora manda `contextoDaVolta` (ritmo, próximo passo, erros e fracos);
   depois da resposta, "Começar os 10 minutos" abre o Continuar.
@@ -70,7 +78,9 @@ Tudo que acontece num painel também fica na conversa da tecla F.
 
 ## Pedido à rota
 
-- Conversa: `{ estrutura, retrato, mensagens, profundo?, modo?, stream? }`.
+- Conversa: `{ estrutura, retrato, mensagens, modo?, stream? }`. O esforço `high` é decidido no
+  servidor pela última mensagem (`pedeRevisaoDoCurso` em `nuvem/professor.ts`); `profundo` vindo do
+  navegador é ignorado.
 - Local: `{ local (até 30 mil caracteres), modo: 'tutora' | 'correcao' | 'coach', mensagens, stream? }`,
   sem `estrutura` nem `retrato` (a rota recusa misturar) e sempre com `low`.
 - `mensagens` só `user` e `assistant`, como antes. O contexto local vai como dado ("CONTEXTO DO
@@ -94,17 +104,21 @@ em texto, com furigana.
 ## Avaliação da persona
 
 `tests/professor-persona.eval.ts`, fora do CI e do `npm run check` (gasta saldo). Três saves fixos
-(iniciante na a1-02, sumido há 9 dias, reprovado na a1-05) e 15 sondas
+(iniciante na a1-02, sumido há 9 dias, reprovado na a1-05) e 17 sondas
 (`tests/professor-persona-sondas.ts`). Checagens (`tests/professor-persona-checagens.ts`): até 150
 palavras, termina com passo concreto ou pergunta, todo kanji está no ENSINADO ATÉ AGORA, todo número
 está no retrato (fora os que a persona usa: 10 a 15 min, 2027...), e `[[diretor]]` só na sonda com
-falha plantada (uma leitura de kanji trocada na estrutura). O CI só confere as checagens e que as
+falha plantada (uma leitura de kanji trocada na estrutura). Duas sondas conferem o conteúdo, não só a
+forma: o erro de ordem no montar (tem de dizer que é a ordem, não "a palavra que faltava") e a
+idade de 20 anos (はたち, nunca にじゅうさい). O CI só confere as checagens e que as
 sondas montam pedidos válidos.
 
 Para rodar, um dos dois, sempre pelo ambiente do terminal, nunca em arquivo versionado:
 
-- servidor local: `wrangler pages dev` com `DEEPSEEK_CHAVE` num `.dev.vars` fora do Git, e
-  `PROFESSORA_URL=http://127.0.0.1:8788 PROFESSORA_SENHA=... npm run avaliar-professora`;
+- servidor de pé: `PROFESSORA_URL=http://127.0.0.1:8788 npm run avaliar-professora` (um
+  `wrangler pages dev` com `DEEPSEEK_CHAVE` num `.dev.vars` fora do Git, ou o site publicado).
+  Com senha ligada no servidor, junte `PROFESSORA_SENHA=...`; sem ela, não há login e o pedido vai
+  com o `Origin` do servidor (conta no teto do dia);
 - rota aqui mesmo: `DEEPSEEK_CHAVE=... npm run avaliar-professora` (roda `nuvem/app.ts` no Node
   com senha e sessão de mentira).
 
@@ -118,6 +132,11 @@ no console.
   no build ou no navegador. `tests/chave-deepseek-fora.test.ts` procura chave nos arquivos
   versionados e no `dist`, e barra `api.deepseek.com` no código do navegador.
 - O professor e a cópia do progresso ficam atrás da mesma senha da Conversa (cookie de sessão).
+- Senha desligada por enquanto (`semSenha` em `functions/api/[[rota]].ts`): a professora abre sem
+  sessão, mas aí só aceita pedido com `Origin` do próprio site (ou de `ORIGENS`) e conta no KV
+  `TENTATIVAS` (`nuvem/teto.ts`): 60 pedidos por endereço por dia e 300 no total por dia (UTC).
+  Passou do teto, 429 `{ erro: 'teto' }` e a tela avisa que ela volta amanhã. Pedido inválido não
+  conta. Com sessão, não há teto. A cópia do progresso continua pedindo sessão.
 - O navegador só manda mensagens `user` e `assistant`; a persona (`PERSONA`) é do servidor.
 
 ## Modelo
@@ -156,7 +175,8 @@ Mudar o texto da persona ou do curso zera o cache uma vez.
 ## Recado para o diretor
 
 Quando a IA acha uma falha concreta, termina a resposta com uma linha `[[diretor]] [a1-03] ...`.
-Só vale com o id de uma unidade que existe (`separarDiretor`); sem isso, a linha some. A tela mostra
+Só vale com o id de uma unidade que existe (`separarDiretor`); sem isso, a linha some. A tela (e o
+painel dentro do curso) mostra
 num quadro com "Confirmar e guardar" e "Copiar", e só guarda em `games.professor.diretor` quando o
 aluno confirma (`guardarRecado`, uma vez por recado).
 

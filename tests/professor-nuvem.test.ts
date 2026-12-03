@@ -2,8 +2,9 @@
 /** As rotas do professor e da cópia do progresso (nuvem/app.ts, nuvem/professor.ts, nuvem/progresso.ts). */
 import { describe, expect, it } from 'vitest';
 import { tratar, type Env } from '../nuvem/app';
-import { ESFORCO, ESFORCO_PROFUNDO, lerPedido, MODELO_PROFESSOR, montarMensagens, PERSONA, URL_DEEPSEEK } from '../nuvem/professor';
+import { ATALHO_FALHA, ESFORCO, ESFORCO_PROFUNDO, lerPedido, MODELO_PROFESSOR, montarMensagens, PERSONA, URL_DEEPSEEK } from '../nuvem/professor';
 import { criarToken } from '../nuvem/sessao';
+import { TETO_PROFESSOR } from '../nuvem/teto';
 import type { KV } from '../nuvem/tentativas';
 
 const CHAVE_SESSAO = 'chave-de-teste-para-assinar';
@@ -72,10 +73,19 @@ describe('/api/professor', () => {
     expect(body.messages[2]!.content).toBe('RETRATO DO ALUNO');
   });
 
-  it('pergunta sobre falhas do curso usa o raciocínio mais fundo', async () => {
+  it('pergunta sobre falhas do curso usa o raciocínio mais fundo, decidido pelo servidor', async () => {
+    const ds = deepseekFalsa();
+    const falha = { ...corpoOk, mensagens: [{ role: 'user', content: ATALHO_FALHA }] };
+    await tratar(pedido('professor', { method: 'POST', body: JSON.stringify(falha), cookie: await cookie() }), env(), { agora: () => T0, fetch: ds.f });
+    expect(JSON.parse(ds.chamadas[0]!.init.body as string).reasoning_effort).toBe(ESFORCO_PROFUNDO);
+  });
+
+  it('o `profundo` que vem do navegador é ignorado (Revisor 4, Crítico 1)', async () => {
     const ds = deepseekFalsa();
     await tratar(pedido('professor', { method: 'POST', body: JSON.stringify({ ...corpoOk, profundo: true }), cookie: await cookie() }), env(), { agora: () => T0, fetch: ds.f });
-    expect(JSON.parse(ds.chamadas[0]!.init.body as string).reasoning_effort).toBe(ESFORCO_PROFUNDO);
+    expect(JSON.parse(ds.chamadas[0]!.init.body as string).reasoning_effort).toBe(ESFORCO);
+    expect(lerPedido({ ...corpoOk, profundo: true })).toMatchObject({ profundo: false });
+    expect(lerPedido({ ...corpoOk, mensagens: [{ role: 'user', content: 'quero falar com o diretor' }] })).toMatchObject({ profundo: true });
   });
 
   it('o navegador não manda "system": a persona é só do servidor', () => {
@@ -182,6 +192,52 @@ describe('sem senha (revisão de 02/12/2026)', () => {
     const r = await tratar(pedido('professor', { method: 'POST', body: JSON.stringify(corpoOk), headers: { Origin: SITE } }), env(), { agora, fetch: f });
     expect(r.status).toBe(401);
   });
+  // Revisor 4, Crítico 1: sem senha, a rota era um proxy grátis da DeepSeek para qualquer um.
+  it('sem sessão, pedido sem Origin (curl) ou de outro site não chega na DeepSeek', async () => {
+    const ds = deepseekFalsa();
+    const semOrigem = await tratar(pedido('professor', { method: 'POST', body: JSON.stringify(corpoOk) }), env(), { agora, fetch: ds.f, semSenha: true });
+    expect(semOrigem.status).toBe(403);
+    const outro = await tratar(pedido('professor', { method: 'POST', body: JSON.stringify(corpoOk), headers: { Origin: 'https://malvado.example' } }), env(), { agora, fetch: ds.f, semSenha: true });
+    expect(outro.status).toBe(403);
+    expect(ds.chamadas).toHaveLength(0);
+  });
+
+  it('sem sessão, cada endereço tem um teto por dia, que vira no dia seguinte', async () => {
+    const ds = deepseekFalsa();
+    const e = env();
+    const ir = (quando: number, ipx = '1.2.3.4') =>
+      tratar(pedido('professor', { method: 'POST', body: JSON.stringify(corpoOk), headers: { Origin: SITE, 'CF-Connecting-IP': ipx } }), e, { agora: () => quando, fetch: ds.f, semSenha: true });
+    for (let i = 0; i < TETO_PROFESSOR.POR_IP; i++) expect((await ir(T0 + i)).status).toBe(200);
+    const barrado = await ir(T0 + 100);
+    expect(barrado.status).toBe(429);
+    expect(await barrado.json()).toMatchObject({ erro: 'teto' });
+    expect(ds.chamadas).toHaveLength(TETO_PROFESSOR.POR_IP);
+    // Outro endereço segue; no dia seguinte, o primeiro também.
+    expect((await ir(T0 + 200, '5.6.7.8')).status).toBe(200);
+    expect((await ir(T0 + 24 * 3600 * 1000)).status).toBe(200);
+  });
+
+  it('sem sessão, há um teto do dia para todos juntos', async () => {
+    const ds = deepseekFalsa();
+    const e = env();
+    const kv = e.TENTATIVAS as ReturnType<typeof kvFalso>;
+    kv.dados.set('prof:total:2026-11-29', String(TETO_PROFESSOR.GLOBAL));
+    const r = await tratar(pedido('professor', { method: 'POST', body: JSON.stringify(corpoOk), headers: { Origin: SITE, 'CF-Connecting-IP': '9.9.9.9' } }), e, { agora, fetch: ds.f, semSenha: true });
+    expect(r.status).toBe(429);
+    expect(ds.chamadas).toHaveLength(0);
+  });
+
+  it('pedido inválido sem sessão não gasta o teto; com sessão, não há teto', async () => {
+    const ds = deepseekFalsa();
+    const e = env();
+    const kv = e.TENTATIVAS as ReturnType<typeof kvFalso>;
+    await tratar(pedido('professor', { method: 'POST', body: '{}', headers: { Origin: SITE } }), e, { agora, fetch: ds.f, semSenha: true });
+    expect(kv.dados.size).toBe(0);
+    kv.dados.set('prof:total:2026-11-29', String(TETO_PROFESSOR.GLOBAL));
+    const r = await tratar(pedido('professor', { method: 'POST', body: JSON.stringify(corpoOk), cookie: await cookie() }), e, { agora, fetch: ds.f, semSenha: true });
+    expect(r.status).toBe(200);
+  });
+
   it('a entrada das Pages Functions liga o sem senha', async () => {
     const { readFileSync } = await import('node:fs');
     expect(readFileSync('functions/api/[[rota]].ts', 'utf8')).toContain('semSenha: true');

@@ -40,17 +40,42 @@ export function erroDaForma(q: PerguntaDeForma, dada: string, unidade: string): 
   };
 }
 
-/** Montar: a peça posta fora de ordem. `postas` é o que já estava montado. */
-export function erroDoMontar(e: Exemplo, postas: string, dada: string, certa: string): ErroParaExplicar {
+/** A dica que o montar mostra quando a peça vem fora de ordem (e que vai junto para a professora). */
+export const DICA_DO_MONTAR = 'Essa peça vem depois. Pense na ordem do japonês: o que fecha a frase, como です, fica no fim.';
+
+/** Onde a peça escolhida entraria e onde o aluno tentou pôr (contando de 0). */
+export interface PosicaoNoMontar {
+  /** A posição da peça escolhida na frase certa. */
+  daPeca: number;
+  /** Quantas peças já estavam postas (a vaga que ele tentou preencher). */
+  vaga: number;
+  total: number;
+}
+
+/**
+ * Montar: a peça posta fora de ordem. `postas` é o que já estava montado. Todas as peças são da
+ * frase, então o erro é sempre de ORDEM: antes ia só "dada/certa", e a professora entendeu que です
+ * tinha ido "no lugar da palavra que faltava".
+ */
+export function erroDoMontar(e: Exemplo, postas: string, dada: string, certa: string, pos?: PosicaoNoMontar): ErroParaExplicar {
+  const onde = pos
+    ? `Tipo de erro: ORDEM. Escolheu ${dada} como peça nº ${pos.vaga + 1}; ela é a peça nº ${pos.daPeca + 1} de ${pos.total}${pos.daPeca + 1 === pos.total ? ' (vai no fim)' : ''}. `
+    : 'Tipo de erro: ORDEM. ';
   return {
     item: itemDoPonto(e.ponto),
     exercicio: 'montar',
-    enunciado: `Monte em japonês: “${e.pt}” (frase certa: ${e.jp}). Já tinha montado: ${postas || 'nada'}`,
+    enunciado: `${onde}Monte em japonês: “${e.pt}” (frase certa: ${e.jp}). Já tinha montado: ${postas || 'nada'}. Dica que o curso mostrou: "${DICA_DO_MONTAR}"`,
     dada,
     certa,
     unidade: e.unidade.id,
   };
 }
+
+/** Mesmas letras em outra ordem: o erro da frase montada é de ORDEM, não de palavra. */
+const mesmasPecas = (a: string, b: string) => {
+  const so = (s: string) => [...s.replace(/[\s、。]/g, '')].sort().join('');
+  return a !== b && so(a) === so(b);
+};
 
 export function erroDoDitado(e: Exemplo, escrito: string): ErroParaExplicar {
   return { item: itemDoPonto(e.ponto), exercicio: 'ditado', enunciado: `Ditado: ouvir a frase e escrever em kana (“${e.pt}”)`, dada: escrito, certa: e.kana, unidade: e.unidade.id };
@@ -69,7 +94,9 @@ export function erroDaQuestao(q: Questao, dada: string | undefined, unidade: str
     const alvo = q.alvo;
     const item = alvo ? alvo.id : q.frase ? itemDoPonto(q.frase.ponto) : 'producao';
     const base = q.tipo === 'ditado' ? `(só no áudio) ${alvo?.jp ?? ''}` : q.tipo === 'montar' ? `“${q.frase?.pt ?? ''}”` : (alvo?.certa ?? '');
-    return { item, exercicio: 'prova', enunciado: `${q.enunciado} ${base}`.trim(), dada: marcou, certa: q.aceitas[0] ?? q.certa, unidade };
+    const certa = q.aceitas[0] ?? q.certa;
+    const ordem = q.tipo === 'montar' && !!dada && !q.aceitas.includes(dada) && mesmasPecas(dada, certa);
+    return { item, exercicio: 'prova', enunciado: `${ordem ? 'Tipo de erro: ORDEM (as peças certas, na ordem errada). ' : ''}${q.enunciado} ${base}`.trim(), dada: marcou, certa, unidade };
   }
   const frase = q.tipo === 'completar' && q.antes && q.depois ? `${juntar(q.antes)}＿${juntar(q.depois)}${q.frase.jp.slice(-1)}` : q.tipo === 'escuta' ? `(só no áudio) ${q.frase.jp}` : q.frase.jp;
   return { item: itemDoPonto(q.frase.ponto), exercicio: 'prova', enunciado: `${q.enunciado} ${frase}`, dada: marcou, certa: q.certa, unidade };

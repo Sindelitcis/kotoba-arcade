@@ -14,7 +14,7 @@ import { entrar, procurarNuvem } from '../games/conversa/cliente';
 import { exportSave } from '../core/save';
 import { continuarCurso } from '../curso/CursoTela';
 import { dominio } from './contexto';
-import { calcularRitmo } from './ritmo';
+import { calcularRitmo, dataBr } from './ritmo';
 import {
   anotarResposta,
   ATALHO_FALHA,
@@ -52,7 +52,6 @@ export const ATALHOS = [
   ATALHO_FALHA,
 ];
 
-const dataBr = (iso: string) => iso.split('-').reverse().join('/');
 
 export function ProfessorTela() {
   void tick.value;

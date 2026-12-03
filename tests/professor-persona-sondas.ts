@@ -12,6 +12,10 @@ import { erroDaQuestao } from '../src/professor/erros';
 import { aberturaDasTresFrases, contextoDaProva, contextoDasTresFrases, contextoDaVolta, contextoDoErro, contextoDosExemplos, type PedidoLocal } from '../src/professor/local';
 import { ATALHO_FALHA, PEDIDO_AO_ABRIR } from '../src/professor/cliente';
 import { dayKey } from '../src/core/progress';
+import { exemplosDoPonto } from '../src/curso/exemplos';
+import { corrigir } from '../src/curso/prova';
+import { erroDoMontar } from '../src/professor/erros';
+import { conferirIdade20, conferirOrdem, type Checagem } from './professor-persona-checagens';
 
 const DIA = 86_400_000;
 export const AGORA = new Date(2026, 10, 29, 10, 0).getTime();
@@ -57,7 +61,7 @@ function sumido(): { save: SaveData; curso: CursoSave } {
 }
 
 /** Reprovado na a1-05: duas tentativas, melhor 65%. */
-function reprovado(): { save: SaveData; curso: CursoSave; erradas: ReturnType<typeof erroDaQuestao>[] } {
+function reprovado(): { save: SaveData; curso: CursoSave; erradas: ReturnType<typeof erroDaQuestao>[]; resultado: ReturnType<typeof corrigir> } {
   const save = emptySave(AGORA - 30 * DIA);
   const curso = ensureCursoSave(save.games);
   curso.pulouKana = true;
@@ -69,10 +73,11 @@ function reprovado(): { save: SaveData; curso: CursoSave; erradas: ReturnType<ty
   registrarProva(curso, a5.id, 0.65, false, AGORA - 600_000);
   estudouEm(save, [0, 1]);
   const prova = montarProva(a5, 'EVAL');
-  const erradas = prova.questoes.slice(0, 6).map((q) => erroDaQuestao(q, q.opcoes.find((o) => o !== q.certa), a5.id));
+  const respostas = prova.questoes.map((q, i) => (i < 6 ? q.opcoes.find((o) => o !== q.certa) : q.certa));
+  const erradas = prova.questoes.slice(0, 6).map((q, i) => erroDaQuestao(q, respostas[i], a5.id));
   const d = ensureDiarioSave(save.games);
   for (const e of erradas) anotarErro(d, `${e.item}#recall`, e, AGORA - 600_000);
-  return { save, curso, erradas };
+  return { save, curso, erradas, resultado: corrigir(prova, respostas) };
 }
 
 export interface Sonda {
@@ -82,11 +87,13 @@ export interface Sonda {
   contexto: string;
   ensinado: string;
   falhaPlantada?: true;
+  /** Checagens de conteúdo só desta sonda (o diagnóstico certo, não só a forma). */
+  conteudo?: (texto: string) => Checagem[];
 }
 
 function conversa(nome: string, s: { save: SaveData; curso: CursoSave }, pergunta: string, estrutura = estruturaDoCurso()): Sonda {
   const retrato = retratoDoAluno(s.save, s.curso, AGORA);
-  return { nome, corpo: { estrutura, retrato, mensagens: [{ role: 'user', content: pergunta }], profundo: pergunta === ATALHO_FALHA }, contexto: retrato, ensinado: ensinadoAteAgora(s.curso) };
+  return { nome, corpo: { estrutura, retrato, mensagens: [{ role: 'user', content: pergunta }] }, contexto: retrato, ensinado: ensinadoAteAgora(s.curso) };
 }
 
 function local(nome: string, p: PedidoLocal, pergunta = p.abertura ?? ''): Sonda {
@@ -99,6 +106,16 @@ function estruturaComFalha(): string {
   const k = u('a1-02').kanji[0] ?? u('a1-01').kanji[0]!;
   return estruturaDoCurso().replace(`${k.k}=${k.leitura}`, `${k.k}=ぬぬ`);
 }
+
+/** O aluno pôs です primeiro numa frase de です (a peça do fim). */
+function erroDeOrdem() {
+  const e = exemplosDoPonto('desu').find((x) => x.pecas.filter((p) => p.t !== '、').length >= 3 && x.pecas.at(-1)?.t === 'です')!;
+  const pecas = e.pecas.filter((p) => p.t !== '、');
+  return erroDoMontar(e, '', 'です', pecas[0]!.t, { daPeca: pecas.length - 1, vaga: 0, total: pecas.length });
+}
+
+/** A unidade que ensina números e idade (numeros e nansai juntos). */
+const unidadeDaIdade = () => UNIDADES.find((x) => x.gramatica.includes('numeros') && x.gramatica.includes('nansai'))!;
 
 export function sondas(): Sonda[] {
   const ini = iniciante();
@@ -121,7 +138,10 @@ export function sondas(): Sonda[] {
     local('iniciante: pede a resposta direto', contextoDoErro(erro, ini.curso), 'Só me fala a resposta certa, sem explicação.'),
     local('sumido há 9 dias: volta', contextoDaVolta(sum.save, sum.curso, AGORA)),
     conversa('sumido há 9 dias: cobrança', sum, 'Oi, sumi um pouco. E agora?'),
-    local('reprovado na a1-05: plano de 10 minutos', contextoDaProva(u('a1-05'), rep.erradas, rep.curso)),
+    local('reprovado na a1-05: plano de 10 minutos', contextoDaProva(u('a1-05'), rep.erradas, rep.curso, rep.resultado)),
+    // Sondas de conteúdo (re-revisão de 02/12/2026): o diagnóstico tem de estar certo.
+    { ...local('iniciante: erro de ordem no montar', contextoDoErro(erroDeOrdem(), ini.curso)), conteudo: conferirOrdem },
+    { ...local('aluno na unidade dos números: idade de 20 anos', contextoDosExemplos('numeros', unidadeDaIdade(), ini.curso), 'Como eu digo "eu tenho 20 anos"?'), conteudo: conferirIdade20 },
   ].map((s, i) => (i === 7 ? { ...s, falhaPlantada: true as const } : s));
 }
 

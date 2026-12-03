@@ -24,7 +24,7 @@ import { avaliarPonto, cartaDoPonto } from './motor';
 import { FORMAS, NOME_DO_TIPO, perguntasDeForma } from './formas';
 import { exemplosDoPonto, falaDoExemplo, falaEscrita, pecasParaMontar, trechosDoQuadro, type Exemplo, type Leitura } from './exemplos';
 import { useTeclado } from './teclado';
-import { erroDaForma, erroDoCompletar, erroDoDitado, erroDoMontar } from '../professor/erros';
+import { DICA_DO_MONTAR, erroDaForma, erroDoCompletar, erroDoDitado, erroDoMontar } from '../professor/erros';
 import { registrarErro } from '../core/ensino';
 import { PorQueErrei } from '../professor/PorQueErrei';
 
@@ -133,7 +133,7 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
       setErrou(k);
       setErros((x) => x + 1);
       // Só o primeiro erro da frase vai para a professora: os outros seriam o mesmo engano.
-      const erro = erroDoMontar(e as Exemplo, postas.map((j) => pecas[j]!.t).join(''), p.t, proxima?.t ?? '');
+      const erro = erroDoMontar(e as Exemplo, postas.map((j) => pecas[j]!.t).join(''), p.t, proxima?.t ?? '', { daPeca: p.n, vaga: postas.length, total: pecas.length });
       setUltimoErro(erro);
       if (erros === 0) registrarErro(cartaDoPonto((e as Exemplo).ponto), erro, Date.now());
     }
@@ -207,10 +207,11 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
         )}
         {errou !== null && !pronta && (
           <p class="lc-retorno" role="status">
-            Essa peça vem depois. Pense na ordem do japonês: o que fecha a frase, como です, fica no fim.
+            {DICA_DO_MONTAR}
           </p>
         )}
-        {ultimoErro && <PorQueErrei erro={ultimoErro} />}
+        {/* Montada, o botão sai; o painel já aberto fica até ele fechar. */}
+        {ultimoErro && <PorQueErrei erro={ultimoErro} soAberto={pronta} />}
         {pronta && (
           <p class={erros === 0 ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
             {erros === 0 ? 'Isso, de primeira.' : 'Montada. Ouça e repita em voz alta.'}

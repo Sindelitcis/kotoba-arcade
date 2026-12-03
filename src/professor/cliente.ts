@@ -151,7 +151,7 @@ export function paraMandar(s: ProfessorSave, agora = Date.now()): { role: 'user'
   return out;
 }
 
-export type FalhaProf = 'sessao' | 'saldo' | 'limite' | 'configuracao' | 'rede' | 'ia';
+export type FalhaProf = 'sessao' | 'saldo' | 'limite' | 'teto' | 'origem' | 'configuracao' | 'rede' | 'ia';
 
 export class ErroProfessor extends Error {
   constructor(readonly motivo: FalhaProf) {
@@ -161,14 +161,8 @@ export class ErroProfessor extends Error {
 
 type Fetch = typeof fetch;
 
-/** O atalho que pede para a professora procurar falhas no curso (modo profundo). */
-export const ATALHO_FALHA = 'Você viu alguma falha no curso?';
-
-/**
- * Pergunta sobre falhas do curso: a IA lê a estrutura com mais cuidado (e demora uns 20 s). Só o
- * atalho ou a palavra "diretor": antes, "errada" também ligava, e "por que está errada?" esperava à toa.
- */
-export const pedeRevisaoDoCurso = (texto: string): boolean => texto.trim() === ATALHO_FALHA || /diretor/i.test(texto);
+/** O atalho e a regra do modo profundo moram no servidor, que decide; a tela só usa para o aviso de espera. */
+export { ATALHO_FALHA, pedeRevisaoDoCurso } from '../../nuvem/professor';
 
 /* ───────── Custo ───────── */
 
@@ -226,7 +220,7 @@ async function pedir(corpo: Record<string, unknown>, s: ProfessorSave, agora: nu
     return d.texto;
   }
   const e = d.erro;
-  throw new ErroProfessor(e === 'saldo' || e === 'limite' || e === 'configuracao' ? e : 'ia');
+  throw new ErroProfessor(e === 'saldo' || e === 'limite' || e === 'teto' || e === 'origem' || e === 'configuracao' ? e : 'ia');
 }
 
 interface Fim {
@@ -277,8 +271,7 @@ async function lerPedacos(corpo: ReadableStream<Uint8Array>, s: ProfessorSave, a
 /** A conversa da tela: curso inteiro e retrato. */
 export async function perguntarAoProfessor(save: SaveData, curso: CursoSave, s: ProfessorSave, agora: number, op: OpcoesDoPedido = {}): Promise<string> {
   const ritmo: Ritmo = calcularRitmo(curso, ensureDiarioSave(save.games, agora), save.profile.daysPlayed, agora);
-  const ultima = s.mensagens[s.mensagens.length - 1];
-  const corpo = { estrutura: estruturaDoCurso(), retrato: retratoDoAluno(save, curso, agora, ritmo), mensagens: paraMandar(s, agora), profundo: !ultima?.oculta && pedeRevisaoDoCurso(ultima?.content ?? '') };
+  const corpo = { estrutura: estruturaDoCurso(), retrato: retratoDoAluno(save, curso, agora, ritmo), mensagens: paraMandar(s, agora) };
   return pedir(corpo, s, agora, op);
 }
 
@@ -292,6 +285,8 @@ export const AVISO_DA_FALHA: Readonly<Record<FalhaProf, string>> = {
   sessao: 'A sessão venceu. Digite a senha de novo.',
   saldo: 'A conta da DeepSeek ficou sem saldo. Põe crédito em platform.deepseek.com e tenta de novo.',
   limite: 'A DeepSeek pediu um tempo (muitos pedidos). Tenta de novo em um minuto.',
+  teto: 'A professora já respondeu o máximo de hoje. Amanhã ela volta.',
+  origem: 'A professora só responde pelo próprio site.',
   configuracao: 'A chave da DeepSeek não está configurada na Cloudflare.',
   rede: 'Sem internet ou a nuvem não respondeu. Tenta de novo.',
   ia: 'A DeepSeek não respondeu direito. Tenta de novo.',

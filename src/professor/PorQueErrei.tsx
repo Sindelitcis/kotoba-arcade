@@ -17,7 +17,8 @@ import type { ItemNovo } from '../content/ensino';
 import { app, commit, cursoSave } from '../core/app';
 import { escrevendoNaProfessora } from '../core/help/ajuda';
 import { entrar, procurarNuvem } from '../games/conversa/cliente';
-import { AVISO_DA_FALHA, ensureProfessorSave, ErroProfessor, GUARDADAS, perguntarNoMomento } from './cliente';
+import { AVISO_DA_FALHA, ensureProfessorSave, ErroProfessor, GUARDADAS, guardarRecado, perguntarNoMomento, recadoGuardado, separarDiretor } from './cliente';
+import type { Resultado } from '../curso/prova';
 import type { ErroParaExplicar } from './erros';
 import { aberturaDasTresFrases, contextoDaProva, contextoDasTresFrases, contextoDoErro, contextoDosExemplos, type PedidoLocal } from './local';
 import { TextoDaFuku } from './TextoDaFuku';
@@ -38,12 +39,50 @@ interface PropsPainel {
   pedido: () => PedidoLocal;
   testid: string;
   compacto?: boolean;
+  /** Só o painel já aberto aparece; o botão fechado some (o montar depois de a frase ficar certa). */
+  soAberto?: boolean;
   /** Quando o aluno escreve primeiro (3 frases): o que aparece no campo e como vira mensagem. */
   pedirTexto?: { dica: string; mensagem: (t: string) => string };
 }
 
+/**
+ * A resposta no painel, com o recado para o diretor separado (como na tela da tecla F). Antes a
+ * linha "[[diretor]] ..." aparecia crua aqui.
+ */
+function RespostaDaFuku({ texto }: { texto: string }) {
+  const { texto: corpo, diretor } = separarDiretor(texto);
+  const [, refazer] = useState(0);
+  const prof = ensureProfessorSave(app.data.games);
+  return (
+    <>
+      <TextoDaFuku texto={corpo} />
+      {diretor && (
+        <div class="prof-diretor" data-testid="prof-diretor">
+          <b>Para levar ao diretor:</b> {diretor}{' '}
+          {recadoGuardado(prof, diretor) ? (
+            <span class="muted" data-testid="prof-diretor-guardado">
+              Guardado.
+            </span>
+          ) : (
+            <button
+              class="primary small"
+              data-testid="prof-diretor-confirmar"
+              onClick={() => {
+                if (guardarRecado(prof, diretor, Date.now())) commit();
+                refazer((n) => n + 1);
+              }}
+            >
+              Confirmar e guardar
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
 /** O painel: abre com um clique, procura a sessão, manda e mostra a resposta chegando. */
-export function PainelFuku({ rotulo, pedido, testid, compacto, pedirTexto }: PropsPainel) {
+export function PainelFuku({ rotulo, pedido, testid, compacto, soAberto, pedirTexto }: PropsPainel) {
   const [fase, setFase] = useState<Fase>('fechado');
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [parcial, setParcial] = useState('');
@@ -112,6 +151,7 @@ export function PainelFuku({ rotulo, pedido, testid, compacto, pedirTexto }: Pro
     setAviso(r.erro === 'senha' ? 'Senha errada.' : r.erro === 'tentativas' ? `Muitas tentativas. Espere ${Math.ceil(r.esperar / 60)} min.` : 'A nuvem não respondeu.');
   };
 
+  if (fase === 'fechado' && soAberto) return null;
   if (fase === 'fechado')
     return (
       <button class={`ghost small prof-momento-botao${compacto ? ' compacto' : ''}`} onClick={() => void abrir()} data-testid={testid}>
@@ -162,7 +202,7 @@ export function PainelFuku({ rotulo, pedido, testid, compacto, pedirTexto }: Pro
           {msgs.map((m, i) =>
             m.role === 'assistant' ? (
               <div key={i} class="prof-msg ela" data-testid="prof-momento-resposta">
-                <TextoDaFuku texto={m.content} />
+                <RespostaDaFuku texto={m.content} />
               </div>
             ) : i > 0 || pedirTexto ? (
               <div key={i} class="prof-msg eu">
@@ -171,7 +211,7 @@ export function PainelFuku({ rotulo, pedido, testid, compacto, pedirTexto }: Pro
             ) : null,
           )}
           {pensando && (
-            <div class="prof-msg ela pensando">{parcial ? <TextoDaFuku texto={parcial} /> : <p>A coruja está pensando…</p>}</div>
+            <div class="prof-msg ela pensando">{parcial ? <TextoDaFuku texto={separarDiretor(parcial).texto} /> : <p>A coruja está pensando…</p>}</div>
           )}
           {falha && (
             <p class="notice" role="alert">
@@ -208,14 +248,14 @@ export function PainelFuku({ rotulo, pedido, testid, compacto, pedirTexto }: Pro
 }
 
 /** O botão do retorno de erro. Uma pergunta nova (outro erro) começa um painel novo. */
-export function PorQueErrei({ erro, compacto }: { erro: ErroParaExplicar; compacto?: boolean }) {
-  return <PainelFuku key={`${erro.enunciado}|${erro.dada}`} rotulo="Por que errei?" testid="prof-por-que" compacto={compacto} pedido={() => contextoDoErro(erro, cursoSave())} />;
+export function PorQueErrei({ erro, compacto, soAberto }: { erro: ErroParaExplicar; compacto?: boolean; soAberto?: boolean }) {
+  return <PainelFuku key={`${erro.enunciado}|${erro.dada}`} rotulo="Por que errei?" testid="prof-por-que" compacto={compacto} soAberto={soAberto} pedido={() => contextoDoErro(erro, cursoSave())} />;
 }
 
 /** No fim da prova reprovada: o plano de 10 minutos com o que errou, a melhor nota e as tentativas. */
-export function PlanoDaProva({ unidade, erradas }: { unidade: Unidade; erradas: readonly ErroParaExplicar[] }) {
+export function PlanoDaProva({ unidade, erradas, resultado }: { unidade: Unidade; erradas: readonly ErroParaExplicar[]; resultado?: Resultado }) {
   if (!erradas.length) return null;
-  return <PainelFuku rotulo="Plano de 10 minutos com a Fuku" testid="prof-plano" pedido={() => contextoDaProva(unidade, erradas, cursoSave())} />;
+  return <PainelFuku rotulo="Plano de 10 minutos com a Fuku" testid="prof-plano" pedido={() => contextoDaProva(unidade, erradas, cursoSave(), resultado)} />;
 }
 
 /** No fim da unidade: a tarefa de produção livre, corrigida no modo Correção. */

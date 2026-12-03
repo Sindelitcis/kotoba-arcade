@@ -48,6 +48,9 @@ export interface Ritmo {
   sequencia: number;
 }
 
+/** AAAA-MM-DD → DD/MM/AAAA: a data do jeito que o aluno lê (e que a professora repete). */
+export const dataBr = (iso: string) => iso.split('-').reverse().join('/');
+
 export function calcularRitmo(c: CursoSave, d: DiarioSave, diasJogados: readonly string[], agora: number): Ritmo {
   const feitos = passosFeitos(c);
   const total = passosTotais();

@@ -17,10 +17,12 @@ import type { SaveData } from '../core/save';
 import { exemplosDoPonto } from '../curso/exemplos';
 import { proximoPasso } from '../curso/hoje';
 import type { CursoSave } from '../curso/motor';
-import { dominio, ensinadoAteAgora, errosRecentes, linhaDoErro, nomeDoItem } from './contexto';
-import { ensureDiarioSave } from './diario';
+import { NOME_CURTO, SECOES, type Resultado } from '../curso/prova';
+import { dayKey } from '../core/progress';
+import { dominio, ensinadoAteAgora, errosRecentes, linhaDoErro, nomeDoItem, unidadeAtual } from './contexto';
+import { ensureDiarioSave, type TentativaDeProva } from './diario';
 import { unidadeDoItem, type ErroParaExplicar } from './erros';
-import { calcularRitmo } from './ritmo';
+import { calcularRitmo, dataBr } from './ritmo';
 
 /** Os modos da persona (nuvem/professor.ts). */
 export type ModoDaProfessora = 'tutora' | 'correcao' | 'coach';
@@ -68,10 +70,28 @@ export function aulaDoItem(item: string): string {
   return l.join('\n');
 }
 
-/** "Por que errei?": o erro, a aula do ponto e o teto. Modo Tutora. */
+/**
+ * As regras dos outros pontos da unidade. O cartão de `numeros` mandava só a regra dele, e a
+ * professora inventou "にじゅうさい" para 20 anos; a regra de `nansai`, da mesma unidade, diz はたち.
+ */
+export function regrasDaUnidade(u: Unidade | undefined, menos?: string): string {
+  const pontos = (u?.gramatica ?? []).filter((g) => g !== menos);
+  if (!u || !pontos.length) return '';
+  const l = [`REGRAS DOS OUTROS PONTOS DA UNIDADE ${u.id} (se um exemplo usar um destes pontos, siga a regra dele)`];
+  for (const g of pontos) {
+    const r = REGRAS[g];
+    l.push(`- ${g} = ${r?.pt ?? GRAMATICA[g] ?? '?'}${r ? `. Regra do curso: ${r.regra}` : ''}`);
+  }
+  return l.join('\n');
+}
+
+const pontoDoItem = (item: string) => (item.startsWith('g:') ? item.slice(2) : undefined);
+
+/** "Por que errei?": o erro, a aula do ponto, as regras da unidade e o teto. Modo Tutora. */
 export function contextoDoErro(erro: ErroParaExplicar, curso: CursoSave): PedidoLocal {
   const u = unidadePorId(erro.unidade) ?? unidadeDoItem(erro.item);
-  const local = ['ERRO (o aluno acabou de errar esta pergunta e ainda está nela)', linhaDoErro(erro), '', aulaDoItem(erro.item), '', ensinadoAteAgora(curso, u)].join('\n');
+  const outras = regrasDaUnidade(u, pontoDoItem(erro.item));
+  const local = ['ERRO (o aluno acabou de errar esta pergunta e ainda está nela)', linhaDoErro(erro), '', aulaDoItem(erro.item), ...(outras ? ['', outras] : []), '', ensinadoAteAgora(curso, u)].join('\n');
   return { modo: 'tutora', local: corta(local), abertura: aberturaDoErro(erro) };
 }
 
@@ -80,11 +100,33 @@ export function aberturaDoErro(e: ErroParaExplicar): string {
   return `Por que errei? Em "${e.enunciado}" eu marquei ${e.dada || '(nada)'}, e a certa era ${e.certa}.`;
 }
 
-/** Prova reprovada: os itens errados, a melhor nota e as tentativas. Modo Coach. */
-export function contextoDaProva(unidade: Unidade, erradas: readonly ErroParaExplicar[], curso: CursoSave): PedidoLocal {
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+/**
+ * A nota da tentativa e as seções. Antes ia só "Para passar: 80%", e ela disse "65%, faltam 15
+ * pontinhos" para uma tentativa de 24% com três seções abaixo do mínimo.
+ */
+export function linhasDaTentativa(t: Pick<TentativaDeProva, 'acertos' | 'total' | 'nota' | 'corte' | 'secoes' | 'motivos'>, recuo = ''): string[] {
+  const l = [`${recuo}- Nota desta tentativa: ${pct(t.nota)} (${t.acertos} de ${t.total}). Para passar: ${pct(t.corte)} no total e o mínimo de cada seção.`];
+  const secoes = SECOES.filter((s) => t.secoes[s]);
+  if (secoes.length) {
+    l.push(`${recuo}- Seções:`);
+    for (const s of secoes) {
+      const n = t.secoes[s]!;
+      l.push(`${recuo}  · ${NOME_CURTO[s]}: ${n.acertos} de ${n.total}${n.minimo > 0 ? ` (pede ${n.minimo}; ${n.acertos >= n.minimo ? 'passou' : 'abaixo do mínimo'})` : ''}`);
+    }
+  }
+  if (t.motivos.length) l.push(`${recuo}- Por que não passou: ${t.motivos.join(' ')}`);
+  return l;
+}
+
+/** Prova reprovada: a nota e as seções desta tentativa, os itens errados, a melhor nota e as tentativas. Modo Coach. */
+export function contextoDaProva(unidade: Unidade, erradas: readonly ErroParaExplicar[], curso: CursoSave, tentativa?: Resultado): PedidoLocal {
   const p = curso.provas[unidade.id];
   const l: string[] = [`PROVA REPROVADA da unidade ${unidade.id} (${unidade.titulo})`];
-  l.push(`- Melhor nota até agora: ${Math.round((p?.melhor ?? 0) * 100)}%. Tentativas: ${p?.tentativas ?? 0}. Para passar: 80%.`);
+  if (tentativa) l.push(...linhasDaTentativa(tentativa));
+  l.push(`- Melhor nota até agora: ${pct(p?.melhor ?? 0)}. Tentativas: ${p?.tentativas ?? 0}.${tentativa ? '' : ' Para passar: 80% e o mínimo de cada seção.'}`);
+  l.push('- O plano é para praticar o que errou; a prova só vem depois disso.');
   l.push(`- Errou ${erradas.length} questão(ões) nesta tentativa:`);
   for (const e of erradas) l.push(`  ${linhaDoErro(e)}`);
   // A aula dos pontos de gramática que mais caíram, no máximo três: o resto o plano cobre pelo nome.
@@ -118,7 +160,8 @@ export const aberturaDasTresFrases = (frases: string) => `Escrevi minhas 3 frase
 
 /** "Mais exemplos" no cartão de gramática. Modo Tutora. */
 export function contextoDosExemplos(ponto: string, unidade: Unidade, curso: CursoSave): PedidoLocal {
-  const local = [`CARTÃO DE GRAMÁTICA aberto agora: ${ponto}`, '', aulaDoItem(`g:${ponto}`), '', ensinadoAteAgora(curso, unidade)].join('\n');
+  const outras = regrasDaUnidade(unidade, ponto);
+  const local = [`CARTÃO DE GRAMÁTICA aberto agora: ${ponto}`, '', aulaDoItem(`g:${ponto}`), ...(outras ? ['', outras] : []), '', ensinadoAteAgora(curso, unidade)].join('\n');
   return { modo: 'tutora', local: corta(local), abertura: `Me dá mais 3 exemplos de ${ponto} (${REGRAS[ponto]?.pt ?? GRAMATICA[ponto] ?? ponto}), diferentes dos do cartão.` };
 }
 
@@ -129,7 +172,7 @@ export function contextoDaVolta(save: SaveData, curso: CursoSave, agora: number)
   const dom = dominio(save.cards, diario, agora);
   const passo = proximoPasso(curso, save.cards, agora);
   const l: string[] = ['VOLTA DEPOIS DE UMA PAUSA'];
-  l.push(`- Dias sem estudar: ${r.diasSemEstudar ?? 'nunca estudou'}. Curso: ${r.feitos} de ${r.total} passos. Previsão de término: ${r.previsao ?? 'sem ritmo para prever'}.`);
+  l.push(`- Dias sem estudar: ${r.diasSemEstudar ?? 'nunca estudou'}. Curso: ${r.feitos} de ${r.total} passos. Previsão de término: ${r.previsao ? dataBr(r.previsao) : 'sem ritmo para prever'}.`);
   const proximo =
     passo?.tipo === 'revisao'
       ? `a revisão de hoje (${passo.revisao.kana.length + passo.revisao.itens.length} itens e ${passo.revisao.pontos.length} pontos vencidos)`
@@ -141,11 +184,22 @@ export function contextoDaVolta(save: SaveData, curso: CursoSave, agora: number)
             ? 'o teste do Módulo 0'
             : 'o curso está feito';
   l.push(`- Próximo passo no site (o botão Continuar): ${proximo}.`);
+  // Ela mandava "faça as 3 primeiras questões da prova" para quem tinha acabado de reprovar.
+  const atual = unidadeAtual(curso);
+  const prova = curso.provas[atual.id];
+  if (prova && !prova.aprovada && prova.tentativas > 0) {
+    l.push(`- A prova da ${atual.id} foi reprovada (melhor nota ${Math.round(prova.melhor * 100)}%, ${prova.tentativas} tentativa(s)). Antes de refazer, ele pratica o que errou (a revisão de hoje e as partes da unidade com esses pontos). Não mande refazer a prova direto.`);
+    const ult = diario.ultimaProva;
+    if (ult && ult.unidade === atual.id && !ult.aprovada) {
+      l.push(`- A última tentativa, em ${dataBr(dayKey(ult.em))}:`);
+      l.push(...linhasDaTentativa(ult, '  '));
+    }
+  }
   if (dom.fracos.length) l.push(`- Mais fracos: ${dom.fracos.slice(0, 10).map((f) => `${f.nome} (${f.certas}✓ ${f.erradas}✗)`).join('; ')}`);
   l.push('', errosRecentes(diario), '', ensinadoAteAgora(curso));
   return {
     modo: 'coach',
     local: corta(l.join('\n')),
-    abertura: '(O aluno voltou depois de dias sem estudar e abriu a conversa. Cumprimente, cobre com humor de coruja e monte uma sessão de volta de 10 minutos, passo a passo, começando pelo botão Continuar.)',
+    abertura: '(O aluno voltou depois de dias sem estudar e abriu a conversa. Cumprimente, cobre com humor de coruja e monte uma sessão de volta de 10 minutos, passo a passo, começando pelo botão Continuar (ou pela prática do que errou, se a última prova foi reprovada).)',
   };
 }

@@ -19,6 +19,7 @@ import { conversar, leitura, LimiteDoDia, MODELO_CONVERSA, ouvir, pedidoInvalido
 import { FalhaProfessor, lerPedido, perguntar, perguntarAosPedacos } from './professor';
 import { lerProgresso, MAX_PROGRESSO, salvarProgresso } from './progresso';
 import { contarErro, esperaPara, zerar, type KV } from './tentativas';
+import { contarPedido } from './teto';
 import { cookieDaSessao, criarToken, DURACAO_S, lerCookie, senhaConfere, tokenValido } from './sessao';
 
 export interface Env {
@@ -133,12 +134,23 @@ async function rotear(req: Request, env: Env, rota: string, agora: () => number,
   // Daqui para baixo, toda rota é de IA ou do progresso: sem sessão válida, nada. Com `semSenha`,
   // só o progresso continua pedindo sessão.
   const livre = semSenha && rota !== 'progresso';
-  if (!livre && !(await tokenValido(chave, lerCookie(req), agora()))) return json({ erro: 'sessao' }, 401);
+  const sessao = await tokenValido(chave, lerCookie(req), agora());
+  if (!livre && !sessao) return json({ erro: 'sessao' }, 401);
 
   if (rota === 'professor') {
     if (req.method !== 'POST') return json({ erro: 'metodo' }, 405);
+    // Sem sessão (senha desligada), a rota gasta saldo de verdade: só o próprio site, e com teto.
+    if (!sessao) {
+      const origem = req.headers.get('Origin');
+      if (!origem || !origensAceitas(req, env).has(origem)) return json({ erro: 'origem' }, 403);
+      if (!env.TENTATIVAS) return json({ erro: 'configuracao' }, 503);
+    }
     const pedido = lerPedido(await lerJson(req, 400_000));
     if (typeof pedido === 'string') return json({ erro: pedido }, 400);
+    if (!sessao && env.TENTATIVAS) {
+      const barrado = await contarPedido(env.TENTATIVAS, ip(req), agora());
+      if (barrado) return json({ erro: 'teto', esperar: barrado.esperar }, 429, { 'Retry-After': String(barrado.esperar) });
+    }
     try {
       const t = agora();
       if (pedido.stream) {

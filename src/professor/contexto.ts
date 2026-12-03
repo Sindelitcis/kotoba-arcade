@@ -18,7 +18,7 @@ import { LICOES_KANA, LOTES_DO_MODULO } from '../curso/modulo0';
 import { proximoPasso } from '../curso/hoje';
 import { blocosDa, NOME_BLOCO, proximaLicao, venceu, type CursoSave } from '../curso/motor';
 import { ensureDiarioSave, ERROS_GUARDADOS, type DiarioSave, type ErroRecente, type ItemDoDiario } from './diario';
-import { calcularRitmo, type Ritmo } from './ritmo';
+import { calcularRitmo, dataBr, type Ritmo } from './ritmo';
 
 const DIA_MS = 86_400_000;
 /** Estabilidade (dias) a partir da qual o item conta como dominado. */
@@ -35,6 +35,8 @@ export function estruturaDoCurso(): string {
   const l: string[] = [];
   l.push(`ESTRUTURA DO CURSO KOTOBA ARCADE (${UNIDADES.length} unidades + Módulo 0)`);
   l.push('Ordem: Módulo 0 (kana) → A1 (JLPT N5, 20 unidades) → A2 (JLPT N4, 20 unidades). Cada unidade tem partes em ordem e termina numa prova de 80% que libera a seguinte. A última de cada nível é revisão/simulado do JLPT.');
+  // Ela disse "pular não dá", e o curso tem os dois caminhos.
+  l.push('Quem já sabe pode pular: (1) o Módulo 0 não tranca o A1; (2) o nivelamento, enquanto nenhuma unidade foi feita (no mapa, na tela inicial, na página da unidade e no fim do teste do kana), faz 6 questões por unidade, em ordem, com "Não sei"; com 5 de 6 a unidade é pulada, e a cada 4 puladas vem uma checagem de 12 questões que pede 80%; (3) a prova direta, na página de uma unidade ainda não feita ("Fazer a prova direto"), pede 90% e os mínimos de cada seção. A unidade pulada entra na revisão.');
   l.push('');
   l.push(`MÓDULO 0 — kana (${LOTES_DO_MODULO.length} lotes):`);
   for (const m of LICOES_KANA) l.push(`- ${m.id}: ${m.titulo} (${m.lotes.length} lotes)`);
@@ -82,10 +84,12 @@ const palavraComLeitura = (p: { jp: string; kana: string }) => (p.jp === p.kana 
 function conteudoDe(us: readonly Unidade[], recuo: string): string[] {
   const l: string[] = [];
   const pontos = us.flatMap((u) => u.gramatica);
-  const kanji = us.flatMap((u) => u.kanji.map((k) => `${k.k}(${k.leitura})`));
+  // O kanji com a leitura e a palavra em que ela aparece, sem parênteses colados no kanji solto:
+  // "日(に) 本(ほん)" fazia a professora escrever 日(に)ほん e 三十(さんじゅっさい).
+  const kanji = us.flatMap((u) => u.kanji.map((k) => `${k.k} = ${k.leitura}, em ${k.em}`));
   const palavras = us.flatMap((u) => palavrasDa(u).map(palavraComLeitura));
   l.push(`${recuo}Gramática (${pontos.length}): ${pontos.length ? pontos.map((g) => `${g} = ${GRAMATICA[g] ?? '?'}`).join('; ') : 'nenhuma'}`);
-  l.push(`${recuo}Kanji (${kanji.length}): ${kanji.length ? kanji.join(' ') : 'nenhum'}`);
+  l.push(`${recuo}Kanji (${kanji.length}; nos exemplos, a leitura vai depois da palavra inteira, como nas Palavras): ${kanji.length ? kanji.join('; ') : 'nenhum'}`);
   l.push(`${recuo}Palavras (${palavras.length}): ${palavras.length ? palavras.join('、') : 'nenhuma'}`);
   return l;
 }
@@ -209,7 +213,7 @@ export function retratoDoAluno(save: SaveData, curso: CursoSave, agora: number, 
   l.push(`- Curso: ${r.feitos} de ${r.total} passos feitos (${Math.round((r.feitos / r.total) * 100)}%). Passo = uma parte de unidade, uma prova ou um lote do Módulo 0.`);
   l.push(`- Últimos 14 dias: estudou em ${r.diasEstudados} dias, ${r.passosNaJanela} passos (${r.porDia} por dia corrido), ${r.minutosPorDiaEstudado} min em média nos dias de estudo.`);
   l.push(`- Sequência atual: ${r.sequencia} dia(s). ${r.diasSemEstudar === null ? 'Ainda não estudou.' : r.diasSemEstudar === 0 ? 'Estudou hoje.' : `Último estudo há ${r.diasSemEstudar} dia(s).`}`);
-  l.push(`- Previsão de término nesse ritmo: ${r.previsao ?? 'sem ritmo suficiente para prever'}. Meta pessoal: chegar falando no working holiday no Japão no fim de 2027.`);
+  l.push(`- Previsão de término nesse ritmo: ${r.previsao ? dataBr(r.previsao) : 'sem ritmo suficiente para prever'}. Meta pessoal: chegar falando no working holiday no Japão no fim de 2027.`);
   l.push('');
   l.push('ONDE ESTÁ');
   const m0 = curso.pulouKana ? 'disse que já lê kana (pulou)' : `${Math.min(curso.modulo0 ?? 0, LOTES_DO_MODULO.length)}/${LOTES_DO_MODULO.length} lotes${curso.testeKana ? `, teste ${Math.round(curso.testeKana * 100)}%` : ''}`;
