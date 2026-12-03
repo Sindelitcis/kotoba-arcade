@@ -1,6 +1,7 @@
 import { firmarCartas, passarApresentacao } from './apoio';
 import { expect, test, type Page } from './base';
 import { readFileSync } from 'node:fs';
+import { SONS_TROCADOS } from '../src/curso/sons';
 
 // A ordem das partes atual, lida do motor (importar o motor puxaria o conteúdo todo, com JSON).
 const VERSAO_DAS_PARTES = Number(readFileSync('src/curso/motor.ts', 'utf8').match(/VERSAO_DAS_PARTES = (\d+)/)?.[1]);
@@ -647,7 +648,8 @@ test('Módulo 0: a lição dos sons que o brasileiro troca explica cada som e tr
   const tela = page.getByTestId('m0-sons');
   await expect(tela).toHaveAttribute('data-som', 'longa');
   await expect(page.getByTestId('m0-sons-par').first()).toContainText('おばあさん');
-  for (let i = 0; i < 5; i++) await page.keyboard.press('Enter');
+  // Um Enter por som explicado; o último abre o treino.
+  for (let i = 0; i < SONS_TROCADOS.length; i++) await page.keyboard.press('Enter');
   const treino = page.getByTestId('m0-sons-treino');
   await expect(treino).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-modulo0-sons.png` });
