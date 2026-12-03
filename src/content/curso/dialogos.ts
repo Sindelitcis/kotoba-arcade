@@ -88,7 +88,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
       { quem: 'Atendente', pecas: ['二百円=にひゃくえん<百円', 'です'], pt: 'São duzentos ienes.' },
       { quem: 'Rafael', pecas: ['ありがとうございます'], pt: 'Obrigado.' },
     ],
-    pergunta: { pt: 'Quanto o Rafael paga no fim?', certa: 'Duzentos ienes.', erradas: ['Cem ienes.', 'Mil ienes.'], fala: 5 },
+    pergunta: { pt: 'Quanto o Rafael paga no fim?', certa: 'Duzentos ienes.', erradas: ['Cem ienes.', 'Mil e duzentos ienes.'], fala: 5 },
   },
   'a1-05': {
     titulo: 'O que vamos comer?',
@@ -276,7 +276,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
       { quem: 'Tanaka', pecas: ['シャワー', 'を', 'あびて<あびる', 'から', '、', '入ります=はいります<入る'], pt: 'Primeiro você toma uma ducha, e depois entra.' },
       { quem: 'Rafael', pecas: ['いい', 'です', 'ね'], pt: 'Que legal.' },
     ],
-    pergunta: { pt: 'O que se faz antes de entrar no onsen?', certa: 'Toma-se uma ducha.', erradas: ['Bebe-se água.', 'Lava-se a roupa.'], fala: 5 },
+    pergunta: { pt: 'O que se faz antes de entrar no onsen?', certa: 'Toma-se uma ducha.', erradas: ['Bebe-se água.', 'Lava-se a roupa na lavanderia.'], fala: 5 },
   },
   'a1-18': {
     titulo: 'No consultório',
@@ -334,7 +334,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
       { quem: 'Rafael', pecas: ['駅', 'に', '近い', 'し', '、', 'べんりそう<べんり', 'です'], pt: 'Fica perto da estação, parece prático.' },
       { quem: 'Rafael', pecas: ['その', 'へや', 'を', '見たい=みたい<見る', 'です'], pt: 'Quero ver esse.' },
     ],
-    pergunta: { pt: 'Por que o Rafael não quer o primeiro apartamento?', certa: 'O aluguel é caro demais.', erradas: ['É escuro.', 'Fica longe da estação.'], fala: 2 },
+    pergunta: { pt: 'Por que o Rafael não quer o primeiro apartamento?', certa: 'O aluguel é caro demais.', erradas: ['É escuro.', 'Fica muito longe da estação.'], fala: 2 },
   },
   'a2-03': {
     titulo: 'O dia da mudança',
@@ -444,7 +444,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
       { quem: 'Yamada', pecas: ['だいじょうぶ', 'です', 'よ'], pt: 'Não tem problema.' },
       { quem: 'Yamada', pecas: ['おつかれさまです'], pt: 'Bom trabalho.' },
     ],
-    pergunta: { pt: 'O que aconteceu com o pão?', certa: 'O Rafael deixou cair.', erradas: ['O Rafael comeu.', 'A Yamada guardou.'], fala: 6 },
+    pergunta: { pt: 'O que aconteceu com o pão?', certa: 'O Rafael deixou cair.', erradas: ['O Rafael comeu tudo sozinho.', 'A Yamada guardou.'], fala: 6 },
   },
   'a2-10': {
     titulo: 'As regras da fábrica',

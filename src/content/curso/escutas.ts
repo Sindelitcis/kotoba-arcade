@@ -45,7 +45,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Rafael', pecas: ['あした', 'ひこうき', 'を', 'よやくして<よやくする', '、', 'それから', 'りょかん', 'を', 'さがす', 'つもり', 'です'], pt: 'Amanhã vou reservar o avião e depois procurar uma pousada.' },
         { quem: 'Yamada', pecas: ['しま', 'の', 'けしき', 'は', 'きっと', 'きれい', 'です', 'よ'], pt: 'A paisagem da ilha com certeza é linda.' },
       ],
-      pergunta: { pt: 'O que o Rafael vai fazer primeiro?', certa: 'Reservar a passagem de avião.', erradas: ['Procurar uma pousada.', 'Ir ao aeroporto.'], fala: 5 },
+      pergunta: { pt: 'O que o Rafael vai fazer primeiro?', certa: 'Reservar a passagem de avião.', erradas: ['Procurar uma pousada.', 'Ir ao aeroporto pegar o avião.'], fala: 5 },
     },
     imediatas: [
       {
@@ -119,7 +119,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Rafael', pecas: ['ダンボール', 'は', 'その', 'あとで', 'すてます<すてる'], pt: 'As caixas eu jogo fora depois.' },
         { quem: 'Yamada', pecas: ['おかし', 'を', '持っていって=もっていって<持っていく', 'ください'], pt: 'Leve um docinho.' },
       ],
-      pergunta: { pt: 'O que o Rafael vai fazer primeiro?', certa: 'Cumprimentar o vizinho.', erradas: ['Jogar fora as caixas.', 'Carregar os móveis.'], fala: 4 },
+      pergunta: { pt: 'O que o Rafael vai fazer primeiro?', certa: 'Cumprimentar o vizinho.', erradas: ['Jogar fora as caixas.', 'Carregar os móveis com o Tanaka.'], fala: 4 },
     },
     imediatas: [
       {
@@ -157,7 +157,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Funcionária', pecas: ['はい', '、', 'いい', 'です', 'よ'], pt: 'Pode, sim.' },
         { quem: 'Funcionária', pecas: ['書いて=かいて<書く', 'から', '、', 'もう一度', 'ここ', 'へ', '来て=きて<来る', 'ください'], pt: 'Depois de escrever, volte aqui.' },
       ],
-      pergunta: { pt: 'O que o Rafael tem de fazer agora?', certa: 'Preencher o papel com endereço e nome.', erradas: ['Ir a outro guichê.', 'Mostrar o passaporte.'], fala: 4 },
+      pergunta: { pt: 'O que o Rafael tem de fazer agora?', certa: 'Preencher o papel com endereço e nome.', erradas: ['Ir a outro guichê no andar de cima e esperar.', 'Mostrar o passaporte.'], fala: 4 },
     },
     imediatas: [
       {
@@ -382,7 +382,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Chefe', pecas: ['わたし', 'に', 'ほうこくして<ほうこくする', 'ください'], pt: 'E me avise.' },
         { quem: 'Rafael', pecas: ['はい', '、', '分かりました=わかりました<分かる'], pt: 'Certo, entendi.' },
       ],
-      pergunta: { pt: 'O que fazer se a máquina parar?', certa: 'Não tocar e avisar o chefe.', erradas: ['Desligar e ligar de novo.', 'Tirar as luvas.'], fala: 4 },
+      pergunta: { pt: 'O que fazer se a máquina parar?', certa: 'Não tocar e avisar o chefe.', erradas: ['Desligar a máquina e ligar de novo.', 'Tirar as luvas.'], fala: 4 },
     },
     imediatas: [
       {
@@ -457,7 +457,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Yamada', pecas: ['どうぞ'], pt: 'Fique à vontade.' },
         { quem: 'Rafael', pecas: ['おいしい', 'です', 'ね'], pt: 'Está gostoso.' },
       ],
-      pergunta: { pt: 'Quando se põe o missô?', certa: 'Depois que as verduras ficam macias.', erradas: ['Antes de ferver a água.', 'Junto com as verduras.'], fala: 3 },
+      pergunta: { pt: 'Quando se põe o missô?', certa: 'Depois que as verduras ficam macias.', erradas: ['Antes de ferver a água, junto com o sal.', 'Junto com as verduras.'], fala: 3 },
     },
     imediatas: [
       {
@@ -495,7 +495,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Yamada', pecas: ['かいがん', 'を', '歩いたり=あるいたり<歩く', '、', 'お茶', 'を', '飲んだり=のんだり<飲む', 'しません<する', 'か'], fim: '？', pt: 'Que tal caminhar pela praia e tomar um chá?' },
         { quem: 'Rafael', pecas: ['いい', 'です', 'よ'], pt: 'Pode ser.' },
       ],
-      pergunta: { pt: 'O que eles vão fazer antes do show?', certa: 'Caminhar pela praia e tomar chá.', erradas: ['Cantar no karaokê.', 'Ver um filme.'], fala: 6 },
+      pergunta: { pt: 'O que eles vão fazer antes do show?', certa: 'Caminhar pela praia e tomar chá.', erradas: ['Cantar no karaokê perto da estação.', 'Ver um filme.'], fala: 6 },
     },
     imediatas: [
       {
@@ -532,7 +532,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Professor', pecas: ['まず', 'ふくしゅう', 'から', '始めなさい=はじめなさい<始める'], pt: 'Comece pela revisão.' },
         { quem: 'Rafael', pecas: ['はい', '、', 'がんばります<がんばる'], pt: 'Certo, vou me esforçar.' },
       ],
-      pergunta: { pt: 'O que o professor manda fazer primeiro?', certa: 'Começar pela revisão.', erradas: ['Ler o dicionário.', 'Fazer a redação.'], fala: 5 },
+      pergunta: { pt: 'O que o professor manda fazer primeiro?', certa: 'Começar pela revisão.', erradas: ['Ler o dicionário.', 'Fazer a redação sobre o fim de semana.'], fala: 5 },
     },
     imediatas: [
       {
@@ -718,7 +718,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Yamada', pecas: ['東京', 'に', 'もどって<もどる', 'から', '、', '学校', 'に', '通ったら=かよったら<通う', 'どう', 'です', 'か'], fim: '？', pt: 'Depois de voltar para Tóquio, que tal frequentar uma escola?' },
         { quem: 'Rafael', pecas: ['そう', 'です', 'ね', '、', 'しらべて<しらべる', 'みます<みる'], pt: 'É, vou pesquisar.' },
       ],
-      pergunta: { pt: 'O que a Yamada sugere?', certa: 'Frequentar uma escola em Tóquio.', erradas: ['Voltar para o Brasil.', 'Trabalhar mais na loja.'], fala: 5 },
+      pergunta: { pt: 'O que a Yamada sugere?', certa: 'Frequentar uma escola em Tóquio.', erradas: ['Voltar para o Brasil e estudar sozinho.', 'Trabalhar mais na loja.'], fala: 5 },
     },
     imediatas: [
       {
@@ -909,7 +909,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Yamada', pecas: ['パン', 'と', 'たまご', 'も', '食べます=たべます<食べる'], pt: 'E vou comer pão e ovo também.' },
         { quem: 'Rafael', pecas: ['こうちゃ', 'と', 'パン', 'を', 'ください'], pt: 'Chá preto e pão, por favor.' },
       ],
-      pergunta: { pt: 'O que o Rafael pede?', certa: 'Chá preto e pão.', erradas: ['Café e pão.', 'Pão e ovo.'], fala: 5 },
+      pergunta: { pt: 'O que o Rafael pede?', certa: 'Chá preto e pão.', erradas: ['Café e pão.', 'Café com pão e ovo.'], fala: 5 },
     },
     imediatas: [
       {

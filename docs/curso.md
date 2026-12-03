@@ -173,6 +173,10 @@ próxima parte; a tecla U mostra o mapa das unidades.
     anúncio de vaga, saquinho de remédio), de 150 a 300 caracteres, com 2 ou 3 perguntas. Vem
     depois da leitura graduada.
   - As frases delas entram na lista de vozes e de furigana (`frasesDasPartesNovas`).
+  - Nas perguntas em português do diálogo, da escuta de tarefa e da leitura aplicada, a certa não é
+    a mais longa mais do que o acaso (até 1/3, `tests/curso-partes-novas.test.ts`). As respostas
+    imediatas são frases japonesas já gravadas: a certa é a mais longa em 31 de 77 (40%), e
+    equilibrar pede frase nova com voz.
 - **Cartões.** `cartoes.ts` monta a apresentação direto do currículo, no mesmo cartão dos jogos
   (`core/Apresentacao.tsx`). O do kanji mostra a leitura usada na palavra, a explicação da troca
   quando ela muda e as outras leituras do curso, separadas em já vistas, desta unidade e mais

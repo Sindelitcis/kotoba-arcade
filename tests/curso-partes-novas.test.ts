@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { CONTRASTES, LACUNA } from '../src/content/curso/contrastes';
+import { DIALOGOS } from '../src/content/curso/dialogos';
 import { ESCUTAS } from '../src/content/curso/escutas';
 import { LEITURAS_APLICADAS } from '../src/content/curso/leituras-aplicadas';
 import { GRAMATICA_EM_KANA, type ExemploLinha } from '../src/content/curso/exemplos';
@@ -120,5 +121,18 @@ describe('partes novas: contraste, escuta e leitura aplicada', () => {
 
   it('frases das partes novas montadas com leitura em kana', () => {
     for (const u of UNIDADES) for (const e of frasesDasPartesNovas(u)) expect(e.kana, e.jp).toMatch(/^[ぁ-ゖァ-ヺー、。？]+$/u);
+  });
+
+  // Auditoria de 03/12/2026 (pilar 4): a certa era a mais longa em 39% a 53% das perguntas (acaso: 33%),
+  // e "marcar a mais longa" virava estratégia.
+  it('a certa não é a mais longa mais do que o acaso nas perguntas de diálogo, escuta e leitura aplicada', () => {
+    const mais = (ps: { certa: string; erradas: readonly string[] }[]) => ps.filter((p) => p.erradas.every((e) => [...p.certa].length > [...e].length)).length / ps.length;
+    const dialogo = Object.values(DIALOGOS).map((d) => d.pergunta);
+    const tarefa = Object.values(ESCUTAS).flatMap((e) => (e.tarefa ? [e.tarefa.pergunta] : []));
+    const aplicada = Object.values(LEITURAS_APLICADAS).flatMap((a) => a.perguntas);
+    for (const [nome, ps] of [['diálogo', dialogo], ['escuta de tarefa', tarefa], ['leitura aplicada', aplicada]] as const) {
+      expect(ps.length, nome).toBeGreaterThan(15);
+      expect(mais(ps), nome).toBeLessThanOrEqual(1 / 3);
+    }
   });
 });

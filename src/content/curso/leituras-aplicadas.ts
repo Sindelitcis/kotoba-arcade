@@ -99,7 +99,7 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
     ],
     perguntas: [
       { pt: 'Em quanto tempo é preciso fazer o registro?', certa: 'Em até 14 dias.', erradas: ['Em até 4 dias.', 'Em até um mês.'] },
-      { pt: 'O que é preciso levar?', certa: 'O cartão de residente e o passaporte.', erradas: ['Só o carimbo.', 'Uma foto.'] },
+      { pt: 'O que é preciso levar?', certa: 'O cartão de residente e o passaporte.', erradas: ['Só o carimbo.', 'Uma foto e o certificado de trabalho.'] },
       { pt: 'O guichê abre no sábado?', certa: 'Não.', erradas: ['Sim, de manhã.', 'Sim, até as cinco.'] },
     ],
   },
@@ -180,7 +180,7 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
       { pecas: ['よろしくおねがいします'], pt: 'Conto com o senhor.' },
     ],
     perguntas: [
-      { pt: 'Quando é a entrevista?', certa: 'Dia 10, às duas da tarde.', erradas: ['Dia 2, às dez.', 'Dia 10, de manhã.'] },
+      { pt: 'Quando é a entrevista?', certa: 'Dia 10, às duas da tarde.', erradas: ['Dia 2, às dez.', 'Dia 10, às dez horas da manhã.'] },
       { pt: 'O que fazer ao chegar à empresa?', certa: 'Ligar.', erradas: ['Mandar uma carta.', 'Esperar na porta.'] },
     ],
   },
@@ -260,7 +260,7 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
     ],
     perguntas: [
       { pt: 'O que se põe na carne primeiro?', certa: 'Sal e pimenta.', erradas: ['Ovo e pão.', 'Missô.'] },
-      { pt: 'Quanto tempo se assa cada lado?', certa: 'Cinco minutos.', erradas: ['Três minutos.', 'Dez minutos.'] },
+      { pt: 'Quanto tempo se assa cada lado?', certa: 'Cinco minutos.', erradas: ['Três minutos e meio.', 'Dez minutos.'] },
     ],
   },
   'a2-13': {
@@ -282,7 +282,7 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
     perguntas: [
       { pt: 'Onde é o show?', certa: 'Na praia.', erradas: ['No parque.', 'Na estação.'] },
       { pt: 'O que acontece se chover?', certa: 'O show acontece mesmo assim.', erradas: ['O show é cancelado.', 'Muda para outro dia.'] },
-      { pt: 'Quanto custa o ingresso?', certa: '3.000 ienes por dia.', erradas: ['10.000 ienes.', 'É de graça.'] },
+      { pt: 'Quanto custa o ingresso?', certa: '3.000 ienes por dia.', erradas: ['10.000 ienes.', 'É de graça o dia inteiro.'] },
     ],
   },
   'a2-14': {
@@ -341,7 +341,7 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
       { pecas: ['あんぜん', 'に', '運転しましょう=うんてんしましょう<運転する'], pt: 'Vamos pedalar com segurança.' },
     ],
     perguntas: [
-      { pt: 'De que lado da rua anda a bicicleta?', certa: 'Do lado esquerdo.', erradas: ['Do lado direito.', 'Na calçada.'] },
+      { pt: 'De que lado da rua anda a bicicleta?', certa: 'Do lado esquerdo.', erradas: ['Do lado direito da rua.', 'Na calçada.'] },
       { pt: 'O que acontece com a bicicleta parada em frente à estação?', certa: 'A prefeitura recolhe.', erradas: ['Chega uma multa pelo correio.', 'Nada.'] },
     ],
   },
@@ -361,7 +361,7 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
       { pecas: ['出かける', 'とき', 'は', 'あたたかい', 'セーター', 'を', '持って=もって<持つ', '行って=いって<行く', 'ください'], pt: 'Ao sair, leve um agasalho.' },
     ],
     perguntas: [
-      { pt: 'Quando começa a chover amanhã?', certa: 'A partir do meio-dia.', erradas: ['De manhã.', 'Só à noite.'] },
+      { pt: 'Quando começa a chover amanhã?', certa: 'A partir do meio-dia.', erradas: ['De manhã.', 'Só à noite, depois das oito.'] },
       { pt: 'O que o aviso pede para não fazer?', certa: 'Sair sem guarda-chuva.', erradas: ['Sair de manhã.', 'Abrir a janela.'] },
       { pt: 'Como vai ser depois de amanhã?', certa: 'Um dia quente.', erradas: ['Frio e com vento.', 'Com chuva forte.'] },
     ],
