@@ -97,3 +97,19 @@ describe('retrato da conversa livre com as regras do curso', () => {
     expect(corpo.retrato).toContain('PONTOS QUE A PERGUNTA CITA');
   });
 });
+
+// Auditoria de 03/12/2026: pilar 1, L10 ("a professora manda conferir fora") e pilar 3, L6 (recusa o que não está no curso).
+describe('a persona responde pelo curso', () => {
+  it('não manda conferir fora o que o curso ensina', async () => {
+    const { PERSONA } = await import('../nuvem/professor');
+    expect(PERSONA).not.toMatch(/sugira conferir/);
+    expect(PERSONA).toContain('Nunca mande o aluno conferir fora o que o curso ensina');
+    expect(PERSONA).toContain('REGRAS DO CURSO ou PONTOS QUE A PERGUNTA CITA');
+  });
+
+  it('explica o que ainda não foi ensinado ou não está no curso, sem cobrar e sem recusar', async () => {
+    const { PERSONA } = await import('../nuvem/professor');
+    expect(PERSONA).toContain('Se ele perguntar de um ponto que ainda não foi ensinado, explique mesmo assim');
+    expect(PERSONA).toMatch(/não está no curso \(だった.*\): não recuse/);
+  });
+});

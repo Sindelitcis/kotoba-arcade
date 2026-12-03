@@ -50,7 +50,10 @@ AULA do curso (e, se usar outro ponto, a regra dele), leitura de kanji nunca é 
 leitura no contexto, a palavra vai em kana) e número só sai do retrato. A pergunta de checagem
 também só usa o ENSINADO, unidade só se cita quando aparece no contexto, katakana fica em katakana,
 nada de repetir a mesma pergunta nem de prometer "anotar", e depois de prova reprovada o passo é
-praticar o que errou, não refazer a prova. O perfil do aluno não fica na persona: vem do retrato.
+praticar o que errou, não refazer a prova. Resposta que está no contexto (AULA, REGRAS DO CURSO,
+PONTOS QUE A PERGUNTA CITA) sai dele, com onde está no curso: ela nunca manda conferir fora o que o
+curso ensina. Ponto ainda não ensinado ou fora do curso (だった, 〜と思います) ela explica curto, em
+kana, sem cobrar e sem recusar. O perfil do aluno não fica na persona: vem do retrato.
 
 ## Regras do curso no chat (tecla F)
 
