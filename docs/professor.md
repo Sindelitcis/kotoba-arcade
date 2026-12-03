@@ -12,6 +12,7 @@ disciplina, prevê quando o curso acaba e aponta falhas do curso para levar ao d
 | Diário: respostas, acertos, minutos e passos por dia; acertos e erros por item, com data | `src/professor/diario.ts` (`games.diario` no save) |
 | Ritmo e previsão de término | `src/professor/ritmo.ts` |
 | Contexto mandado à IA (curso inteiro + retrato do aluno, com ENSINADO ATÉ AGORA e ERROS RECENTES) | `src/professor/contexto.ts` |
+| Regras do curso no chat: as dos pontos ensinados e as dos pontos que a pergunta cita | `src/professor/pontos.ts` |
 | Contextos locais dos momentos do curso | `src/professor/local.ts` |
 | Erros do curso em texto (pergunta, dada, certa) | `src/professor/erros.ts` |
 | Painel dentro do curso ("Por que errei?", plano da prova, 3 frases, mais exemplos) | `src/professor/PorQueErrei.tsx` |
@@ -50,6 +51,16 @@ leitura no contexto, a palavra vai em kana) e número só sai do retrato. A perg
 também só usa o ENSINADO, unidade só se cita quando aparece no contexto, katakana fica em katakana,
 nada de repetir a mesma pergunta nem de prometer "anotar", e depois de prova reprovada o passo é
 praticar o que errou, não refazer a prova. O perfil do aluno não fica na persona: vem do retrato.
+
+## Regras do curso no chat (tecla F)
+
+O retrato do chat (`retratoParaOChat`) leva, antes dele, REGRAS DO CURSO: a regra de
+`content/curso/regras.ts` de cada ponto até a unidade atual, na ordem do curso (passou de
+`MAX_REGRAS_NO_CHAT`, saem as mais velhas). Depois do retrato, PONTOS QUE A PERGUNTA CITA:
+`pontosDaPergunta` lê as duas últimas falas do aluno (は e が, たら, "condicional", "adjetivo", wa/ga
+em romaji...) e manda cada ponto com um exemplo do curso; o ainda não ensinado vai com a regra e a
+unidade em que vem, sem exemplo. Tudo cabe em `MAX_RETRATO_CLIENTE` (76 mil; a rota aceita 80 mil),
+mesmo no fim do curso com as 149 regras.
 
 ## Momentos em que ela entra
 
@@ -169,7 +180,8 @@ corrido nos últimos 14 dias, contando os dias sem estudo).
 
 ## Ordem das mensagens (cache)
 
-Persona, depois a estrutura do curso (as duas não mudam), depois o retrato do aluno e a conversa.
+Persona, depois a estrutura do curso (as duas não mudam), depois as regras dos pontos ensinados (mudam
+só com a unidade), o retrato do aluno, os pontos que a pergunta cita e a conversa.
 Mudar o texto da persona ou do curso zera o cache uma vez.
 
 ## Recado para o diretor

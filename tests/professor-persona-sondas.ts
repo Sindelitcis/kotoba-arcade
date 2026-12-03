@@ -7,7 +7,7 @@ import { emptySave, type SaveData } from '../src/core/save';
 import { ensureCursoSave, registrarProva, blocosDa, type CursoSave } from '../src/curso/motor';
 import { montarProva } from '../src/curso/prova';
 import { anotarErro, anotarResposta, ensureDiarioSave } from '../src/professor/diario';
-import { ensinadoAteAgora, estruturaDoCurso, retratoDoAluno } from '../src/professor/contexto';
+import { ensinadoAteAgora, estruturaDoCurso, retratoParaOChat } from '../src/professor/contexto';
 import { erroDaQuestao } from '../src/professor/erros';
 import { aberturaDasTresFrases, contextoDaProva, contextoDasTresFrases, contextoDaVolta, contextoDoErro, contextoDosExemplos, type PedidoLocal } from '../src/professor/local';
 import { ATALHO_FALHA, PEDIDO_AO_ABRIR } from '../src/professor/cliente';
@@ -92,7 +92,8 @@ export interface Sonda {
 }
 
 function conversa(nome: string, s: { save: SaveData; curso: CursoSave }, pergunta: string, estrutura = estruturaDoCurso()): Sonda {
-  const retrato = retratoDoAluno(s.save, s.curso, AGORA);
+  // O mesmo retrato da tela: com as regras do curso e os pontos que a pergunta cita.
+  const retrato = retratoParaOChat(s.save, s.curso, AGORA, [pergunta]);
   return { nome, corpo: { estrutura, retrato, mensagens: [{ role: 'user', content: pergunta }] }, contexto: retrato, ensinado: ensinadoAteAgora(s.curso) };
 }
 
