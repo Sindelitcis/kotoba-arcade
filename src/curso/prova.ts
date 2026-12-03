@@ -1078,6 +1078,23 @@ function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[
   const gramatica: (QuestaoDeFrase | QuestaoDeForma)[] = [];
   let formas = 0;
   let semTraducao = SIMULADO.gramatica / 2 - 3;
+  // A lacuna leva a chave do ponto que ensina a peça (に → ni-tempo, do A1). Esse ponto não é do
+  // nível, então não estava em `pontos` e a refação não o trazia de volta: agora volta pela peça.
+  const doNivel = new Set(todosPontos);
+  const frasesDoNivel = shuffle(rng, todosPontos.flatMap((g) => exemplosDoPonto(g)));
+  for (const c of plano.voltar) {
+    const alvo = semFormato(c).slice(2);
+    if (!c.startsWith('g:') || formatoDe(c) !== 'completar' || doNivel.has(alvo) || gramatica.length >= SIMULADO.gramatica / 2) continue;
+    for (const e of frasesDoNivel) {
+      const peca = e.pecas.find((p) => pontoDaPeca(p.t, u.ordem) === alvo)?.t;
+      if (!peca) continue;
+      const q = questaoDeCompletar(e, rng, conhecidas, new Set([peca]), semTraducao > 0);
+      if (!q || semFormato(chaveDoErro(q)) !== semFormato(c) || gramatica.some((x) => deFrase(x) && (x.certa === q.certa || x.frase.jp === e.jp))) continue;
+      if (q.semTraducao) semTraducao--;
+      gramatica.push(q);
+      break;
+    }
+  }
   for (const g of pontos) {
     if (gramatica.length >= SIMULADO.gramatica) break;
     const dono = UNIDADES.find((x) => x.gramatica.includes(g))!;

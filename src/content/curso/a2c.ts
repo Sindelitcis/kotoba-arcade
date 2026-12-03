@@ -10,7 +10,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
     numero: 11,
     titulo: 'Médico e farmácia',
     consigo: 'dizer o que sinto, o que parece e o que ouvi dizer',
-    gramatica: ['kamoshirenai', 'hazu', 'you-da', 'sou-ouvi', 'rashii'],
+    gramatica: ['kamoshirenai', 'you-da', 'sou-ouvi', 'rashii'],
     kanji: [
       { k: '医', leitura: 'い', em: '医者' },
       { k: '者', leitura: 'しゃ', em: '医者' },
@@ -287,7 +287,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
     numero: 14,
     titulo: 'Estudar japonês',
     consigo: 'contar como estudo e o que passei a conseguir',
-    gramatica: ['you-ni-naru', 'you-ni-suru', 'nasai'],
+    gramatica: ['you-ni-naru', 'you-ni-suru', 'nasai', 'koto-ga-aru'],
     kanji: [
       { k: '勉', leitura: 'べん', em: '勉強' },
       { k: '強', leitura: 'きょう', em: '勉強' },
@@ -323,6 +323,8 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
         em: '発音',
         muda: 'Em 出発 (unidade 1), 発 soava ぱつ, por causa do encontro com しゅっ. Sozinho no começo da palavra, ele é はつ: 発音, a pronúncia.',
       },
+      { k: '高', leitura: 'こう', em: '高校', muda: 'Em 高い, com kana no fim, é a leitura japonesa たか. Em 高校, junto de 校, é a chinesa こう.' },
+      { k: '小', leitura: 'しょう', em: '小学校', muda: 'Em 小さい, com kana no fim, é ちい. Em 小学校, junto de outros kanji, é a chinesa しょう.' },
     ],
     palavras: [
       '勉強|べんきょう|estudo',
@@ -394,7 +396,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
     numero: 15,
     titulo: 'Família e amigos',
     consigo: 'contar o que me fizeram, o que quero que façam e o que os outros sentem',
-    gramatica: ['ukemi', 'te-hoshii', 'garu'],
+    gramatica: ['ukemi', 'te-hoshii', 'garu', 'you-to-suru'],
     kanji: [
       { k: '兄', leitura: 'あに', em: '兄' },
       {

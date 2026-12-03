@@ -29,6 +29,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Para perguntar, a ordem das palavras não muda: só entra {か} no fim. No texto formal, a pergunta termina com ponto final; nos diálogos e nas mensagens, muita gente usa o ponto de interrogação. O curso usa os dois.', tela: '〜ですか。 ou 〜ですか？', ex: 'ka' },
     { fala: 'Para dizer que não é, troque {です} por {じゃありません}. Com {いいえ} na frente, você nega: não, não sou japonês.', tela: '日本人です → 日本人じゃありません', ex: 'ja-arimasen' },
     { fala: 'A partícula {の} liga duas palavras, como o nosso de. Mas a ordem é a contrária: primeiro o dono, depois a coisa. Meu nome fica assim: {わたしのなまえ}.', tela: 'わたしの名前 = "o nome de mim" = meu nome.', ex: 'no' },
+    { fala: 'Agora os cumprimentos, que mudam com a hora do dia: de manhã, {おはようございます}; à tarde, {こんにちは}; de noite, {こんばんは}; e na hora de dormir, {おやすみなさい}. Para agradecer, {ありがとうございます}. Para chamar alguém, pedir licença ou pedir desculpa, {すみません}.', tela: 'manhã: おはようございます · tarde: こんにちは · noite: こんばんは · dormir: おやすみなさい · em こんにちは e こんばんは, o は soa わ', ex: 'aisatsu' },
   ],
   'a1-02': [
     { fala: 'Unidade dois: números. Com eles você diz a idade, o telefone e, mais adiante, preços e horas.' },
@@ -72,6 +73,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Para dizer para onde vai, use {へ}, ou então {に} depois do lugar. As duas servem. A primeira se escreve com a letra {へ}, mas, como partícula, soa {え}.', tela: '駅へ (へ soa え) · 駅に', ex: 'he-ni-destino' },
     { fala: 'A partícula {で}, que já marcava o lugar da ação, também marca o meio: de trem, de ônibus, de carro.', ex: 'de-meio' },
     { fala: 'Três verbos de movimento: {いく}, ir. {くる}, vir. {かえる}, voltar para casa. Este último é voltar para o lugar a que você pertence: a sua casa, o seu país.', ex: 'iku-kuru-kaeru' },
+    { fala: 'A partícula {を} também marca o lugar de onde você sai e o caminho por onde passa. Sair de casa é {うちをでる}; descer do trem, {でんしゃをおりる}. Aqui ela não é a coisa que recebe a ação: é o espaço que você deixa.', tela: 'うちを 出る · 電車を おりる · 駅に つく (chegar) × 駅を 出る (sair)', ex: 'wo-keiro' },
     { fala: 'Para dizer o que vai fazer lá: o verbo sem o {ます}, mais {に}, mais ir. Comprar é {かいます}; vou comprar o bilhete é {きっぷをかいにいきます}.', tela: 'かいます → かいに 行きます · 見ます → 見に 行きます', ex: 'ni-iku-mokuteki' },
   ],
   'a1-08': [
@@ -86,6 +88,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Unidade nove: a família. Aqui o japonês faz uma coisa que o português não faz: tem palavras diferentes para a sua família e para a família dos outros.' },
     { fala: 'Para contar pessoas, um e dois são especiais: {ひとり} e {ふたり}. Do três em diante é o número com {にん}.', tela: '一人 ひとり · 二人 ふたり · 三人 さんにん', ex: 'contador-nin' },
     { fala: 'Falando da sua mãe para alguém de fora, você diz {はは}. Falando da mãe de outra pessoa, ou chamando a sua, diz {おかあさん}. Com o pai é igual: {ちち} e {おとうさん}.', tela: '母 (a minha) · お母さん (a dos outros)', ex: 'uchi-soto' },
+    { fala: 'Em casa, cada momento tem a sua frase, sempre em par. Quem sai diz {いってきます}, e quem fica responde {いってらっしゃい}. Quem volta diz {ただいま}, e quem está em casa responde {おかえりなさい}. Com a família, o obrigado é só {ありがとう}, e o desculpa, {ごめんなさい}.', tela: 'sair: いってきます → いってらっしゃい · voltar: ただいま → おかえりなさい', ex: 'aisatsu-ie' },
     { fala: 'E o outro par difícil: {は} e {が}. A primeira apresenta o assunto, e o que importa vem depois: meu pai não é estudante. A segunda põe o foco na própria palavra: é a resposta de quem, ou de o quê. Quem é o Tanaka? {だれがたなかさんですか}. Sou eu: {わたしがたなかです}. A palavra de pergunta, como {だれ}, vem sempre com {が}, e a resposta também.', tela: '父は 学生じゃありません (assunto) × わたしが たなかです (foco: quem?)', ex: 'wa-ga' },
   ],
   'a1-10': [
@@ -131,24 +134,28 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'A forma do não, como {のまない}, é o não da fala casual. Ela também serve de base para outras formas.', tela: '飲む → 飲まない · 行く → 行かない', ex: 'nai-kei' },
     { fala: 'Uma delas é o pedido para não fazer: a forma do não, mais {でください}. Não sente aqui, por favor.', tela: 'すわる → すわらない → すわらないで ください', ex: 'naide-kudasai' },
     { fala: 'Na fala casual, o {です} sai. Depois de um adjetivo como {たかい}, ele só cai: fica {たかい}, nunca com {だ}. Depois de palavra de coisa e de adjetivo do segundo tipo, ele vira {だ}: {やすみだ}. E a pergunta perde o {か}: basta subir a voz no fim. As pontas {よ} e {ね}, da unidade quatro, agora entram direto: {おいしいね}.', tela: '高いです → 高い · 休みです → 休みだ · おいしいね', ex: 'casual' },
+    { fala: 'Na conversa, o mas é {けど}, depois da frase. É como o {が} da unidade onze, só que mais solto: caro, mas gostoso, {たかいけど}, {おいしい}.', tela: '高いけど、おいしい · 行きたいけど、時間がない', ex: 'kedo' },
   ],
   'a1-17': [
     { fala: 'Unidade dezessete: experiências. Você vai contar o que fez e o que já fez alguma vez na vida.' },
     { fala: 'A forma ta é o passado da fala casual. Ela se forma como a forma te, só trocando a última vogal: {みて} vira {みた}.', tela: '見て → 見た · 行って → 行った', ex: 'ta-kei' },
+    { fala: 'E o não do passado, entre amigos: a forma nai troca o último som por {かった}. Não comi é {たべなかった}. Com palavra de coisa, era é {だった}, e não era é {じゃなかった}.', tela: '食べない → 食べなかった · 休みだった · ひまじゃなかった · ある → なかった', ex: 'nakatta' },
     { fala: 'A forma ta, mais {ことがあります}, é já fiz alguma vez. A frase diz, ao pé da letra: existe o fato de eu ter feito.', ex: 'ta-koto-ga-aru' },
     { fala: 'Antes de é {まえに}, e vem depois da forma do dicionário. Depois de é {あとで}, e vem depois da forma ta.', tela: 'ねる まえに · 食べた あとで', ex: 'mae-ni-ato-de' },
     { fala: 'A forma te, mais {から}, também é depois de, com a ideia de uma coisa só depois que a outra terminou.', ex: 'te-kara' },
-    { fala: 'Já é {もう}. Ainda é {まだ}. Para responder que ainda não fez, basta dizer {まだです}.', ex: 'mada-mou' },
   ],
   'a1-18': [
     { fala: 'Unidade dezoito: ir ao médico. Você vai dizer o que sente e entender um conselho.' },
+    { fala: 'Já é {もう}. Ainda é {まだ}. Para responder que ainda não fez, basta dizer {まだです}.', ex: 'mada-mou' },
     { fala: 'Para aconselhar: o verbo no passado casual, como {のんだ}, mais {ほうがいいです}. É melhor fazer isso. Repare que o conselho usa a forma do passado, mesmo falando do futuro.', ex: 'hou-ga-ii' },
+    { fala: 'Para dizer o remédio que eu comprei, a frase inteira, na forma simples, vai antes do nome, como um adjetivo: {きのうかったくすり}. Não existe palavra para o nosso que. E quem faz a ação, dentro dela, vai com {が}: o livro que meu amigo escreveu.', tela: 'きのう かった 薬 · 日本語を 話す いしゃ · 友だちが 書いた 本', ex: 'meishi-shuushoku' },
     { fala: 'A ponta {んです}, no fim da frase, explica a situação. É o que você diz ao chegar no médico: é que estou com dor de cabeça. Soa mais natural do que a frase seca.', ex: 'ndesu' },
     { fala: 'A palavra {から}, depois de uma frase, quer dizer porque. Primeiro vem o motivo, depois o resultado: como estou com febre, não vou.', ex: 'kara-motivo' },
   ],
   'a1-19': [
     { fala: 'Unidade dezenove: tempo e estações. É a última com conteúdo novo deste nível.' },
     { fala: 'A ponta {でしょう} quer dizer provavelmente. É o que se ouve na previsão do tempo. Ela vem direto depois da palavra de coisa, do adjetivo sem {です} e do verbo de dicionário: chuva, {あめでしょう}; frio, {さむいでしょう}; vai cair, {ふるでしょう}.', tela: 'あめでしょう · さむいでしょう · しずかでしょう · ふるでしょう', ex: 'deshou' },
+    { fala: 'Para dar a sua opinião: a frase na forma simples, mais {とおもいます}. Acho que amanhã chove: {あしたはあめだとおもいます}. Palavra de coisa ganha {だ} antes do {と}. Para perguntar o que a pessoa acha: {どうおもいますか}.', tela: '雨だと おもいます · あついと おもいます · どう おもいますか', ex: 'to-omoimasu' },
     { fala: 'Para comparar, {より} marca com o que você compara: o verão é, em relação ao inverno, mais quente. Quando as duas coisas estão em jogo, a escolhida ganha {のほうが}.', tela: 'なつは ふゆより あつい · バスより 電車のほうが 安い', ex: 'yori-hikaku' },
     { fala: 'A palavra {いちばん} é o número um, o mais. Vem antes do adjetivo ou do gostar.', ex: 'ichiban' },
     { fala: 'Para dizer que algo ficou de outro jeito, o adjetivo do primeiro tipo troca a ponta e ganha {なる}: frio vira {さむくなる}. Com uma palavra de coisa, como primavera, é {になる}.', tela: 'さむい → さむくなりました · はるになりました', ex: 'ku-naru' },

@@ -40,11 +40,12 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
       { k: '計', leitura: 'けい', em: '計画' },
       { k: '画', leitura: 'かく', em: '計画' },
       { k: '着', leitura: 'つ', em: '着く' },
+      { k: '港', leitura: 'みなと', em: '港', extra: true, muda: 'Em 空港, junto de outro kanji, 港 é こう. Sozinho, porto, é a leitura japonesa みなと.' },
     ],
     palavras: [
       '旅行|りょこう|viagem',
       '旅行する|りょこうする|viajar',
-      '思う|おもう|achar, pensar (opinião)',
+      '思う|おもう|achar, pensar (opinião)|É o おもう do A1, agora com o kanji.',
       '考える|かんがえる|pensar, refletir',
       '出発|しゅっぱつ|partida',
       '出発する|しゅっぱつする|partir',
@@ -204,6 +205,7 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
       { k: '切', leitura: 'き', em: '切る' },
       { k: '借', leitura: 'か', em: '借りる' },
       { k: '貸', leitura: 'か', em: '貸す' },
+      { k: '上', leitura: 'あ', em: '上がる', muda: 'Sozinho, 上 é うえ, em cima. No verbo 上がる, com kana no fim, lê-se あ: subir.' },
     ],
     palavras: [
       '運ぶ|はこぶ|carregar, levar (de um lugar a outro)',
@@ -300,6 +302,7 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
         muda: 'No A1, 事 era ごと, em 仕事: a leitura japonesa こと, que ganha som de g no meio da palavra. Em 用事 entra a leitura chinesa, じ.',
       },
       { k: '以', leitura: 'い', em: '以上' },
+      { k: '上', leitura: 'じょう', em: '以上', muda: 'Sozinho, 上 é うえ; no verbo 上がる, あ. Em 以上, junto de outro kanji, é a leitura chinesa じょう.' },
     ],
     palavras: [
       '自分|じぶん|a própria pessoa, eu mesmo',

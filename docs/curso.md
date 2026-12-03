@@ -157,13 +157,17 @@ próxima parte; a tecla U mostra o mapa das unidades.
   a a2-07 ficou com けれども. A migração usa o retrato da 11 (`retratos/partes-v11.json`); a escrita
   antiga só vale para quem vem de antes da 11. Os casos de cada achado estão em
   `tests/curso-re-revisao.test.ts`.
+  Na versão 13 (auditoria dos 5 pilares, 03/12/2026) entraram pontos e leituras novas (ver "Auditoria
+  dos 5 pilares", no fim); a migração usa o retrato da 12 (`retratos/partes-v12.json`).
 - **Partes novas da versão 11** (`partes-novas.ts`, `PartesNovas.tsx`, conteúdo em `content/curso/`):
   - **Contraste** (`contrastes.ts`): a mesma frase e a partícula que dá o sentido pedido; o erro
-    diz o porquê. に × へ × で no fim da unidade 8 e は × が na 9, antes do completar, sempre com 4
+    diz o porquê. に × へ × で no fim da unidade 8, は × が na 9 e と × ば × たら × なら na a2-16, antes do completar;
+    nas partículas, sempre com 4
     partículas da mesma família (`opcoesDoItem`; へ de destino aceita に). Depois da 9, o completar
     de toda unidade traz até 2 lacunas de contraste (`contrastesDa`), uma de lugar e uma de は × が,
     das frases dela ou das anteriores: só os casos claros (に de estar, de hora e de destino, へ, で de
     ação, が depois de palavra de pergunta, は antes de "pergunta + です"), com o porquê no retorno.
+    Nos condicionais a opção é forma de verbo (`ついたら<着く`), e a tela mostra só a escrita.
   - **Escuta** (`escutas.ts`): uma conversa de 6 a 10 falas só no áudio, com uma pergunta do tipo
     "o que a pessoa vai fazer primeiro?" (課題理解), e respostas imediatas (即時応答): uma fala e
     três respostas, a pessoa escolhe a que cabe. Vem depois do diálogo, em todas as unidades do A1
@@ -298,7 +302,7 @@ e しっています), palavras que já estão com お (お水) e palavras antig
 
 Feito na fase 6, no mesmo formato do A1. As unidades estão em `a2a.ts` a `a2d.ts` (cinco por
 arquivo), e o resto em arquivos irmãos dos do A1: `exemplos-a2.ts`, `aulas-a2.ts`,
-`leituras-a2.ts`, as tarefas em `tarefas.ts` e a gramática do N4 em `n4.ts` (76 pontos, cada um
+`leituras-a2.ts`, as tarefas em `tarefas.ts` e a gramática do N4 em `n4.ts` (82 pontos, cada um
 em exatamente uma unidade). São 951 palavras novas e 161 kanji, que fecham a lista do N4 (o que
 faltava dela já tinha entrado no A1 como extra). Os extras do A2 são 港, 働, 菜 e 園, além de 分
 ensinado de novo com outra leitura. Kanji fora das fichas do Aprofundar (que vão até o N3) traz o
@@ -726,5 +730,39 @@ Depois, ainda em 29/11, as duas pendências que o professor pôs como as mais im
 - **Prática ao contrário:** させる ("fazer (alguém) fazer") não sai mais como errada de する ("fazer"):
   `sentidosDe` conta também o sentido antes do parêntese.
 
-Ficou para depois: espalhar os kanji das unidades 1 a 3, separar as quatro condicionais da a2-05 e
-leituras graduadas mais longas.
+Ficou para depois: espalhar os kanji das unidades 1 a 3 e leituras graduadas mais longas.
+
+## Auditoria dos 5 pilares (03/12/2026)
+
+Cinco revisores simularam um aluno do zero até o fim do A2 (relatórios fora do repositório). Na
+progressão e nas dúvidas (`tests/curso-cinco-pilares.test.ts`):
+
+- **Cumprimentos:** ponto `aisatsu` no fim da unidade 1 (おはようございます, こんにちは, こんばんは,
+  おやすみなさい, さようなら, ありがとうございます, すみません, com nota de quando e com quem e o
+  は que soa わ) e `aisatsu-ie` na 9, com a família (いってきます, ただいま, ごめんなさい, ありがとう).
+- **Casual completo:** ponto `nakatta` na a1-17 (〜なかった, だった, じゃなかった, com tabela); じゃない e
+  a queda de は e を na regra `casual`; ではありません ao lado de じゃありません; ない de ある na
+  `nai-kei`. まだ e もう foram para a a1-18. Um teste confere que a forma conjugada (なかった,
+  なくても, causativa...) só aparece depois do ponto que a ensina; antes só a base era conferida.
+- **Ensinar antes de cobrar:** pontos novos `wo-keiro` (を de saída e percurso, a1-07),
+  `meishi-shuushoku` (frase que descreve um nome, a1-18) e `to-omoimasu` (opinião, a1-19, antes do
+  〜ようと思います da a2-01); しりません com nota na a1-14. A causativa (`shieki`) foi para a a2-09,
+  antes do させてください; `nakutemo` para a a2-06, antes da a2-07 que o usa; `hazu` saiu da a2-11 e
+  foi para a a2-10. A regra da causativa explica に (verbo com を) e を (verbo sem objeto), como
+  nos exemplos. O teste da forma conjugada também confere なくても e a causativa. A refação do
+  simulado traz de volta a lacuna cuja peça é de um ponto do nível anterior (に → `ni-tempo`).
+- **Condicionais e dúvidas parciais:** contraste と × ば × たら × なら na a2-16, com o guia de
+  escolha também nas regras (`ba` sem pedido depois de ação, `nara` com o depois acontecendo antes,
+  `tara` sem o "quase tudo"). Regras completadas: は de contraste (コーヒーは きらいです), verbos com
+  に e にも/でも, おいしいでした como erro comum, すき e きらい do tipo な, たい só para eu e você,
+  あめだから, そう com verbo, potencial com が, ている de mudança, とき com た (e exemplo). Nota de
+  pronúncia na a1-01 (です que soa "dess", altura no lugar de força).
+- **Leituras de kanji:** cartões novos com o porquê: 会 あ (a1-12), 話 わ (a1-13), 分 わ (a1-14),
+  生 う (a1-17), 口 くち (a1-18), 港 みなと (a2-01), 上 あ (a2-03) e じょう (a2-04), 聞 ぶん (a2-06),
+  安 あん e 火 ひ (a2-10), 高 こう e 小 しょう (a2-14), 口 こう e 行 おこな (a2-18).
+- **Carga:** a a2-16 tinha 6 pontos; `aida` foi para a a2-17. Nenhuma unidade passa de 5 (a a1-01
+  tem 7, mas um deles é a lista de cumprimentos).
+- **Gramática de conversa:** `kedo` (けど, a1-16), `te-kuremasenka` (〜てくれませんか e
+  〜てもらえますか, a2-07), `chau` (〜ちゃう) e `o-kudasai` (お〜ください) na a2-09, `nakya` (なきゃ e
+  ないと, a2-10), `koto-ga-aru` (às vezes, a2-14) e `you-to-suru` (〜ようとする, a2-15). O teste da
+  forma conjugada também confere なきゃ e ちゃう.

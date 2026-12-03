@@ -18,7 +18,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 1,
     titulo: 'Prazer em conhecer',
     consigo: 'me apresentar: dizer meu nome, de onde sou e o que faço',
-    gramatica: ['desu', 'san', 'wa', 'ka', 'ja-arimasen', 'no'],
+    gramatica: ['desu', 'san', 'wa', 'ka', 'ja-arimasen', 'no', 'aisatsu'],
     kanji: [
       { k: '日', leitura: 'に', em: '日本' },
       { k: '本', leitura: 'ほん', em: '日本' },
@@ -65,6 +65,13 @@ export const A1: readonly UnidadeEscrita[] = [
       'こちらこそ|こちらこそ|eu é que digo',
       '何|なに|o quê|Antes de som de t, d ou n, e em contas, vira なん: なんじ (que horas). O 何人 desta unidade é なにじん, "de que país"; contando pessoas, o mesmo 何人 se lê なんにん (unidade 9).',
       'かた|かた|pessoa (educado)|Mais respeitoso que 人: あのかた é "aquela pessoa", falando de alguém de fora.',
+      'おはようございます|おはようございます|bom dia|Até umas dez da manhã. Com amigos e família, só おはよう. No trabalho de meio período, é como se cumprimenta ao chegar, a qualquer hora.',
+      'こんにちは|こんにちは|olá, boa tarde|Do fim da manhã ao fim da tarde, com quem não é da família nem do trabalho: o vizinho, o atendente. O は do fim se fala わ: é a partícula do assunto.',
+      'こんばんは|こんばんは|boa noite (ao encontrar)|De noite, ao encontrar alguém. O は do fim se fala わ, como em こんにちは.',
+      'おやすみなさい|おやすみなさい|boa noite (antes de dormir)|Ao ir dormir, ou ao se despedir tarde da noite. Com amigos e família, só おやすみ.',
+      'さようなら|さようなら|adeus, tchau|Soa como despedida longa ou fim de aula: os alunos dizem 先生、さようなら. Entre amigos, o normal é じゃあね ou またね.',
+      'ありがとうございます|ありがとうございます|obrigado|Com quem não é íntimo. Com a família e os amigos, só ありがとう (unidade 9). どうも, mais curto, serve nos dois casos.',
+      'すみません|すみません|com licença; desculpe|Chama alguém (o atendente, um desconhecido na rua), pede licença, pede desculpa por algo pequeno e agradece quando a pessoa teve trabalho por você.',
       'どなた|どなた|quem (educado)',
       'みなさん|みなさん|todos (vocês), pessoal',
       'えいご|えいご|língua inglesa',
@@ -85,6 +92,12 @@ export const A1: readonly UnidadeEscrita[] = [
         titulo: 'Reverência e cartão de visita',
         texto: 'Na apresentação, os japoneses se curvam (おじぎ) em vez de apertar a mão. No trabalho, o cartão de visita (めいし) é entregue e recebido com as duas mãos, virado para quem vai ler. Guardar o cartão no bolso logo que recebe soa como pouco caso: ele representa a pessoa.',
         fontes: ['Japan National Tourism Organization (JNTO), guia de etiqueta'],
+        conferida: true,
+      },
+      {
+        titulo: 'O う de です quase some, e a fala sobe e desce',
+        texto: 'Em です e ます, o う do fim quase não soa: a gente ouve "dess" e "mass". O mesmo acontece com o i e o u entre sons como k, s, t e h: すき soa quase "ski". E o japonês não tem a sílaba forte do português: tem altura, sílaba alta e sílaba baixa. Errando a altura você ainda é entendido, mas imitar a melodia das gravações deixa a fala natural. Algumas palavras só mudam pela altura: はし é ponte ou os pauzinhos de comer.',
+        fontes: ['NHK放送文化研究所, NHK日本語発音アクセント新辞典 (2016)'],
         conferida: true,
       },
     ],
@@ -295,8 +308,6 @@ export const A1: readonly UnidadeEscrita[] = [
       'はし|はし|hashi',
       'カード|カード|cartão',
       'ください|ください|por favor, me dê',
-      'ありがとうございます|ありがとうございます|obrigado',
-      'すみません|すみません|com licença; desculpe',
       'もの|もの|coisa (concreta)',
       'おかし|おかし|doce, salgadinho',
       'おべんとう|おべんとう|marmita, bentô',
@@ -457,7 +468,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 7,
     titulo: 'Trem e estação',
     consigo: 'pegar o trem, achar a saída certa e dizer aonde vou',
-    gramatica: ['he-ni-destino', 'de-meio', 'iku-kuru-kaeru', 'ni-iku-mokuteki'],
+    gramatica: ['he-ni-destino', 'de-meio', 'iku-kuru-kaeru', 'wo-keiro', 'ni-iku-mokuteki'],
     kanji: [
       { k: '行', leitura: 'い', em: '行く' },
       { k: '来', leitura: 'く', em: '来る' },
@@ -605,7 +616,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 9,
     titulo: 'Família',
     consigo: 'falar da minha família e perguntar da família dos outros',
-    gramatica: ['contador-nin', 'uchi-soto', 'wa-ga'],
+    gramatica: ['contador-nin', 'uchi-soto', 'aisatsu-ie', 'wa-ga'],
     kanji: [
       { k: '父', leitura: 'ちち', em: '父' },
       { k: '母', leitura: 'はは', em: '母' },
@@ -638,6 +649,12 @@ export const A1: readonly UnidadeEscrita[] = [
       '母|はは|(minha) mãe',
       'お父さん|おとうさん|pai (dos outros)',
       'お母さん|おかあさん|mãe (dos outros)',
+      'いってきます|いってきます|já vou (e volto)|Quem sai de casa diz para quem fica. No trabalho, também ao sair para um serviço na rua.',
+      'いってらっしゃい|いってらっしゃい|vai lá (e volte bem)|A resposta de quem fica a いってきます.',
+      'ただいま|ただいま|cheguei|Quem volta para casa (ou para o escritório) diz ao entrar.',
+      'おかえりなさい|おかえりなさい|que bom que voltou|A resposta de quem está em casa a ただいま. Em família, muitas vezes só おかえり.',
+      'ありがとう|ありがとう|obrigado (entre próximos)|Com a família e os amigos. Com os outros, ありがとうございます.',
+      'ごめんなさい|ごめんなさい|desculpa|Pedido de desculpa sincero, com a família e os amigos; entre amigos, só ごめん. Com chefe, cliente ou desconhecido, use すみません.',
       'きょうだい|きょうだい|irmãos',
       '子ども|こども|criança, filho',
       '男の人|おとこのひと|homem',
@@ -830,6 +847,7 @@ export const A1: readonly UnidadeEscrita[] = [
         em: '一月',
         muda: 'No dia da semana (月曜日) 月 era げつ. Nos meses do ano é がつ: 一月 (いちがつ), janeiro. As duas são leituras chinesas, de épocas diferentes; げつ também aparece em 先月 e 来月.',
       },
+      { k: '会', leitura: 'あ', em: '会う', extra: true, muda: 'Em 会社員, 会 está em grupo e usa a leitura chinesa かい. Como verbo, com kana no fim, usa a japonesa: 会う, あう, encontrar alguém.' },
     ],
     palavras: [
       '先週|せんしゅう|semana passada',
@@ -896,6 +914,7 @@ export const A1: readonly UnidadeEscrita[] = [
       { k: '話', leitura: 'はな', em: '話す' },
       { k: '言', leitura: 'い', em: '言う', extra: true },
       { k: '度', leitura: 'ど', em: 'もう一度', extra: true },
+      { k: '話', leitura: 'わ', em: '電話', muda: 'Em 話す, com kana no fim, é a leitura japonesa はな. Em 電話, junto de outro kanji, é a chinesa わ.' },
     ],
     palavras: [
       '話す|はなす|falar',
@@ -981,6 +1000,7 @@ export const A1: readonly UnidadeEscrita[] = [
         em: '外国',
         muda: 'Sozinho, 国 é くに (unidade 1). Em grupo é こく: 外国 (がいこく). Em 中国 (China) também.',
       },
+      { k: '分', leitura: 'わ', em: '分かる', extra: true, muda: 'Nos minutos, 分 é ふん. Em 分かる, com kana no fim, é a leitura japonesa わ. 分 é dividir: entender é conseguir separar uma coisa da outra.' },
     ],
     palavras: [
       '仕事|しごと|trabalho',
@@ -993,6 +1013,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'みせ|みせ|loja',
       'すんでいます|すんでいます|moro (em)|Com に: ブラジルに すんでいます. Morar é estar num lugar, por isso não leva で.',
       'しっています|しっています|sei, conheço',
+      'しりません|しりません|não sei, não conheço|O não de しっています é しりません, no presente simples: しっていません não se usa.',
       'けっこんしています|けっこんしています|sou casado',
       'できる|できる|conseguir, saber fazer; ficar pronto',
       '分かる|わかる|entender|O que se entende vem com が: 日本語が分かります.',
@@ -1113,7 +1134,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 16,
     titulo: 'Com amigos',
     consigo: 'conversar no jeito casual com amigos',
-    gramatica: ['jisho-kei', 'nai-kei', 'naide-kudasai', 'casual'],
+    gramatica: ['jisho-kei', 'nai-kei', 'naide-kudasai', 'casual', 'kedo'],
     kanji: [
       { k: '今', leitura: 'いま', em: '今' },
       { k: '半', leitura: 'はん', em: '半' },
@@ -1168,7 +1189,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 17,
     titulo: 'Já fiz',
     consigo: 'contar experiências e a ordem das coisas',
-    gramatica: ['ta-kei', 'ta-koto-ga-aru', 'mae-ni-ato-de', 'te-kara', 'mada-mou'],
+    gramatica: ['ta-kei', 'nakatta', 'ta-koto-ga-aru', 'mae-ni-ato-de', 'te-kara'],
     kanji: [
       { k: '午', leitura: 'ご', em: '午前' },
       {
@@ -1199,6 +1220,7 @@ export const A1: readonly UnidadeEscrita[] = [
         muda: 'Em 一年, 年 é ねん, em grupo. Sozinho ou com leitura japonesa é とし, "ano, idade": 年上, mais velho.',
       },
       { k: '回', leitura: 'かい', em: '一回', extra: true },
+      { k: '生', leitura: 'う', em: '生まれる', muda: 'Em 学生 e 先生, 生 é a leitura chinesa せい. No verbo 生まれる, com kana no fim, é a japonesa う: nascer.' },
     ],
     palavras: [
       '午前|ごぜん|de manhã (a.m.)|Na unidade 3, em kana; agora com o kanji.',
@@ -1252,13 +1274,14 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 18,
     titulo: 'No médico',
     consigo: 'dizer o que estou sentindo e entender um conselho',
-    gramatica: ['hou-ga-ii', 'ndesu', 'kara-motivo'],
+    gramatica: ['mada-mou', 'hou-ga-ii', 'meishi-shuushoku', 'ndesu', 'kara-motivo'],
     kanji: [
       { k: '気', leitura: 'き', em: '元気' },
       { k: '元', leitura: 'げん', em: '元気', extra: true },
       { k: '病', leitura: 'びょう', em: '病気', extra: true },
       { k: '体', leitura: 'からだ', em: '体', extra: true },
       { k: '薬', leitura: 'くすり', em: '薬', extra: true },
+      { k: '口', leitura: 'くち', em: '口', extra: true, muda: 'Em 出口, o 口 virou ぐち: depois de outro kanji, o く às vezes ganha os dois risquinhos e vira ぐ. Sozinho, boca, é くち.' },
     ],
     palavras: [
       '元気|げんき|bem, com saúde',
@@ -1304,7 +1327,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 19,
     titulo: 'Tempo e estações',
     consigo: 'falar do tempo, das estações e comparar',
-    gramatica: ['deshou', 'yori-hikaku', 'ichiban', 'ku-naru'],
+    gramatica: ['deshou', 'to-omoimasu', 'yori-hikaku', 'ichiban', 'ku-naru'],
     kanji: [
       { k: '天', leitura: 'てん', em: '天気' },
       { k: '雨', leitura: 'あめ', em: '雨' },
@@ -1353,6 +1376,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'なる|なる|ficar, tornar-se|さむくなる: ficar frio.',
       'たぶん|たぶん|talvez, provavelmente',
       'だんだん|だんだん|aos poucos',
+      'おもう|おもう|achar, pensar (opinião)|Na forma educada: おもいます.',
     ],
     notas: [
       {

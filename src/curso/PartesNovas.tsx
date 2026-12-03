@@ -112,7 +112,9 @@ function ContrasteView({ contraste, onFim }: { contraste: Contraste; onFim: Fim 
           Contraste · {contraste.titulo} · {contador(vistas, contraste.itens.length + voltas, contraste.itens.length)}
         </span>
         <p class="muted">{contraste.lembrete}</p>
-        <p class="lc-enunciado">Qual partícula dá este sentido? “{q.pt}”</p>
+        <p class="lc-enunciado">
+          {contraste.pergunta} “{q.pt}”
+        </p>
         <p class="cs-montada" lang="ja">
           {pedaco(q.antes)}
           <b class="cs-lacuna">{escolha === null ? '（　）' : q.certas.join('/')}</b>

@@ -10,7 +10,7 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
     numero: 16,
     titulo: 'Pela cidade',
     consigo: 'explicar caminhos e dizer quando e durante quanto tempo faço algo',
-    gramatica: ['te-iku-kuru', 'toki', 'aida', 'uchi-ni', 'made-ni', 'to-condicao'],
+    gramatica: ['te-iku-kuru', 'toki', 'uchi-ni', 'made-ni', 'to-condicao'],
     kanji: [
       { k: '通', leitura: 'とお', em: '通る' },
       {
@@ -115,7 +115,7 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
     numero: 17,
     titulo: 'As estações do ano',
     consigo: 'falar das festas do ano e dizer em que ponto estou de uma ação',
-    gramatica: ['tokoro', 'bakari', 'mama', 'naide-zuni'],
+    gramatica: ['tokoro', 'bakari', 'mama', 'naide-zuni', 'aida'],
     kanji: [
       { k: '春', leitura: 'はる', em: '春' },
       { k: '夏', leitura: 'なつ', em: '夏' },
@@ -249,6 +249,8 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
         em: '意見',
         muda: 'No A1, 見 era み, de 見る. Em 意見, a opinião (o jeito de ver), vem a leitura chinesa けん.',
       },
+      { k: '口', leitura: 'こう', em: '人口', muda: 'Sozinho, 口 é くち; em 出口, ぐち. Em 人口, junto de 人, é a leitura chinesa こう: as bocas de um lugar, a população.' },
+      { k: '行', leitura: 'おこな', em: '行う', muda: 'Em 行く, 行 é い. Em 行う, outra palavra japonesa com o mesmo kanji, lê-se おこな: realizar, mais da escrita.' },
     ],
     palavras: [
       '世界|せかい|mundo',

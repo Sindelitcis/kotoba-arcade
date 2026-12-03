@@ -3,8 +3,9 @@
  * partícula que dá o sentido pedido. O erro diz o porquê. Só com o que já foi ensinado até a unidade
  * (tests/curso-partes-novas.test.ts confere peça por peça, como nos exemplos).
  *
- * - `pecas`: a frase, com `＿` no lugar da partícula;
- * - `opcoes`: as partículas para escolher (2 ou 3);
+ * - `pecas`: a frase, com `＿` no lugar da partícula (ou da forma, nos condicionais);
+ * - `opcoes`: as partículas para escolher (2 ou 3); forma de verbo vai com a base (`ついたら<着く`)
+ *   e aparece só a escrita;
  * - `certas`: as que ficam certas (に e へ servem as duas para destino);
  * - `porque`: a explicação que aparece depois da resposta, certa ou errada.
  */
@@ -18,6 +19,8 @@ export interface ItemDeContraste {
 
 export interface ContrasteLinhas {
   titulo: string;
+  /** O enunciado, quando a escolha não é de partícula. */
+  pergunta?: string;
   /** Uma frase de lembrete antes das perguntas. */
   lembrete: string;
   itens: readonly ItemDeContraste[];
@@ -51,6 +54,20 @@ export const CONTRASTES: Readonly<Record<string, ContrasteLinhas>> = {
       { pecas: ['あそこ', 'に', 'いぬ', LACUNA, 'います'], opcoes: ['は', 'が'], certas: ['が'], pt: 'Tem um cachorro ali (acabei de ver).', porque: 'Algo novo que você nota existindo num lugar vem com が.' },
       { pecas: ['いぬ', LACUNA, 'あそこ', 'に', 'います'], opcoes: ['は', 'が'], certas: ['は'], pt: '(O cachorro de que falávamos) O cachorro está ali.', porque: 'O cachorro já é o assunto: は, e o lugar vem depois.' },
       { pecas: ['どれ', LACUNA, 'ラファエル', 'さん', 'の', 'かばん', 'です', 'か'], opcoes: ['は', 'が'], certas: ['が'], pt: 'Qual é a bolsa do Rafael?', porque: 'どれ é palavra de pergunta: vem com が.' },
+    ],
+  },
+  // Pilar 3 (L4): as quatro formas de "se" sem guia de escolha. Entra quando a última (と) é ensinada.
+  'a2-16': {
+    titulo: 'と, ば, たら ou なら?',
+    pergunta: 'Qual forma dá este sentido?',
+    lembrete: 'と: sempre que, como numa máquina. ば: a condição, se isto, aquilo. たら: depois que acontecer; é a única que serve para pedido e vontade em tudo. なら: se é assim, uma dica sobre o assunto, e o que vem depois pode acontecer antes.',
+    itens: [
+      { pecas: ['駅', 'に', LACUNA, '、', '電話', 'して<する', 'ください'], opcoes: ['ついたら<着く', 'つくと<着く', 'つけば<着く'], certas: ['ついたら<着く'], pt: 'Quando chegar à estação, me ligue.', porque: 'Pedido depois que algo acontece: たら. と e ば não combinam com pedido depois de uma ação.' },
+      { pecas: ['この', 'ボタン', 'を', LACUNA, '、', 'きっぷ', 'が', '出ます=でます<出る'], opcoes: ['おすと<おす', 'おせば<おす', 'おすなら<おす'], certas: ['おすと<おす', 'おせば<おす'], pt: 'Apertando este botão, sai o bilhete.', porque: 'Resultado que vem sempre, como numa máquina: と, ou ば. なら seria "se é isso que você vai fazer".' },
+      { pecas: ['日本', 'へ', LACUNA, '、', 'ホテル', 'を', 'よやくした<よやくする', 'ほう', 'が', 'いい', 'です'], opcoes: ['いくなら<行く', 'いったら<行く', 'いくと<行く'], certas: ['いくなら<行く'], pt: 'Se você vai ao Japão, é melhor reservar o hotel.', porque: 'A reserva vem antes da viagem: なら. いったら seria só depois de chegar lá.' },
+      { pecas: ['お金=おかね', 'が', LACUNA, '、', '買います=かいます<買う'], opcoes: ['あれば<あります', 'あったら<あります', 'あると<あります'], certas: ['あれば<あります', 'あったら<あります'], pt: 'Se eu tiver dinheiro, compro.', porque: 'Condição com a sua vontade depois: ば ou たら. と não aceita vontade nem pedido.' },
+      { pecas: ['ドア', 'を', LACUNA, '、', 'ねこ', 'が', 'いました<います'], opcoes: ['あけると<あける', 'あけたら<あける', 'あければ<あける'], certas: ['あけると<あける', 'あけたら<あける'], pt: 'Quando abri a porta, tinha um gato.', porque: 'Fiz e dei com algo: と ou たら, com o passado no fim. ば é só condição, não conta o que aconteceu.' },
+      { pecas: ['カレー', LACUNA, '、', 'あの', '店', 'が', 'おいしい', 'です', 'よ'], opcoes: ['なら', 'と'], certas: ['なら'], pt: 'Se é curry, aquela loja é boa.', porque: 'O outro falou de curry, e você dá a dica sobre o assunto: palavra de coisa mais なら.' },
     ],
   },
 };
