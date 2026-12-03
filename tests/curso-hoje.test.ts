@@ -1,13 +1,14 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { apresentar, avaliar } from '../src/core/ensino';
+import { apresentar, avaliar, notaDaPratica } from '../src/core/ensino';
+import { romajiToHiragana } from '../src/core/kana';
 import { newCard, State, type CardState } from '../src/core/srs';
-import { abaInicial, FREIO_LIGA, FREIO_SOLTA, ITENS_DE_HOJE, ITENS_NO_MAXIMO, KANA_DE_HOJE, gramaticaDaRevisao, gramaticaDoPonto, PARTE_DO_NIVEL_ANTERIOR, PAUSA_DA_REVISAO, PONTOS_DE_HOJE, proximoPasso, revisaoDeHoje, tetoDeHoje, venceuParaRevisao } from '../src/curso/hoje';
+import { abaInicial, FREIO_LIGA, FREIO_SOLTA, ITENS_DE_HOJE, ITENS_NO_MAXIMO, ESCRITAS_DE_HOJE, KANA_DE_HOJE, MADURA_DIAS, gramaticaDaRevisao, gramaticaDoPonto, PARTE_DO_NIVEL_ANTERIOR, PAUSA_DA_REVISAO, PONTOS_DE_HOJE, proximoPasso, revisaoDeHoje, tetoDeHoje, venceuParaRevisao } from '../src/curso/hoje';
 import { avaliarPonto, blocosDa, cartaDoPonto, registrarProva } from '../src/curso/motor';
 import { UNIDADES } from '../src/content/curso';
 import { kanaFeitos, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana } from '../src/curso/modulo0';
 import { ensureCursoSave, itensAte } from '../src/curso/motor';
-import { pecasDoPonto } from '../src/curso/exercicios';
+import { confereKana, pecasDoPonto } from '../src/curso/exercicios';
 import { seededRng } from '../src/core/rng';
 
 const DIA = 24 * 3600 * 1000;
@@ -124,7 +125,7 @@ describe('o que o Continuar abre hoje', () => {
     const rev = revisaoDeHoje(save, cards, depois);
     expect(rev.kana.length).toBe(KANA_DE_HOJE);
     expect(rev.itens.length).toBe(tetoDeHoje(itens.length));
-    expect(rev.faltam).toBe(rev.vencidos - rev.kana.length - rev.itens.length - rev.pontos.length);
+    expect(rev.faltam).toBe(rev.vencidos - rev.kana.length - rev.itens.length - rev.escrever.length - rev.pontos.length);
     // Só o que foi visto: nada de unidade que a pessoa ainda não começou.
     const ate2 = new Set(itens);
     for (const i of rev.itens) expect(ate2.has(i.carta)).toBe(true);
@@ -202,6 +203,39 @@ describe('o que o Continuar abre hoje', () => {
     expect(naRodada).toBeLessThan(rev.itens.length);
     expect(rev.pontos.some((p) => pontosA1.includes(p))).toBe(true);
     expect(rev.pontos.length).toBe(PONTOS_DE_HOJE);
+  });
+
+  // Auditoria de retenção, 03/12/2026: a revisão era só de reconhecer entre alternativas.
+  it('parte das palavras maduras volta digitada, ditado e escrever, e o acerto digitado forma a carta', () => {
+    const save = ensureCursoSave({});
+    save.modulo0 = LOTES_DO_MODULO.length;
+    for (const u of UNIDADES.filter((x) => x.ordem <= 4)) save.feitos[u.id] = 99;
+    const itens = itensAte(4);
+    const cartas = itens.map((i) => i.carta);
+    const cards = vistas(cartas);
+    const depois = T0 + 90 * DIA;
+    // Metade madura (aguenta semanas), metade nova; todas vencendo agora, com a mesma chance de lembrar.
+    cartas.forEach((k, n) => {
+      const dias = n % 2 ? MADURA_DIAS + 5 : 3;
+      cards[k] = { ...cards[k]!, state: State.Review, stability: dias, last_review: depois - dias * DIA, due: depois - 1000 };
+    });
+    const rev = revisaoDeHoje(save, cards, depois);
+    expect(rev.escrever.length).toBeGreaterThan(1);
+    expect(rev.escrever.length).toBeLessThanOrEqual(ESCRITAS_DE_HOJE);
+    expect(new Set(rev.escrever.map((e) => e.modo))).toEqual(new Set(['ditado', 'escrever']));
+    for (const e of rev.escrever) {
+      expect(cards[e.item.carta]!.stability).toBeGreaterThanOrEqual(MADURA_DIAS);
+      expect(e.item.tipo).toBe('palavra');
+      expect(rev.itens).not.toContain(e.item);
+    }
+    // A rodada continua do mesmo tamanho: as digitadas saem das de escolher.
+    expect(rev.itens.length + rev.escrever.length).toBe(tetoDeHoje(itens.length));
+    // Acertar digitado vale bom: a carta fica mais firme que acertando com dica.
+    const e = rev.escrever[0]!;
+    const digitado = avaliar({ ...cards }, e.item.carta, notaDaPratica(true, 6000, 'digitado'), depois);
+    const escolhido = avaliar({ ...cards }, e.item.carta, notaDaPratica(true, undefined, 3), depois);
+    expect(digitado.stability).toBeGreaterThan(escolhido.stability);
+    expect(confereKana(romajiToHiragana(e.item.kana, true), e.item.kana)).toBe(true);
   });
 
   it('o completar dá a nota do ponto, só se ele já foi apresentado', () => {

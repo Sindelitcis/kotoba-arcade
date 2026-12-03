@@ -23,6 +23,7 @@ import { kanaDaLicao, kanaFeitos, LOTES_DO_MODULO, licaoKanaPendente, licaoPelaM
 import { blocosDa, cartaDoPonto, itensAte, proximaLicao, type CursoSave, type ItemPratica, type Lugar } from './motor';
 import { exemplosDoPonto, unidadeDoPonto, type Exemplo } from './exemplos';
 import { lacunaDo, pecasDoPonto, type Lacuna } from './exercicios';
+import { boaParaProduzir } from './prova';
 import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { seededRng, shuffle, type Rng } from '../core/rng';
 
@@ -52,6 +53,8 @@ export const FREIO_SOLTA = 30;
 export interface RevisaoDeHoje {
   kana: KanaItem[];
   itens: ItemPratica[];
+  /** Palavras maduras da rodada que voltam digitadas (ditado ou escrever), fora de `itens`. */
+  escrever: EscritaDaRevisao[];
   /** Pontos de gramática vencidos: cada um volta num exercício do próprio ponto (`gramaticaDaRevisao`). */
   pontos: string[];
   /** Tudo o que venceu (kana, palavras, kanji, pontos), dentro ou fora desta rodada. */
@@ -160,13 +163,50 @@ export function revisaoDeHoje(save: CursoSave, cards: Cards, now: number): Revis
   const itens = ate > 0 ? vencidos(itensAte(ate), (i) => i.carta, cards, now) : [];
   const pontos = ate > 0 ? vencidos(pontosAte(ate), cartaDoPonto, cards, now) : [];
   const antes = deNivelAnterior(ate);
+  const daRodada = comNivelAnterior(itens, tetoDeHoje(itens.length), (i) => antes.itens.has(i.carta));
+  const escrever = escritasDe(daRodada, cards, ate);
   const rodada = {
     kana: kana.slice(0, KANA_DE_HOJE),
-    itens: comNivelAnterior(itens, tetoDeHoje(itens.length), (i) => antes.itens.has(i.carta)),
+    itens: daRodada.filter((i) => !escrever.some((e) => e.item === i)),
+    escrever,
     pontos: comNivelAnterior(pontos, PONTOS_DE_HOJE, (p) => antes.pontos.has(p)),
   };
   const total = kana.length + itens.length + pontos.length;
-  return { ...rodada, vencidos: total, faltam: total - rodada.kana.length - rodada.itens.length - rodada.pontos.length };
+  return { ...rodada, vencidos: total, faltam: total - tamanhoDaRodada(rodada) };
+}
+
+/** Quantas perguntas a rodada tem. */
+export const tamanhoDaRodada = (r: Pick<RevisaoDeHoje, 'kana' | 'itens' | 'escrever' | 'pontos'>): number => r.kana.length + r.itens.length + r.escrever.length + r.pontos.length;
+
+/**
+ * Carta madura: já aguenta três semanas. A revisão dela pode ser de lembrar sozinho (digitando),
+ * não só de reconhecer entre 4: o intervalo do FSRS calibrado em "reconhecer entre 4" deixava a
+ * palavra "firme" sem sair na hora de falar (auditoria de retenção, 03/12/2026).
+ */
+export const MADURA_DIAS = 21;
+/** No máximo tantas perguntas de digitar por rodada (é mais lento que escolher). */
+export const ESCRITAS_DE_HOJE = 4;
+
+export interface EscritaDaRevisao {
+  item: ItemPratica;
+  /** Ditado: ouve a palavra e escreve em kana. Escrever: vê o sentido em português e escreve em kana. */
+  modo: 'ditado' | 'escrever';
+}
+
+/**
+ * As palavras maduras da rodada que voltam digitadas, uma sim e uma não entre ditado e escrever.
+ * Só palavra boa de produzir (curta, em kana, sem outra do curso com o mesmo som ou sentido), a
+ * mesma regra da produção da prova (`boaParaProduzir`).
+ */
+function escritasDe(itens: readonly ItemPratica[], cards: Cards, ate: number): EscritaDaRevisao[] {
+  const conhecidas = itensAte(ate);
+  return itens
+    .filter((i) => {
+      const c = cards[i.carta];
+      return !!c && c.state === State.Review && c.stability >= MADURA_DIAS && boaParaProduzir(i, conhecidas);
+    })
+    .slice(0, ESCRITAS_DE_HOJE)
+    .map((item, n) => ({ item, modo: n % 2 === 0 ? 'escrever' : 'ditado' }));
 }
 
 export type Passo = { tipo: 'revisao'; revisao: RevisaoDeHoje } | { tipo: 'kana'; licao: LicaoKana } | { tipo: 'teste-kana' } | { tipo: 'unidade'; lugar: Lugar } | null;
@@ -201,7 +241,7 @@ export function proximoPasso(save: CursoSave, cards: Cards, now: number): Passo 
   if (licao && licaoPelaMetade(licao, save.modulo0 ?? 0) && estudadaHaPouco(licao, cards, now)) return { tipo: 'kana', licao };
   const pausa = revisouHaPouco(save, now);
   const revisao = revisaoDeHoje(save, cards, now);
-  if (!pausa && revisao.kana.length + revisao.itens.length + revisao.pontos.length >= MINIMO_DA_REVISAO) return { tipo: 'revisao', revisao };
+  if (!pausa && tamanhoDaRodada(revisao) >= MINIMO_DA_REVISAO) return { tipo: 'revisao', revisao };
   if (licao) return { tipo: 'kana', licao };
   if (testeNoCaminho(save)) return { tipo: 'teste-kana' };
   const lugar = proximaLicao(save);

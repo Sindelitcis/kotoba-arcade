@@ -55,6 +55,11 @@ export function fazerRevisao(rev: RevisaoDeHoje, save: CursoSave, cards: Record<
     perguntas++;
   }
   perguntas += praticar(rev.itens, soOVisto(itensAte(Math.max(1, ateOndeFoi(save))), leiturasVistas(save)), cards, now, acerta, rng);
+  // As palavras maduras, digitadas: lembrar sozinho, sem chute.
+  for (const e of rev.escrever) {
+    avaliar(cards, e.item.carta, notaDaPratica(acerta(e.item.carta, Infinity), 6000, 'digitado'), now());
+    perguntas++;
+  }
   for (const g of gramaticaDaRevisao(rev.pontos, rng)) {
     const opcoes = g.tipo === 'lacuna' ? g.lacuna.opcoes.length : g.tipo === 'forma' ? g.forma.opcoes.length : 4;
     const ok = acerta(cartaDoPonto(g.ponto), opcoes);

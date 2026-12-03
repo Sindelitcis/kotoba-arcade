@@ -23,7 +23,9 @@ import { cenaStyle } from '../core/arte';
 import { Apresentacao } from '../core/Apresentacao';
 import { calar, sfx } from '../core/audio';
 import { acertou, errou } from '../core/cor';
-import { apresentar, itemDe } from '../core/ensino';
+import { apresentar, avaliar, itemDe, notaDaPratica } from '../core/ensino';
+import { romajiToHiragana } from '../core/kana';
+import { confereKana } from './exercicios';
 import { Furigana, Misto } from '../core/Furigana';
 import { Icone } from '../core/Icone';
 import { useSemLegenda } from '../core/LegendaVoz';
@@ -49,7 +51,7 @@ import { LICAO_SONS } from './sons';
 import { DEPOIS_DO_A2 } from '../content/curso/depois-do-a2';
 import { SonsTela } from './SonsTela';
 import { ModuloZeroTela, TesteDoModulo, TreinoKana } from './ModuloZero';
-import { abaInicial, ateOndeFoi, freio, gramaticaDaRevisao, kanaDaRevisao, podeNivelar, proximoPasso, revisaoDeHoje, revisouHaPouco, type AbaDoMapa } from './hoje';
+import { abaInicial, ateOndeFoi, freio, gramaticaDaRevisao, kanaDaRevisao, type EscritaDaRevisao, podeNivelar, proximoPasso, revisaoDeHoje, revisouHaPouco, type AbaDoMapa } from './hoje';
 import { AulaView, CompletarView, DitadoView, FormasView, LeituraView, MontarView } from './BlocosAula';
 import { contador } from './contador';
 import { Pratica } from './pratica';
@@ -1273,10 +1275,10 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
   const lacunas = gramatica.flatMap((g) => (g.tipo === 'lacuna' ? [g.lacuna] : []));
   const formas = gramatica.flatMap((g) => (g.tipo === 'forma' ? [g.forma] : []));
   const montar = gramatica.flatMap((g) => (g.tipo === 'montar' ? [g] : []));
-  type Fase = 'kana' | 'itens' | 'gramatica' | 'formas' | 'montar' | 'fim';
+  type Fase = 'kana' | 'itens' | 'escrever' | 'gramatica' | 'formas' | 'montar' | 'fim';
   const depoisDe = (f: Fase): Fase => {
-    const ordem: Fase[] = ['kana', 'itens', 'gramatica', 'formas', 'montar', 'fim'];
-    const tem: Record<Fase, boolean> = { kana: rev.kana.length > 0, itens: rev.itens.length > 0, gramatica: lacunas.length > 0, formas: formas.length > 0, montar: montar.length > 0, fim: true };
+    const ordem: Fase[] = ['kana', 'itens', 'escrever', 'gramatica', 'formas', 'montar', 'fim'];
+    const tem: Record<Fase, boolean> = { kana: rev.kana.length > 0, itens: rev.itens.length > 0, escrever: rev.escrever.length > 0, gramatica: lacunas.length > 0, formas: formas.length > 0, montar: montar.length > 0, fim: true };
     return ordem.slice(ordem.indexOf(f) + 1).find((x) => tem[x]) ?? 'fim';
   };
   const [fase, setFaseCru] = useState<Fase>(() => (rev.kana.length > 0 ? 'kana' : depoisDe('kana')));
@@ -1330,6 +1332,7 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
         rotulo="Revisão"
       />
     );
+  if (fase === 'escrever') return <EscreverDaRevisao itens={rev.escrever} onFim={() => setFase(depoisDe('escrever'))} />;
   if (fase === 'gramatica') return <CompletarView lacunas={lacunas} rotulo="Revisão de gramática" onFim={() => setFase(depoisDe('gramatica'))} />;
   if (fase === 'formas') return <FormasView unidade={UNIDADES.find((u) => u.ordem === ateOndeFoi(cursoSave())) ?? UNIDADES[0]!} pontos={[]} perguntas={formas} onFim={() => setFase(depoisDe('formas'))} />;
   if (fase === 'montar') return <MontarDaRevisao itens={montar} onFim={() => setFase('fim')} />;
@@ -1344,6 +1347,108 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
       <div class="actions center">
         <button class="primary" onClick={seguir} data-testid="cs-revisao-seguir">
           Seguir o curso <kbd>Enter</kbd>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A palavra madura volta digitada (hoje.ts, `escrever`): ouvindo (ditado) ou vendo o sentido em
+ * português, a pessoa escreve em kana. Lembrar sozinho, não só reconhecer entre 4. A primeira
+ * resposta dá a nota (digitado vale "bom", ou "fácil" se veio rápido); errou, a palavra aparece.
+ */
+function EscreverDaRevisao({ itens, onFim }: { itens: readonly EscritaDaRevisao[]; onFim: () => void }) {
+  const [i, setI] = useState(0);
+  const [texto, setTexto] = useState('');
+  const [conferido, setConferido] = useState<boolean | null>(null);
+  const inicio = useRef(Date.now());
+  const campo = useRef<HTMLInputElement>(null);
+  const atual = itens[i];
+  const ouvir = () => {
+    if (atual && (atual.modo === 'ditado' || conferido !== null)) void tocarSequencia([{ tipo: 'jp', fala: falaDaPalavra(atual.item) }]);
+  };
+  useLayoutEffect(() => {
+    inicio.current = Date.now();
+    campo.current?.focus();
+    if (atual?.modo === 'ditado') ouvir();
+  }, [i]);
+  const kana = romajiToHiragana(texto, true);
+  const conferir = () => {
+    if (!atual || conferido !== null || !texto.trim()) return;
+    const ok = confereKana(kana, atual.item.kana);
+    setConferido(ok);
+    const enunciado = atual.modo === 'ditado' ? 'Ouça a palavra e escreva em kana.' : `Escreva em japonês, em kana: “${atual.item.certa}”.`;
+    avaliar(app.data.cards, atual.item.carta, notaDaPratica(ok, Date.now() - inicio.current, 'digitado'), Date.now(), ok ? undefined : { exercicio: 'ditado', enunciado, dada: kana, certa: atual.item.kana });
+    commit();
+    if (ok) acertou(1);
+    else errou();
+    void tocarSequencia([{ tipo: 'jp', fala: falaDaPalavra(atual.item) }]);
+  };
+  const seguir = () => {
+    if (conferido === null) return conferir();
+    if (i + 1 < itens.length) {
+      setI(i + 1);
+      setTexto('');
+      setConferido(null);
+    } else onFim();
+  };
+  useTeclado((tecla, ev) => {
+    if (tecla === 'Enter') {
+      seguir();
+      return true;
+    }
+    if (tecla.toLowerCase() === 'r' && (conferido !== null || ev.target !== campo.current)) {
+      ouvir();
+      return true;
+    }
+    return false;
+  });
+  if (!atual) return null;
+  return (
+    <div class="koma lc-quadro" data-testid="cs-revisao-escrever" data-modo={atual.modo}>
+      <div class="lc-conteudo">
+        <span class="gr-tag">Revisão · escrever · {contador(i, itens.length, itens.length)}</span>
+        <p class="lc-enunciado">{atual.modo === 'ditado' ? 'Ouça a palavra e escreva em kana.' : <>Escreva em japonês, em kana: “{atual.item.certa}”.</>}</p>
+        <input
+          ref={campo}
+          class="cs-ditado-campo"
+          value={texto}
+          disabled={conferido !== null}
+          onInput={(ev) => setTexto((ev.target as HTMLInputElement).value)}
+          onKeyDown={(ev) => {
+            if (ev.key === 'Enter' && !ev.isComposing) {
+              ev.preventDefault();
+              seguir();
+            }
+          }}
+          aria-label="Sua resposta em kana"
+          autocomplete="off"
+          spellcheck={false}
+          data-testid="cs-ditado-campo"
+        />
+        <p class="cs-ditado-kana" lang="ja" data-testid="cs-ditado-kana">
+          {kana || ' '}
+        </p>
+        {conferido !== null && (
+          <>
+            <p class={conferido ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
+              {conferido ? 'Isso.' : 'Ainda não. A palavra é esta:'}
+            </p>
+            <p class="cs-ditado-kana certa" lang="ja">
+              <Furigana texto={atual.item.jp} leitura={atual.item.kana} /> · {atual.item.certa}
+            </p>
+          </>
+        )}
+      </div>
+      <div class="actions center">
+        {(atual.modo === 'ditado' || conferido !== null) && (
+          <button onClick={ouvir}>
+            <Icone nome="volume-2" /> Ouvir <kbd>R</kbd>
+          </button>
+        )}
+        <button class="primary" disabled={!texto.trim()} onClick={seguir} data-testid="cs-seguir">
+          {conferido === null ? 'Conferir' : 'Seguir'} <kbd>Enter</kbd>
         </button>
       </div>
     </div>

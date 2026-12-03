@@ -787,7 +787,7 @@ function indiceDe(ate: readonly ItemPratica[]) {
 }
 
 /** Palavra boa de ditar ou de escrever: curta, em kana, sem outra palavra do curso com o mesmo som ou sentido. */
-function boaParaProduzir(i: ItemPratica, ate: readonly ItemPratica[]): boolean {
+export function boaParaProduzir(i: ItemPratica, ate: readonly ItemPratica[]): boolean {
   if (i.tipo !== 'palavra') return false;
   const n = [...i.kana].length;
   if (n < 2 || n > 6 || !/^[぀-ゟ゠-ヿー]+$/u.test(i.kana)) return false;
