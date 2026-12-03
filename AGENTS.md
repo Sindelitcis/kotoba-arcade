@@ -81,6 +81,15 @@ Estado em 03/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
     - Ficou de fora, para a próxima rodada: a a1-01 ainda traz 14 kanji; as leituras da a2-01 à
       a2-17 têm de 150 a 180 caracteres; faltam へえ, また今度 e o e-mail com お世話になっております; nas
       respostas imediatas a certa ainda é a mais longa em uns 40%; a fala não é avaliada (abaixo).
+  - **Segunda rodada da auditoria dos 5 pilares (03/12/2026, noite; veredito NÃO; notas 7,5, 6, 8,
+    5 e 6,5):** relatórios em `D:\Rafael\Documents\Rafael\auditoria-5-pilares-2026-12-03-rodada2`.
+    Já entraram a trava da fila e as partes que ficaram para trás (Memória, abaixo). Falta, na ordem
+    do consolidado: o Escrever e o romaji recusam resposta certa (`ke-ki` vira けき; に por へ, kanji
+    do teclado); a prova passa sem frase nenhuma; a persona da professora diz que だった, a relativa
+    e と思います não estão no curso, e as sondas só procuram palavra-chave; a Yamada fala です/ます nas
+    escutas, a nota da a1-13 contradiz a fala seguinte e a história se contradiz (onsen na a1-15 e
+    na a1-17); leituras de kanji e palavras em kanji que faltam, textos no tamanho do JLPT,
+    restaurante e telefonema formal.
   - **Provas:** corte de 80% e mínimo por seção (simulado: 60% por parte e os mínimos do JLPT);
     erradas da própria unidade; seção de produção (ditado, escrever, montar com peças sobrando);
     gramática por ponto; retentativa com prática do que errou, metade dele de volta e no máximo 3
@@ -99,6 +108,13 @@ Estado em 03/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
     2 dias de estudo (depois, uma parte nova por dia após a revisão); revisão diária com teto dinâmico; freio de parte nova de palavras e
     kanji com fila grande, por qualquer caminho (`hoje.ts`, `freio`); uma carta de leitura por par
     kanji e leitura (`leituras-por-par.ts`; na migração, kanji com 2+ leituras entra como difícil).
+    Trava da fila: com mais de 150 vencidos sem kana (`FREIO_TRAVA`), nenhuma parte nova de palavras
+    e a revisão volta depois de cada parte (`PAUSA_COM_FILA`); um quinto da rodada vai para o que
+    venceu há mais tempo (`comAtrasados`). `tests/curso-semanas-a2.test.ts` e
+    `curso-semanas-tdah.test.ts` simulam o curso inteiro com memória 6% pior que a do FSRS (uns 4
+    minutos) e pedem que nada fique um mês sem voltar. Partes que ficaram para trás
+    (`curso/pendentes.ts`): o Continuar traz antes a parte de unidade vencida com palavra, kanji ou
+    ponto sem carta (conteúdo novo de unidade já concluída, kanji de unidade pulada `semKanji`).
   - **Re-revisão das provas:** testes com as estratégias de chute em
     `tests/curso-re-revisao-provas.test.ts`. Lacuna sem tradução só com partículas que ali não cabem;
     montar só troca pedaços que são nomes; erradas = uma parecida com a certa, uma sorteada e uma
