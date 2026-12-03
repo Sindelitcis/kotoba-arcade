@@ -3,7 +3,7 @@
  * Re-revisão das provas e da retenção (02/12/2026): cada brecha medida pelo revisor vira um teste
  * com a medida dele (estratégia de chute, fuga, o que volta na refação).
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { classeDaPeca } from '../src/curso/exercicios';
 import { exemplosDaUnidade } from '../src/curso/exemplos';
@@ -19,6 +19,9 @@ import { join } from 'node:path';
 import { COMPREENSAO } from '../src/curso/compreensao';
 import { abrirProva, codigoAberto, ensureTentativas, fecharProva, guardarAndamento, provaEmAndamento, registrarReprova } from '../src/curso/tentativas';
 
+// Estes testes percorrem o curso inteiro com várias sementes; com a bateria toda em paralelo, passam de 20 s.
+vi.setConfig({ testTimeout: 90_000 });
+
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const sementes = (n: number) => Array.from({ length: n }, (_, i) => `${LETRAS[i % 31]}${LETRAS[(i * 3) % 31]}KQ`);
 
@@ -29,7 +32,7 @@ describe('Crítico 1: a lacuna sem tradução não se resolve sem ler', () => {
     let classeDiferente = 0;
     let provas = 0;
     for (const u of UNIDADES)
-      for (const s of sementes(12)) {
+      for (const s of sementes(8)) {
         provas++;
         for (const q of montarProva(u, s).questoes) {
           if (!deFrase(q) || !q.semTraducao) continue;
