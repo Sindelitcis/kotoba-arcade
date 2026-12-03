@@ -159,7 +159,11 @@ próxima parte; a tecla U mostra o mapa das unidades.
   `tests/curso-re-revisao.test.ts`.
 - **Partes novas da versão 11** (`partes-novas.ts`, `PartesNovas.tsx`, conteúdo em `content/curso/`):
   - **Contraste** (`contrastes.ts`): a mesma frase e a partícula que dá o sentido pedido; o erro
-    diz o porquê. に × へ × で no fim da unidade 8 e は × が na 9, antes do completar.
+    diz o porquê. に × へ × で no fim da unidade 8 e は × が na 9, antes do completar, sempre com 4
+    partículas da mesma família (`opcoesDoItem`; へ de destino aceita に). Depois da 9, o completar
+    de toda unidade traz até 2 lacunas de contraste (`contrastesDa`), uma de lugar e uma de は × が,
+    das frases dela ou das anteriores: só os casos claros (に de estar, de hora e de destino, へ, で de
+    ação, が depois de palavra de pergunta, は antes de "pergunta + です"), com o porquê no retorno.
   - **Escuta** (`escutas.ts`): uma conversa de 6 a 10 falas só no áudio, com uma pergunta do tipo
     "o que a pessoa vai fazer primeiro?" (課題理解), e respostas imediatas (即時応答): uma fala e
     três respostas, a pessoa escolhe a que cabe. Vem depois do diálogo, em todas as unidades do A1

@@ -79,7 +79,13 @@ export interface Lacuna {
   depois: Peca[];
   /** As quatro opções (ou menos, se ainda não há tantas), já embaralhadas; a certa entre elas. */
   opcoes: string[];
+  /** Contraste (に×へ×で, は×が): as que ficam certas (に e へ no destino) e o porquê. */
+  certas?: string[];
+  porque?: string;
 }
+
+/** As peças que valem na lacuna: a do exemplo e, no contraste, as outras certas. */
+export const certasDa = (l: Lacuna): readonly string[] => l.certas ?? [l.resposta.t];
 
 /** A frase com uma lacuna. `null` se ela não tem peça de gramática que dê para apagar. */
 export function lacunaDo(e: Exemplo, rng: Rng, conhecidas = gramaticaAte(e.unidade.ordem), preferir?: ReadonlySet<string>): Lacuna | null {
@@ -144,6 +150,95 @@ export function lacunasDa(u: Unidade, rng: Rng, max = 6): Lacuna[] {
       if (l) out.push(l);
     }
   return out;
+}
+
+/* ───────── Contraste depois da a1-09 ───────── */
+
+const PERGUNTA: ReadonlySet<string> = new Set(['だれ', 'どなた', 'なに', 'なん', '何', 'どれ', 'どこ', 'いつ', 'どちら', 'どっち']);
+const VAI_PARA: ReadonlySet<string> = new Set(['行く', 'いく', '来る', 'くる', '帰る', 'かえる', 'もどる', '戻る']);
+const ESTA_EM: ReadonlySet<string> = new Set(['いる', 'ある', '住む', 'すむ']);
+/** Verbos de passar por um lugar: com eles o lugar leva を (公園をさんぽする), e o contraste confundiria. */
+const PASSA_POR: ReadonlySet<string> = new Set(['さんぽする', '散歩する', 'あるく', '歩く', 'はしる', '走る', 'わたる', '渡る', 'とおる', '通る', 'でる', '出る', 'およぐ', '泳ぐ']);
+const EXISTENCIA = /^(い|あり)(ます|ません|ました|ませんでした)$/u;
+const TEMPO_MARCADO = /(時|分|曜日|ようび|[一二三四五六七八九十]月)$/u;
+const FAMILIA_LUGAR = ['に', 'へ', 'で', 'を'] as const;
+const FAMILIA_ASSUNTO = ['は', 'が', 'を', 'に'] as const;
+
+/** A unidade em que は × が foi ensinado em contraste: depois dela, o completar volta a cobrar. */
+export const CONTRASTE_DESDE = 'a1-09';
+
+const nome = (p: Peca | undefined): boolean => !!p && !p.base && !GRAMATICA_EM_KANA.has(p.t) && p.t !== '、';
+
+/**
+ * A lacuna de contraste da frase, se ela tem um caso claro: に de estar, de hora ou de destino; へ de
+ * destino; で de ação; が depois de palavra de pergunta; は antes de "palavra de pergunta + です".
+ * Os outros usos (に de 会う, de あげる...) ficam de fora: lá へ ou で às vezes também se dizem. As
+ * quatro opções são da mesma família (に, へ, で, を ou は, が, を, に), e a tradução fica na tela.
+ */
+export function lacunaDeContraste(e: Exemplo, rng: Rng, conhecidas = gramaticaAte(e.unidade.ordem)): Lacuna | null {
+  const casos: { i: number; certas: string[]; porque: string; familia: readonly string[] }[] = [];
+  e.pecas.forEach((p, i) => {
+    const antes = e.pecas[i - 1];
+    const depois = e.pecas[i + 1];
+    if (!antes || !depois || depois.t === '、' || depois.t === 'は' || depois.t === 'も') return;
+    const j = e.pecas.findIndex((q, k) => k > i && (q.base || EXISTENCIA.test(q.t)));
+    const verbo = e.pecas[j];
+    // Entre a partícula e o verbo, outra de lugar (兄に日本へ来てほしい) ou um "passar por" (さんぽ):
+    // a lacuna seria de outra coisa, ou を também caberia.
+    const meio = j < 0 ? [] : e.pecas.slice(i + 1, j);
+    const limpo = !meio.some((q) => ['に', 'へ', 'で'].includes(q.t) || PASSA_POR.has(q.t) || PASSA_POR.has(`${q.t}する`)) && depois.t !== 'いい';
+    const base = verbo && limpo ? (verbo.base ?? (verbo.t.startsWith('あ') ? 'ある' : 'いる')) : undefined;
+    if (p.t === 'が' && PERGUNTA.has(antes.t)) casos.push({ i, certas: ['が'], porque: 'Palavra de pergunta (だれ, 何, どれ, どこ) vem com が, nunca com は.', familia: FAMILIA_ASSUNTO });
+    if (p.t === 'は' && nome(antes) && PERGUNTA.has(depois.t) && /^(です|でした|だ)$/u.test(e.pecas[i + 2]?.t ?? ''))
+      casos.push({ i, certas: ['は'], porque: 'O assunto vem com は, e a pergunta vem depois dele: 〜はどこですか.', familia: FAMILIA_ASSUNTO });
+    if (!nome(antes) || !base) return;
+    if (p.t === 'で' && !PASSA_POR.has(base)) casos.push({ i, certas: ['で'], porque: 'で marca onde a ação acontece, ou com o quê ela é feita.', familia: FAMILIA_LUGAR });
+    if (p.t === 'へ') casos.push({ i, certas: ['へ', 'に'], porque: 'Para onde se vai: へ ou に, as duas servem.', familia: FAMILIA_LUGAR });
+    if (p.t === 'に') {
+      if (TEMPO_MARCADO.test(antes.t)) casos.push({ i, certas: ['に'], porque: 'Hora, dia da semana e mês marcados levam に.', familia: FAMILIA_LUGAR });
+      else if (VAI_PARA.has(base)) casos.push({ i, certas: ['に', 'へ'], porque: 'Para onde se vai: に ou へ, as duas servem.', familia: FAMILIA_LUGAR });
+      else if (ESTA_EM.has(base)) casos.push({ i, certas: ['に'], porque: 'Estar, existir e morar (います, あります, 住む) levam o lugar com に.', familia: FAMILIA_LUGAR });
+    }
+  });
+  for (const c of shuffle(rng, casos)) {
+    const certas = [...c.certas, ...(e.tambem ?? []).filter((x) => c.familia.includes(x) && !c.certas.includes(x))];
+    const opcoes = c.familia.filter((x) => certas.includes(x) || conhecidas.has(x));
+    if (opcoes.length < 4) continue;
+    const p = e.pecas[c.i]!;
+    return { exemplo: e, antes: e.pecas.slice(0, c.i), resposta: p, depois: e.pecas.slice(c.i + 1), opcoes: shuffle(rng, opcoes), certas: certas.filter((x) => opcoes.includes(x)), porque: c.porque };
+  }
+  return null;
+}
+
+/**
+ * Até `max` lacunas de contraste para a unidade (uma de lugar e uma de は × が, quando há): primeiro
+ * das frases dela, depois das anteriores desde a a1-08 (revisão espaçada do contraste). Antes da
+ * a1-09 e depois, nada: era só nas partes de contraste da a1-08 e da a1-09, e nunca mais.
+ */
+export function contrastesDa(u: Unidade, rng: Rng, max = 2): Lacuna[] {
+  const desde = UNIDADES.find((x) => x.id === CONTRASTE_DESDE)?.ordem ?? Infinity;
+  if (u.ordem <= desde || u.revisao) return [];
+  const conhecidas = gramaticaAte(u.ordem);
+  const anteriores = UNIDADES.filter((x) => x.ordem >= desde - 1 && x.ordem < u.ordem && !x.revisao).flatMap(exemplosDaUnidade);
+  const out: Lacuna[] = [];
+  const familias = new Set<string>();
+  for (const e of [...shuffle(rng, exemplosDaUnidade(u)), ...shuffle(rng, anteriores)]) {
+    if (out.length >= max) break;
+    const l = lacunaDeContraste(e, rng, conhecidas);
+    if (!l) continue;
+    const f = l.resposta.t === 'は' || l.resposta.t === 'が' ? 'assunto' : 'lugar';
+    if (familias.has(f)) continue;
+    familias.add(f);
+    out.push(l);
+  }
+  return out;
+}
+
+/** O completar da unidade: as lacunas de gramática e, depois da a1-09, duas de contraste no meio, seis ao todo. */
+export function completarDa(u: Unidade, rng: Rng, max = 6): Lacuna[] {
+  const cs = contrastesDa(u, rng);
+  const ls = lacunasDa(u, rng, max - cs.length);
+  return [...ls.slice(0, 2), ...cs.slice(0, 1), ...ls.slice(2, 4), ...cs.slice(1), ...ls.slice(4)];
 }
 
 /** As frases do ditado: as mais curtas da unidade (ditado longo cansa e não ensina mais). */

@@ -30,6 +30,23 @@ export interface Contraste {
   itens: ItemDeContrasteMontado[];
 }
 
+/**
+ * As quatro partículas de cada contraste: as do item e, para completar, as da mesma família que ali
+ * não cabem. Eram 2 opções em 14 dos 15 itens (50% de chute). へ no destino aceita に também.
+ */
+const FAMILIA_DO_CONTRASTE: readonly (readonly string[])[] = [
+  ['に', 'へ', 'で', 'を'],
+  ['は', 'が', 'を', 'に'],
+];
+
+export function opcoesDoItem(it: { opcoes: readonly string[]; certas: readonly string[] }): { opcoes: string[]; certas: string[] } {
+  const certas = [...it.certas, ...(it.certas.includes('へ') && !it.certas.includes('に') ? ['に'] : [])];
+  const familia = FAMILIA_DO_CONTRASTE.find((f) => it.opcoes.every((o) => f.includes(o))) ?? [];
+  const opcoes = [...it.opcoes, ...certas.filter((c) => !it.opcoes.includes(c))];
+  for (const x of familia) if (opcoes.length < 4 && !opcoes.includes(x)) opcoes.push(x);
+  return { opcoes, certas };
+}
+
 export function contrasteDa(u: Unidade): Contraste | undefined {
   const c = CONTRASTES[u.id];
   if (!c) return undefined;
@@ -39,7 +56,7 @@ export function contrasteDa(u: Unidade): Contraste | undefined {
     itens: c.itens.map((it) => {
       const i = it.pecas.indexOf(LACUNA);
       const frase = montarLinha(`contraste:${u.id}`, u, { pecas: it.pecas.map((p) => (p === LACUNA ? (it.certas[0] as string) : p)), pt: it.pt });
-      return { frase, antes: frase.pecas.slice(0, i), depois: frase.pecas.slice(i + 1), opcoes: it.opcoes, certas: it.certas, pt: it.pt, porque: it.porque };
+      return { frase, antes: frase.pecas.slice(0, i), depois: frase.pecas.slice(i + 1), ...opcoesDoItem(it), pt: it.pt, porque: it.porque };
     }),
   };
 }
@@ -48,7 +65,7 @@ export function contrasteDa(u: Unidade): Contraste | undefined {
 export function frasesDoContraste(u: Unidade): Exemplo[] {
   const c = CONTRASTES[u.id];
   if (!c) return [];
-  return c.itens.flatMap((it) => it.opcoes.map((o) => montarLinha(`contraste:${u.id}`, u, { pecas: it.pecas.map((p) => (p === LACUNA ? o : p)), pt: it.pt })));
+  return c.itens.flatMap((it) => opcoesDoItem(it).opcoes.map((o) => montarLinha(`contraste:${u.id}`, u, { pecas: it.pecas.map((p) => (p === LACUNA ? o : p)), pt: it.pt })));
 }
 
 /* ───────── Escuta ───────── */

@@ -3,12 +3,54 @@ import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { seededRng } from '../src/core/rng';
 import { exemplosDaUnidade, exemplosDoPonto } from '../src/curso/exemplos';
-import { avisoDasFaladas, confereDitado, confereKana, conferirDitado, ditadoDa, gramaticaAte, lacunaDo, lacunasDa, normalizar } from '../src/curso/exercicios';
+import { avisoDasFaladas, certasDa, completarDa, CONTRASTE_DESDE, contrastesDa, lacunaDeContraste, confereDitado, confereKana, conferirDitado, ditadoDa, gramaticaAte, lacunaDo, lacunasDa, normalizar } from '../src/curso/exercicios';
 import { blocosDa } from '../src/curso/motor';
 
 const conteudo = UNIDADES.filter((u) => !u.revisao);
 const PARECIDAS = [['は', 'が', 'も', 'を'], ['に', 'へ'], ['と', 'や'], ['か', 'よ', 'ね', 'です', 'でした', 'じゃありません', 'だ']];
 const exemplo = (jp: string) => conteudo.flatMap(exemplosDaUnidade).find((e) => e.jp === jp)!;
+
+describe('contraste no completar (auditoria de 03/12/2026)', () => {
+  const desde = UNIDADES.find((u) => u.id === CONTRASTE_DESDE)!.ordem;
+  const linha = (jp: string) => UNIDADES.flatMap(exemplosDaUnidade).find((e) => e.jp.replace(/[。？]$/u, '') === jp)!;
+
+  it('toda unidade depois da a1-09 cobra は × が ou に × へ × で no completar, com 4 opções', () => {
+    for (const u of conteudo) {
+      const cs = contrastesDa(u, seededRng(1));
+      if (u.ordem <= desde) {
+        expect(cs, u.id).toEqual([]);
+        continue;
+      }
+      expect(cs.length, u.id).toBeGreaterThanOrEqual(1);
+      const conhecidas = gramaticaAte(u.ordem);
+      for (const l of cs) {
+        expect(l.opcoes).toHaveLength(4);
+        for (const o of l.opcoes) expect(conhecidas.has(o), `${u.id} ${o}`).toBe(true);
+        for (const c of certasDa(l)) expect(l.opcoes).toContain(c);
+        expect(certasDa(l)).toContain(l.resposta.t);
+        expect(l.porque).toBeTruthy();
+        expect(l.exemplo.unidade.ordem).toBeLessThanOrEqual(u.ordem);
+      }
+      const todas = completarDa(u, seededRng(1));
+      expect(todas.length).toBeLessThanOrEqual(6);
+      expect(todas.filter((l) => l.certas)).toHaveLength(cs.length);
+    }
+  });
+
+  it('só os casos claros: destino aceita に e へ, ação só で, pergunta só が', () => {
+    const r = seededRng(2);
+    const ir = lacunaDeContraste(linha('日本に行きたいです'), r)!;
+    expect([...certasDa(ir)].sort()).toEqual(['に', 'へ']);
+    const trabalhar = lacunaDeContraste(linha('日本ではたらきたいです'), r)!;
+    expect(certasDa(trabalhar)).toEqual(['で']);
+    const quem = lacunaDeContraste(linha('だれが来ますか'), r)!;
+    expect(certasDa(quem)).toEqual(['が']);
+    expect(quem.opcoes).toContain('は');
+    // に de pessoa (兄に〜てほしい) não é de lugar: fica de fora.
+    const irmao = lacunaDeContraste(linha('兄に日本へ来てほしいです'), r);
+    expect(irmao?.antes.map((p) => p.t).join('')).not.toBe('兄');
+  });
+});
 
 describe('completar', () => {
   it('toda unidade de conteúdo tem lacunas, com a resposta entre as opções e ao menos três opções', () => {

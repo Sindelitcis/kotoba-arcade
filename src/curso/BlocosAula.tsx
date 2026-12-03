@@ -18,7 +18,7 @@ import { Icone } from '../core/Icone';
 import { useSemLegenda } from '../core/LegendaVoz';
 import { romajiToHiragana } from '../core/kana';
 import { tocarSequencia } from '../core/sequencia';
-import { avisoDasFaladas, conferirDitado, lacunasDa, type Lacuna } from './exercicios';
+import { avisoDasFaladas, certasDa, completarDa, conferirDitado, type Lacuna } from './exercicios';
 import { app, commit } from '../core/app';
 import { avaliarPonto, cartaDoPonto } from './motor';
 import { FORMAS, NOME_DO_TIPO, perguntasDeForma } from './formas';
@@ -324,7 +324,7 @@ export function FormasView({ unidade, pontos, onFim }: { unidade: Unidade; ponto
 /* ───────── Completar ───────── */
 
 export function CompletarView({ unidade, lacunas: dadas, rotulo = 'Completar', onFim }: { unidade?: Unidade; lacunas?: readonly Lacuna[]; rotulo?: string; onFim: (acertos: number) => void }) {
-  const lacunas = useMemo(() => dadas ?? (unidade ? lacunasDa(unidade, Math.random) : []), [unidade, dadas]);
+  const lacunas = useMemo(() => dadas ?? (unidade ? completarDa(unidade, Math.random) : []), [unidade, dadas]);
   const [i, setI] = useState(0);
   const [escolha, setEscolha] = useState<string | null>(null);
   const [acertos, setAcertos] = useState(0);
@@ -333,8 +333,9 @@ export function CompletarView({ unidade, lacunas: dadas, rotulo = 'Completar', o
   const escolher = (o: string) => {
     if (!l || escolha !== null) return;
     setEscolha(o);
-    if (o === l.resposta.t) setAcertos((a) => a + 1);
-    avaliarPonto(app.data.cards, l.exemplo.ponto, o === l.resposta.t, Date.now(), erroDoCompletar(l, o));
+    const ok = certasDa(l).includes(o);
+    if (ok) setAcertos((a) => a + 1);
+    avaliarPonto(app.data.cards, l.exemplo.ponto, ok, Date.now(), erroDoCompletar(l, o));
     commit();
     void tocarSequencia([falaDoExemplo(l.exemplo)]);
   };
@@ -364,7 +365,8 @@ export function CompletarView({ unidade, lacunas: dadas, rotulo = 'Completar', o
   });
 
   if (!l) return null;
-  const certa = escolha === l.resposta.t;
+  const certas = certasDa(l);
+  const certa = escolha !== null && certas.includes(escolha);
   const pedacos = (ps: readonly { t: string; kana: string }[]) => ps.map((p, k) => <Furigana key={k} texto={p.t} leitura={p.kana} />);
   return (
     <div class="koma lc-quadro" data-testid="cs-completar" data-i={i} data-ponto={l.exemplo.ponto}>
@@ -372,7 +374,7 @@ export function CompletarView({ unidade, lacunas: dadas, rotulo = 'Completar', o
         <span class="gr-tag">
           {rotulo} · {i + 1} de {lacunas.length}
         </span>
-        <p class="lc-enunciado">Qual peça falta?</p>
+        <p class="lc-enunciado">{l.porque ? 'Qual partícula dá este sentido?' : 'Qual peça falta?'}</p>
         <p class="cs-montada" lang="ja">
           {pedacos(l.antes)}
           <span class={`cs-lacuna${escolha === null ? '' : certa ? ' certa' : ' errada'}`} data-testid="cs-lacuna">
@@ -386,12 +388,12 @@ export function CompletarView({ unidade, lacunas: dadas, rotulo = 'Completar', o
           {l.opcoes.map((o, n) => (
             <button
               key={o}
-              class={`cs-peca${escolha !== null && o === l.resposta.t ? ' certa' : ''}${escolha === o && !certa ? ' errada' : ''}`}
+              class={`cs-peca${escolha !== null && certas.includes(o) ? ' certa' : ''}${escolha === o && !certa ? ' errada' : ''}`}
               disabled={escolha !== null}
               onClick={() => escolher(o)}
               data-testid="cs-opcao"
               data-t={o}
-              data-certa={o === l.resposta.t ? '1' : undefined}
+              data-certa={certas.includes(o) ? '1' : undefined}
             >
               <kbd>{n + 1}</kbd> {o}
             </button>
@@ -400,8 +402,8 @@ export function CompletarView({ unidade, lacunas: dadas, rotulo = 'Completar', o
         {/* Um retorno só: a peça certa e, no erro, a regra do ponto (só dizer a peça não ensina por quê). */}
         {escolha !== null && (
           <div class={certa ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
-            <p>{certa ? 'Isso.' : `A peça é ${l.resposta.t}. Ouça a frase inteira e repita.`}</p>
-            {!certa && REGRAS[l.exemplo.ponto] && (
+            <p>{certa ? (l.porque ? `Isso. ${l.porque}` : 'Isso.') : `A peça é ${certas.join(' ou ')}. ${l.porque ? `${l.porque} ` : ''}Ouça a frase inteira e repita.`}</p>
+            {!certa && !l.porque && REGRAS[l.exemplo.ponto] && (
               <p class="lc-explica" data-testid="cs-explica-erro" lang="pt">
                 <Misto texto={REGRAS[l.exemplo.ponto]!.regra} />
               </p>

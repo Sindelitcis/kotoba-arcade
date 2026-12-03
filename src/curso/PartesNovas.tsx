@@ -1,7 +1,7 @@
 /**
  * A tela das partes novas da auditoria de 29/11/2026 (a lógica está em partes-novas.ts):
  *
- * - Contraste: a frase com a lacuna e duas ou três partículas. A resposta toca a frase certa e diz o
+ * - Contraste: a frase com a lacuna e quatro partículas. A resposta toca a frase certa e diz o
  *   porquê; a errada volta no fim.
  * - Escuta: a conversa da tarefa só no áudio, a pergunta "o que vai fazer primeiro?", e depois o texto
  *   com a tradução; em seguida, as respostas imediatas (ouvir uma fala e escolher a resposta).
@@ -80,7 +80,7 @@ function ContrasteView({ contraste, onFim }: { contraste: Contraste; onFim: Fim 
     else setFila(nova);
   };
   useTeclado((tecla) => {
-    if (q && /^[1-3]$/.test(tecla)) {
+    if (q && /^[1-4]$/.test(tecla)) {
       const o = q.opcoes[Number(tecla) - 1];
       if (o) escolher(o);
       return true;
