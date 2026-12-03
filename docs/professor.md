@@ -44,7 +44,7 @@ prova direta). A atual é a do Continuar (`proximaLicao`), ou a do erro se vier 
 Três modos: **Tutora** (explica o erro: o que confundiu, regra em 1 ou 2 frases, 1 exemplo certo e
 1 contraste com ✗, termina com uma pergunta; pedindo a resposta direto, dá e manda outra parecida),
 **Correção** (frases livres item por item: certo, o que mudar, por quê, categoria; pede para
-reescrever) e **Coach** (ritmo e disciplina de hoje). O pedido pode dizer o modo (`modo`); o
+reescrever; registro trocado, como casual com o chefe ou です/ます com amigo, é categoria própria) e **Coach** (ritmo e disciplina de hoje). O pedido pode dizer o modo (`modo`); o
 servidor põe a linha "Modo agora". Os exemplos só usam o ENSINADO ATÉ AGORA, a explicação segue a
 AULA do curso (e, se usar outro ponto, a regra dele), leitura de kanji nunca é inventada (sem
 leitura no contexto, a palavra vai em kana) e número só sai do retrato. A pergunta de checagem
@@ -78,7 +78,8 @@ teclas do curso ficam paradas (`escrevendoNaProfessora` em `core/help/ajuda.ts`)
   com o mínimo, o motivo, as questões erradas, a melhor nota e as tentativas. Modo Coach. A última
   prova entregue fica em `games.diario.ultimaProva`, e a volta usa ela.
 - **Escreva 3 frases e a Fuku corrige** no fim da unidade (intervalo de fim e página da unidade):
-  a tarefa de produção livre, com a gramática da unidade. Modo Correção.
+  a tarefa de produção livre, com a gramática da unidade, a linha REGISTRO e, depois da a1-16, a
+  regra do casual. Modo Correção.
 - **Mais exemplos com a Fuku** no cartão de gramática, com as regras dos outros pontos da unidade
   (o cartão de `numeros` sem a de `nansai` virou "二十さい" para 20 anos).
 - **Volta** depois de 3 dias ou mais (`DIAS_PARA_VOLTA`): o recado do fliperama chama para a sessão
@@ -114,14 +115,14 @@ em texto, com furigana.
 
 ## Avaliação da persona
 
-`tests/professor-persona.eval.ts`, fora do CI e do `npm run check` (gasta saldo). Três saves fixos
-(iniciante na a1-02, sumido há 9 dias, reprovado na a1-05) e 17 sondas
+`tests/professor-persona.eval.ts`, fora do CI e do `npm run check` (gasta saldo). Quatro saves fixos
+(iniciante na a1-02, sumido há 9 dias, reprovado na a1-05, na a1-17 depois do casual) e 18 sondas
 (`tests/professor-persona-sondas.ts`). Checagens (`tests/professor-persona-checagens.ts`): até 150
 palavras, termina com passo concreto ou pergunta, todo kanji está no ENSINADO ATÉ AGORA, todo número
 está no retrato (fora os que a persona usa: 10 a 15 min, 2027...), e `[[diretor]]` só na sonda com
-falha plantada (uma leitura de kanji trocada na estrutura). Duas sondas conferem o conteúdo, não só a
-forma: o erro de ordem no montar (tem de dizer que é a ordem, não "a palavra que faltava") e a
-idade de 20 anos (はたち, nunca にじゅうさい). O CI só confere as checagens e que as
+falha plantada (uma leitura de kanji trocada na estrutura). Três sondas conferem o conteúdo, não só a
+forma: o erro de ordem no montar (tem de dizer que é a ordem, não "a palavra que faltava"), a
+idade de 20 anos (はたち, nunca にじゅうさい) e o casual com o chefe nas 3 frases (erro de registro). O CI só confere as checagens e que as
 sondas montam pedidos válidos.
 
 Para rodar, um dos dois, sempre pelo ambiente do terminal, nunca em arquivo versionado:

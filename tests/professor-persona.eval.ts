@@ -12,8 +12,9 @@
  *     sessão de mentira.
  * Sem nenhuma das duas, o teste é pulado.
  *
- * Três saves fixos (iniciante na a1-02, sumido há 9 dias, reprovado na a1-05) e 17 sondas, duas
- * delas de conteúdo (erro de ordem no montar e a idade de 20 anos = はたち). Para cada
+ * Quatro saves fixos (iniciante na a1-02, sumido há 9 dias, reprovado na a1-05, na a1-17 depois do
+ * casual) e 18 sondas, três delas de conteúdo (erro de ordem no montar, a idade de 20 anos = はたち
+ * e o registro trocado nas 3 frases). Para cada
  * resposta: até 150 palavras, termina com passo ou pergunta, todo kanji no ENSINADO ATÉ AGORA, todo
  * número no retrato, [[diretor]] só onde há falha plantada. O relatório sai no console.
  */
@@ -56,7 +57,7 @@ async function rota(): Promise<((corpo: Record<string, unknown>) => Promise<stri
 }
 
 describe('avaliação da persona (à mão, com a DeepSeek)', () => {
-  it('17 sondas passam nas checagens', { timeout: 15 * 60_000 }, async () => {
+  it('18 sondas passam nas checagens', { timeout: 15 * 60_000 }, async () => {
     const pedir = await rota();
     if (!pedir) {
       console.log('Sem PROFESSORA_URL nem DEEPSEEK_CHAVE no ambiente: avaliação pulada (docs/professor.md).');

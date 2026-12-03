@@ -79,3 +79,12 @@ export function conferirIdade20(texto: string): Checagem[] {
   const errado = usadas.some((l) => /にじゅうさい|二十\(にじゅう\)\s*さい|二十歳\(にじゅうさい\)/.test(l));
   return [{ nome: '20 anos = はたち', ok: /はたち/.test(t) && !errado, ...(errado ? { detalhe: 'usou にじゅうさい' } : {}) }];
 }
+
+/** Casual com o chefe: ela aponta como erro de registro (categoria própria), não só de forma. */
+export function conferirRegistro(texto: string): Checagem[] {
+  const t = semDiretor(texto);
+  return [
+    { nome: 'aponta o registro', ok: /registro/i.test(t) },
+    { nome: 'diz que com o chefe vai です/ます', ok: /chefe[\s\S]{0,300}(ます|です|educad|formal|polid)|(ます|です|educad|formal|polid)[\s\S]{0,300}chefe/i.test(t) },
+  ];
+}

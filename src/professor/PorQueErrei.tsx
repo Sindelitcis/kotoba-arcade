@@ -266,7 +266,7 @@ export function TresFrases({ unidade }: { unidade: Unidade }) {
       rotulo="Escreva 3 frases e a Fuku corrige"
       testid="prof-tres-frases"
       pedido={() => contextoDasTresFrases(unidade, cursoSave())}
-      pedirTexto={{ dica: 'Três frases suas com a gramática desta unidade, uma por linha (em kana ou romaji).', mensagem: aberturaDasTresFrases }}
+      pedirTexto={{ dica: 'Três frases suas com a gramática desta unidade, uma por linha (em kana ou romaji). Se quiser, diga com quem está falando.', mensagem: aberturaDasTresFrases }}
     />
   );
 }
