@@ -9,6 +9,7 @@ const TELAS = [
   'src/curso/CursoTela.tsx',
   'src/jornada/JornadaTela.tsx',
   'src/ouvir/OuvirTela.tsx',
+  'src/professor/ProfessorTela.tsx',
   ...['aventura/AventuraGame', 'cena/CenaGame', 'conversa/ConversaGame', 'gramatica/GramaticaGame', 'kanabeat/KanaBeatGame', 'kanaimagens/KanaImagensGame', 'memoria/MemoriaGame', 'pecas/PecasGame', 'kanjimon/KanjiMonGame', 'roguelike/RoguelikeGame'].map((j) => `src/games/${j}.tsx`),
 ];
 

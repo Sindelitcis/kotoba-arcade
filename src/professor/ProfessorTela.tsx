@@ -159,7 +159,7 @@ export function ProfessorTela() {
   const visiveis = prof.mensagens.filter((m) => !m.oculta);
   const voltar = (
     <button class="ghost" onClick={() => go('hub')}>
-      ← Fliperama <kbd>Esc</kbd>
+      ← Início <kbd>Esc</kbd>
     </button>
   );
 
