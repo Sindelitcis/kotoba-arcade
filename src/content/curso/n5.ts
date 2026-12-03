@@ -76,6 +76,7 @@ export const GRAMATICA_N5: Readonly<Record<string, string>> = {
   'hou-ga-ii': '〜ほうがいい: é melhor',
   'meishi-shuushoku': 'frase que descreve um nome: きのう かった くすり',
   ndesu: '〜んです: explicar a situação',
+  kedo: 'けど: mas (na conversa)',
   'kara-motivo': 'から: porque',
   deshou: '〜でしょう: provavelmente',
   'to-omoimasu': '〜とおもいます: acho que (opinião)',

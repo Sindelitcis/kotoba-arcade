@@ -81,4 +81,10 @@ export const GRAMATICA_N4: Readonly<Record<string, string>> = {
   'ba-yokatta': '〜ばよかった: devia ter feito',
   kana: '〜かな: será que',
   'tara-dou': '〜たらどうですか: que tal',
+  'te-kuremasenka': '〜てくれませんか, 〜てもらえますか: pedir um favor com jeito',
+  chau: '〜ちゃう: てしまう na conversa',
+  'o-kudasai': 'お〜ください: pedido com respeito',
+  nakya: '〜なきゃ, 〜ないと: tenho de (na conversa)',
+  'koto-ga-aru': '〜ことがある: às vezes acontece',
+  'you-to-suru': '〜ようとする: tentar, estar para fazer',
 };

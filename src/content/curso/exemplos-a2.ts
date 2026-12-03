@@ -458,6 +458,7 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['ひまな<ひま', 'とき', 'は', '、', '本', 'を', '読みます=よみます<読む'], pt: 'Quando estou livre, leio livros.' },
     { pecas: ['子ども', 'の', 'とき', '、', 'ブラジル', 'に', '住んでいました=すんでいました<住む'], pt: 'Quando criança, eu morava no Brasil.' },
     { pecas: ['道', 'を', 'わたる', 'とき', 'は', '、', '車', 'に', '注意して=ちゅういして<注意する', 'ください'], pt: 'Ao atravessar a rua, cuidado com os carros.' },
+    { pecas: ['日本', 'へ', '行った=いった<行く', 'とき', '、', 'おみやげ', 'を', '買いました=かいました<買う'], pt: 'Quando fui ao Japão, comprei lembrancinhas.', nota: 'Com 行った, a compra foi lá, depois de chegar. Com 行く とき, seria antes, no caminho.' },
   ],
   aida: [
     { pecas: ['私', 'が', '運転している=うんてんしている<運転する', 'あいだ', '、', '友だち', 'は', 'ねていました<ねる'], pt: 'Enquanto eu dirigia, meu amigo dormia.' },
@@ -470,6 +471,7 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['明るい', 'うちに', '、', '公園', 'を', '歩きます=あるきます<歩く'], pt: 'Caminho pelo parque enquanto ainda está claro.' },
     { pecas: ['わかい', 'うちに', '、', '外国', 'へ', '行きたい=いきたい<行く', 'です'], pt: 'Quero ir para o exterior enquanto sou jovem.' },
     { pecas: ['あたたかい', 'うちに', '食べて=たべて<食べる', 'ください'], pt: 'Coma enquanto está quente.' },
+    { pecas: ['雨', 'が', 'ふらない<ふる', 'うちに', '、', '車', 'を', '運転して=うんてんして<運転する', '帰ります=かえります<帰る'], pt: 'Volto de carro antes que comece a chover.' },
   ],
   'made-ni': [
     { pecas: ['四時', 'までに', '駅', 'に', '着きたい=つきたい<着く', 'です'], pt: 'Quero chegar à estação até as quatro.' },
@@ -572,5 +574,45 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['先生', 'に', '聞いたら=きいたら<聞く', 'どう', 'です', 'か'], pt: 'Que tal perguntar ao professor?' },
     { pecas: ['この', '薬', 'を', '飲んだら=のんだら<飲む', 'どう', 'です', 'か'], pt: 'Que tal tomar este remédio?' },
     { pecas: ['もう', '少し', '待ったら=まったら<待つ', 'どう'], fim: '？', pt: 'E se você esperasse mais um pouco?' },
+  ],
+
+  /* Gramática de conversa (auditoria dos 5 pilares) */
+  'te-kuremasenka': [
+    { pecas: ['まど', 'を', 'しめて<しめる', 'くれません<くれる', 'か'], pt: 'Pode fechar a janela?' },
+    { pecas: ['もう一度', '言って=いって<言う', 'もらえます<もらう', 'か'], pt: 'Pode dizer mais uma vez?' },
+    { pecas: ['もう', '少し', 'ゆっくり', '話して=はなして<話す', 'くれません<くれる', 'か'], pt: 'Pode falar um pouco mais devagar?' },
+    { pecas: ['この', 'にもつ', 'を', 'ブラジル', 'に', '送って=おくって<送る', 'もらえます<もらう', 'か'], pt: 'Pode mandar este pacote para o Brasil?' },
+    { pecas: ['ペン', 'を', 'かして<かす', 'もらえません<もらう', 'か'], pt: 'Será que você me empresta a caneta?', nota: 'No negativo, o pedido fica ainda mais delicado.' },
+  ],
+  chau: [
+    { pecas: ['かさ', 'を', 'わすれちゃった<わすれる'], pt: 'Esqueci o guarda-chuva.' },
+    { pecas: ['パン', 'を', 'ぜんぶ', '食べちゃった=たべちゃった<食べる'], pt: 'Acabei comendo o pão todo.' },
+    { pecas: ['電車', 'で', 'ねちゃった<ねる'], pt: 'Acabei dormindo no trem.' },
+    { pecas: ['また', 'まちがえちゃった<まちがえる'], pt: 'Errei de novo.' },
+    { pecas: ['きのう', 'は', 'たくさん', '飲んじゃった=のんじゃった<飲む'], pt: 'Ontem acabei bebendo demais.', nota: 'で しまう vira じゃう.' },
+  ],
+  'o-kudasai': [
+    { pecas: ['こちら', 'で', 'お待ち=おまち<待つ', 'ください'], pt: 'Aguarde aqui, por favor.' },
+    { pecas: ['どうぞ', 'お入り=おはいり<入る', 'ください'], pt: 'Entre, por favor.' },
+    { pecas: ['ここ', 'に', '名前', 'を', 'お書き=おかき<書く', 'ください'], pt: 'Escreva o nome aqui, por favor.' },
+    { pecas: ['どうぞ', 'お使い=おつかい<使う', 'ください'], pt: 'Fique à vontade para usar.' },
+  ],
+  nakya: [
+    { pecas: ['もう', '行かなきゃ=いかなきゃ<行く'], pt: 'Já tenho de ir.' },
+    { pecas: ['あした', 'は', '早く=はやく<早い', '起きなきゃ=おきなきゃ<起きる'], pt: 'Amanhã tenho de acordar cedo.' },
+    { pecas: ['薬', 'を', '飲まないと=のまないと<飲む'], pt: 'Tenho de tomar o remédio.' },
+    { pecas: ['五時=ごじ<五', 'まで', 'に', '帰らないと=かえらないと<帰る'], pt: 'Tenho de voltar até as cinco.' },
+  ],
+  'koto-ga-aru': [
+    { pecas: ['ときどき', '漢字', 'を', 'まちがえる', 'こと', 'が', 'あります'], pt: 'Às vezes erro o kanji.' },
+    { pecas: ['先生', 'の', '日本語', 'が', '分からない=わからない<分かる', 'こと', 'が', 'あります'], pt: 'Às vezes não entendo o japonês do professor.' },
+    { pecas: ['電車', 'が', 'おくれる', 'こと', 'が', 'あります'], pt: 'Às vezes o trem atrasa.' },
+    { pecas: ['日曜日', 'も', 'はたらく', 'こと', 'が', 'あります'], pt: 'Às vezes trabalho também no domingo.' },
+  ],
+  'you-to-suru': [
+    { pecas: ['出かけよう=でかけよう<出かける', 'と', 'した<する', 'とき', '、', '母', 'から', '電話', 'が', 'ありました<あります'], pt: 'Quando eu ia sair, minha mãe ligou.' },
+    { pecas: ['ねよう<ねる', 'と', 'した<する', 'とき', '、', '友だち', 'が', '来ました=きました<来る'], pt: 'Quando eu ia dormir, um amigo chegou.' },
+    { pecas: ['弟', 'は', 'やさい', 'を', '食べよう=たべよう<食べる', 'と', 'しません<する'], pt: 'Meu irmão não quer nem provar verdura.' },
+    { pecas: ['父', 'は', '薬', 'を', '飲もう=のもう<飲む', 'と', 'しません<する'], pt: 'Meu pai não quer tomar o remédio.' },
   ],
 };

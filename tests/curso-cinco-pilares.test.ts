@@ -5,7 +5,8 @@ import { REGRAS } from '../src/content/curso/regras';
 import { montarProva, planoDaProva, chaveDoErro, semFormato } from '../src/curso/prova';
 import { MODELOS } from '../src/content/curso/tarefas';
 import { dialogoDa, exemplosDaUnidade, exemplosDoPonto, leituraDa, montarLinha, usoDa, vocabularioAte, type Exemplo } from '../src/curso/exemplos';
-import { frasesDasPartesNovas } from '../src/curso/partes-novas';
+import { blocosDa } from '../src/curso/motor';
+import { contrasteDa, frasesDasPartesNovas } from '../src/curso/partes-novas';
 
 /** Todas as frases que a unidade mostra ou cobra, de todas as partes. */
 function frasesDa(u: (typeof UNIDADES)[number]): Exemplo[] {
@@ -21,6 +22,8 @@ function pontoDaForma(kana: string, base: string): string | undefined {
   // Adjetivo い (つまらない, おいしい): o passado dele é do ponto dos adjetivos.
   if (/い$/u.test(vocabularioAte(99).get(base)?.kana ?? '')) return /かった/u.test(kana) ? 'adj-negativo-passado' : undefined;
   if (/なくても/u.test(kana)) return 'nakutemo';
+  if (/なきゃ/u.test(kana)) return 'nakya';
+  if (/[ちじ]ゃ[うっ]/u.test(kana)) return 'chau';
   if (/なかった/u.test(kana)) return 'nakatta';
   // Causativa (休ませて<休む, 食べさせる<食べる, させて<する): o que sobra do radical começa por (a)せ.
   const b = vocabularioAte(99).get(base)?.kana ?? '';
@@ -109,5 +112,74 @@ describe('auditoria dos 5 pilares: progressão e dúvidas', () => {
     const u = unidade('a2-20');
     const pb = montarProva(u, 'BCDE', planoDaProva(u, { reaproveitar: ['g:ni-tempo@completar'] }));
     expect(pb.questoes.map((q) => semFormato(chaveDoErro(q)))).toContain('g:ni-tempo');
+  });
+
+  // Pilar 3, L4: と, ば, たら e なら sem guia de escolha nem contraste.
+  it('contraste dos condicionais na a2-16, antes do completar, com guia de escolha nas regras', () => {
+    const c = contrasteDa(unidade('a2-16'))!;
+    expect(c.pergunta).toMatch(/forma/);
+    const certas = new Set(c.itens.flatMap((i) => i.certas));
+    for (const f of ['ついたら', 'おすと', 'いくなら', 'あれば']) expect(certas, f).toContain(f);
+    for (const i of c.itens) for (const o of i.opcoes) expect(o, i.pt).not.toMatch(/[<=]/);
+    const tipos = blocosDa(unidade('a2-16')).map((b) => b.tipo);
+    expect(tipos.indexOf('contraste')).toBeGreaterThan(0);
+    expect(tipos.indexOf('contraste')).toBeLessThan(tipos.indexOf('completar'));
+    expect(REGRAS.ba!.regra).toMatch(/nunca つけば/);
+    expect(REGRAS.nara!.regra).toMatch(/pode acontecer antes/);
+    expect(REGRAS['to-condicao']!.regra).toMatch(/Para escolher entre as quatro/);
+    expect(REGRAS.tara!.regra).not.toMatch(/quase tudo/);
+  });
+
+  // Pilar 3, tabela: as dúvidas parciais ganharam a parte que faltava.
+  it('as dúvidas parciais do pilar 3 estão nas regras', () => {
+    const r = (g: string) => REGRAS[g]!.regra;
+    expect(r('wa-ga')).toMatch(/コーヒーは きらいです/);
+    expect(r('contraste-ni-de')).toMatch(/すわる/);
+    expect(r('contraste-ni-de')).toMatch(/うちにも/);
+    expect(r('adj-negativo-passado')).toMatch(/Erro comum: おいしいでした/);
+    expect(r('ga-suki')).toMatch(/きらい também é do tipo な/);
+    expect(r('tai')).toMatch(/がる/);
+    expect(r('kara-motivo')).toMatch(/あめだから/);
+    expect(r('sou-aparencia')).toMatch(/ふりそう/);
+    expect(r('kanoukei')).toMatch(/にほんごが はなせます/);
+    expect(r('toki')).toMatch(/いった とき/);
+    expect(exemplosDoPonto('toki').some((e) => e.pecas.some((p) => p.t === '行った'))).toBe(true);
+    expect(r('te-imasu')).toMatch(/verbo de mudança/);
+    expect(unidade('a1-01').notas.some((n) => /dess/.test(n.texto) && /altura/.test(n.texto))).toBe(true);
+  });
+
+  // Pilar 1: a a2-16 tinha 6 pontos de gramática; あいだ foi para a a2-17, das estações.
+  it('nenhuma unidade com mais de 5 pontos de gramática', () => {
+    // A a1-01 fica com 7: aisatsu é uma lista de cumprimentos, não uma estrutura nova.
+    for (const u of UNIDADES) expect(u.gramatica.length, u.id).toBeLessThanOrEqual(u.id === 'a1-01' ? 7 : 5);
+    expect(unidade('a2-17').gramatica).toContain('aida');
+  });
+
+  // Pilar 1, L1: leituras do N5/N4 que nunca viravam cartão (口 = くち, 会う, 電話, 分かる...).
+  it('as leituras básicas que faltavam têm cartão, com o porquê da troca', () => {
+    const cartoes: [string, string, string][] = [
+      ['a1-12', '会', 'あ'], ['a1-13', '話', 'わ'], ['a1-14', '分', 'わ'], ['a1-17', '生', 'う'], ['a1-18', '口', 'くち'],
+      ['a2-01', '港', 'みなと'], ['a2-03', '上', 'あ'], ['a2-04', '上', 'じょう'], ['a2-06', '聞', 'ぶん'], ['a2-10', '安', 'あん'],
+      ['a2-10', '火', 'ひ'], ['a2-14', '高', 'こう'], ['a2-14', '小', 'しょう'], ['a2-18', '口', 'こう'], ['a2-18', '行', 'おこな'],
+    ];
+    for (const [id, k, leitura] of cartoes) expect(unidade(id).kanji.find((x) => x.k === k && x.leitura === leitura)?.muda, `${id} ${k} ${leitura}`).toBeTruthy();
+  });
+
+  // Gramática de conversa que o curso não tinha: けど, なきゃ, ちゃう, pedidos e ことがある.
+  it('a gramática de conversa entra com regra, aula e exemplos', () => {
+    const onde: [string, string][] = [
+      ['kedo', 'a1-16'], ['te-kuremasenka', 'a2-07'], ['chau', 'a2-09'], ['o-kudasai', 'a2-09'],
+      ['nakya', 'a2-10'], ['koto-ga-aru', 'a2-14'], ['you-to-suru', 'a2-15'],
+    ];
+    for (const [g, id] of onde) {
+      expect(unidade(id).gramatica, g).toContain(g);
+      expect(REGRAS[g]?.regra, g).toBeTruthy();
+      expect(exemplosDoPonto(g).length, g).toBeGreaterThanOrEqual(4);
+    }
+    const ordem = (g: string) => UNIDADES.find((u) => u.gramatica.includes(g))!.ordem;
+    expect(ordem('chau')).toBeGreaterThanOrEqual(ordem('te-shimau'));
+    expect(ordem('nakya')).toBeGreaterThanOrEqual(ordem('nakereba'));
+    expect(ordem('o-kudasai')).toBeGreaterThan(ordem('sonkeigo'));
+    expect(ordem('you-to-suru')).toBeGreaterThan(ordem('ikou'));
   });
 });

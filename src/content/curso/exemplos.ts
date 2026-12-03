@@ -39,7 +39,7 @@ export const GRAMATICA_EM_KANA: ReadonlySet<string> = new Set([
   // A2
   'し', 'という', 'って', 'かどうか', 'なら', 'ので', 'のに', 'しか', 'ため', 'ように', 'ございます',
   'でございます', 'かもしれません', 'はず', 'ようです', 'みたい', 'そうです', 'らしい', 'ほど', 'ぐらい',
-  'かな', 'まま', 'ところ', 'ばかり', 'までに', 'あいだ', 'うちに', 'とき', 'な',
+  'かな', 'まま', 'ところ', 'ばかり', 'までに', 'あいだ', 'うちに', 'とき', 'な', 'けど',
 ]);
 
 /** Nomes que podem aparecer nos exemplos (escritos em kana: o kanji deles não é do curso). */
@@ -102,7 +102,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['こんにちは', '、', 'みなさん'], pt: 'Olá, pessoal.' },
     { pecas: ['こんばんは', '、', 'たなか', '先生'], pt: 'Boa noite, professor Tanaka.' },
     { pecas: ['みなさん', '、', 'さようなら'], pt: 'Tchau, pessoal.' },
-    { pecas: ['おやすみなさい', '、', '先生'], pt: 'Boa noite (vou dormir), professor.' },
+    { pecas: ['おやすみなさい', '、', '先生'], pt: 'Boa noite, professor.', nota: 'É o boa noite de quem vai dormir ou de quem se despede tarde da noite.' },
     { pecas: ['すみません', '、', 'ありがとうございます'], pt: 'Desculpe o incômodo, obrigado.' },
   ],
 
@@ -491,7 +491,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['やまだ', 'さん', 'は', 'ぎんこう', 'で', 'はたらいています<はたらく'], pt: 'A Yamada trabalha num banco.' },
     { pecas: ['たなか', 'さん', 'を', 'しっています', 'か'], pt: 'Você conhece o Tanaka?' },
     { pecas: ['父', 'は', '日本', 'に', 'すんでいます'], pt: 'Meu pai mora no Japão.' },
-    { pecas: ['いいえ', '、', 'しりません'], pt: 'Não, não conheço.', nota: 'O não de しっています é しりません.' },
+    { pecas: ['すみません', '、', 'その', '人', 'は', 'しりません'], pt: 'Desculpe, essa pessoa eu não conheço.', nota: 'O não de しっています é しりません.' },
   ],
 
   /* Unidade 15 */
@@ -540,6 +540,13 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['ううん', '、', 'いそがしい'], pt: 'Não, estou ocupado.' },
     { pecas: ['ううん', '、', '休み', 'じゃない'], pt: 'Não, não é folga.', nota: 'じゃありません vira じゃない na fala casual.' },
     { pecas: ['コーヒー', '、', '飲む'], fim: '？', pt: 'Vai um café?', nota: 'Entre amigos, は e を costumam cair: コーヒー(を)飲む？' },
+  ],
+  kedo: [
+    { pecas: ['日本語', 'は', 'むずかしい', 'けど', '、', 'おもしろい', 'です'], pt: 'Japonês é difícil, mas é interessante.' },
+    { pecas: ['この', 'みせ', 'は', '高い', 'けど', '、', 'おいしい', 'よ'], pt: 'Esta loja é cara, mas é gostosa, viu?' },
+    { pecas: ['行きたい=いきたい<行く', 'けど', '、', '時間', 'が', 'ない<あります'], pt: 'Quero ir, mas não tenho tempo.' },
+    { pecas: ['この', 'パン', 'は', '安い', 'けど', '、', 'おいしくない<おいしい'], pt: 'Este pão é barato, mas não é gostoso.' },
+    { pecas: ['高い', 'です', 'けど', '、', 'いい', 'くつ', 'です', 'よ'], pt: 'É caro, mas é um sapato bom.' },
   ],
 
   /* Unidade 17 */

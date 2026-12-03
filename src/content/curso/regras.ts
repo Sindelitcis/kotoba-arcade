@@ -95,7 +95,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   },
   'ga-suki': {
     pt: 'gostar, não gostar',
-    regra: 'Para dizer que gosta: a coisa, が e すきです. Para dizer que não gosta: きらいです. すき não é verbo: funciona como um adjetivo, por isso termina com です.',
+    regra: 'Para dizer que gosta: a coisa, が e すきです. Para dizer que não gosta: きらいです. すき não é verbo: é um adjetivo do tipo な, por isso termina com です e, antes de uma coisa, leva な (すきな たべもの). きらい também é do tipo な, apesar do い no fim: o não é きらいじゃありません, nunca きらくない.',
   },
   'to-ya': {
     regra: 'と junta coisas numa lista completa: パンと コーヒー (pão e café, só isso). や dá exemplos e deixa a lista aberta: にくや さかな (carne, peixe e outras coisas).',
@@ -161,7 +161,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   /* Unidade 9 */
   'contraste-ni-de': {
     pt: 'に ou で?',
-    regra: 'に diz onde algo está (com あります e います) e para onde se vai (com いく, くる, かえる). で diz onde uma ação acontece: comer, estudar, comprar, trabalhar. うちに います (estou em casa) × うちで たべます (como em casa). Pergunte ao verbo: é de estar ou de ir? Vai に. É uma coisa que se faz ali? Vai で. Dois verbos fogem da regra e levam に: すむ (morar, ブラジルに すんでいます) e のる (subir num veículo, でんしゃに のります).',
+    regra: 'に diz onde algo está (com あります e います) e para onde se vai (com いく, くる, かえる). で diz onde uma ação acontece: comer, estudar, comprar, trabalhar. うちに います (estou em casa) × うちで たべます (como em casa). Pergunte ao verbo: é de estar ou de ir? Vai に. É uma coisa que se faz ali? Vai で. Alguns verbos fogem da regra e levam に: すむ (morar, ブラジルに すんでいます) e のる (subir num veículo, でんしゃに のります); mais adiante vêm outros, como あう (encontrar alguém) e すわる (sentar), e a palavra avisa com "Com に". Para dizer também, も vem depois de に e de で, sem tirá-las: うちにも, ここでも.',
   },
   'contador-nin': {
     regra: 'Para contar pessoas: ひとり (uma), ふたり (duas) e, do três em diante, o número com にん: さんにん, よにん (aqui o 4 é よ, nem し nem よん), ごにん, ななにん. Para perguntar: なんにんですか.',
@@ -178,7 +178,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
 
   'wa-ga': {
     pt: 'は ou が?',
-    regra: 'は apresenta o assunto, e o que importa vem depois dele: ちちは がくせいじゃありません (meu pai não é estudante). が põe o foco na própria palavra: é a resposta de quem? ou de o quê?. だれが たなかさんですか (quem é o Tanaka?) → わたしが たなかです (o Tanaka sou eu). A palavra de pergunta (だれ, なに, どれ) nunca vem com は: vem com が, e a resposta também.',
+    regra: 'は apresenta o assunto, e o que importa vem depois dele: ちちは がくせいじゃありません (meu pai não é estudante). が põe o foco na própria palavra: é a resposta de quem? ou de o quê?. だれが たなかさんですか (quem é o Tanaka?) → わたしが たなかです (o Tanaka sou eu). A palavra de pergunta (だれ, なに, どれ) nunca vem com は: vem com が, e a resposta também. は também contrasta: にくは たべません (carne eu não como; outras coisas, sim). Por isso, no negativo e no não gosto, は costuma entrar no lugar de を e de が: コーヒーは きらいです. As duas podem vir juntas: にほんは たべものが おいしいです (no Japão, a comida é gostosa).',
   },
 
   /* Unidade 10 */
@@ -196,7 +196,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   },
   'adj-negativo-passado': {
     pt: 'não é, era, não era (com adjetivo)',
-    regra: 'O adjetivo い muda a própria ponta: たかい vira たかくない (não é caro), たかかった (era caro) e たかくなかった (não era caro). いい é exceção: よくない, よかった. Com o adjetivo な, quem muda é o fim da frase: しずかじゃありません (ou しずかじゃないです), しずかでした, しずかじゃありませんでした (ou しずかじゃなかったです).',
+    regra: 'O adjetivo い muda a própria ponta: たかい vira たかくない (não é caro), たかかった (era caro) e たかくなかった (não era caro). いい é exceção: よくない, よかった. Com o adjetivo な, quem muda é o fim da frase: しずかじゃありません (ou しずかじゃないです), しずかでした, しずかじゃありませんでした (ou しずかじゃなかったです). Erro comum: おいしいでした. O passado fica no próprio adjetivo い: おいしかったです.',
   },
 
   /* Unidade 11 */
@@ -219,7 +219,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
     regra: 'Troque ます por ましょう para dizer vamos: いきましょう (vamos). Serve para propor algo junto ou para aceitar um convite.',
   },
   tai: {
-    regra: 'Para dizer que quer fazer algo, troque ます por たい: いきます vira いきたい. Funciona como adjetivo い, então leva です no fim: にほんに いきたいです (quero ir ao Japão).',
+    regra: 'Para dizer que quer fazer algo, troque ます por たい: いきます vira いきたい. Funciona como adjetivo い, então leva です no fim: にほんに いきたいです (quero ir ao Japão). たい fala da sua vontade, ou pergunta a de quem está com você (いきたいですか). Da vontade de outra pessoa, o japonês não fala assim, como se soubesse por dentro: isso vem no A2, com がる.',
   },
   datas: {
     pt: 'os meses e os dias do mês',
@@ -238,7 +238,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
 
   /* Unidade 14 */
   'te-imasu': {
-    regra: 'A forma て mais います diz o que está acontecendo agora: よんでいます (estou lendo). Também diz um estado que continua: すんでいます (moro), けっこんしています (sou casado). しる é especial: sei é しっています, mas não sei é しりません (しっていません não se usa).',
+    regra: 'A forma て mais います diz o que está acontecendo agora: よんでいます (estou lendo). Também diz um estado que continua: すんでいます (moro), けっこんしています (sou casado). Com verbo de mudança (けっこんする, くる, いく, すむ), ている é o estado depois da mudança: きています é veio e está aqui. Com verbo que dura (よむ, たべる), é a ação em andamento. E serve para o que se faz sempre: アルバイトを しています. しる é especial: sei é しっています, mas não sei é しりません (しっていません não se usa).',
   },
 
   /* Unidade 15 */
@@ -315,7 +315,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
     regra: 'んです no fim da frase explica a situação: あたまが いたいんです (é que estou com dor de cabeça). Vem depois do verbo na forma simples ou do adjetivo い, e soa mais natural do que a frase seca. Depois de palavra de coisa e de adjetivo な, entra な: かぜなんです (é que estou resfriado).',
   },
   'kara-motivo': {
-    regra: 'から depois de uma frase quer dizer porque, como. Primeiro vem o motivo, depois o resultado: ねつが ありますから、いきません (como estou com febre, não vou).',
+    regra: 'から depois de uma frase quer dizer porque, como. Primeiro vem o motivo, depois o resultado: ねつが ありますから、いきません (como estou com febre, não vou). Depois de palavra de coisa, entra です ou, na conversa, だ: あめですから, あめだから (como está chovendo).',
   },
 
   /* Unidade 19 */
@@ -361,7 +361,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
     regra: 'Grudados no verbo sem o ます, やすい é fácil de e にくい é difícil de: かきやすい (fácil de escrever), おぼえにくい (difícil de decorar). Aqui, やすい não quer dizer barato.',
   },
   'sou-aparencia': {
-    regra: 'そう grudado no adjetivo quer dizer parece, pelo que se vê. O adjetivo い perde o い: おいしい → おいしそう. いい é exceção: よさそう.',
+    regra: 'そう grudado no adjetivo quer dizer parece, pelo que se vê. O adjetivo い perde o い: おいしい → おいしそう. いい é exceção: よさそう. O adjetivo な entra inteiro: げんきそう. Com verbo, tire o ます: ふります → ふりそう (parece que vai chover), おちます → おちそう (parece que vai cair).',
   },
   shi: {
     regra: 'し junta razões, uma depois da outra: ひろいし、あかるいです (é espaçoso e ainda é claro). Dá a ideia de que há mais motivos além desses.',
@@ -388,7 +388,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   /* Unidade 4 */
   kanoukei: {
     pt: 'conseguir fazer (a forma potencial)',
-    regra: 'A forma potencial diz o que se consegue fazer. Grupo 1: o último som passa para o som em e, mais る: はなす → はなせる. Grupo 2: troque る por られる: たべる → たべられる. する → できる; くる → こられる. Na conversa, muita gente tira o ら do grupo 2: みれる, たべれる. Você vai ouvir bastante, mas na escrita e na prova use a forma com ら.',
+    regra: 'A forma potencial diz o que se consegue fazer. Grupo 1: o último som passa para o som em e, mais る: はなす → はなせる. Grupo 2: troque る por られる: たべる → たべられる. する → できる; くる → こられる. Na conversa, muita gente tira o ら do grupo 2: みれる, たべれる. Você vai ouvir bastante, mas na escrita e na prova use a forma com ら. O que se consegue fazer costuma vir com が, como em わかる: にほんごが はなせます (consigo falar japonês). Com を também se ouve.',
   },
   'koto-ga-dekiru': {
     regra: 'A forma do dicionário mais ことが できます também é conseguir, poder, um pouco mais formal: だすことが できます (dá para entregar).',
@@ -405,16 +405,16 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
 
   /* Unidade 5 */
   tara: {
-    regra: 'たら é a forma た com ら no fim: ついたら, あったら. Serve para se e para quando, e funciona em quase tudo.',
+    regra: 'たら é a forma た com ら no fim: ついたら, あったら. Serve para se e para quando, e é a mais livre das formas de se: vai bem até com pedido e vontade no fim (ついたら、でんわして ください, quando chegar, me ligue). A parte com たら acontece primeiro.',
   },
   ba: {
-    regra: 'ば é a condição pura: se isto, então aquilo. No verbo, o último som passa para o som em e, mais ば: おす → おせば; ある → あれば. No adjetivo い, troque o い por ければ: いい → よければ. ない faz igual: おかねが なければ (se não tiver dinheiro), いかなければ (se não for).',
+    regra: 'ば é a condição pura: se isto, então aquilo. No verbo, o último som passa para o som em e, mais ば: おす → おせば; ある → あれば. No adjetivo い, troque o い por ければ: いい → よければ. Com verbo de ação, ば não combina com pedido nem vontade no fim: use たら (ついたら、でんわして ください, nunca つけば). Com ある, いる e adjetivo, pode: じかんが あれば、きて ください. ない faz igual: おかねが なければ (se não tiver dinheiro), いかなければ (se não for).',
   },
   'to-condicao': {
-    regra: 'と depois da forma do dicionário diz o que acontece sempre, como resultado natural: みぎに まがると、ぎんこうが あります (virando à direita, tem um banco). Não serve para pedido nem para vontade.',
+    regra: 'と depois da forma do dicionário diz o que acontece sempre, como resultado natural: みぎに まがると、ぎんこうが あります (virando à direita, tem um banco). Não serve para pedido nem para vontade. Para escolher entre as quatro formas de se: と é o sempre, como numa máquina; ば é a condição; たら é o depois que, e serve para pedido; なら é a dica sobre o assunto que veio antes.',
   },
   nara: {
-    regra: 'なら pega o que o outro falou e responde a partir disso: きってなら、コンビニでも かえます (se é selo, dá para comprar até na konbini).',
+    regra: 'なら pega o que o outro falou e responde a partir disso: きってなら、コンビニでも かえます (se é selo, dá para comprar até na konbini). O que vem depois de なら pode acontecer antes: にほんへ いくなら、ホテルを よやくした ほうが いいです (se vai ao Japão, reserve o hotel; antes de ir). Com いったら, seria depois de chegar lá.',
   },
 
   /* Unidade 6 */
@@ -561,7 +561,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
     regra: 'A forma て mais いく ou くる mostra movimento ou mudança: かって きます (vou comprar e já volto), さむく なって きました (foi esfriando).',
   },
   toki: {
-    regra: 'とき é quando. Vem depois do verbo, do adjetivo ou da palavra com の: いく とき (quando vou), こどもの とき (quando criança).',
+    regra: 'とき é quando. Vem depois do verbo, do adjetivo ou da palavra com の: いく とき (quando vou), こどもの とき (quando criança). O tempo do verbo antes de とき diz a ordem: にほんへ いく とき (indo, antes de chegar) × にほんへ いった とき (depois de ter chegado lá). O fim da frase não manda nisso.',
   },
   aida: {
     regra: 'あいだ: a ação dura o tempo todo (うんてんしている あいだ = enquanto eu dirigia). あいだに: algo acontece em algum ponto desse tempo.',
@@ -617,5 +617,33 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   },
   'tara-dou': {
     regra: 'A forma たら mais どうですか é um conselho leve: いったら どうですか (que tal ir?).',
+  },
+  kedo: {
+    pt: 'mas (na conversa)',
+    regra: 'けど depois de uma frase é mas, como o が da unidade onze, só que mais solto: é o mas da conversa. たかいけど、おいしい (é caro, mas é gostoso). Vale também com です: たかいですけど. No fim da frase, deixa o resto no ar e soa mais suave: ちょっと わからないけど... (não sei bem, mas...).',
+  },
+  'te-kuremasenka': {
+    pt: 'pode fazer isso para mim?',
+    regra: 'Para pedir um favor com mais jeito do que てください: a forma て mais くれませんか (não faria isso para mim?) ou もらえますか (posso receber de você esse favor?). まって くれませんか (pode esperar?), もう いちど いって もらえますか (pode dizer de novo?). No negativo, もらえませんか, fica ainda mais delicado. Com amigo, basta まって くれる？',
+  },
+  chau: {
+    pt: 'acabar fazendo (na conversa)',
+    regra: 'Na conversa, てしまう encolhe: て しまう vira ちゃう, e で しまう vira じゃう. わすれて しまった → わすれちゃった (acabei esquecendo); のんで しまった → のんじゃった. Com amigos e em casa é o normal; no trabalho, fale てしまいました.',
+  },
+  'o-kudasai': {
+    pt: 'faça, por favor (com respeito)',
+    regra: 'Para pedir com respeito, como o funcionário fala com o cliente: お, o verbo sem ます, e ください. まちます → おまちください (aguarde, por favor); はいります → おはいりください (entre, por favor). Com palavra de origem chinesa e する, entra ご no lugar de お: ごちゅういください (tenha cuidado). É o que se ouve na loja e na estação, e o que você vai dizer no balcão.',
+  },
+  nakya: {
+    pt: 'tenho de (na conversa)',
+    regra: 'Na conversa, なければ なりません encolhe: なければ vira なきゃ, e o resto some. いかなきゃ (tenho de ir). Outro jeito é ないと, do se não fizer: いかないと. As duas param no meio, e quem ouve completa com não dá. Com o chefe, fale なければ なりません.',
+  },
+  'koto-ga-aru': {
+    pt: 'às vezes acontece',
+    regra: 'O verbo na forma do dicionário mais ことが あります diz que algo acontece de vez em quando: かんじを まちがえる ことが あります (às vezes erro o kanji). Com ない: わからない ことが あります (às vezes não entendo). Não confunda com たことが あります, do A1, que é já fiz alguma vez.',
+  },
+  'you-to-suru': {
+    pt: 'tentar, estar para fazer',
+    regra: 'A forma volitiva (〜よう, 〜おう, da unidade um) mais と する é tentar fazer, ou estar a ponto de fazer: でかけようと した とき、でんわが ありました (quando eu ia sair, veio um telefonema). No negativo, ようと しない é nem tentar: おとうとは やさいを たべようと しません (meu irmão não quer nem provar verdura).',
   },
 };

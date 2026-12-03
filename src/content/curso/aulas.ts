@@ -134,6 +134,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'A forma do não, como {のまない}, é o não da fala casual. Ela também serve de base para outras formas.', tela: '飲む → 飲まない · 行く → 行かない', ex: 'nai-kei' },
     { fala: 'Uma delas é o pedido para não fazer: a forma do não, mais {でください}. Não sente aqui, por favor.', tela: 'すわる → すわらない → すわらないで ください', ex: 'naide-kudasai' },
     { fala: 'Na fala casual, o {です} sai. Depois de um adjetivo como {たかい}, ele só cai: fica {たかい}, nunca com {だ}. Depois de palavra de coisa e de adjetivo do segundo tipo, ele vira {だ}: {やすみだ}. E a pergunta perde o {か}: basta subir a voz no fim. As pontas {よ} e {ね}, da unidade quatro, agora entram direto: {おいしいね}.', tela: '高いです → 高い · 休みです → 休みだ · おいしいね', ex: 'casual' },
+    { fala: 'Na conversa, o mas é {けど}, depois da frase. É como o {が} da unidade onze, só que mais solto: caro, mas gostoso, {たかいけど}, {おいしい}.', tela: '高いけど、おいしい · 行きたいけど、時間がない', ex: 'kedo' },
   ],
   'a1-17': [
     { fala: 'Unidade dezessete: experiências. Você vai contar o que fez e o que já fez alguma vez na vida.' },

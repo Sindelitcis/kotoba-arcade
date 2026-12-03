@@ -35,6 +35,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
         em: '新聞',
         muda: 'Em 新しい, 新 é あたら, leitura japonesa com o resto em hiragana. Em 新聞, o jornal (as "notícias ouvidas"), vem a leitura chinesa しん.',
       },
+      { k: '聞', leitura: 'ぶん', em: '新聞', muda: 'Em 聞く, com kana no fim, é き. Em 新聞, junto de outro kanji, é a chinesa ぶん: o que se ouve de novo, as notícias.' },
     ],
     palavras: [
       '売る|うる|vender|É o うる do A1, agora com o kanji.',
@@ -106,7 +107,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
     numero: 7,
     titulo: 'Procurar um bico',
     consigo: 'dizer para que trabalho e o que decidi fazer',
-    gramatica: ['koto-ni-suru', 'koto-ni-naru', 'tame-ni', 'you-ni'],
+    gramatica: ['koto-ni-suru', 'koto-ni-naru', 'tame-ni', 'you-ni', 'te-kuremasenka'],
     kanji: [
       { k: '働', leitura: 'はたら', em: '働く', extra: true },
       { k: '作', leitura: 'つく', em: '作る' },
@@ -278,7 +279,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
     numero: 9,
     titulo: 'Primeiro dia de trabalho',
     consigo: 'me apresentar no trabalho com humildade e pedir para fazer algo',
-    gramatica: ['shieki', 'sasete-kudasai', 'te-shimau'],
+    gramatica: ['shieki', 'sasete-kudasai', 'te-shimau', 'chau', 'o-kudasai'],
     kanji: [
       { k: '始', leitura: 'はじ', em: '始める' },
       { k: '終', leitura: 'お', em: '終わる' },
@@ -362,7 +363,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
     numero: 10,
     titulo: 'Regras do trabalho',
     consigo: 'entender o que é obrigatório, o que não precisa e o que é proibido',
-    gramatica: ['nakereba', 'meirei', 'hazu'],
+    gramatica: ['nakereba', 'nakya', 'meirei', 'hazu'],
     kanji: [
       { k: '注', leitura: 'ちゅう', em: '注意' },
       { k: '意', leitura: 'い', em: '注意' },
@@ -388,6 +389,8 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
         em: '中止',
         muda: 'No A1, 中 era なか, dentro. Em palavras de dois kanji vem a leitura chinesa ちゅう: 中止, e também 中国 (a China).',
       },
+      { k: '安', leitura: 'あん', em: '安心', muda: 'Em 安い, com kana no fim, é やす. Em 安心, junto de 心, é a chinesa あん: coração tranquilo.' },
+      { k: '火', leitura: 'ひ', em: '火', muda: 'Em 火曜日, junto de outros kanji, 火 é か. Sozinho, fogo, é a leitura japonesa ひ.' },
     ],
     palavras: [
       '注意|ちゅうい|atenção, cuidado',

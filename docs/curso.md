@@ -158,7 +158,9 @@ próxima parte; a tecla U mostra o mapa das unidades.
   dos 5 pilares", no fim); a migração usa o retrato da 12 (`retratos/partes-v12.json`).
 - **Partes novas da versão 11** (`partes-novas.ts`, `PartesNovas.tsx`, conteúdo em `content/curso/`):
   - **Contraste** (`contrastes.ts`): a mesma frase e a partícula que dá o sentido pedido; o erro
-    diz o porquê. に × へ × で no fim da unidade 8 e は × が na 9, antes do completar.
+    diz o porquê. に × へ × で no fim da unidade 8, は × が na 9 e と × ば × たら × なら na a2-16,
+    antes do completar. Nos condicionais a opção é forma de verbo (`ついたら<着く`), e a tela mostra
+    só a escrita.
   - **Escuta** (`escutas.ts`): uma conversa de 6 a 10 falas só no áudio, com uma pergunta do tipo
     "o que a pessoa vai fazer primeiro?" (課題理解), e respostas imediatas (即時応答): uma fala e
     três respostas, a pessoa escolhe a que cabe. Vem depois do diálogo, em todas as unidades do A1
@@ -276,7 +278,7 @@ e しっています), palavras que já estão com お (お水) e palavras antig
 
 Feito na fase 6, no mesmo formato do A1. As unidades estão em `a2a.ts` a `a2d.ts` (cinco por
 arquivo), e o resto em arquivos irmãos dos do A1: `exemplos-a2.ts`, `aulas-a2.ts`,
-`leituras-a2.ts`, as tarefas em `tarefas.ts` e a gramática do N4 em `n4.ts` (76 pontos, cada um
+`leituras-a2.ts`, as tarefas em `tarefas.ts` e a gramática do N4 em `n4.ts` (82 pontos, cada um
 em exatamente uma unidade). São 951 palavras novas e 161 kanji, que fecham a lista do N4 (o que
 faltava dela já tinha entrado no A1 como extra). Os extras do A2 são 港, 働, 菜 e 園, além de 分
 ensinado de novo com outra leitura. Kanji fora das fichas do Aprofundar (que vão até o N3) traz o
@@ -681,8 +683,7 @@ Depois, ainda em 29/11, as duas pendências que o professor pôs como as mais im
 - **Prática ao contrário:** させる ("fazer (alguém) fazer") não sai mais como errada de する ("fazer"):
   `sentidosDe` conta também o sentido antes do parêntese.
 
-Ficou para depois: espalhar os kanji das unidades 1 a 3, separar as quatro condicionais da a2-05 e
-leituras graduadas mais longas.
+Ficou para depois: espalhar os kanji das unidades 1 a 3 e leituras graduadas mais longas.
 
 ## Auditoria dos 5 pilares (03/12/2026)
 
@@ -703,3 +704,18 @@ progressão e nas dúvidas (`tests/curso-cinco-pilares.test.ts`):
   foi para a a2-10. A regra da causativa explica に (verbo com を) e を (verbo sem objeto), como
   nos exemplos. O teste da forma conjugada também confere なくても e a causativa. A refação do
   simulado traz de volta a lacuna cuja peça é de um ponto do nível anterior (に → `ni-tempo`).
+- **Condicionais e dúvidas parciais:** contraste と × ば × たら × なら na a2-16, com o guia de
+  escolha também nas regras (`ba` sem pedido depois de ação, `nara` com o depois acontecendo antes,
+  `tara` sem o "quase tudo"). Regras completadas: は de contraste (コーヒーは きらいです), verbos com
+  に e にも/でも, おいしいでした como erro comum, すき e きらい do tipo な, たい só para eu e você,
+  あめだから, そう com verbo, potencial com が, ている de mudança, とき com た (e exemplo). Nota de
+  pronúncia na a1-01 (です que soa "dess", altura no lugar de força).
+- **Leituras de kanji:** cartões novos com o porquê: 会 あ (a1-12), 話 わ (a1-13), 分 わ (a1-14),
+  生 う (a1-17), 口 くち (a1-18), 港 みなと (a2-01), 上 あ (a2-03) e じょう (a2-04), 聞 ぶん (a2-06),
+  安 あん e 火 ひ (a2-10), 高 こう e 小 しょう (a2-14), 口 こう e 行 おこな (a2-18).
+- **Carga:** a a2-16 tinha 6 pontos; `aida` foi para a a2-17. Nenhuma unidade passa de 5 (a a1-01
+  tem 7, mas um deles é a lista de cumprimentos).
+- **Gramática de conversa:** `kedo` (けど, a1-16), `te-kuremasenka` (〜てくれませんか e
+  〜てもらえますか, a2-07), `chau` (〜ちゃう) e `o-kudasai` (お〜ください) na a2-09, `nakya` (なきゃ e
+  ないと, a2-10), `koto-ga-aru` (às vezes, a2-14) e `you-to-suru` (〜ようとする, a2-15). O teste da
+  forma conjugada também confere なきゃ e ちゃう.

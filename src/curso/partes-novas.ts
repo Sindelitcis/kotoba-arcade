@@ -26,6 +26,7 @@ export interface ItemDeContrasteMontado {
 
 export interface Contraste {
   titulo: string;
+  pergunta: string;
   lembrete: string;
   itens: ItemDeContrasteMontado[];
 }
@@ -35,11 +36,14 @@ export function contrasteDa(u: Unidade): Contraste | undefined {
   if (!c) return undefined;
   return {
     titulo: c.titulo,
+    pergunta: c.pergunta ?? 'Qual partícula dá este sentido?',
     lembrete: c.lembrete,
     itens: c.itens.map((it) => {
       const i = it.pecas.indexOf(LACUNA);
       const frase = montarLinha(`contraste:${u.id}`, u, { pecas: it.pecas.map((p) => (p === LACUNA ? (it.certas[0] as string) : p)), pt: it.pt });
-      return { frase, antes: frase.pecas.slice(0, i), depois: frase.pecas.slice(i + 1), opcoes: it.opcoes, certas: it.certas, pt: it.pt, porque: it.porque };
+      // Forma de verbo vem com a base (ついたら<着く): na tela, só a escrita.
+      const escrita = (o: string) => o.split(/[=<]/u)[0]!;
+      return { frase, antes: frase.pecas.slice(0, i), depois: frase.pecas.slice(i + 1), opcoes: it.opcoes.map(escrita), certas: it.certas.map(escrita), pt: it.pt, porque: it.porque };
     }),
   };
 }
