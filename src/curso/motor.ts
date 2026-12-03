@@ -34,7 +34,7 @@ import { cardKey } from '../content';
 import { AULAS_DO_CURSO, type QuadroAula } from '../content/curso/aulas';
 import { migrarModulo0, VERSAO_DO_MODULO0 } from './modulo0';
 import { perguntasDeForma, tabelaDoPonto } from './formas';
-import { dialogoDa, exemplosDaUnidade, exemplosDoPonto, leituraDa, partesDaFala, usoDa, type Dialogo, type Exemplo, type Leitura } from './exemplos';
+import { dialogoDa, exemplosDaUnidade, exemplosDoPonto, leituraDa, partesDaFala, usoDa, vocabularioAte, type Dialogo, type Exemplo, type Leitura } from './exemplos';
 import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
 import { ditadoDa, gramaticaAte, lacunasDa } from './exercicios';
 import { contrasteDa, escutaDa, leituraAplicadaDa, type Contraste, type Escuta, type LeituraAplicada } from './partes-novas';
@@ -425,19 +425,96 @@ function numerarUso(u: Unidade, bs: Bloco[]): Bloco[] {
 
 export interface PerguntaDeUso {
   exemplo: Exemplo;
-  /** Três traduções: a da frase e duas de outras frases da mesma unidade. */
+  /** Três traduções: a da frase e duas de outras frases já vistas. */
   opcoes: string[];
 }
 
+/** O sentido `s` aparece no português (palavra inteira, sem ligar para maiúscula). */
+function temSentido(pt: string, s: string): boolean {
+  if (s.length < 3) return false;
+  const t = pt.toLowerCase();
+  for (let i = t.indexOf(s); i >= 0; i = t.indexOf(s, i + 1)) {
+    const antes = t[i - 1];
+    const depois = t[i + s.length];
+    if ((antes === undefined || !/\p{L}/u.test(antes)) && (depois === undefined || !/\p{L}/u.test(depois))) return true;
+  }
+  return false;
+}
+
 /**
- * Palavras em uso: ouvir e ler a frase e escolher a tradução. As erradas são de outras frases da
- * unidade (as de uso e os exemplos dela): tudo o que aparece já foi ensinado.
+ * Os sentidos das palavras de conteúdo da frase que aparecem na tradução dela: são as palavras que,
+ * sozinhas, entregariam a resposta se nenhuma errada as tivesse.
+ */
+export function pistasDoUso(e: Exemplo): string[] {
+  const vocab = vocabularioAte(e.unidade.ordem);
+  const out = new Set<string>();
+  for (const p of e.pecas) {
+    if (GRAMATICA_EM_KANA.has(p.t)) continue;
+    const w = vocab.get(p.base ?? p.t) ?? vocab.get(p.t);
+    if (w) for (const s of sentidosDe(w.pt)) if (temSentido(e.pt, s)) out.add(s);
+  }
+  return [...out];
+}
+
+/**
+ * A pergunta se resolve reconhecendo uma palavra só: alguma palavra da frase tem o sentido na
+ * certa e em nenhuma errada (a medida da auditoria de 03/12/2026: eram 90%).
+ */
+export function resolvePorUmaPalavra(q: PerguntaDeUso): boolean {
+  const erradas = q.opcoes.filter((o) => o !== q.exemplo.pt);
+  return pistasDoUso(q.exemplo).some((s) => !erradas.some((o) => temSentido(o, s)));
+}
+
+/** As frases até a unidade (exemplos, uso, leitura e diálogo das anteriores e desta): o banco das erradas. */
+const bancoDoUso = new Map<number, Exemplo[]>();
+function frasesVistasAte(u: Unidade): Exemplo[] {
+  const pronto = bancoDoUso.get(u.ordem);
+  if (pronto) return pronto;
+  const out = UNIDADES.filter((x) => x.ordem <= u.ordem && !x.revisao).flatMap((x) => [...usoDa(x), ...exemplosDaUnidade(x), ...(leituraDa(x)?.frases ?? []), ...(dialogoDa(x)?.falas ?? [])]);
+  bancoDoUso.set(u.ordem, out);
+  return out;
+}
+
+const semPontos = (pt: string) => pt.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').trim();
+
+/**
+ * Palavras em uso: ouvir e ler a frase e escolher a tradução. As erradas são traduções de outras
+ * frases já vistas (da unidade e das anteriores), e de preferência com as mesmas palavras da certa:
+ * antes eram de frases sem palavra em comum, e quem conhecia ねこ acertava 小さなねこがいます sem
+ * entender o resto. Agora a errada também fala de gato, e só a frase inteira desempata.
  */
 export function perguntasDeUso(u: Unidade, exemplos: readonly Exemplo[], rng: Rng): PerguntaDeUso[] {
-  const todas = [...new Set([...exemplos, ...exemplosDaUnidade(u)].map((e) => e.pt))];
+  const daUnidade = [...exemplos, ...exemplosDaUnidade(u)];
+  const banco = [...daUnidade, ...frasesVistasAte(u)];
   return exemplos.map((e) => {
-    const outras = shuffle(rng, todas.filter((pt) => pt !== e.pt)).slice(0, 2);
-    return { exemplo: e, opcoes: shuffle(rng, [e.pt, ...outras]) };
+    const pistas = pistasDoUso(e);
+    const vistas = new Set<string>([semPontos(e.pt)]);
+    const candidatas: string[] = [];
+    for (const x of shuffle(rng, banco)) {
+      const k = semPontos(x.pt);
+      if (vistas.has(k) || x.jp === e.jp) continue;
+      vistas.add(k);
+      candidatas.push(x.pt);
+    }
+    const erradas: string[] = [];
+    const faltam = new Set(pistas);
+    while (erradas.length < 2) {
+      // A que cobre mais pistas ainda soltas; empate, a que cobre mais pistas no total; depois, da unidade.
+      let melhor: string | undefined;
+      let nota = -1;
+      for (const c of candidatas) {
+        if (erradas.includes(c)) continue;
+        const n = pistas.filter((s) => faltam.has(s) && temSentido(c, s)).length * 10 + pistas.filter((s) => temSentido(c, s)).length;
+        if (n > nota) {
+          nota = n;
+          melhor = c;
+        }
+      }
+      if (!melhor) break;
+      erradas.push(melhor);
+      for (const s of pistas) if (temSentido(melhor, s)) faltam.delete(s);
+    }
+    return { exemplo: e, opcoes: shuffle(rng, [e.pt, ...erradas]) };
   });
 }
 

@@ -5,7 +5,7 @@ import { gramaticaAte } from '../src/curso/exercicios';
 import { FRASES_DE_USO } from '../src/content/curso/frases-uso';
 import { seededRng } from '../src/core/rng';
 import { dialogoDa, exemplosDaUnidade, exemplosDoPonto, leituraDa, problemasDaLinha, usoDa, vocabularioAte } from '../src/curso/exemplos';
-import { blocosDa, PALAVRAS_SEGUIDAS, perguntasDeUso } from '../src/curso/motor';
+import { blocosDa, PALAVRAS_SEGUIDAS, perguntasDeUso, pistasDoUso, resolvePorUmaPalavra } from '../src/curso/motor';
 
 // 1238 palavras só apareciam sozinhas, no cartão: nenhum exemplo, leitura ou diálogo da unidade usava.
 describe('palavras em uso', () => {
@@ -120,5 +120,34 @@ describe('palavras em uso', () => {
         expect(q.opcoes).toContain(q.exemplo.pt);
       }
     }
+  });
+
+  // Auditoria de 03/12/2026 (pilar 4): 90% das perguntas se resolviam reconhecendo uma palavra só,
+  // porque as erradas eram de frases sem palavra em comum com a certa (medida: o sentido de uma palavra
+  // da frase aparece na certa e em nenhuma errada).
+  it('a maioria das perguntas pede a frase inteira: as erradas repetem as palavras da certa', () => {
+    let total = 0;
+    let porUma = 0;
+    let comPista = 0;
+    for (const u of UNIDADES) {
+      const ex = usoDa(u);
+      for (const q of perguntasDeUso(u, ex, seededRng(3))) {
+        total++;
+        if (pistasDoUso(q.exemplo).length > 0) comPista++;
+        if (resolvePorUmaPalavra(q)) porUma++;
+      }
+    }
+    expect(total).toBeGreaterThan(1000);
+    // A medida enxerga a palavra na tradução em quase todas (sem isso o teste não mediria nada).
+    expect(comPista / total).toBeGreaterThan(0.7);
+    // Antes: 1.064 de 1.219 (87%). Agora 43%: o resto tem palavra que nenhuma outra frase do curso
+    // até ali traz, e aí não há errada com ela.
+    expect(porUma / total).toBeLessThan(0.45);
+  });
+
+  it('a errada é de frase do curso até esta unidade', () => {
+    const u = UNIDADES.find((x) => x.id === 'a1-10')!;
+    const vistas = new Set(UNIDADES.filter((x) => x.ordem <= u.ordem).flatMap((x) => [...usoDa(x), ...exemplosDaUnidade(x), ...(leituraDa(x)?.frases ?? []), ...(dialogoDa(x)?.falas ?? [])]).map((e) => e.pt));
+    for (const q of perguntasDeUso(u, usoDa(u), seededRng(5))) for (const o of q.opcoes) expect(vistas.has(o), o).toBe(true);
   });
 });
