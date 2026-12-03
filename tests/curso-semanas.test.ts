@@ -10,6 +10,7 @@ import { UNIDADES } from '../src/content/curso';
 import { apresentar, avaliar, notaDaPratica, opcoesPara } from '../src/core/ensino';
 import { State, type CardState } from '../src/core/srs';
 import { FREIO_LIGA, venceuParaRevisao } from '../src/curso/hoje';
+import { LOTES_DO_MODULO } from '../src/curso/modulo0';
 import { simularAluno } from './aluno-simulado';
 
 const DIA = 86_400_000;
@@ -66,6 +67,17 @@ describe('quem só aperta Continuar passa da unidade 3 e a fila fica estável', 
     expect(mediana(depoisDoComeco.map((d) => d.perguntasDeRevisao))).toBeLessThan(40);
     // O freio pode ligar de vez em quando, mas não fica ligado.
     expect(depoisDoComeco.filter((d) => d.freio).length).toBeLessThan(depoisDoComeco.length / 4);
+  });
+
+  // Auditoria de retenção, 03/12/2026: com 6 kana por rodada, a fila de kana passava de 150 no fim
+  // do Módulo 0, e o freio das palavras ligava já na unidade 1.
+  it('o kana do Módulo 0 não enche a fila nem liga o freio das palavras na entrada do A1', () => {
+    const comeco = sim.dias.filter((d) => d.ate <= 1);
+    expect(comeco.some((d) => d.ate === 1)).toBe(true);
+    expect(Math.max(...comeco.map((d) => d.vencidos))).toBeLessThan(FREIO_LIGA * 1.5);
+    expect(comeco.filter((d) => d.freioDasPalavras)).toEqual([]);
+    // O Módulo 0 inteiro em duas semanas, mesmo com a lição esperando a fila de kana baixar.
+    expect(sim.dias.findIndex((d) => d.modulo0 >= LOTES_DO_MODULO.length)).toBeLessThan(15);
   });
 
   it('quase toda palavra e kanji visto já se formou', () => {

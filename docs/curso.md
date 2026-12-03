@@ -423,7 +423,11 @@ Tudo sai dos mesmos dados da lição, então o papel nunca fica diferente do sit
   das palavras e kanji vencidos, entre 10 e 30 (`tetoDeHoje`), e o fim dela diz quantos ainda faltam.
   Com mais de 60 vencidos, nenhum caminho (Continuar, "seguir" do fim da parte, mapa) abre parte
   nova de palavras ou de kanji até a fila baixar de 30 (`freio` em `hoje.ts` e no save); no lugar
-  vem a revisão. A gramática, a leitura e o resto seguem, e a tela explica o porquê.
+  vem a revisão. A gramática, a leitura e o resto seguem, e a tela explica o porquê. O kana não
+  conta nesse freio: a rodada leva metade dos kana vencidos, entre 6 e 24 (`kanaDeHoje`), e com
+  mais de 30 kana vencidos a próxima lição do Módulo 0 espera, com a revisão no lugar
+  (`KANA_ESPERA`). Antes, 6 kana por rodada deixavam a fila passar de 150 no fim do módulo, e o freio
+  das palavras ligava já na unidade 1.
 - **Aquecimento da unidade:** as palavras de menor chance de lembrar agora, de qualquer unidade
   anterior (`aquecimentoDa`). Antes era só a unidade anterior.
 - **Leitura de kanji por par:** cada par kanji e leitura tem a própria carta (`k:人:ひと#reading`).

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { apresentar, avaliar, notaDaPratica } from '../src/core/ensino';
 import { romajiToHiragana } from '../src/core/kana';
 import { newCard, State, type CardState } from '../src/core/srs';
-import { abaInicial, FREIO_LIGA, FREIO_SOLTA, ITENS_DE_HOJE, ITENS_NO_MAXIMO, ESCRITAS_DE_HOJE, KANA_DE_HOJE, MADURA_DIAS, gramaticaDaRevisao, gramaticaDoPonto, PARTE_DO_NIVEL_ANTERIOR, PAUSA_DA_REVISAO, PONTOS_DE_HOJE, proximoPasso, revisaoDeHoje, tetoDeHoje, venceuParaRevisao } from '../src/curso/hoje';
+import { abaInicial, freio, FREIO_LIGA, KANA_ESPERA, KANA_NO_MAXIMO, kanaDeHoje, FREIO_SOLTA, ITENS_DE_HOJE, ITENS_NO_MAXIMO, ESCRITAS_DE_HOJE, KANA_DE_HOJE, MADURA_DIAS, gramaticaDaRevisao, gramaticaDoPonto, PARTE_DO_NIVEL_ANTERIOR, PAUSA_DA_REVISAO, PONTOS_DE_HOJE, proximoPasso, revisaoDeHoje, tetoDeHoje, venceuParaRevisao } from '../src/curso/hoje';
 import { avaliarPonto, blocosDa, cartaDoPonto, registrarProva } from '../src/curso/motor';
 import { UNIDADES } from '../src/content/curso';
 import { kanaFeitos, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana } from '../src/curso/modulo0';
@@ -123,7 +123,8 @@ describe('o que o Continuar abre hoje', () => {
     const passo = proximoPasso(save, cards, depois);
     expect(passo?.tipo).toBe('revisao');
     const rev = revisaoDeHoje(save, cards, depois);
-    expect(rev.kana.length).toBe(KANA_DE_HOJE);
+    expect(rev.kana.length).toBe(kanaDeHoje(kana.length));
+    expect(rev.kana.length).toBeLessThanOrEqual(KANA_NO_MAXIMO);
     expect(rev.itens.length).toBe(tetoDeHoje(itens.length));
     expect(rev.faltam).toBe(rev.vencidos - rev.kana.length - rev.itens.length - rev.escrever.length - rev.pontos.length);
     // Só o que foi visto: nada de unidade que a pessoa ainda não começou.
@@ -236,6 +237,35 @@ describe('o que o Continuar abre hoje', () => {
     const escolhido = avaliar({ ...cards }, e.item.carta, notaDaPratica(true, undefined, 3), depois);
     expect(digitado.stability).toBeGreaterThan(escolhido.stability);
     expect(confereKana(romajiToHiragana(e.item.kana, true), e.item.kana)).toBe(true);
+  });
+
+  // Auditoria de retenção, 03/12/2026: 6 kana por rodada para 231 cartas; a fila de kana passava de
+  // 150 no fim do Módulo 0 e ligava o freio das palavras na unidade 1.
+  it('kana: a rodada acompanha a fila, a lição espera a fila baixar, e o kana não liga o freio das palavras', () => {
+    expect(kanaDeHoje(4)).toBe(KANA_DE_HOJE);
+    expect(kanaDeHoje(40)).toBe(20);
+    expect(kanaDeHoje(200)).toBe(KANA_NO_MAXIMO);
+    const save = ensureCursoSave({});
+    save.modulo0 = 30;
+    const cards = vistas(kanaFeitos(30).map((k) => k.carta));
+    const depois = T0 + 30 * DIA;
+    const rev = revisaoDeHoje(save, cards, depois);
+    expect(rev.vencidosKana).toBeGreaterThan(KANA_ESPERA);
+    // Mesmo logo depois de uma rodada (pausa), a lição nova espera: vem outra rodada.
+    save.revisouEm = depois - 1000;
+    const passo = proximoPasso(save, cards, depois);
+    expect(passo?.tipo).toBe('revisao');
+    // Com a fila de kana pequena, a lição volta.
+    for (const k of kanaFeitos(30).map((x) => x.carta).slice(0, rev.vencidosKana - KANA_ESPERA + 1)) cards[k] = { ...cards[k]!, due: depois + 5 * DIA };
+    expect(proximoPasso(save, cards, depois)?.tipo).toBe('kana');
+    // Na unidade 1, a fila de kana não segura palavra nova.
+    save.modulo0 = LOTES_DO_MODULO.length;
+    save.viuTeste = true;
+    const todos = vistas(kanaFeitos(save.modulo0).map((k) => k.carta));
+    const lugar = { unidade: UNIDADES[0]!, bloco: blocosDa(UNIDADES[0]!).findIndex((b) => b.tipo === 'palavras') };
+    expect(revisaoDeHoje(save, todos, depois).vencidos).toBeGreaterThan(FREIO_LIGA);
+    expect(freio(save, todos, depois, lugar)).toBeNull();
+    expect(save.freio).toBeUndefined();
   });
 
   it('o completar dá a nota do ponto, só se ele já foi apresentado', () => {

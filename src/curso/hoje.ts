@@ -27,8 +27,19 @@ import { boaParaProduzir } from './prova';
 import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { seededRng, shuffle, type Rng } from '../core/rng';
 
-/** Teto da revisão de hoje: uns poucos minutos, nunca uma pilha. */
+/**
+ * Kana por rodada: de 6 a 24, a metade do que venceu (`kanaDeHoje`). Cada pergunta de kana leva
+ * segundos. Com o teto fixo em 6, os 231 kana do Módulo 0 (uns 5 lotes por dia) faziam a fila passar
+ * de 150 em dez dias (auditoria de retenção, 03/12/2026).
+ */
 export const KANA_DE_HOJE = 6;
+export const KANA_NO_MAXIMO = 24;
+export const kanaDeHoje = (vencidos: number): number => Math.min(KANA_NO_MAXIMO, Math.max(KANA_DE_HOJE, Math.ceil(vencidos / 2)));
+/**
+ * Com mais kana que isto vencido, a próxima lição do Módulo 0 espera e a revisão vem no lugar, sem
+ * pausa (como o `freio` das palavras): kana novo em cima de fila grande vira esquecimento.
+ */
+export const KANA_ESPERA = 30;
 /** Palavras e kanji por rodada: de 10 a 30, a metade do que venceu (`tetoDeHoje`). */
 export const ITENS_DE_HOJE = 10;
 export const ITENS_NO_MAXIMO = 30;
@@ -59,6 +70,8 @@ export interface RevisaoDeHoje {
   pontos: string[];
   /** Tudo o que venceu (kana, palavras, kanji, pontos), dentro ou fora desta rodada. */
   vencidos: number;
+  /** Desses, os kana: não contam no freio das palavras (a lição de kana tem o próprio, `KANA_ESPERA`). */
+  vencidosKana: number;
   /** O que venceu e fica para a próxima rodada. */
   faltam: number;
   /** A rodada veio porque o freio está ligado: há palavras novas esperando a fila baixar. */
@@ -166,13 +179,13 @@ export function revisaoDeHoje(save: CursoSave, cards: Cards, now: number): Revis
   const daRodada = comNivelAnterior(itens, tetoDeHoje(itens.length), (i) => antes.itens.has(i.carta));
   const escrever = escritasDe(daRodada, cards, ate);
   const rodada = {
-    kana: kana.slice(0, KANA_DE_HOJE),
+    kana: kana.slice(0, kanaDeHoje(kana.length)),
     itens: daRodada.filter((i) => !escrever.some((e) => e.item === i)),
     escrever,
     pontos: comNivelAnterior(pontos, PONTOS_DE_HOJE, (p) => antes.pontos.has(p)),
   };
   const total = kana.length + itens.length + pontos.length;
-  return { ...rodada, vencidos: total, faltam: total - tamanhoDaRodada(rodada) };
+  return { ...rodada, vencidos: total, vencidosKana: kana.length, faltam: total - tamanhoDaRodada(rodada) };
 }
 
 /** Quantas perguntas a rodada tem. */
@@ -242,6 +255,7 @@ export function proximoPasso(save: CursoSave, cards: Cards, now: number): Passo 
   const pausa = revisouHaPouco(save, now);
   const revisao = revisaoDeHoje(save, cards, now);
   if (!pausa && tamanhoDaRodada(revisao) >= MINIMO_DA_REVISAO) return { tipo: 'revisao', revisao };
+  if (licao && revisao.vencidosKana > KANA_ESPERA) return { tipo: 'revisao', revisao: { ...revisao, freio: true } };
   if (licao) return { tipo: 'kana', licao };
   if (testeNoCaminho(save)) return { tipo: 'teste-kana' };
   const lugar = proximaLicao(save);
@@ -260,10 +274,12 @@ const FREIA: ReadonlySet<string> = new Set(['palavras', 'kanji']);
  * revisão quando segura; `null` quando a parte pode abrir. A parte já feita (rever) nunca é freada.
  */
 export function freio(save: CursoSave, cards: Cards, now: number, lugar: Lugar, revisao = revisaoDeHoje(save, cards, now)): RevisaoDeHoje | null {
-  if (revisao.vencidos > FREIO_LIGA) save.freio = true;
-  else if (revisao.vencidos < FREIO_SOLTA) delete save.freio;
+  // O kana não conta: a fila dele não pode segurar as palavras (o freio ligava já na unidade 1).
+  const fila = revisao.vencidos - revisao.vencidosKana;
+  if (fila > FREIO_LIGA) save.freio = true;
+  else if (fila < FREIO_SOLTA) delete save.freio;
   const nova = lugar.bloco >= (save.feitos[lugar.unidade.id] ?? 0);
-  if (!save.freio || !nova || revisao.vencidos === 0 || !FREIA.has(blocosDa(lugar.unidade)[lugar.bloco]?.tipo ?? '')) return null;
+  if (!save.freio || !nova || fila === 0 || !FREIA.has(blocosDa(lugar.unidade)[lugar.bloco]?.tipo ?? '')) return null;
   return { ...revisao, freio: true };
 }
 

@@ -24,6 +24,8 @@ export interface DiaSimulado {
   vencidos: number;
   perguntasDeRevisao: number;
   freio: boolean;
+  /** O freio das palavras (`save.freio`), sem contar a espera da lição de kana. */
+  freioDasPalavras: boolean;
   /** Ordem da unidade mais adiantada já começada. */
   ate: number;
   modulo0: number;
@@ -115,7 +117,7 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
     minutos = 0;
     const vencidos = revisaoDeHoje(save, cards, t).vencidos;
     if (perfil.falta?.(dia)) {
-      dias.push({ dia, estudou: false, vencidos, perguntasDeRevisao: 0, freio: !!save.freio, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
+      dias.push({ dia, estudou: false, vencidos, perguntasDeRevisao: 0, freio: !!save.freio, freioDasPalavras: !!save.freio, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
       continue;
     }
     let perguntasDeRevisao = 0;
@@ -206,7 +208,7 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
       registrarBloco(save, u, bloco);
       minutos += 5;
     }
-    dias.push({ dia, estudou: true, vencidos, perguntasDeRevisao, freio: freou || !!save.freio, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
+    dias.push({ dia, estudou: true, vencidos, perguntasDeRevisao, freio: freou || !!save.freio, freioDasPalavras: !!save.freio, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
     if (!proximaLicao(save)) break;
   }
   return { dias, save, cards };
