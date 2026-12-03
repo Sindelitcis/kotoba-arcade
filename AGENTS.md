@@ -30,7 +30,7 @@ completo está em [docs/curso.md](docs/curso.md) e tem seis fases:
 5. áudio de kana;
 6. A2.
 
-Estado em 02/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 (N4), 20 unidades cada.
+Estado em 03/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 (N4), 20 unidades cada.
 
 - **Currículo** em `src/content/curso/`: as unidades, os kanji e as leituras, a gramática e as
   notas (conferidas contra a fonte), checado por `tests/curso.test.ts`. O A1 cobre 655 das 697
@@ -67,10 +67,20 @@ Estado em 02/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
     igualada (も na a1-02, josuushi na a1-11, 今 半 na a1-16, と condicional na a2-16), escuta em
     todo o A1 com erradas plausíveis, かぜ = resfriado, aulas faladas em dia. Partes versão 12,
     com retrato da 11.
-  - **Auditoria dos 5 pilares (03/12/2026):** progressão e dúvidas feitas: cumprimentos, casual
-    completo, relativa, と思います, condicionais com contraste (a2-16), gramática de conversa,
-    leituras de kanji que faltavam e no máximo 5 pontos por unidade (`tests/curso-cinco-pilares.test.ts`,
-    docs/curso.md, último bloco). Partes versão 13, com retrato da 12.
+  - **Auditoria dos 5 pilares (03/12/2026, veredito NÃO; notas 7, 5, 6, 4 e 3,5):** as cinco
+    frentes entraram no mesmo dia.
+    - Progressão e dúvidas: cumprimentos, casual completo (だった, なかった, じゃない), relativa,
+      と思います, condicionais com contraste (a2-16), gramática de conversa, leituras de kanji que
+      faltavam e no máximo 5 pontos por unidade (`tests/curso-cinco-pilares.test.ts`, docs/curso.md,
+      último bloco). Partes versão 13, com retrato da 12.
+    - Prática: parte "Escrever" (português para japonês digitado, com variações certas, e escrita
+      livre pulável), contraste com 4 partículas, erradas que não se resolvem pelo tamanho nem por
+      uma palavra só, erro de produção na prova volta como produção.
+    - Retenção e professora: os itens de "Memória" abaixo e a "Consulta de gramática" (ver
+      Professora).
+    - Ficou de fora, para a próxima rodada: a a1-01 ainda traz 14 kanji; as leituras da a2-01 à
+      a2-17 têm de 150 a 180 caracteres; faltam へえ, また今度 e o e-mail com お世話になっております; nas
+      respostas imediatas a certa ainda é a mais longa em uns 40%; a fala não é avaliada (abaixo).
   - **Provas:** corte de 80% e mínimo por seção (simulado: 60% por parte e os mínimos do JLPT);
     erradas da própria unidade; seção de produção (ditado, escrever, montar com peças sobrando);
     gramática por ponto; retentativa com prática do que errou, metade dele de volta e no máximo 3
@@ -169,8 +179,11 @@ Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
   montar manda o erro como ORDEM; o plano e a volta levam a nota e as seções da última prova
   (`games.diario.ultimaProva`). O progresso tem cópia na nuvem (KV
   `PROGRESSO`, atrás da senha). A chave só existe como segredo `DEEPSEEK_CHAVE` da Cloudflare. A
-  avaliação da persona roda à mão (`npm run avaliar-professora`, sem login se o servidor estiver
-  sem senha), com sondas de forma e de conteúdo (dúvidas clássicas e registro inclusive). Detalhes em [docs/professor.md](docs/professor.md).
+  avaliação da persona roda à mão (`PROFESSORA_URL=https://kotoba-arcade.pages.dev npm run
+  avaliar-professora`, sem login se o servidor estiver sem senha) e gasta crédito da DeepSeek: 25
+  sondas de forma e de conteúdo (dúvidas clássicas e registro inclusive), com as checagens em
+  `tests/professor-persona-checagens.ts`. Roda no ambiente node do Vitest porque o fetch do
+  happy-dom manda origem própria e o site responde 403. Detalhes em [docs/professor.md](docs/professor.md).
 - **Imagens:** Anima Turbo v1.1 rodando no PC (`scripts/estudio.py`), com o estilo descrito em
   [docs/imagens.md](docs/imagens.md) e [docs/estilo.md](docs/estilo.md). O visual é pintado, com
   efeitos de borda e de pincel, e lembra um pouco o jogo Metaphor. Nada genérico e nada retrô.
@@ -204,6 +217,10 @@ Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
     lido nem usado.
 - **Cloudflare:** só o plano gratuito, nunca contratar nada. Não mexer nos outros projetos da conta.
 - **Textos públicos:** em português simples e humano, sem cara de texto gerado por IA.
+- **Auditorias:** cada pilar ou frente num agente independente, só leitura; os relatórios ficam
+  fora do repositório, em `D:\Rafael\Documents\Rafael\auditoria-*`. O pedido para refazer a dos 5
+  pilares está em `D:\Rafael\Documents\Rafael\auditoria-5-pilares-prompt.md`. Na correção, uma
+  frente por worktree em `D:\KotobaArcade\worktrees`, com commit a cada item.
 - **Pedidos ambíguos:** quando não estiver claro se o pedido é de conteúdo ou de estrutura, mexer só
   no conteúdo.
 - **Este arquivo:** manter sempre em dia, como descrito no topo.
