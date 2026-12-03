@@ -1,0 +1,99 @@
+// @vitest-environment node
+/**
+ * Auditoria de retenção, segunda rodada (03/12/2026): o que entrou numa unidade depois de a pessoa
+ * passar dela (os cumprimentos da a1-01, 18 pontos e 15 leituras da versão 13 das partes) nunca
+ * ganhava carta, e os kanji de unidade pulada sem eles (`semKanji`) nunca entravam pelo Continuar.
+ */
+import { describe, expect, it } from 'vitest';
+import { UNIDADES } from '../src/content/curso';
+import { apresentar } from '../src/core/ensino';
+import type { CardState } from '../src/core/srs';
+import { proximoPasso } from '../src/curso/hoje';
+import { LOTES_DO_MODULO } from '../src/curso/modulo0';
+import { blocosDa, ensureCursoSave, registrarBloco, registrarProva, type CursoSave } from '../src/curso/motor';
+import { cartasQueApresenta, partePendente } from '../src/curso/pendentes';
+import { marcarComoSabida } from '../src/curso/sabida';
+
+const T0 = Date.UTC(2026, 11, 3, 20);
+const A1 = UNIDADES.filter((u) => u.nivel === UNIDADES[0]!.nivel);
+
+/** Quem fez o A1 inteiro pelo caminho: cada parte apresentou as cartas dela, e cada prova passou. */
+function a1Feito(): { save: CursoSave; cards: Record<string, CardState> } {
+  const save = ensureCursoSave({});
+  save.modulo0 = LOTES_DO_MODULO.length;
+  save.viuTeste = true;
+  const cards: Record<string, CardState> = {};
+  for (const u of A1) {
+    blocosDa(u).forEach((b, i) => {
+      apresentar(cards, cartasQueApresenta(b), T0);
+      registrarBloco(save, u, i);
+    });
+    registrarProva(save, u.id, 1, true, T0);
+  }
+  return { save, cards };
+}
+
+describe('partes que ficaram para trás', () => {
+  it('quem fez tudo pelo caminho não tem nada pendente', () => {
+    const { save, cards } = a1Feito();
+    expect(partePendente(save, cards)).toBeNull();
+    expect(proximoPasso(save, cards, T0 + 1000)).toMatchObject({ tipo: 'unidade', lugar: { unidade: { id: UNIDADES[A1.length]!.id } } });
+  });
+
+  it('o cumprimento que entrou na a1-01 depois de a pessoa passar dela vem antes de seguir, e entra na revisão', () => {
+    const { save, cards } = a1Feito();
+    // Na versão 12 das partes, おはようございます não existia na a1-01: a carta nunca nasceu.
+    const u = A1[0]!;
+    const bloco = blocosDa(u).findIndex((b) => b.tipo === 'palavras' && b.palavras.some((p) => p.jp === 'おはようございます'));
+    expect(bloco).toBeGreaterThanOrEqual(0);
+    for (const k of cartasQueApresenta(blocosDa(u)[bloco]!)) delete cards[k];
+    expect(partePendente(save, cards)).toEqual({ unidade: u, bloco });
+    const passo = proximoPasso(save, cards, T0 + 1000);
+    expect(passo).toMatchObject({ tipo: 'unidade', pendente: true, lugar: { unidade: { id: u.id }, bloco } });
+    // Feita a parte (a tela apresenta as cartas no fim da apresentação), o curso segue.
+    apresentar(cards, cartasQueApresenta(blocosDa(u)[bloco]!), T0 + 2000);
+    expect(partePendente(save, cards)).toBeNull();
+  });
+
+  it('o ponto de gramática novo numa unidade vencida também vem', () => {
+    const { save, cards } = a1Feito();
+    const u = A1.find((x) => x.gramatica.includes('nakatta'))!;
+    const bloco = blocosDa(u).findIndex((b) => b.tipo === 'gramatica' && b.pontos.includes('nakatta'));
+    delete cards['g:nakatta#recall'];
+    expect(partePendente(save, cards)).toEqual({ unidade: u, bloco });
+  });
+
+  it('pulou sem os kanji: o Continuar traz as partes de kanji antes de seguir, e depois tira a unidade de semKanji', () => {
+    const save = ensureCursoSave({});
+    save.pulouKana = true;
+    const cards: Record<string, CardState> = {};
+    const puladas = A1.slice(0, 8);
+    for (const u of puladas) {
+      marcarComoSabida(save, cards, u, u.ordem <= 5, T0);
+      registrarProva(save, u.id, 1, true, T0);
+    }
+    const sem = puladas.filter((u) => u.ordem > 5 && u.kanji.length > 0);
+    expect(sem.length).toBeGreaterThan(0);
+    expect(save.semKanji).toEqual(sem.map((u) => u.id));
+    for (const u of sem) {
+      const lugar = partePendente(save, cards);
+      expect(lugar?.unidade.id).toBe(u.id);
+      // Faz cada parte pendente da unidade, como a tela.
+      for (let l = partePendente(save, cards); l?.unidade.id === u.id; l = partePendente(save, cards)) apresentar(cards, cartasQueApresenta(blocosDa(u)[l.bloco]!), T0);
+      expect(save.semKanji ?? []).not.toContain(u.id);
+    }
+    expect(partePendente(save, cards)).toBeNull();
+    expect(save.semKanji).toBeUndefined();
+  });
+
+  it('pulou com os kanji (nivelamento até o fim do A1): nada pendente', () => {
+    const save = ensureCursoSave({});
+    save.pulouKana = true;
+    const cards: Record<string, CardState> = {};
+    for (const u of A1) {
+      marcarComoSabida(save, cards, u, true, T0);
+      registrarProva(save, u.id, 1, true, T0);
+    }
+    expect(partePendente(save, cards)).toBeNull();
+  });
+});

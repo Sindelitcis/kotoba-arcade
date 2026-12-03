@@ -27,6 +27,7 @@ import { boaParaProduzir } from './prova';
 import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { seededRng, shuffle, type Rng } from '../core/rng';
 import { diaDe } from './tentativas';
+import { partePendente } from './pendentes';
 
 /**
  * Kana por rodada: de 6 a 24, a metade do que venceu (`kanaDeHoje`). Cada pergunta de kana leva
@@ -274,7 +275,8 @@ function escritasDe(itens: readonly ItemPratica[], cards: Cards, ate: number): E
     .map((item, n) => ({ item, modo: n % 2 === 0 ? 'escrever' : 'ditado' }));
 }
 
-export type Passo = { tipo: 'revisao'; revisao: RevisaoDeHoje } | { tipo: 'kana'; licao: LicaoKana } | { tipo: 'teste-kana' } | { tipo: 'unidade'; lugar: Lugar } | null;
+/** `pendente`: parte de unidade já vencida com algo que nunca foi apresentado (`partePendente`). */
+export type Passo = { tipo: 'revisao'; revisao: RevisaoDeHoje } | { tipo: 'kana'; licao: LicaoKana } | { tipo: 'teste-kana' } | { tipo: 'unidade'; lugar: Lugar; pendente?: true } | null;
 
 /**
  * A revisão só interrompe com pelo menos isto vencido. Com 1 ou 2, o aluno do zero via três revisões
@@ -316,6 +318,12 @@ export function proximoPasso(save: CursoSave, cards: Cards, now: number): Passo 
   if (licao && revisao.vencidosKana > KANA_ESPERA) return { tipo: 'revisao', revisao: { ...revisao, freio: true } };
   if (licao) return { tipo: 'kana', licao };
   if (testeNoCaminho(save)) return { tipo: 'teste-kana' };
+  // O que ficou para trás em unidade já vencida vem antes de seguir: senão nunca vinha.
+  const pendente = partePendente(save, cards);
+  if (pendente) {
+    const freada = freio(save, cards, now, pendente, revisao);
+    return freada ? { tipo: 'revisao', revisao: freada } : { tipo: 'unidade', lugar: pendente, pendente: true };
+  }
   const lugar = proximaLicao(save);
   const freada = lugar && !lugar.prova ? freio(save, cards, now, lugar, revisao) : null;
   if (freada) return { tipo: 'revisao', revisao: freada };

@@ -10,6 +10,7 @@ import { kanaFeitos, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana } from '../s
 import { ensureCursoSave, itensAte } from '../src/curso/motor';
 import { confereKana, pecasDoPonto } from '../src/curso/exercicios';
 import { seededRng } from '../src/core/rng';
+import { cartasQueApresenta } from '../src/curso/pendentes';
 
 const DIA = 24 * 3600 * 1000;
 const T0 = Date.UTC(2026, 10, 1);
@@ -321,6 +322,9 @@ describe('o tamanho da revisão acompanha a fila', () => {
     expect(itens.length).toBeGreaterThan(FREIO_LIGA);
     const cards = vistas(itens);
     const depois = T0 + 60 * DIA;
+    // O resto do que as partes feitas apresentam (pontos, espelho do kanji), ainda sem vencer: sem
+    // isso, o Continuar traria essas partes antes (`pendentes.ts`).
+    apresentar(cards, UNIDADES.filter((y) => y.ordem < u.ordem).flatMap((y) => blocosDa(y).flatMap(cartasQueApresenta)), depois);
     // Acabou de revisar: sem o freio, o Continuar abriria a parte de palavras.
     save.revisouEm = depois - 1000;
     const passo = proximoPasso(save, cards, depois);

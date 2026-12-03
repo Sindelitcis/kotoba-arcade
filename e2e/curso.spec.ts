@@ -1,4 +1,4 @@
-import { firmarCartas, passarApresentacao } from './apoio';
+import { cartasDasUnidades, firmarCartas, passarApresentacao } from './apoio';
 import { expect, test, type Page } from './base';
 import { readFileSync } from 'node:fs';
 import { SONS_TROCADOS } from '../src/curso/sons';
@@ -133,6 +133,8 @@ test('quem já lê kana começa pela unidade 1: objetivo, palavras, prática, e 
 });
 
 test('a unidade 2 só libera depois da prova da 1; com ela aprovada, abre', async ({ page }) => {
+  // As cartas da unidade 1 vêm do motor pelo Vite, que leva uns segundos para subir.
+  test.setTimeout(60_000);
   await page.keyboard.press('u');
   // O mapa tem uma aba por parte do curso; o aluno novo cai no Módulo 0.
   await expect(page.getByTestId('cs-aba')).toHaveCount(3);
@@ -157,7 +159,8 @@ test('a unidade 2 só libera depois da prova da 1; com ela aprovada, abre', asyn
     save.games.curso = { feitos: { 'a1-01': 99 }, concluidas: { 'a1-01': 1 }, provas: { 'a1-01': { melhor: 0.9, aprovada: true, tentativas: 1 } } };
     localStorage.setItem(chave, JSON.stringify(save));
   }, SAVE_KEY);
-  await page.reload();
+  // Quem fez a unidade 1 tem as cartas dela (firmarCartas recarrega a página).
+  await firmarCartas(page, await cartasDasUnidades(['a1-01']));
   await expect(page.getByTestId('hub-curso')).toContainText('Unidade 2');
   await page.keyboard.press('u');
   await expect(u2).toBeEnabled();
@@ -168,7 +171,12 @@ test('a unidade 2 só libera depois da prova da 1; com ela aprovada, abre', asyn
 });
 
 /** Grava um save de curso e recarrega. */
-async function comCurso(page: Page, curso: unknown): Promise<void> {
+async function comCurso(page: Page, curso: unknown, comCartas = true): Promise<void> {
+  // A unidade aprovada tem as cartas das partes dela; sem elas, o Continuar a traria de volta.
+  // `comCartas` false: o teste escolhe as cartas (e não passa pelo Continuar).
+  const provas = ((curso as { provas?: Record<string, { aprovada?: boolean }> }).provas ?? {}) as Record<string, { aprovada?: boolean }>;
+  const aprovadas = Object.keys(provas).filter((id) => provas[id]?.aprovada);
+  if (comCartas && aprovadas.length > 0) await firmarCartas(page, await cartasDasUnidades(aprovadas));
   await page.evaluate(
     ([chave, c, partes]) => {
       // Sem a versão, o site descarta o save: o da página nova pode ainda não ter sido gravado.
@@ -800,7 +808,7 @@ test('praticar a unidade num jogo: o KanjiMon abre com a faixa do treino e a sa�
 test('antes da unidade 2, três perguntas das palavras vistas da unidade 1; depois começa a unidade', async ({ page }) => {
   const vistas = ['わたし', 'あなた', '名前', '日本'];
   await firmarCartas(page, vistas.map((p) => `w:${p}#meaning`));
-  await comCurso(page, { feitos: { 'a1-01': 99 }, concluidas: { 'a1-01': 1 }, provas: { 'a1-01': { melhor: 0.9, aprovada: true, tentativas: 1 } } });
+  await comCurso(page, { feitos: { 'a1-01': 99 }, concluidas: { 'a1-01': 1 }, provas: { 'a1-01': { melhor: 0.9, aprovada: true, tentativas: 1 } } }, false);
   await page.keyboard.press('u');
   await page.locator('[data-testid="cs-unidade"][data-unidade="a1-02"]').click();
   await page.getByTestId('cs-comecar-unidade').click();

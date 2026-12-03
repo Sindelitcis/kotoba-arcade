@@ -68,9 +68,10 @@ const voltarAoHub = () => {
 
 /**
  * Abre a unidade no bloco pedido (ou onde ela parou). `refazer`: a unidade inteira de novo, do
- * começo, uma parte atrás da outra (o Enter do fim de cada parte abre a seguinte).
+ * começo, uma parte atrás da outra (o Enter do fim de cada parte abre a seguinte). `pendente`: parte
+ * de unidade já vencida que o Continuar trouxe porque algo nela nunca foi apresentado (`pendentes.ts`).
  */
-export function abrirUnidade(u: Unidade, bloco = ondeContinuar(cursoSave(), u), refazer = false): void {
+export function abrirUnidade(u: Unidade, bloco = ondeContinuar(cursoSave(), u), refazer = false, pendente = false): void {
   // Com a fila de revisão grande, parte nova de palavras ou de kanji espera (hoje.ts, `freio`),
   // venha de onde vier: do Continuar, do "seguir" do fim de uma parte ou do mapa.
   if (!refazer && freio(cursoSave(), app.data.cards, Date.now(), { unidade: u, bloco })) {
@@ -78,7 +79,7 @@ export function abrirUnidade(u: Unidade, bloco = ondeContinuar(cursoSave(), u), 
     cursoAberto.value = { unidade: 'hoje', bloco: 0, modo: 'revisao' };
     return;
   }
-  cursoAberto.value = { unidade: u.id, bloco, ...(refazer ? { refazer: true as const } : {}) };
+  cursoAberto.value = { unidade: u.id, bloco, ...(refazer ? { refazer: true as const } : {}), ...(pendente ? { caminho: true as const } : {}) };
 }
 
 /** Abre a página da unidade: as partes, para continuar, rever ou refazer. */
@@ -105,7 +106,7 @@ export function continuarCurso(): void {
   else if (passo?.tipo === 'kana') cursoAberto.value = { unidade: passo.licao.id, bloco: 0, modo: 'modulo0' };
   else if (passo?.tipo === 'teste-kana') cursoAberto.value = { unidade: 'modulo0', bloco: 0, modo: 'teste-kana', caminho: true };
   else if (passo?.lugar.prova) abrirProva(passo.lugar.unidade);
-  else if (passo) abrirUnidade(passo.lugar.unidade, passo.lugar.bloco);
+  else if (passo) abrirUnidade(passo.lugar.unidade, passo.lugar.bloco, false, passo.pendente === true);
   else cursoAberto.value = null;
   go('curso');
 }
@@ -603,7 +604,7 @@ function UnidadePagina({ unidade }: { unidade: Unidade }) {
 
       {(save.semKanji ?? []).includes(unidade.id) && (
         <p class="notice" data-testid="cs-aviso-sem-kanji">
-          Você pulou esta unidade sem os kanji dela. As partes de kanji estão abertas: vale fazê-las antes de seguir, porque as próximas unidades usam esses kanji.
+          Você pulou esta unidade sem os kanji dela. O Continuar traz as partes de kanji dela antes de seguir, porque as próximas unidades usam esses kanji. Elas também estão abertas aqui.
         </p>
       )}
 
@@ -766,6 +767,8 @@ function Tocador({ unidade, bloco }: { unidade: Unidade; bloco: number }) {
   const [revendo] = useState(() => revendoParte(cursoSave(), unidade, bloco));
   // "Refazer do começo": revendo em sequência, sem parar à toa nas partes sem exercício.
   const refazendo = revendo && cursoAberto.value?.refazer === true;
+  // Parte de unidade vencida que o Continuar trouxe (`pendentes.ts`): é novidade, não revisão.
+  const [pendente] = useState(() => revendo && cursoAberto.value?.caminho === true);
 
   const parar = () => {
     if (revendo) abrirPaginaDaUnidade(unidade);
@@ -821,7 +824,15 @@ function Tocador({ unidade, bloco }: { unidade: Unidade; bloco: number }) {
         <i style={{ width: `${((bloco + (feito ? 1 : 0)) / blocos.length) * 100}%` }} />
       </div>
 
-      {feito ? <Intervalo unidade={unidade} bloco={bloco} total={blocos.length} acertos={feito.acertos} concluiu={feito.concluiu} ganho={feito.ganho} revendo={revendo} refazendo={refazendo} onParar={parar} /> : <BlocoView unidade={unidade} bloco={b} revendo={revendo} onFim={terminar} />}
+      {feito ? (
+        pendente ? (
+          <IntervaloPendente unidade={unidade} onParar={parar} />
+        ) : (
+          <Intervalo unidade={unidade} bloco={bloco} total={blocos.length} acertos={feito.acertos} concluiu={feito.concluiu} ganho={feito.ganho} revendo={revendo} refazendo={refazendo} onParar={parar} />
+        )
+      ) : (
+        <BlocoView unidade={unidade} bloco={b} revendo={revendo && !pendente} onFim={terminar} />
+      )}
     </main>
   );
 }
@@ -917,6 +928,34 @@ function Intervalo({ unidade, bloco, total, acertos, concluiu, ganho, revendo, r
       </div>
     );
   return <IntervaloDoCaminho unidade={unidade} bloco={bloco} total={total} acertos={acertos} concluiu={concluiu} ganho={ganho} onParar={onParar} />;
+}
+
+/**
+ * O fim de uma parte que tinha ficado para trás numa unidade já vencida. O Enter segue o curso (a
+ * próxima que ficou para trás ou a unidade de agora), não a parte seguinte, que já foi feita.
+ */
+function IntervaloPendente({ unidade, onParar }: { unidade: Unidade; onParar: () => void }) {
+  useTeclado((tecla) => {
+    if (tecla !== 'Enter' && tecla !== ' ') return false;
+    continuarCurso();
+    return true;
+  });
+  return (
+    <div class="koma lc-quadro" data-testid="cs-intervalo" data-pendente="">
+      <div class="lc-conteudo lc-fim">
+        <h2 class="cs-titulo">Parte feita</h2>
+        <p class="lc-linha">Esta parte da {nomeDaUnidade(unidade)} tinha ficado para trás. Agora o que ela ensina entra na revisão de hoje, como o resto.</p>
+      </div>
+      <div class="actions center">
+        <button class="ghost" onClick={onParar}>
+          Parar aqui <kbd>Esc</kbd>
+        </button>
+        <button class="primary" onClick={continuarCurso} data-testid="cs-seguir">
+          Seguir o curso <kbd>Enter</kbd>
+        </button>
+      </div>
+    </div>
+  );
 }
 
 /** O que a parte pagou, em cima do intervalo: "+12 XP  +1 moeda", com uma entrada curta (nada no modo calmo). */

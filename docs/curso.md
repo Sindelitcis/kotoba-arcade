@@ -682,10 +682,17 @@ A quarta rodada (29/11/2026), com uma aluna que lê kana e fez uns meses de Duol
   vence a partir do dia seguinte, com nota "difícil", no máximo 20 por dia somando o que já vencia
   (`cartaSabida`, `diasDasSabidas`); com os 1 a 7 dias de antes, pular 8 unidades dava 420 vencidas
   no 7º dia. Antes ainda, nasciam no estado New, que a revisão ignora. Os kanji só entram com 2
-  leituras e 75% certas (senão `semKanji`, e a página da unidade avisa). Quem passa lê kana
+  leituras e 75% certas (senão `semKanji`, e o Continuar traz as partes de kanji dela antes de
+  seguir; feitas, a unidade sai de `semKanji`). Quem passa lê kana
   (`pulouKana`). A aprovada conta em `ateOndeFoi`, e rever parte dela não conta como fazer.
 - **Prova direta:** a página da unidade ainda não feita oferece a prova; passando, ela vale como
   sabida (`marcarComoSabida`).
+- **Partes que ficaram para trás** (`pendentes.ts`): antes de seguir, o Continuar abre a primeira
+  parte de unidade já vencida que apresenta palavra, kanji ou ponto sem carta de memória. A carta
+  decide, não a versão do save. Assim entram o conteúdo que chegou a uma unidade depois de a pessoa
+  passar dela (os cumprimentos da a1-01 e os pontos novos da versão 13 nunca ganhavam carta nem
+  entravam na revisão) e os kanji de unidade pulada sem eles. O fim dessa parte diz que ela tinha
+  ficado para trás e o Enter segue o curso.
 - **Teste do kana:** sempre na aba do Módulo 0; "Treinar os que errou" apresenta e treina só esses,
   que passam a voltar na revisão (`kanaDaRevisao`).
 - **Revisão:** uma tecla, uma ação (`useTeclado` ignora o evento já tratado); a pausa é gravada na

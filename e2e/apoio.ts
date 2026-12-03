@@ -112,3 +112,27 @@ export function chavesDasPecas(): string[] {
   }
   return out;
 }
+
+/**
+ * As cartas que as partes das unidades apresentam (`pendentes.ts`). Save de teste com unidade aprovada
+ * precisa delas: sem carta, o Continuar traz a parte de volta, como faz com quem nunca a viu. O motor
+ * importa JSON, que o carregador do Playwright não aceita: quem carrega é o Vite.
+ */
+const cartasPorUnidade = new Map<string, string[]>();
+export async function cartasDasUnidades(ids: readonly string[]): Promise<string[]> {
+  // O Vite leva uns segundos para subir: uma vez por unidade em cada processo.
+  const faltam = ids.filter((id) => !cartasPorUnidade.has(id));
+  if (faltam.length > 0) for (const [id, cartas] of await carregarCartas(faltam)) cartasPorUnidade.set(id, cartas);
+  return ids.flatMap((id) => cartasPorUnidade.get(id) ?? []);
+}
+
+async function carregarCartas(ids: readonly string[]): Promise<[string, string[]][]> {
+  const { createServer } = await import('vite');
+  const vite = await createServer({ configFile: false, logLevel: 'silent', appType: 'custom', server: { middlewareMode: true, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] } });
+  try {
+    const m = (await vite.ssrLoadModule('/e2e/cartas-das-unidades.ts')) as { cartas: (ids: readonly string[]) => string[] };
+    return ids.map((id) => [id, m.cartas([id])]);
+  } finally {
+    await vite.close();
+  }
+}

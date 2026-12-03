@@ -1033,8 +1033,8 @@ export function NivelamentoTela({ onSair }: { onSair: () => void }) {
           </p>
           {semKanji.length > 0 && (
             <p class="lc-linha" data-testid="nv-sem-kanji">
-              Os kanji {semKanji.length === 1 ? `da ${nomeDaUnidade(semKanji[0]!)}` : `das unidades ${semKanji.map((x) => x.ordem).join(', ')}`} ficaram de fora, porque a leitura não saiu. Na página da unidade, as partes de kanji
-              estão abertas para fazer.
+              Os kanji {semKanji.length === 1 ? `da ${nomeDaUnidade(semKanji[0]!)}` : `das unidades ${semKanji.map((x) => x.ordem).join(', ')}`} ficaram de fora, porque a leitura não saiu. O Continuar traz as partes desses kanji
+              antes de seguir.
             </p>
           )}
         </div>
