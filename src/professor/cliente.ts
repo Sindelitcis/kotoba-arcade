@@ -11,7 +11,7 @@ import { UNIDADES } from '../content/curso';
 import { dayKey } from '../core/progress';
 import type { SaveData } from '../core/save';
 import type { CursoSave } from '../curso/motor';
-import { estruturaDoCurso, retratoDoAluno } from './contexto';
+import { estruturaDoCurso, retratoParaOChat } from './contexto';
 import { calcularRitmo, type Ritmo } from './ritmo';
 import { ensureDiarioSave } from './diario';
 import type { PedidoLocal } from './local';
@@ -268,10 +268,13 @@ async function lerPedacos(corpo: ReadableStream<Uint8Array>, s: ProfessorSave, a
   return texto.trim();
 }
 
-/** A conversa da tela: curso inteiro e retrato. */
+/** A conversa da tela: curso inteiro, retrato e as regras do curso (as ensinadas e as que a pergunta cita). */
 export async function perguntarAoProfessor(save: SaveData, curso: CursoSave, s: ProfessorSave, agora: number, op: OpcoesDoPedido = {}): Promise<string> {
   const ritmo: Ritmo = calcularRitmo(curso, ensureDiarioSave(save.games, agora), save.profile.daysPlayed, agora);
-  const corpo = { estrutura: estruturaDoCurso(), retrato: retratoDoAluno(save, curso, agora, ritmo), mensagens: paraMandar(s, agora) };
+  const mensagens = paraMandar(s, agora);
+  // As duas últimas falas do aluno dizem quais pontos a pergunta cita (a regra deles vai junto).
+  const perguntas = mensagens.filter((m) => m.role === 'user').slice(-2).map((m) => m.content);
+  const corpo = { estrutura: estruturaDoCurso(), retrato: retratoParaOChat(save, curso, agora, perguntas, ritmo), mensagens };
   return pedir(corpo, s, agora, op);
 }
 

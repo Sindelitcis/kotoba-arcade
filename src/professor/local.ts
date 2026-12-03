@@ -151,6 +151,10 @@ export function contextoDasTresFrases(unidade: Unidade, curso: CursoSave): Pedid
     const ex = exemplosDoPonto(g)[0];
     if (ex) l.push(`  · exemplo do curso: ${ex.jp} (${ex.kana}) = ${ex.pt}`);
   }
+  // Auditoria de 03/12/2026 (pilar 2, L12): casual com o chefe passava sem aviso.
+  l.push('- REGISTRO: se ele disser com quem fala (ou a frase deixar claro: 先生, chefe, amigo), confira se o registro combina. Registro trocado é erro da categoria registro, mesmo com a gramática certa.');
+  const casual = UNIDADES.find((x) => x.gramatica.includes('casual'));
+  if (casual && casual.ordem < unidade.ordem) l.push(`  · casual = ${REGRAS['casual']?.pt ?? GRAMATICA['casual']}. Regra do curso: ${REGRAS['casual']?.regra ?? ''}`);
   l.push('', ensinadoAteAgora(curso, unidade));
   return { modo: 'correcao', local: corta(l.join('\n')) };
 }

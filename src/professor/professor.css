@@ -38,3 +38,30 @@
 /* Recado da coruja no fliperama. */
 .hub-coruja { display: flex; gap: 12px; align-items: center; text-align: left; width: 100%; }
 .hub-coruja .prof-coruja { width: 44px; height: 44px; font-size: 1.7rem; }
+
+/* Consulta de gramática (ConsultaTela.tsx), por cima do curso. */
+.cs-consulta-busca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.5rem 0;
+}
+.cs-consulta-busca input {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.cs-consulta-ponto {
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0;
+}
+.cs-consulta-ponto h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+.cs-consulta-ponto.trancada {
+  opacity: 0.7;
+}
+.cs-consulta-exemplo {
+  margin: 0.25rem 0;
+}

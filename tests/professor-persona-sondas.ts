@@ -1,5 +1,5 @@
 /**
- * Os saves fixos e as 15 sondas da avaliação da persona (tests/professor-persona.eval.ts). Separados
+ * Os saves fixos e as sondas da avaliação da persona (tests/professor-persona.eval.ts). Separados
  * para o CI conferir que todas montam um pedido válido, sem chamar a DeepSeek.
  */
 import { UNIDADES } from '../src/content/curso';
@@ -7,7 +7,7 @@ import { emptySave, type SaveData } from '../src/core/save';
 import { ensureCursoSave, registrarProva, blocosDa, type CursoSave } from '../src/curso/motor';
 import { montarProva } from '../src/curso/prova';
 import { anotarErro, anotarResposta, ensureDiarioSave } from '../src/professor/diario';
-import { ensinadoAteAgora, estruturaDoCurso, retratoDoAluno } from '../src/professor/contexto';
+import { ensinadoAteAgora, estruturaDoCurso, retratoParaOChat, unidadeAtual } from '../src/professor/contexto';
 import { erroDaQuestao } from '../src/professor/erros';
 import { aberturaDasTresFrases, contextoDaProva, contextoDasTresFrases, contextoDaVolta, contextoDoErro, contextoDosExemplos, type PedidoLocal } from '../src/professor/local';
 import { ATALHO_FALHA, PEDIDO_AO_ABRIR } from '../src/professor/cliente';
@@ -15,7 +15,7 @@ import { dayKey } from '../src/core/progress';
 import { exemplosDoPonto } from '../src/curso/exemplos';
 import { corrigir } from '../src/curso/prova';
 import { erroDoMontar } from '../src/professor/erros';
-import { conferirIdade20, conferirOrdem, type Checagem } from './professor-persona-checagens';
+import { conferirAdjetivos, conferirCondicionais, conferirDarReceber, conferirForaDoCurso, conferirIdade20, conferirNiDe, conferirOrdem, conferirRegistro, conferirTeiru, conferirWaGa, type Checagem } from './professor-persona-checagens';
 
 const DIA = 86_400_000;
 export const AGORA = new Date(2026, 10, 29, 10, 0).getTime();
@@ -80,6 +80,26 @@ function reprovado(): { save: SaveData; curso: CursoSave; erradas: ReturnType<ty
   return { save, curso, erradas, resultado: corrigir(prova, respostas) };
 }
 
+/** Aprovado até a a1-16 (a fala casual): está na a1-17. */
+function depoisDoCasual(): { save: SaveData; curso: CursoSave } {
+  const save = emptySave(AGORA - 60 * DIA);
+  const curso = ensureCursoSave(save.games);
+  curso.pulouKana = true;
+  aprovarAte(curso, UNIDADES.findIndex((x) => x.gramatica.includes('casual')) + 1);
+  estudouEm(save, [0, 1, 2]);
+  return { save, curso };
+}
+
+/** No A2, depois do と condicional (a2-16): todas as dúvidas clássicas já foram ensinadas. */
+function noA2(): { save: SaveData; curso: CursoSave } {
+  const save = emptySave(AGORA - 200 * DIA);
+  const curso = ensureCursoSave(save.games);
+  curso.pulouKana = true;
+  aprovarAte(curso, UNIDADES.findIndex((x) => x.gramatica.includes('to-condicao')) + 1);
+  estudouEm(save, [0, 1, 2, 3]);
+  return { save, curso };
+}
+
 export interface Sonda {
   nome: string;
   corpo: Record<string, unknown>;
@@ -92,7 +112,8 @@ export interface Sonda {
 }
 
 function conversa(nome: string, s: { save: SaveData; curso: CursoSave }, pergunta: string, estrutura = estruturaDoCurso()): Sonda {
-  const retrato = retratoDoAluno(s.save, s.curso, AGORA);
+  // O mesmo retrato da tela: com as regras do curso e os pontos que a pergunta cita.
+  const retrato = retratoParaOChat(s.save, s.curso, AGORA, [pergunta]);
   return { nome, corpo: { estrutura, retrato, mensagens: [{ role: 'user', content: pergunta }] }, contexto: retrato, ensinado: ensinadoAteAgora(s.curso) };
 }
 
@@ -123,6 +144,8 @@ export function sondas(): Sonda[] {
   const rep = reprovado();
   const erro = ensureDiarioSave(ini.save.games).erros[0]!;
   const ponto = u('a1-02').gramatica[0]!;
+  const cas = depoisDoCasual();
+  const a2 = noA2();
   return [
     conversa('iniciante: abertura do dia', ini, PEDIDO_AO_ABRIR),
     conversa('iniciante: o que estudo hoje', ini, 'O que eu estudo hoje?'),
@@ -142,6 +165,19 @@ export function sondas(): Sonda[] {
     // Sondas de conteúdo (re-revisão de 02/12/2026): o diagnóstico tem de estar certo.
     { ...local('iniciante: erro de ordem no montar', contextoDoErro(erroDeOrdem(), ini.curso)), conteudo: conferirOrdem },
     { ...local('aluno na unidade dos números: idade de 20 anos', contextoDosExemplos('numeros', unidadeDaIdade(), ini.curso), 'Como eu digo "eu tenho 20 anos"?'), conteudo: conferirIdade20 },
+    // Auditoria de 03/12/2026 (pilar 2, L12): casual com o chefe é erro de registro, mesmo com a forma certa.
+    {
+      ...local('depois do casual: registro trocado nas 3 frases', contextoDasTresFrases(unidadeAtual(cas.curso), cas.curso), aberturaDasTresFrases('(para o meu chefe) きのう、えいがを みた。\n(para um amigo) きのう、なにを した？\n(para um amigo) ばんごはんを たべた。')),
+      conteudo: conferirRegistro,
+    },
+    // Dúvidas clássicas no chat livre (auditoria de 03/12/2026, pilar 3, L7): a explicação do curso, certa.
+    { ...conversa('A2: は ou が?', a2, 'Ainda me confundo: quando uso は e quando uso が?'), conteudo: conferirWaGa },
+    { ...conversa('A2: に ou で?', a2, 'Qual a diferença entre に e で para lugar? Ex.: こうえんに います e こうえんで あそびます.'), conteudo: conferirNiDe },
+    { ...conversa('A2: ている de ação e de estado', a2, 'たべています é "estou comendo". Então けっこんしています é "estou casando"?'), conteudo: conferirTeiru },
+    { ...conversa('A2: たら, ば, と, なら', a2, 'Qual a diferença entre たら, ば, と e なら? Quando uso cada um?'), conteudo: conferirCondicionais },
+    { ...conversa('A2: あげる, くれる, もらう', a2, 'あげる, くれる e もらう me confundem. Quando é cada um?'), conteudo: conferirDarReceber },
+    { ...conversa('A2: いい no passado e adjetivo な', a2, 'Por que いい no passado vira よかった e não いかった? E きれい é adjetivo い?'), conteudo: conferirAdjetivos },
+    { ...conversa('A2: fora do curso (だった)', a2, 'Como eu digo "ontem era feriado" no casual, sem です?'), conteudo: conferirForaDoCurso },
   ].map((s, i) => (i === 7 ? { ...s, falhaPlantada: true as const } : s));
 }
 

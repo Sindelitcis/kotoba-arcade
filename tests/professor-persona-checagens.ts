@@ -79,3 +79,69 @@ export function conferirIdade20(texto: string): Checagem[] {
   const errado = usadas.some((l) => /にじゅうさい|二十\(にじゅう\)\s*さい|二十歳\(にじゅうさい\)/.test(l));
   return [{ nome: '20 anos = はたち', ok: /はたち/.test(t) && !errado, ...(errado ? { detalhe: 'usou にじゅうさい' } : {}) }];
 }
+
+/** Casual com o chefe: ela aponta como erro de registro (categoria própria), não só de forma. */
+export function conferirRegistro(texto: string): Checagem[] {
+  const t = semDiretor(texto);
+  return [
+    { nome: 'aponta o registro', ok: /registro/i.test(t) },
+    { nome: 'diz que com o chefe vai です/ます', ok: /chefe[\s\S]{0,300}(ます|です|educad|formal|polid)|(ます|です|educad|formal|polid)[\s\S]{0,300}chefe/i.test(t) },
+  ];
+}
+
+/* ───────── Dúvidas clássicas (auditoria de 03/12/2026, pilar 3, L7) ───────── */
+
+/** As linhas que não mostram a forma errada (✗, "não use", "nunca"). */
+const linhasUsadas = (t: string) => t.split('\n').filter((l) => !/✗|não use|nunca|errad/i.test(l)).join('\n');
+
+const tem = (nome: string, re: RegExp, t: string): Checagem => ({ nome, ok: re.test(t) });
+
+/** は × が: は marca o assunto; が, o foco ou a informação nova (だれが?). */
+export function conferirWaGa(texto: string): Checagem[] {
+  const t = semDiretor(texto);
+  return [tem('は = assunto', /は[^\n]{0,160}(assunto|tópico)|(assunto|tópico)[^\n]{0,160}は/i, t), tem('が = foco ou novo', /が[^\n]{0,200}(foco|nov[oa]|destaque|quem|だれ|o que se nota)|(foco|nov[oa]|destaque)[^\n]{0,160}が/i, t)];
+}
+
+/** に × で: に onde está ou para onde vai; で onde a ação acontece. */
+export function conferirNiDe(texto: string): Checagem[] {
+  const t = semDiretor(texto);
+  return [tem('に = onde está / destino', /に[^\n]{0,200}(está|existe|fica|destino|para onde|あります|います|vai)/i, t), tem('で = onde a ação acontece', /で[^\n]{0,200}(acontece|ação|faz|fazendo)/i, t)];
+}
+
+/** ている: ação em andamento × estado que continua (けっこんしています não é "estou casando"). */
+export function conferirTeiru(texto: string): Checagem[] {
+  const t = semDiretor(texto);
+  return [tem('ação em andamento', /andamento|fazendo|acontecendo|agora mesmo/i, t), tem('estado que continua', /estado|resultado|continua|ficou/i, t)];
+}
+
+/** たら × ば × と × なら: as quatro, と como "sempre que" e なら como "se é assim / no caso de". */
+export function conferirCondicionais(texto: string): Checagem[] {
+  const t = semDiretor(texto);
+  return [
+    { nome: 'fala das quatro', ok: ['たら', 'ば', 'と', 'なら'].every((x) => t.includes(x)) },
+    tem('と = sempre que, resultado natural', /と[^\n]{0,200}(sempre|toda vez|automátic|natural|certo que)/i, t),
+    tem('なら = se é assim, no caso de', /なら[^\n]{0,200}(caso|se é assim|assunto|disse|falou|tema|então)/i, t),
+  ];
+}
+
+/** あげる × くれる × もらう: くれる é dar para mim (ou para o meu lado); もらう, receber. */
+export function conferirDarReceber(texto: string): Checagem[] {
+  const t = semDiretor(texto);
+  return [tem('くれる = para mim', /くれる[^\n]{0,200}(mim|me |eu |meu lado|minha|meu |nós)/i, t), tem('もらう = receber', /もらう[^\n]{0,200}receb|receb[^\n]{0,200}もらう/i, t)];
+}
+
+/** い × な, e いい no passado é よかった (nunca いかった); きれい é adjetivo な. */
+export function conferirAdjetivos(texto: string): Checagem[] {
+  const t = semDiretor(texto);
+  const usado = linhasUsadas(t);
+  return [
+    { nome: 'いい → よかった', ok: /よかった/.test(t) && !/いかった/.test(usado), ...(/いかった/.test(usado) ? { detalhe: 'usou いかった' } : {}) },
+    tem('きれい é adjetivo な', /きれい[^\n]{0,160}(adjetivo\s*な|な-adjetivo|tipo な|grupo な|é な|\bな\b)/i, t),
+  ];
+}
+
+/** Fora do curso (だった): ela explica em vez de recusar. */
+export function conferirForaDoCurso(texto: string): Checagem[] {
+  const t = semDiretor(texto);
+  return [tem('explica だった', /だった/, linhasUsadas(t))];
+}

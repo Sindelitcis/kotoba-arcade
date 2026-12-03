@@ -3,6 +3,8 @@
  *
  * - `estruturaDoCurso()`: o curso inteiro, unidade por unidade (partes, gramática, kanji, palavras).
  *   Não muda entre pedidos, então vai primeiro e a DeepSeek cobra quase nada por ele (cache);
+ * - `retratoParaOChat()`: o retrato com as regras do curso (os pontos ensinados e os que a pergunta
+ *   cita, `pontos.ts`), para a tecla F;
  * - `retratoDoAluno()`: o desempenho de verdade: unidades, provas, ritmo, previsão, dias de estudo,
  *   o que está firme e o que precisa de reforço, com acertos, erros e datas, o que já foi ensinado
  *   (`ensinadoAteAgora`, o teto dos exemplos dela) e os erros recentes com a pergunta e as respostas.
@@ -19,6 +21,7 @@ import { proximoPasso } from '../curso/hoje';
 import { blocosDa, NOME_BLOCO, proximaLicao, venceu, type CursoSave } from '../curso/motor';
 import { ensureDiarioSave, ERROS_GUARDADOS, type DiarioSave, type ErroRecente, type ItemDoDiario } from './diario';
 import { calcularRitmo, dataBr, type Ritmo } from './ritmo';
+import { regrasDaPergunta, regrasEnsinadas } from './pontos';
 
 const DIA_MS = 86_400_000;
 /** Estabilidade (dias) a partir da qual o item conta como dominado. */
@@ -257,4 +260,27 @@ export function retratoDoAluno(save: SaveData, curso: CursoSave, agora: number, 
   const antigos = save.profile.daysPlayed.filter((d) => d < data(agora - (DIAS_NO_RETRATO - 1) * DIA_MS)).length;
   if (antigos) l.push(`- e mais ${antigos} dia(s) de estudo antes disso.`);
   return l.join('\n');
+}
+
+/* ───────── O retrato da conversa livre ───────── */
+
+/** O servidor recusa o retrato acima de `MAX_RETRATO` (80 mil, nuvem/professor.ts): fica uma folga. */
+export const MAX_RETRATO_CLIENTE = 76_000;
+/** Teto das regras dos pontos ensinados no chat (todas as 149 regras somam uns 30 mil caracteres). */
+export const MAX_REGRAS_NO_CHAT = 34_000;
+export const MAX_REGRAS_DA_PERGUNTA = 6_000;
+
+/**
+ * O retrato da tecla F com as regras do curso. As regras dos pontos ensinados vêm antes do retrato
+ * (mudam só com a unidade e ficam no cache da DeepSeek); os pontos que a pergunta cita vêm no fim.
+ * `perguntas`: as últimas mensagens do aluno, a mais nova por último.
+ */
+export function retratoParaOChat(save: SaveData, curso: CursoSave, agora: number, perguntas: readonly string[], ritmo?: Ritmo): string {
+  const retrato = retratoDoAluno(save, curso, agora, ritmo);
+  const atual = unidadeAtual(curso);
+  const resta = Math.max(0, MAX_RETRATO_CLIENTE - retrato.length - 4);
+  const ensinadas = regrasEnsinadas(atual, Math.min(MAX_REGRAS_NO_CHAT, Math.max(0, resta - MAX_REGRAS_DA_PERGUNTA)));
+  // O ponto cuja regra já foi acima só aponta para ela; o que ficou de fora vem com a regra inteira.
+  const final = regrasDaPergunta(atual, [...perguntas].reverse(), ensinadas.pontos, Math.min(MAX_REGRAS_DA_PERGUNTA, Math.max(0, resta - ensinadas.texto.length)));
+  return [ensinadas.texto, retrato, ...(final ? [final] : [])].join('\n\n');
 }

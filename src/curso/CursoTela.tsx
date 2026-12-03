@@ -43,6 +43,8 @@ import { lerCodigo, OPCOES_PROVA } from './prova';
 import { falaDoExemplo, type Dialogo, type Exemplo } from './exemplos';
 import { NivelamentoTela, ProvaTela } from './ProvaTela';
 import { useTeclado } from './teclado';
+import { consultaAberta } from '../professor/consulta';
+import { ConsultaTela } from '../professor/ConsultaTela';
 import { BotoesPraticar } from './PraticarUnidade';
 import { MaisExemplos, PorQueErrei, TresFrases } from '../professor/PorQueErrei';
 import { NumerosView } from './NumerosView';
@@ -125,6 +127,8 @@ export function CursoTela() {
   const aberto = cursoAberto.value;
   // O retorno da resposta e o Seguir não ficam abaixo da dobra.
   useRetornoAVista();
+  // A consulta de gramática por cima do mapa ou da página da unidade (src/professor/ConsultaTela.tsx).
+  if (consultaAberta.value) return <ConsultaTela />;
   const sair = () => {
     cursoAberto.value = null;
     commit();
@@ -383,6 +387,13 @@ function Mapa() {
           </button>
         </p>
       )}
+
+      <p class="cs-nivelamento">
+        Dúvida de gramática?{' '}
+        <button class="ghost" onClick={() => (consultaAberta.value = true)} data-testid="cs-abrir-consulta">
+          Consulta de gramática
+        </button>
+      </p>
 
       <div class="cs-abas" role="tablist" aria-label="Partes do curso" onKeyDown={setas}>
         {ABAS.map((a) => (
@@ -683,6 +694,9 @@ function UnidadePagina({ unidade }: { unidade: Unidade }) {
               Fazer o nivelamento
             </button>
           )}
+          <button class="ghost" onClick={() => (consultaAberta.value = true)} data-testid="cs-abrir-consulta">
+            Consulta de gramática
+          </button>
           <button class="ghost" onClick={() => abrirImpresso({ tipo: 'apostila', unidade: unidade.id })} data-testid="cs-apostila">
             Apostila
           </button>
