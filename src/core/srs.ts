@@ -62,10 +62,17 @@ export function newCard(now: number): CardState {
   return fromCard(createEmptyCard(new Date(now)));
 }
 
-/** Traduz o que aconteceu no jogo para a nota do FSRS. */
-export function gradeFor(o: Outcome): Grade {
+/**
+ * Traduz o que aconteceu no jogo para a nota do FSRS. Com a carta: o acerto com dica nos passos de
+ * aprendizagem (Learning, Relearning) vale "bom". No FSRS, "difícil" num passo repete o passo, e a
+ * carta acertada sempre entre 2 ou 3 opções (a revisão de hoje mostra 3 a quem está aprendendo)
+ * nunca se formava: voltava toda rodada, a fila passava de 60 e o freio trancava o curso na
+ * unidade 3. A dica continua rendendo menos no primeiro contato (New, estabilidade inicial menor) e
+ * na cobrança (Review, intervalo menor).
+ */
+export function gradeFor(o: Outcome, card?: CardState): Grade {
   if (!o.correct) return Rating.Again;
-  if (o.hinted) return Rating.Hard;
+  if (o.hinted) return card && isLearning(card) ? Rating.Good : Rating.Hard;
   if (o.ms !== undefined && o.ms < 2500) return Rating.Easy;
   return Rating.Good;
 }
@@ -84,7 +91,7 @@ export function review(card: CardState, outcome: Outcome, now: number): CardStat
   // Relógio do computador pode andar para trás (fuso, ajuste de hora). O FSRS não aceita
   // revisão "antes" da anterior, então a revisão nunca acontece antes da última registrada.
   const when = Math.max(now, base.last_review ?? now);
-  const depois = fromCard(scheduler.next(toCard(base), new Date(when), gradeFor(outcome)).card);
+  const depois = fromCard(scheduler.next(toCard(base), new Date(when), gradeFor(outcome, base)).card);
   for (const fn of ouvintesDeRevisao) fn(depois, outcome, base.reps === 0);
   return depois;
 }

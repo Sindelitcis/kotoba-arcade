@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pickNext } from '../src/core/picker';
 import { seededRng } from '../src/core/rng';
-import { DAY, isKnown, isLearning, masteryLevel, review, retrievability, type CardState, newCard } from '../src/core/srs';
+import { DAY, isKnown, isLearning, masteryLevel, review, retrievability, State, type CardState, newCard } from '../src/core/srs';
 
 const T0 = new Date('2026-11-15T12:00:00').getTime();
 const MIN = 60_000;
@@ -46,6 +46,16 @@ describe('srs', () => {
     const hinted = review(card, { correct: true, hinted: true }, t);
     const fast = review(card, { correct: true, ms: 900 }, t);
     expect(fast.stability).toBeGreaterThan(hinted.stability);
+  });
+
+  it('acerto com dica nos passos de aprendizagem avança o passo, não repete para sempre', () => {
+    // Auditoria de retenção, 03/12/2026: "difícil" no passo repetia o passo, e a carta acertada
+    // sempre com dica nunca saía da aprendizagem.
+    let card = review(newCard(T0), { correct: true, hinted: true }, T0);
+    expect(card.state).toBe(State.Learning);
+    card = review(card, { correct: true, hinted: true }, T0 + DAY);
+    card = review(card, { correct: true, hinted: true }, T0 + 2 * DAY);
+    expect(card.state).toBe(State.Review);
   });
 
   it('relógio voltando no tempo não quebra a revisão', () => {
