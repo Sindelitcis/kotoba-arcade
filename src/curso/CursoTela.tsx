@@ -1519,7 +1519,7 @@ function FilaDaRevisao() {
       {cursoSave().freio && (
         <p class="lc-linha" data-testid="cs-revisao-freio">
           Por enquanto, as palavras novas esperam um pouco. Quando a fila passa de 60, palavra nova em cima vira esquecimento; com ela abaixo de 30, as palavras novas voltam. Gramática, leitura e o resto
-          da unidade continuam abertos, e cada rodada de revisão já ajuda. Se a fila demorar, a partir do terceiro dia uma parte nova de palavras por dia abre depois da revisão.
+          da unidade continuam abertos, e cada rodada de revisão já ajuda. Se a fila demorar, a partir do terceiro dia uma parte nova de palavras por dia abre depois da revisão. Com mais de 150 na fila, não: aí as palavras novas esperam ela baixar, e uma rodada curta vem depois de cada parte.
         </p>
       )}
     </>

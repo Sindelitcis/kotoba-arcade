@@ -68,6 +68,13 @@ export const FREIO_SOLTA = 30;
  * dia passa, sempre depois da revisão do dia.
  */
 export const FREIO_DIAS = 2;
+/**
+ * Acima disto (sem contar o kana), a parte nova de palavras e de kanji não passa nem depois dos
+ * `FREIO_DIAS`. No fim do A2, com umas 2000 cartas, uma parte nova por dia passava sempre, a fila
+ * crescia sem limite (541 vencidos com 15 min por dia, 1236 no perfil TDAH) e centenas de palavras
+ * ficavam meses sem voltar (auditoria de retenção, segunda rodada, 03/12/2026).
+ */
+export const FREIO_TRAVA = 150;
 
 export interface RevisaoDeHoje {
   kana: KanaItem[];
@@ -144,8 +151,8 @@ export function podeNivelar(save: CursoSave): boolean {
 }
 
 /** Revisou há pouco (nesta sessão): o aquecimento da unidade não emenda mais perguntas. */
-export function revisouHaPouco(save: CursoSave, now: number): boolean {
-  return save.revisouEm !== undefined && now >= save.revisouEm && now - save.revisouEm < PAUSA_DA_REVISAO;
+export function revisouHaPouco(save: CursoSave, now: number, pausa = PAUSA_DA_REVISAO): boolean {
+  return save.revisouEm !== undefined && now >= save.revisouEm && now - save.revisouEm < pausa;
 }
 
 /**
@@ -165,6 +172,29 @@ export function comNivelAnterior<T>(xs: readonly T[], n: number, deAntes: (x: T)
   // Saem os do nível menos esquecidos (os últimos da rodada).
   const saem = new Set(rodada.filter((x) => !deAntes(x)).slice(-entram.length));
   return [...rodada.filter((x) => !saem.has(x)), ...entram];
+}
+
+/**
+ * Parte da rodada que vai para o que venceu há mais tempo. Ordenada só pela chance de lembrar, a
+ * rodada pegava sempre o mais esquecido, e a palavra firme que venceu com a chance ainda alta nunca
+ * chegava à vez quando a fila era grande: かた ficava 450 dias sem voltar (auditoria de retenção,
+ * segunda rodada, 03/12/2026).
+ */
+export const PARTE_DOS_ATRASADOS = 0.2;
+
+/**
+ * `xs` reordenado para os primeiros `n` (a rodada) levarem a parte garantida dos que venceram há
+ * mais tempo, no lugar dos menos esquecidos. Eles vão para a frente, para `comNivelAnterior` não os
+ * tirar; os que saem da rodada voltam para a fila logo depois dela.
+ */
+export function comAtrasados<T>(xs: readonly T[], n: number, venceuEm: (x: T) => number): T[] {
+  const fora = xs.slice(n);
+  const entram = [...fora].sort((a, b) => venceuEm(a) - venceuEm(b)).slice(0, Math.floor(n * PARTE_DOS_ATRASADOS));
+  if (entram.length === 0) return [...xs];
+  const ficam = xs.slice(0, n - entram.length);
+  const saem = xs.slice(n - entram.length, n);
+  const novos = new Set(entram);
+  return [...entram, ...ficam, ...saem, ...fora.filter((x) => !novos.has(x))];
 }
 
 /** O que é de nível anterior ao da unidade mais adiantada (vazio no A1). */
@@ -197,7 +227,8 @@ export function revisaoDeHoje(save: CursoSave, cards: Cards, now: number): Revis
   const itens = ate > 0 ? vencidos(itensAte(ate), (i) => i.carta, cards, now) : [];
   const pontos = ate > 0 ? vencidos(pontosAte(ate), cartaDoPonto, cards, now) : [];
   const antes = deNivelAnterior(ate);
-  const daRodada = comNivelAnterior(itens, volta ? ITENS_DE_HOJE : tetoDeHoje(itens.length), (i) => antes.itens.has(i.carta));
+  const n = volta ? ITENS_DE_HOJE : tetoDeHoje(itens.length);
+  const daRodada = comNivelAnterior(comAtrasados(itens, n, (i) => cards[i.carta]!.due), n, (i) => antes.itens.has(i.carta));
   const escrever = escritasDe(daRodada, cards, ate);
   const rodada = {
     kana: kana.slice(0, volta ? KANA_DE_HOJE : kanaDeHoje(kana.length)),
@@ -257,6 +288,11 @@ export const MINIMO_DA_REVISAO = 3;
  * "Seguir o curso" do fim da rodada abria outra rodada e parecia não fazer nada.
  */
 export const PAUSA_DA_REVISAO = 3 * HORA;
+/**
+ * A pausa com a fila acima de `FREIO_TRAVA`: uma rodada, uma parte, outra rodada. Com 3 horas, quem
+ * estuda 15 minutos fazia uma rodada só, e o resto do tempo ia para as partes enquanto a fila crescia.
+ */
+export const PAUSA_COM_FILA = 10 * 60_000;
 
 /** A lição de kana pela metade foi estudada há pouco (a última carta dela, há menos de 3 horas). */
 function estudadaHaPouco(licao: LicaoKana, cards: Cards, now: number): boolean {
@@ -273,8 +309,9 @@ export function proximoPasso(save: CursoSave, cards: Cards, now: number): Passo 
   // A lição de kana pela metade, estudada há pouco, termina antes da revisão: senão a revisão
   // cortava a lição no meio. Depois de dias, a revisão vem antes e a lição retoma com um lembrete.
   if (licao && licaoPelaMetade(licao, save.modulo0 ?? 0) && estudadaHaPouco(licao, cards, now)) return { tipo: 'kana', licao };
-  const pausa = revisouHaPouco(save, now);
   const revisao = revisaoDeHoje(save, cards, now);
+  // Com a fila acima da trava, a revisão volta depois de uma parte, não depois de horas.
+  const pausa = revisouHaPouco(save, now, revisao.vencidos - revisao.vencidosKana > FREIO_TRAVA ? PAUSA_COM_FILA : PAUSA_DA_REVISAO);
   if (!pausa && tamanhoDaRodada(revisao) >= MINIMO_DA_REVISAO) return { tipo: 'revisao', revisao };
   if (licao && revisao.vencidosKana > KANA_ESPERA) return { tipo: 'revisao', revisao: { ...revisao, freio: true } };
   if (licao) return { tipo: 'kana', licao };
@@ -312,7 +349,7 @@ export function freio(save: CursoSave, cards: Cards, now: number, lugar: Lugar, 
   if (liberou?.dia === hoje && liberou.unidade === lugar.unidade.id && liberou.bloco === lugar.bloco) return null;
   const outrosDias = (save.freioDias ?? []).filter((d) => d !== hoje);
   const revisouHoje = save.revisouEm !== undefined && diaDe(save.revisouEm) === hoje;
-  if (outrosDias.length >= FREIO_DIAS && revisouHoje && liberou?.dia !== hoje) {
+  if (fila <= FREIO_TRAVA && outrosDias.length >= FREIO_DIAS && revisouHoje && liberou?.dia !== hoje) {
     save.freioLiberou = { dia: hoje, unidade: lugar.unidade.id, bloco: lugar.bloco };
     return null;
   }

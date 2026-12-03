@@ -48,6 +48,14 @@ export interface PerfilDoAluno {
   falta?: (dia: number) => boolean;
   /** Começa já sabendo kana (pulou o Módulo 0). */
   pulaKana?: boolean;
+  /**
+   * A memória do aluno, como fração da chance de lembrar do FSRS (padrão 1). O FSRS roda com os
+   * parâmetros padrão, sem ajuste à pessoa: com 0,94 a fila do fim do A2 escapava e nenhum teste via
+   * (auditoria de retenção, segunda rodada, 03/12/2026).
+   */
+  memoria?: number;
+  /** Minutos de um dia, quando variam (vence `minutos`). */
+  minutosDoDia?: (dia: number, rng: Rng) => number;
 }
 
 /** A rodada de revisão como a tela faz (`RevisaoDeHojeTela`): kana, depois palavras e kanji, depois gramática. */
@@ -109,11 +117,11 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
   // Lembra pela memória do FSRS; o que não lembra, às vezes acerta no chute.
   const acerta = (carta: string, opcoes: number): boolean => {
     const c = cards[carta];
-    const r = !c || c.state === State.New ? 0.75 : c.state !== State.Review ? 0.85 : retrievability(c, now());
+    const r = !c || c.state === State.New ? 0.75 : c.state !== State.Review ? 0.85 : retrievability(c, now()) * (perfil.memoria ?? 1);
     return rng() < r + (1 - r) / Math.max(1, opcoes);
   };
   const dias: DiaSimulado[] = [];
-  const T0 = Date.UTC(2027, 0, 4, 20);
+  const T0 = INICIO_DA_SIMULACAO;
   for (let dia = 0; dia < perfil.dias; dia++) {
     t = T0 + dia * DIA;
     minutos = 0;
@@ -122,11 +130,12 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
       dias.push({ dia, estudou: false, vencidos, perguntasDeRevisao: 0, freio: !!save.freio, freioDasPalavras: !!save.freio, partesDePalavras: 0, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
       continue;
     }
+    const orcamentoDoDia = perfil.minutosDoDia?.(dia, rng) ?? orcamento;
     let perguntasDeRevisao = 0;
     let freou = false;
     let provas = 0;
     let partesDePalavras = 0;
-    for (let passos = 0; minutos < orcamento && passos < 60; passos++) {
+    for (let passos = 0; minutos < orcamentoDoDia && passos < 60; passos++) {
       const passo = proximoPasso(save, cards, now());
       if (!passo) break;
       if (passo.tipo === 'revisao') {
@@ -220,3 +229,33 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
 
 /** A unidade (id) de uma ordem do curso. */
 export const unidadeDaOrdem = (ordem: number) => UNIDADES.find((u) => u.ordem === ordem);
+
+/** O começo das simulações e o dia seguinte ao último dia simulado. */
+export const INICIO_DA_SIMULACAO = Date.UTC(2027, 0, 4, 20);
+export const depoisDoFim = (sim: Simulacao): number => INICIO_DA_SIMULACAO + ((sim.dias.at(-1)?.dia ?? 0) + 1) * DIA;
+
+/** As palavras e os kanji formados que, no fim, venceram há mais de `dias` dias e não voltaram. */
+export function atrasadas(sim: Simulacao, dias: number): string[] {
+  const agora = depoisDoFim(sim);
+  return Object.entries(sim.cards)
+    .filter(([k, c]) => (k.startsWith('w:') || k.startsWith('k:')) && c.state === State.Review && agora - c.due > dias * DIA)
+    .map(([k]) => k);
+}
+
+/**
+ * O calendário de quem tem TDAH: falta 1 dia em 4, e de vez em quando para de 5 a 10 dias seguidos;
+ * estuda de 10 a 20 minutos (auditoria de retenção, segunda rodada).
+ */
+export function calendarioTdah(semente: number): Pick<PerfilDoAluno, 'falta' | 'minutosDoDia'> {
+  const r = seededRng(semente);
+  const parado = new Set<number>();
+  for (let d = 0; d < 3000; d++) {
+    if (r() < 0.25) parado.add(d);
+    if (r() < 0.04) {
+      const n = 5 + Math.floor(r() * 6);
+      for (let i = 0; i < n; i++) parado.add(d + i);
+      d += n;
+    }
+  }
+  return { falta: (d) => parado.has(d), minutosDoDia: (_d, rng) => 10 + Math.floor(rng() * 11) };
+}

@@ -1,0 +1,26 @@
+// @vitest-environment node
+/**
+ * O curso inteiro, do Módulo 0 ao fim do A2, com as funções de verdade (`aluno-simulado.ts`) e uma
+ * memória 6% pior que a do FSRS (que roda com os parâmetros padrão, sem ajuste à pessoa).
+ *
+ * Auditoria de retenção, segunda rodada (03/12/2026): o teste de semanas parava em 4 meses, com a
+ * memória exata do FSRS, e não via que no fim do A2 a fila passava de 700 e centenas de palavras
+ * ficavam meses sem voltar. Leva uns 3 minutos.
+ */
+import { describe, expect, it } from 'vitest';
+import { UNIDADES } from '../src/content/curso';
+import { atrasadas, simularAluno } from './aluno-simulado';
+
+const ULTIMA = Math.max(...UNIDADES.map((u) => u.ordem));
+
+describe('15 minutos por dia, todo dia, até o fim do A2', () => {
+  it('chega ao fim, a fila fica no controle e nada fica um mês sem voltar', () => {
+    const sim = simularAluno({ dias: 1500, semente: 8, memoria: 0.94, minutos: 15 });
+    const fim = sim.dias.at(-1)!;
+    expect(fim.ate).toBe(ULTIMA);
+    // Em uns dois anos e meio, não em quatro.
+    expect(fim.dia).toBeLessThan(950);
+    expect(Math.max(...sim.dias.map((d) => d.vencidos))).toBeLessThan(300);
+    expect(atrasadas(sim, 30)).toEqual([]);
+  }, 900_000);
+});

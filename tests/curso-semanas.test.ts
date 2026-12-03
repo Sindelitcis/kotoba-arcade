@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { apresentar, avaliar, notaDaPratica, opcoesPara } from '../src/core/ensino';
 import { State, type CardState } from '../src/core/srs';
-import { FREIO_DIAS, FREIO_LIGA, venceuParaRevisao } from '../src/curso/hoje';
+import { FREIO_LIGA, venceuParaRevisao } from '../src/curso/hoje';
 import { LOTES_DO_MODULO } from '../src/curso/modulo0';
 import { simularAluno } from './aluno-simulado';
 
@@ -102,9 +102,12 @@ describe('volta depois de duas semanas parado', () => {
   it('palavra nova volta em poucos dias, não em semanas', () => {
     const primeira = volta.findIndex((d) => d.partesDePalavras > 0);
     expect(primeira).toBeGreaterThanOrEqual(0);
-    expect(primeira).toBeLessThanOrEqual(3);
-    // O freio das palavras fica ligado poucos dias, não semanas.
-    expect(volta.slice(0, 30).filter((d) => d.freioDasPalavras).length).toBeLessThanOrEqual(FREIO_DIAS + 1);
+    // Com a fila acima da trava (`FREIO_TRAVA`), a palavra nova espera ela baixar: uns 5 dias de
+    // estudo, com a gramática e a leitura seguindo. Uma semana, no máximo; antes da trava eram 3,
+    // mas a fila do fim do A2 crescia sem limite (curso-semanas-a2 e curso-semanas-tdah).
+    expect(primeira).toBeLessThanOrEqual(7);
+    // O freio das palavras fica ligado poucos dias, não semanas (com a trava, uns 4).
+    expect(volta.slice(0, 30).filter((d) => d.freioDasPalavras).length).toBeLessThanOrEqual(7);
   });
 
   it('e a fila baixa em vez de crescer', () => {

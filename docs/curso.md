@@ -469,6 +469,14 @@ Tudo sai dos mesmos dados da lição, então o papel nunca fica diferente do sit
   terceiro, uma parte nova de palavras por dia abre depois da revisão do dia (`freioLiberou` no save).
   Antes, a volta de duas semanas deixava semanas sem nada novo. `tests/curso-semanas.test.ts` simula
   a volta.
+- **Trava da fila:** com mais de 150 vencidos sem o kana (`FREIO_TRAVA`), a parte nova de palavras
+  não passa nem depois dos 2 dias, e a revisão volta 10 minutos depois da rodada anterior, não 3
+  horas (`PAUSA_COM_FILA`): uma rodada, uma parte, outra rodada. Um quinto de cada rodada vai para o
+  que venceu há mais tempo (`comAtrasados`), senão a palavra firme que venceu com a chance ainda alta
+  nunca chegava à vez. Antes, no fim do A2, a fila passava de 700 com 15 minutos por dia e de 1200 no
+  perfil TDAH, e centenas de palavras ficavam meses sem voltar. `tests/curso-semanas-a2.test.ts` e
+  `tests/curso-semanas-tdah.test.ts` simulam o curso inteiro com memória 6% pior que a do FSRS (uns
+  3 a 4 minutos cada) e pedem que nada fique um mês sem voltar.
 - **Aquecimento da unidade:** as palavras de menor chance de lembrar agora, de qualquer unidade
   anterior (`aquecimentoDa`). Antes era só a unidade anterior.
 - **Leitura de kanji por par:** cada par kanji e leitura tem a própria carta (`k:人:ひと#reading`).
