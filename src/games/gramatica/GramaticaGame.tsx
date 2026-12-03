@@ -347,7 +347,7 @@ export function GramaticaGame() {
     <main class="gr">
       <header class="km-top">
         <button class="ghost" onClick={() => go('hub')}>
-          Fliperama <kbd>Esc</kbd>
+          Início <kbd>Esc</kbd>
         </button>
         <div class="gr-progress">
           <b>Kumitate</b> · montar frases

@@ -581,7 +581,7 @@ export function KanaImagensGame() {
     <main class="ki">
       <header class="km-top">
         <button class="ghost" onClick={() => go('hub')}>
-          Fliperama <kbd>Esc</kbd>
+          Início <kbd>Esc</kbd>
         </button>
         <div class="gr-progress">
           <b>Kana em imagens</b> · cada letra é um desenho

@@ -560,7 +560,7 @@ export function CenaGame() {
     <main class="cn">
       <header class="km-top">
         <button class="ghost" onClick={() => go('hub')}>
-          Fliperama <kbd>Esc</kbd>
+          Início <kbd>Esc</kbd>
         </button>
         <div class="gr-progress">
           <b>Cena Viva</b> · lugares do Japão

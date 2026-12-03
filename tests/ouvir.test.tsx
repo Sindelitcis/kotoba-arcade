@@ -2,7 +2,9 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AULAS } from '../src/aulas';
-import { app, screen } from '../src/core/app';
+import { app, cursoSave, screen } from '../src/core/app';
+import { UNIDADES } from '../src/content/curso';
+import { saveAte } from '../src/curso/quando-abre';
 import { carregarPt, esquecerPt, urlPt, type ManifestoPt } from '../src/core/fala-pt';
 import { emptySave, importSave } from '../src/core/save';
 import { tocarSequencia, type Saida, type Trecho } from '../src/core/sequencia';
@@ -197,6 +199,10 @@ describe('tela do modo Ouvir', () => {
   it('↓ escolhe a próxima aula, T mostra o texto, e com a voz desligada avisa', async () => {
     screen.value = 'ouvir';
     app.data.settings.voice = false;
+    // Com o curso todo aprovado, todas as aulas abrem (o recorte está em jornada-recorte.test.ts).
+    const curso = cursoSave();
+    const antesDoCurso = { provas: curso.provas, pulouKana: curso.pulouKana };
+    Object.assign(curso, { provas: { ...saveAte(UNIDADES.length).provas }, pulouKana: true });
     try {
       await act(() => render(<OuvirTela />, document.body));
       expect(document.body.textContent).toContain('A voz está desligada');
@@ -208,6 +214,7 @@ describe('tela do modo Ouvir', () => {
       expect(document.querySelector('[data-testid="ouvir-texto"]')?.textContent).toContain(FILA[1]?.trechos.find((t) => t.tipo === 'pt')?.texto as string);
     } finally {
       app.data.settings.voice = true;
+      Object.assign(curso, antesDoCurso);
     }
   });
 });

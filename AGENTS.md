@@ -83,8 +83,11 @@ Estado em 02/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   checagem, kanji só com 2 leituras e 75%; código com 2 letras de conferência e as unidades
   `semKanji` no plano; gramática da prova cobre cada ponto (montar quando não há lacuna nem forma).
   - **Interface:** boas-vindas, destaque com a parte atual, fliperama só com o que o curso já ensinou
-    (`curso/ensinado.ts`, inclusive Jornada, Cena Viva e Kana em imagens), moeda e XP por parte, erro
-    sem aumentar o contador, contraste e furigana mínimos, celular sem atalhos de teclado.
+    (`curso/ensinado.ts`, inclusive Jornada, Cena Viva e Kana em imagens; as lições em quadrinhos e o
+    Ouvir pelo `jornada/recorte.ts`, com cadeado e "Abre depois da unidade X" antes do clique), moeda e XP por parte, erro
+    sem aumentar o contador (`curso/contador.ts` em toda parte com fila), contraste e furigana mínimos,
+    celular sem dica de teclado (some a dica inteira, `.so-teclado`), cadeado e "Abre depois da
+    unidade X" no cartão do jogo, volta para a tela inicial chamada "Início".
 - **Navegação** (`CursoTela.tsx`): mapa em abas (Módulo 0, A1, A2) e página da unidade com as partes
   em etapas; parte feita abre em modo rever (não conta de novo nem dá moeda). Ritmo pensado para TDAH:
   revisão de hoje uma vez a cada 3 h, partes curtas, nunca mais de 2 partes de palavras seguidas

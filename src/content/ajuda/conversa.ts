@@ -27,7 +27,7 @@ export const CONVERSA: Ajuda = {
     { teclas: ['F1'], faz: 'Traduzir a última fala do personagem' },
     { teclas: ['F3'], faz: 'Ouvir de novo a última fala' },
     TECLAS_APRESENTA,
-    { teclas: ['Esc'], faz: 'Encerrar a conversa; voltar ao menu; sair para o fliperama' },
+    { teclas: ['Esc'], faz: 'Encerrar a conversa; voltar ao menu; sair para o início' },
   ],
   elementos: [
     { nome: 'Objetivos', texto: 'A lista em cima. Cada um que você cumpre fica marcado e dá moedas e XP.' },

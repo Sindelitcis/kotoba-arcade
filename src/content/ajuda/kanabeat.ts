@@ -19,7 +19,7 @@ export const KANABEAT: Ajuda = {
     { teclas: ['Backspace'], faz: 'Apagar o que foi digitado' },
     { teclas: ['Espaço'], faz: 'Pausar. Na pausa, qualquer tecla volta' },
     TECLAS_APRESENTA,
-    { teclas: ['Esc'], faz: 'Sair para o fliperama' },
+    { teclas: ['Esc'], faz: 'Sair para o início' },
     { teclas: ['Enter'], faz: 'No fim: próxima música' },
     { teclas: ['1', '2', '3'], faz: 'No fim: próxima em Hiragana, Katakana ou Palavras' },
     { teclas: ['C'], faz: 'No fim: ver quem fez as músicas' },

@@ -251,7 +251,16 @@ kbd {
   vertical-align: 0.12em;
   white-space: nowrap;
 }
-@media (pointer: coarse) { kbd { display: none; } }
+/*
+ * No toque não há teclado. Some a tecla do botão ("Seguir Enter" vira "Seguir") e some a dica de
+ * teclado inteira (.av-keys, .so-teclado), nunca só a tecla no meio da frase: esconder todo kbd
+ * deixava "Escolha com e comece com ." (re-revisão de 02/12/2026). `.so-toque` é o texto do toque.
+ */
+.so-toque { display: none; }
+@media (pointer: coarse) {
+  button kbd, .so-teclado, .av-keys > :not(button):has(kbd) { display: none; }
+  .so-toque { display: inline; }
+}
 
 input, select { accent-color: var(--brand); font: inherit; color: var(--text); }
 input[type='text'], input:not([type]) { color: var(--text); }
@@ -1536,6 +1545,14 @@ a.button[aria-disabled='true'] { pointer-events: none; opacity: 0.7; }
 .bv-passos li::before { content: counter(passo); position: absolute; left: 0; top: -2px; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-text); font-weight: 800; }
 .bv-passos li > span { color: var(--text-2); }
 .bv-botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.bv-passos details { display: grid; gap: 6px; }
+.bv-passos details > span { color: var(--text-2); }
+.bv-passos summary { cursor: pointer; }
+@media (max-width: 760px) {
+  /* Re-revisão de 02/12: no primeiro acesso, o destaque repetia o "Comece pelo kana" e empurrava tudo para baixo. */
+  body:has(.boas-vindas) .hub-curso { display: none; }
+  .bv-passos { gap: 10px; }
+}
 
 /* O destaque: onde o aluno está, com a barra; a revisão vira selo. */
 .hub-onde { display: grid; gap: 6px; max-width: 420px; margin-top: 6px; }
@@ -1582,8 +1599,12 @@ a.button[aria-disabled='true'] { pointer-events: none; opacity: 0.7; }
 /* ───────── Celular (auditoria de 29/11) ───────── */
 @media (max-width: 760px) {
   /* Na lição e com um diálogo aberto, os botões redondos (livro e ?) cobriam o Seguir e as opções. */
+  /* O mesmo nos cartões de apresentação (os "Novos" do Módulo 0 e das palavras, re-revisão de 02/12). */
   body:has(.lc-quadro) .ajuda-botao, body:has(.lc-quadro) .apr-botao, body:has(.lc-quadro) .apr-oferta,
+  body:has(.ap-cartao) .ajuda-botao, body:has(.ap-cartao) .apr-botao, body:has(.ap-cartao) .apr-oferta,
   body:has(.modal) .ajuda-botao, body:has(.modal) .apr-botao, body:has(.modal) .apr-oferta { display: none; }
+  /* No fim da página, o último cartão (o "Libera depois da unidade 1" do mapa) sobe acima dos botões redondos. */
+  body:has(.ajuda-botao) main { padding-bottom: 72px; }
   /* Cabeçalho da lição compacto: uma linha, o título cortado (a coluna da página não cresce com ele). */
   .lc { grid-template-columns: minmax(0, 1fr); }
   .lc-topo { flex-wrap: nowrap; gap: 8px; padding: 6px 10px; }
@@ -1602,3 +1623,11 @@ a.button[aria-disabled='true'] { pointer-events: none; opacity: 0.7; }
 .som-voz { display: inline-flex; align-items: center; gap: 6px; }
 .som-voz input { width: 18px; height: 18px; margin: 0; }
 .check > span { line-height: 1.3; }
+
+/* Jogo trancado pelo curso: o cadeado e quando abre ficam no próprio cartão, antes do clique. */
+.tile-abre { display: inline-flex; align-items: center; gap: 6px; justify-self: start; font-size: 0.85rem; font-weight: 700; color: var(--text); background: var(--surface-2); border-radius: var(--r-pill); padding: 4px 10px; margin-top: 4px; }
+.tile.trancado .tile-title kbd { display: none; }
+.play-now-trancado { background: var(--surface-2); color: var(--text); }
+
+/* Missão e aula trancadas: legíveis como a unidade trancada do mapa, sem opacity. */
+.jn-missao.trancada, .jn-missao.trancada:disabled { color: var(--text-2); }

@@ -375,7 +375,7 @@ export function MemoriaGame() {
     <main class="me">
       <header class="km-top">
         <button class="ghost" onClick={() => go('hub')}>
-          Fliperama <kbd>Esc</kbd>
+          Início <kbd>Esc</kbd>
         </button>
         <div class="gr-progress">
           <b>Memória</b> · imagem e palavra

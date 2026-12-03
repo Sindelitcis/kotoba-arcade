@@ -27,7 +27,7 @@ export function semNovidade(limite: string): Pergunta {
 
 export const SAVE: Pergunta = {
   p: 'Como funciona o save?',
-  r: 'O progresso grava sozinho enquanto você joga e fica neste navegador. Depois de entrar com a senha da nuvem (a mesma da Conversa e do Professor), uma cópia vai para a nuvem de poucos em poucos minutos, e o Professor oferece trazer essa cópia se este navegador estiver mais atrasado. Mesmo assim vale guardar um backup de vez em quando: no fliperama, em Ajustes, tem Exportar backup e Importar backup.',
+  r: 'O progresso grava sozinho enquanto você joga e fica neste navegador. Depois de entrar com a senha da nuvem (se a Conversa ou a professora pedirem senha, é essa mesma), uma cópia vai para a nuvem de poucos em poucos minutos, e o Professor oferece trazer essa cópia se este navegador estiver mais atrasado. Mesmo assim vale guardar um backup de vez em quando: na tela inicial, em Ajustes, tem Exportar backup e Importar backup.',
 };
 
 export const MEMORIA_UNICA: Pergunta = {

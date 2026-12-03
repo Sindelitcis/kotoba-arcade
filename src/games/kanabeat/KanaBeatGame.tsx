@@ -400,7 +400,12 @@ export function KanaBeatGame() {
       {paused && !result && (
         <div class="overlay" onClick={() => setPause(false)}>
           <h2 class="big">Pausado</h2>
-          <p class="muted">Qualquer tecla para voltar · <kbd>Esc</kbd> sai</p>
+          <p class="muted">
+            <span class="so-teclado">
+              Qualquer tecla para voltar · <kbd>Esc</kbd> sai
+            </span>
+            <span class="so-toque">Toque para voltar</span>
+          </p>
         </div>
       )}
 
@@ -467,7 +472,7 @@ result.grade === 'S' || result.record ? 'overlay win' : 'overlay'}>
               Palavras <kbd>3</kbd>
             </button>
             <button onClick={leave}>
-              Fliperama <kbd>Esc</kbd>
+              Início <kbd>Esc</kbd>
             </button>
             <button class="ghost" onClick={() => setCredits(true)} data-testid="credits">
               Músicas <kbd>C</kbd>

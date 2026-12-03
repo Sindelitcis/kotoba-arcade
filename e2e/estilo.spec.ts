@@ -270,3 +270,63 @@ test('a mancha de tinta no canto do quadro cresce com o combo e some sem ele', a
   expect(cheio.tam).toBeGreaterThan(meio.tam);
   expect(cheio.img).toMatch(/url\("data:image\/svg\+xml/);
 });
+
+test('no celular a dica de teclado some inteira, sem deixar frase quebrada', async ({ browser }) => {
+  // Re-revisão de 02/12/2026: esconder todo kbd deixava "Escolha com e comece com ." e "– a tecla no canto da carta".
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.addInitScript(({ curso, v }) => {
+    if (!localStorage.getItem('kotoba-arcade:save')) localStorage.setItem('kotoba-arcade:save', JSON.stringify({ v, cards: {}, games: { curso } }));
+  }, { curso: cursoAprovado(), v: SAVE_VERSION });
+  await page.route('https://kanjimon.online/**', (route) => route.abort());
+  await page.goto('/');
+  await page.getByTestId('hub-jornada').click();
+  await page.getByTestId('jn-etapa-kana').click();
+  const dica = page.locator('.jn-dica');
+  await expect(dica).toBeVisible();
+  expect(await dica.innerText()).not.toMatch(/Escolha com|comece com/);
+  await page.goto('/');
+  await page.getByTestId('tile-memoria').click();
+  await page.getByTestId('me-start').click();
+  // A apresentação: o botão fica, só sem a tecla.
+  const proximo = page.getByTestId('apresentacao').getByRole('button').last();
+  await expect(proximo).toBeVisible();
+  await expect(proximo.locator('kbd')).toBeHidden();
+  for (let i = 0; i < 20 && (await page.getByTestId('apresentacao').isVisible()); i++) await proximo.click();
+  await expect(page.getByTestId('me-quadro')).toBeVisible();
+  const rodape = page.locator('.av-keys');
+  expect(await rodape.innerText()).not.toMatch(/a tecla no canto|–/);
+  await ctx.close();
+});
+
+test('no celular os botões redondos (livro e ?) não cobrem o cartão de apresentação', async ({ browser }) => {
+  // Re-revisão de 02/12/2026: o CSS só os escondia com .lc-quadro, e o cartão "Novos" não tem essa classe.
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.route('https://kanjimon.online/**', (route) => route.abort());
+  await page.goto('/');
+  await expect(page.locator('.ajuda-botao')).toBeVisible();
+  await page.getByTestId('bv-kana').click();
+  await page.getByTestId('m0-comecar').click();
+  await expect(page.getByTestId('apresentacao')).toBeVisible();
+  await expect(page.locator('.lc-quadro')).toHaveCount(0);
+  await expect(page.locator('.ajuda-botao')).toBeHidden();
+  await expect(page.locator('.apr-botao')).toBeHidden();
+  await ctx.close();
+});
+
+test('no celular, no primeiro acesso, o botão de começar fica à vista e não se repete', async ({ browser }) => {
+  // Re-revisão de 02/12/2026: as boas-vindas tomavam a tela e o "Começar o Módulo 0" repetia o "Comece pelo kana".
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.route('https://kanjimon.online/**', (route) => route.abort());
+  await page.goto('/');
+  await expect(page.getByTestId('boas-vindas')).toBeVisible();
+  await expect(page.getByTestId('hub-curso')).toBeHidden();
+  await expect(page.getByTestId('bv-kana')).toBeInViewport();
+  await expect(page.getByTestId('bv-ja-leio')).toBeInViewport();
+  // O resto continua a um toque.
+  await page.getByTestId('bv-como-funciona').locator('summary').click();
+  await expect(page.getByTestId('bv-como-funciona')).toContainText('80% de acerto');
+  await ctx.close();
+});

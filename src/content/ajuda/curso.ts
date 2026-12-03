@@ -26,7 +26,7 @@ export const CURSO: Ajuda = {
     { teclas: ['1', '2', '3'], faz: 'Responder na prática' },
     { teclas: ['R'], faz: 'Ouvir de novo' },
     TECLAS_APRESENTA,
-    { teclas: ['Esc'], faz: 'Parar aqui; na unidade, voltar ao mapa; no mapa, voltar ao fliperama' },
+    { teclas: ['Esc'], faz: 'Parar aqui; na unidade, voltar ao mapa; no mapa, voltar ao início' },
   ],
   elementos: [
     { nome: 'Parte X de Y', texto: 'Onde você está na unidade. Cada parte feita fica gravada.' },

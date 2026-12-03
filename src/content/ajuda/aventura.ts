@@ -28,7 +28,7 @@ export const AVENTURA: Ajuda = {
     { teclas: ['D'], faz: 'Abrir o Diário' },
     { teclas: ['↑', '↓'], faz: 'Diário: escolher a frase' },
     TECLAS_APRESENTA,
-    { teclas: ['Esc'], faz: 'Voltar ao menu de cenas; no menu, ao fliperama' },
+    { teclas: ['Esc'], faz: 'Voltar ao menu de cenas; no menu, ao início' },
   ],
   elementos: [
     { nome: 'Leitura e significado em volta da palavra', texto: 'Palavra que você nunca viu chega com leitura e significado. Ex.: 切符 com きっぷ e "bilhete".' },

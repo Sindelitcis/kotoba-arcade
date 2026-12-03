@@ -629,7 +629,7 @@ export function RoguelikeGame() {
               Nova run <kbd>Enter</kbd>
             </button>
             <button onClick={leave}>
-              Voltar ao fliperama <kbd>Esc</kbd>
+              Voltar ao início <kbd>Esc</kbd>
             </button>
           </div>
         </div>

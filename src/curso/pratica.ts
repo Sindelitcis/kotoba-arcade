@@ -12,6 +12,7 @@
 import { avaliar, notaDaPratica, opcoesPara, type DetalheResposta } from '../core/ensino';
 import type { Rng } from '../core/rng';
 import type { CardState } from '../core/srs';
+import { contador } from './contador';
 import { montarPergunta, type ItemPratica, type Pergunta } from './motor';
 
 export interface PraticaDeps {
@@ -71,6 +72,17 @@ export class Pratica {
     return this.fila.length + (this.pergunta && !this.resposta?.certa ? 1 : 0);
   }
 
+  /** Quantas perguntas voltaram para o fim por erro. */
+  private voltas = 0;
+
+  /**
+   * O rótulo "3 de 10" da tela (`contador.ts`): o erro não aumenta o total, aparece à parte
+   * ("· +1 para rever"). Antes a tela mostrava `faltam`, que subia de 5 para 6 no erro.
+   */
+  get contador(): string {
+    return contador(this.feitas - (this.resposta ? 1 : 0), this.itens.length + this.voltas, this.itens.length);
+  }
+
   private proxima(): void {
     this.resposta = null;
     const item = this.fila.shift();
@@ -109,6 +121,7 @@ export class Pratica {
       if (dono && !c.includes(dono)) c.push(dono);
       this.confundidas.set(p.item.id, c);
       this.fila.push(p.item);
+      this.voltas++;
     }
     return this.resposta;
   }

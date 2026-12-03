@@ -470,7 +470,10 @@ function Cacada({ h, view, setView: setViewOu, setApres, deNovo, setDeNovo, rein
         <div class="overlay win" onClick={dismiss}>
           <h2 class="big win">Nível {overlay.level}!</h2>
           <p class="muted">
-            <kbd>Enter</kbd> para seguir
+            <span class="so-teclado">
+              <kbd>Enter</kbd> para seguir
+            </span>
+            <span class="so-toque">Toque para seguir</span>
           </p>
         </div>
       )}
@@ -504,7 +507,7 @@ function Cacada({ h, view, setView: setViewOu, setApres, deNovo, setDeNovo, rein
               Nova caçada <kbd>Enter</kbd>
             </button>
             <button onClick={leave}>
-              Voltar ao fliperama <kbd>Esc</kbd>
+              Voltar ao início <kbd>Esc</kbd>
             </button>
           </div>
         </div>

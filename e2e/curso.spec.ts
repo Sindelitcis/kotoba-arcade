@@ -390,8 +390,11 @@ test('nivelamento: quem acerta a unidade 1 pula para a 2', async ({ page }) => {
   await expect(page.getByTestId('cs-objetivo')).toContainText('números');
 });
 
-test('com o progresso zerado o KanjiMon espera o curso ensinar kanji', async ({ page }) => {
-  await page.getByTestId('play-now').click();
+test('com o progresso zerado o KanjiMon mostra o cadeado no cartão e, aberto, espera o curso ensinar kanji', async ({ page }) => {
+  // O "Jogar agora" não destaca jogo trancado: leva ao curso.
+  await expect(page.getByTestId('play-now')).toHaveAttribute('data-trancado', 'sim');
+  await expect(page.getByTestId('tile-abre-kanjimon')).toContainText(/Abre depois da unidade \d+ do A1/);
+  await page.getByTestId('tile-kanjimon').click();
   await expect(page.getByTestId('ainda-no-curso')).toBeVisible();
   await page.getByTestId('ainda-voltar').click();
   await expect(page.getByTestId('play-now')).toBeVisible();
@@ -518,8 +521,9 @@ test('palavras em uso: a frase errada volta no fim, e a parte só acaba com toda
   test.setTimeout(90_000);
   await irParaParte(page, 'Palavras em uso');
   const uso = page.getByTestId('cs-uso');
-  const faltam = async () => Number(((await uso.locator('.gr-tag').textContent()) ?? '').match(/faltam (\d+)/)?.[1]);
-  const total = await faltam();
+  // O contador é "1 de N": o erro não aumenta o N, aparece à parte ("+1 para rever").
+  const deN = async () => Number(((await uso.locator('.gr-tag').textContent()) ?? '').match(/de (\d+)/)?.[1]);
+  const total = await deN();
   expect(total).toBeGreaterThan(1);
   // Sem responder, não segue.
   await page.keyboard.press('Enter');
@@ -530,8 +534,9 @@ test('palavras em uso: a frase errada volta no fim, e a parte só acaba com toda
   await expect(page.getByTestId('cs-retorno')).toContainText('volta no fim');
   await page.keyboard.press('Enter');
   await expect(uso).toHaveAttribute('data-i', '1');
-  // Errou: a fila não encolhe.
-  expect(await faltam()).toBe(total);
+  // Errou: o total não cresce, a volta aparece à parte.
+  expect(await deN()).toBe(total);
+  await expect(uso.locator('.gr-tag')).toContainText(`2 de ${total} · +1 para rever`);
   for (let i = 0; i < total + 2 && (await uso.isVisible()); i++) {
     const certas = await page.getByTestId('cs-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
     await page.keyboard.press(String(certas.indexOf(true) + 1));
@@ -784,15 +789,14 @@ test('ouvir números: toca o número, o errado volta no fim com o kana do que fo
   const n = page.getByTestId('cs-numeros');
   await expect(n).toBeVisible();
   await expect.poll(() => page.evaluate(() => (window as unknown as { __tocados: string[] }).__tocados.some((s) => s.includes('/vozes/')))).toBe(true);
-  const faltam = async () => Number(((await n.locator('.gr-tag').textContent()) ?? '').match(/faltam (\d+)/)?.[1]);
-  expect(await faltam()).toBe(8);
+  await expect(n.locator('.gr-tag')).toHaveText('Ouvir números · 1 de 8');
   const marcas = await page.getByTestId('cs-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
   expect(marcas).toHaveLength(4);
   await page.keyboard.press(String(marcas.indexOf(false) + 1));
   await expect(page.getByTestId('cs-retorno')).toContainText('volta no fim');
   await expect(page.getByTestId('cs-retorno')).toContainText(/[ぁ-んァ-ン]/);
   await page.keyboard.press('Enter');
-  expect(await faltam()).toBe(8);
+  await expect(n.locator('.gr-tag')).toHaveText('Ouvir números · 2 de 8 · +1 para rever');
   for (let i = 0; i < 12 && (await n.isVisible()); i++) {
     const certas = await page.getByTestId('cs-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
     await page.keyboard.press(String(certas.indexOf(true) + 1));
