@@ -63,6 +63,10 @@ Estado em 02/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
     kana); leitura aplicada e escuta de tarefa com respostas imediatas no A2 e em parte do A1; lição
     "Sons que o brasileiro troca" com pares mínimos no Módulo 0. Partes versão 11, com migração
     conferida contra retratos da 9 e da 10 (`src/curso/retratos/`). Ver docs/curso.md.
+  - **Re-revisão de 02/12** (`tests/curso-re-revisao.test.ts`): keigo de dentro e de fora, carga
+    igualada (も na a1-02, josuushi na a1-11, 今 半 na a1-16, と condicional na a2-16), escuta em
+    todo o A1 com erradas plausíveis, かぜ = resfriado, aulas faladas em dia. Partes versão 12,
+    com retrato da 11.
   - **Provas:** corte de 80% e mínimo por seção (simulado: 60% por parte e os mínimos do JLPT);
     erradas da própria unidade; seção de produção (ditado, escrever, montar com peças sobrando);
     gramática por ponto; retentativa com prática do que errou, metade dele de volta e no máximo 3

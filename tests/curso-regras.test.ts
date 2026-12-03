@@ -57,7 +57,7 @@ describe('regras dos pontos de gramática', () => {
   });
 
   it('pontos novos da auditoria nas unidades pedidas, com 4 a 6 exemplos', () => {
-    const onde: Record<string, string> = { josuushi: 'a1-04', 'ni-iku-mokuteki': 'a1-07', 'adj-te': 'a1-10', 'jidou-tadou': 'a2-03' };
+    const onde: Record<string, string> = { josuushi: 'a1-11', 'ni-iku-mokuteki': 'a1-07', 'adj-te': 'a1-10', 'jidou-tadou': 'a2-03' };
     for (const [ponto, id] of Object.entries(onde)) {
       expect(UNIDADES.find((u) => u.id === id)!.gramatica, ponto).toContain(ponto);
       const n = exemplosDoPonto(ponto).length;
@@ -90,11 +90,12 @@ describe('par de verbos antes do てある', () => {
 });
 
 describe('A2: unidade 5 mais leve e keigo junto na entrevista', () => {
-  it('a unidade 5 fica com três formas de se; と vai para a 6; o humilde vem na 8 com o de respeito', async () => {
+  it('a unidade 5 fica com três formas de se; と vai para a 16; o humilde vem na 8 com o de respeito', async () => {
     const { UNIDADES } = await import('../src/content/curso');
     const g = (id: string) => UNIDADES.find((u) => u.id === id)!.gramatica;
     expect(g('a2-05')).toEqual(['tara', 'ba', 'nara']);
-    expect(g('a2-06')).toContain('to-condicao');
+    expect(g('a2-06')).not.toContain('to-condicao');
+    expect(g('a2-16')).toContain('to-condicao');
     expect(g('a2-08')).toEqual(expect.arrayContaining(['sonkeigo', 'kenjougo']));
     expect(g('a2-09')).not.toContain('kenjougo');
   });
@@ -107,14 +108,18 @@ describe('A2: unidade 5 mais leve e keigo junto na entrevista', () => {
 });
 
 describe('kanji redistribuídos (auditoria, anexo B)', () => {
-  it('今 年 毎 半 午 後 saem das unidades 3, 8 e 12 e entram na 17, com as palavras de volta com kanji', async () => {
+  // Re-revisão de 02/12: 今 e 半 passaram para a 16, que não tinha kanji nenhum.
+  it('今 年 毎 半 午 後 saem das unidades 3, 8 e 12: 今 e 半 entram na 16, os outros na 17, com as palavras de volta com kanji', async () => {
     const { UNIDADES } = await import('../src/content/curso');
     const movidos = [...'今年毎半午後'];
-    for (const u of UNIDADES.filter((x) => x.nivel === 'A1' && x.numero < 17)) {
+    for (const u of UNIDADES.filter((x) => x.nivel === 'A1' && x.numero < 16)) {
       for (const k of u.kanji) expect(movidos, `${u.id} ${k.k}`).not.toContain(k.k);
     }
+    const a16 = UNIDADES.find((u) => u.id === 'a1-16')!;
     const a17 = UNIDADES.find((u) => u.id === 'a1-17')!;
-    for (const k of movidos) expect(a17.kanji.map((x) => x.k), k).toContain(k);
-    for (const w of ['今|いま', '毎日|まいにち', '午後|ごご', '来年|らいねん', '後ろ|うしろ']) expect(a17.palavras.some((p) => p.startsWith(w + '|')), w).toBe(true);
+    for (const k of '今半') expect(a16.kanji.map((x) => x.k), k).toContain(k);
+    for (const k of '年毎午後') expect(a17.kanji.map((x) => x.k), k).toContain(k);
+    for (const w of ['今|いま', '半|はん']) expect(a16.palavras.some((p) => p.startsWith(w + '|')), w).toBe(true);
+    for (const w of ['毎日|まいにち', '午後|ごご', '来年|らいねん', '後ろ|うしろ']) expect(a17.palavras.some((p) => p.startsWith(w + '|')), w).toBe(true);
   });
 });

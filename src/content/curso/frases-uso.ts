@@ -21,7 +21,7 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['たなか', 'さん', 'は', '日本', 'の', '人', 'です'], pt: 'O Tanaka é do Japão.' },
     { pecas: ['名前', 'は', '何=なん', 'です', 'か'], fim: '？', pt: 'Qual é o seu nome?' },
     { pecas: ['わたし', 'は', 'えいご', 'の', '先生', 'じゃありません'], pt: 'Não sou professor de inglês.' },
-    { pecas: ['ラファエル', 'さん', 'も', 'だいがく', 'の', '学生', 'です'], pt: 'O Rafael também é estudante universitário.' },
+    { pecas: ['ラファエル', 'さん', 'は', 'だいがく', 'の', '学生', 'です'], pt: 'O Rafael é estudante universitário.' },
     { pecas: ['みなさん', '、', 'はじめまして'], pt: 'Muito prazer, pessoal.' },
     { pecas: ['どうぞ', 'よろしくおねがいします'], pt: 'Conto com vocês, por favor.' },
     { pecas: ['どうも', '、', 'ラファエル', 'です'], pt: 'Olá, sou o Rafael.' },
@@ -84,6 +84,8 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['いいえ', '、', 'いちねん', 'です'], pt: 'Não, é um ano.' },
   ],
   'a1-04': [
+    { pecas: ['お水', 'を', '一本', 'ください'], pt: 'Uma garrafa de água, por favor.' },
+    { pecas: ['三本', 'ください'], pt: 'Três, por favor.' },
     { pecas: ['あれ', 'は', '何=なん', 'です', 'か'], fim: '？', pt: 'O que é aquilo?' },
     { pecas: ['どれ', 'です', 'か'], fim: '？', pt: 'Qual é?' },
     { pecas: ['その', 'さいふ', 'は', 'いくら', 'です', 'か'], fim: '？', pt: 'Quanto custa essa carteira?' },
@@ -417,6 +419,8 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['へや', 'に', '入ります=はいります<入る'], pt: 'Entro no quarto.' },
   ],
   'a1-16': [
+    { pecas: ['今', '、', '何時'], fim: '？', pt: 'Que horas são agora?' },
+    { pecas: ['九時', '半', 'だ', 'よ'], pt: 'São nove e meia.' },
     { pecas: ['ううん', '、', '行かない=いかない<行く'], pt: 'Não, não vou.' },
     { pecas: ['ほんとう'], fim: '？', pt: 'Sério?' },
     { pecas: ['すごい', 'ね'], pt: 'Incrível, hein!' },
@@ -466,6 +470,7 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['今月', 'は', 'ひま', 'です'], pt: 'Este mês estou livre.' },
     { pecas: ['毎週', '日曜日', 'に', 'こうえん', 'へ', '行きます=いきます<行く'], pt: 'Todo domingo vou ao parque.' },
     { pecas: ['来年', 'だいがく', 'に', '入ります=はいります<入る'], pt: 'Ano que vem entro na universidade.' },
+    { pecas: ['いいえ', '、', 'まだまだ', 'です'], pt: 'Que nada, ainda falta muito.' },
   ],
   'a1-18': [
     { pecas: ['母', 'は', '元気', 'です'], pt: 'Minha mãe está bem de saúde.' },

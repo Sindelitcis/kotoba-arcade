@@ -12,7 +12,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
     numero: 6,
     titulo: 'Compras e trocas',
     consigo: 'comprar, reclamar de um produto e pedir troca',
-    gramatica: ['temo', 'noni', 'node', 'dake-shika', 'to-condicao'],
+    gramatica: ['temo', 'noni', 'node', 'dake-shika'],
     kanji: [
       { k: '売', leitura: 'う', em: '売る' },
       { k: '買', leitura: 'か', em: '買う' },
@@ -180,6 +180,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'のりおくれる|のりおくれる|perder (o trem, o ônibus)',
       'じゅうたい|じゅうたい|congestionamento',
       'こむ|こむ|ficar lotado',
+      'けれども|けれども|mas, porém',
     ],
     notas: [
       {
@@ -233,6 +234,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'おせわになります|おせわになります|obrigado desde já pela atenção',
       'もうしわけありません|もうしわけありません|sinto muito (formal)',
       'おきゃくさま|おきゃくさま|cliente (com respeito)',
+      'さま|さま|senhor, senhora (depois do nome, bem formal)|É o さん de cerimônia. A empresa escreve ラファエルさま no começo do e-mail ou da carta para o cliente ou o candidato, e a loja chama o cliente de おきゃくさま. Como さん, nunca vai no próprio nome.',
       'じょうし|じょうし|chefe (quem está acima)',
       'ぶちょう|ぶちょう|chefe de departamento',
       'けいご|けいご|linguagem de respeito (keigo)',
@@ -248,7 +250,6 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'よろしい|よろしい|está bem (formal)',
       'しょうち|しょうち|ciente, de acordo|しょうちしました: entendido. No trabalho, soa melhor que 分かりました.',
       'もちろん|もちろん|claro, com certeza',
-      'けれども|けれども|mas, porém',
       'つごう|つごう|disponibilidade, conveniência',
       'ピアノ|ピアノ|piano',
       'まんが|まんが|mangá, quadrinhos',
@@ -260,6 +261,12 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       {
         titulo: 'As três famílias do keigo',
         texto: 'O keigo tem três famílias. O de respeito (そんけいご) eleva o que o outro faz: いらっしゃる, おっしゃる. O de humildade (けんじょうご) abaixa o que eu faço para alguém: まいる, いたす. O polido (ていねいご) é o です e o ます de sempre. As diretrizes oficiais separam ainda mais, em cinco tipos, mas para o dia a dia as três bastam.',
+        fontes: [KEIGO],
+        conferida: true,
+      },
+      {
+        titulo: 'Dentro e fora da empresa',
+        texto: 'O keigo depende de quem está ouvindo. Falando com alguém de fora da empresa (um cliente, um candidato, uma visita), o seu chefe é da sua casa: ele leva humildade, como você. A recepcionista diz ぶちょうは まいります, e nunca いらっしゃいます. Pelo mesmo motivo, ela fala do chefe sem さん: ぶちょうの すずきが お会いします. Entre colegas, dentro da empresa, o chefe volta a ganhar o respeito: ぶちょうは いらっしゃいますか.',
         fontes: [KEIGO],
         conferida: true,
       },

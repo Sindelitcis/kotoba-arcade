@@ -18,7 +18,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 1,
     titulo: 'Prazer em conhecer',
     consigo: 'me apresentar: dizer meu nome, de onde sou e o que faço',
-    gramatica: ['desu', 'san', 'wa', 'ka', 'ja-arimasen', 'no', 'mo'],
+    gramatica: ['desu', 'san', 'wa', 'ka', 'ja-arimasen', 'no'],
     kanji: [
       { k: '日', leitura: 'に', em: '日本' },
       { k: '本', leitura: 'ほん', em: '日本' },
@@ -95,7 +95,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 2,
     titulo: 'Números',
     consigo: 'dizer números, minha idade e meu telefone',
-    gramatica: ['numeros', 'nansai'],
+    gramatica: ['numeros', 'nansai', 'mo'],
     kanji: [
       { k: '一', leitura: 'いち', em: '一' },
       { k: '二', leitura: 'に', em: '二' },
@@ -231,7 +231,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'おととい|おととい|anteontem',
       'まいあさ|まいあさ|toda manhã',
       'まいばん|まいばん|toda noite',
-      'まいつき|まいつき|todo mês|Aqui 月 é つき, "lua, mês", a leitura japonesa: o mês era contado pela lua.',
+      'まいつき|まいつき|todo mês|Aqui o mês se lê つき, que também quer dizer lua: o mês era contado pela lua.',
       'まいとし|まいとし|todo ano|Também se diz まいねん.',
       '一日|いちにち|um dia (inteiro)|Como data, 一日 é ついたち, "dia primeiro" (unidade 12).',
       'はんぶん|はんぶん|metade',
@@ -254,7 +254,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 4,
     titulo: 'Na konbini',
     consigo: 'comprar numa loja de conveniência: perguntar o preço, pedir e pagar',
-    gramatica: ['kosoado', 'kono-sono', 'ikura', 'wo-kudasai', 'yo-ne', 'josuushi'],
+    gramatica: ['kosoado', 'kono-sono', 'ikura', 'wo-kudasai', 'yo-ne'],
     kanji: [
       { k: '円', leitura: 'えん', em: '百円' },
       {
@@ -752,7 +752,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 11,
     titulo: 'Comprar roupa',
     consigo: 'perguntar se tem, pedir outro tamanho ou cor e escolher',
-    gramatica: ['arimasu-ka', 'ni-shimasu', 'hoshii', 'ga-contraste'],
+    gramatica: ['arimasu-ka', 'ni-shimasu', 'hoshii', 'ga-contraste', 'josuushi'],
     kanji: [
       { k: '白', leitura: 'しろ', em: '白' },
       { k: '赤', leitura: 'あか', em: '赤', extra: true },
@@ -991,7 +991,7 @@ export const A1: readonly UnidadeEscrita[] = [
       '外国人|がいこくじん|estrangeiro',
       'アルバイト|アルバイト|trabalho de meio período',
       'みせ|みせ|loja',
-      'すんでいます|すんでいます|moro (em)',
+      'すんでいます|すんでいます|moro (em)|Com に: ブラジルに すんでいます. Morar é estar num lugar, por isso não leva で.',
       'しっています|しっています|sei, conheço',
       'けっこんしています|けっこんしています|sou casado',
       'できる|できる|conseguir, saber fazer; ficar pronto',
@@ -1114,8 +1114,13 @@ export const A1: readonly UnidadeEscrita[] = [
     titulo: 'Com amigos',
     consigo: 'conversar no jeito casual com amigos',
     gramatica: ['jisho-kei', 'nai-kei', 'naide-kudasai', 'casual'],
-    kanji: [],
+    kanji: [
+      { k: '今', leitura: 'いま', em: '今' },
+      { k: '半', leitura: 'はん', em: '半' },
+    ],
     palavras: [
+      '今|いま|agora|Na unidade 3, em kana; agora com o kanji.',
+      '半|はん|e meia|Na unidade 3, em kana; agora com o kanji.',
       'うん|うん|é, sim (casual)',
       'ううん|ううん|não (casual)',
       'ほんとう|ほんとう|verdade',
@@ -1165,8 +1170,6 @@ export const A1: readonly UnidadeEscrita[] = [
     consigo: 'contar experiências e a ordem das coisas',
     gramatica: ['ta-kei', 'ta-koto-ga-aru', 'mae-ni-ato-de', 'te-kara', 'mada-mou'],
     kanji: [
-      { k: '今', leitura: 'いま', em: '今' },
-      { k: '半', leitura: 'はん', em: '半' },
       { k: '午', leitura: 'ご', em: '午前' },
       {
         k: '前',
@@ -1198,8 +1201,6 @@ export const A1: readonly UnidadeEscrita[] = [
       { k: '回', leitura: 'かい', em: '一回', extra: true },
     ],
     palavras: [
-      '今|いま|agora|Na unidade 3, em kana; agora com o kanji.',
-      '半|はん|e meia|Na unidade 3, em kana; agora com o kanji.',
       '午前|ごぜん|de manhã (a.m.)|Na unidade 3, em kana; agora com o kanji.',
       '午後|ごご|de tarde (p.m.)|Na unidade 3, em kana; agora com o kanji.',
       '毎日|まいにち|todo dia|Na unidade 3, em kana; agora com o kanji.',
@@ -1220,6 +1221,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'きょねん|きょねん|ano passado',
       'ことし|ことし|este ano|Com kanji é 今年, leitura especial aprendida inteira.',
       'まだ|まだ|ainda (não)',
+      'まだまだ|まだまだ|ainda falta muito|A resposta modesta a um elogio: 日本語がじょうずですね → いいえ、まだまだです. Agradecer e concordar soa convencido; まだまだ é o costume.',
       'もう|もう|já',
       'まえに|まえに|antes de',
       'あとで|あとで|depois',

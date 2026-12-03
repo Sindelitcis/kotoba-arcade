@@ -153,7 +153,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   /* Unidade 9 */
   'contraste-ni-de': {
     pt: 'に ou で?',
-    regra: 'に diz onde algo está (com あります e います) e para onde se vai (com いく, くる, かえる). で diz onde uma ação acontece: comer, estudar, comprar, trabalhar. うちに います (estou em casa) × うちで たべます (como em casa). Pergunte ao verbo: é de estar ou de ir? Vai に. É uma coisa que se faz ali? Vai で.',
+    regra: 'に diz onde algo está (com あります e います) e para onde se vai (com いく, くる, かえる). で diz onde uma ação acontece: comer, estudar, comprar, trabalhar. うちに います (estou em casa) × うちで たべます (como em casa). Pergunte ao verbo: é de estar ou de ir? Vai に. É uma coisa que se faz ali? Vai で. Dois verbos fogem da regra e levam に: すむ (morar, ブラジルに すんでいます) e のる (subir num veículo, でんしゃに のります).',
   },
   'contador-nin': {
     regra: 'Para contar pessoas: ひとり (uma), ふたり (duas) e, do três em diante, o número com にん: さんにん, よにん (aqui o 4 é よ, nem し nem よん), ごにん, ななにん. Para perguntar: なんにんですか.',
@@ -436,7 +436,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   /* Unidade 9 */
   kenjougo: {
     pt: 'a linguagem de humildade',
-    regra: 'Para falar com humildade do que você mesmo faz: いく e くる viram まいる; する vira いたす; いう vira もうす (ラファエルと もうします, eu me chamo Rafael); いる vira おる. Para visitar ou perguntar a alguém acima, うかがう; para ver algo dele, はいけんする. Com outros verbos: お, o verbo sem ます e する: おもちします (eu levo para o senhor).',
+    regra: 'Para falar com humildade do que você mesmo faz: いく e くる viram まいる; する vira いたす; いう vira もうす (ラファエルと もうします, eu me chamo Rafael); いる vira おる. Para visitar ou perguntar a alguém acima, うかがう; para ver algo dele, はいけんする. Com outros verbos: お, o verbo sem ます e する: おもちします (eu levo para o senhor). Quem é da sua empresa conta como você: falando com alguém de fora, o seu chefe também leva humildade (ぶちょうは もうすぐ まいります), nunca いらっしゃる.',
   },
   'sasete-kudasai': {
     regra: 'させて ください é deixe que eu faça: わたしに やらせて ください. É a forma de mandar ou deixar fazer, que vem na próxima unidade, com ください.',

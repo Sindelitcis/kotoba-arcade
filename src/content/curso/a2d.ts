@@ -10,7 +10,7 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
     numero: 16,
     titulo: 'Pela cidade',
     consigo: 'explicar caminhos e dizer quando e durante quanto tempo faço algo',
-    gramatica: ['te-iku-kuru', 'toki', 'aida', 'uchi-ni', 'made-ni'],
+    gramatica: ['te-iku-kuru', 'toki', 'aida', 'uchi-ni', 'made-ni', 'to-condicao'],
     kanji: [
       { k: '通', leitura: 'とお', em: '通る' },
       {

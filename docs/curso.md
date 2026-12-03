@@ -149,12 +149,19 @@ próxima parte; a tecla U mostra o mapa das unidades.
   com algo que ela ainda não fez. A palavra que perdeu o kanji conta como a mesma que ela viu com
   kanji (`retratos/escrita-antes-da-v11.json`). Testes: `tests/curso-motor.test.ts`, com o caso de
   quem está na parte 6 da unidade 1.
+  Na versão 12 (re-revisão de 02/12/2026) pontos e kanji mudaram de unidade para igualar a carga:
+  も na a1-02, josuushi na a1-11, 今 e 半 na a1-16, と condicional na a2-16; a a2-08 ganhou さま e
+  a a2-07 ficou com けれども. A migração usa o retrato da 11 (`retratos/partes-v11.json`); a escrita
+  antiga só vale para quem vem de antes da 11. Os casos de cada achado estão em
+  `tests/curso-re-revisao.test.ts`.
 - **Partes novas da versão 11** (`partes-novas.ts`, `PartesNovas.tsx`, conteúdo em `content/curso/`):
   - **Contraste** (`contrastes.ts`): a mesma frase e a partícula que dá o sentido pedido; o erro
     diz o porquê. に × へ × で no fim da unidade 8 e は × が na 9, antes do completar.
   - **Escuta** (`escutas.ts`): uma conversa de 6 a 10 falas só no áudio, com uma pergunta do tipo
     "o que a pessoa vai fazer primeiro?" (課題理解), e respostas imediatas (即時応答): uma fala e
-    três respostas, a pessoa escolhe a que cabe. Vem depois do diálogo.
+    três respostas, a pessoa escolhe a que cabe. Vem depois do diálogo, em todas as unidades do A1
+    e do A2. A conversa da escuta não repete o diálogo da unidade, e as respostas erradas são
+    plausíveis (o mesmo verbo no tempo errado, sim e não trocados), nunca absurdas.
   - **Leitura aplicada** (`leituras-aplicadas.ts`): um texto da vida real (aviso do prédio,
     anúncio de vaga, saquinho de remédio), de 150 a 300 caracteres, com 2 ou 3 perguntas. Vem
     depois da leitura graduada.
@@ -488,7 +495,8 @@ maru são ditos em japonês, e o pequeno solto vira "や pequeno" (`tests/fala-m
 
 A lição **Sons que o brasileiro troca** (`curso/sons.ts`, tela `SonsTela.tsx`) fecha o módulo, sem
 lote de kana: vogal longa (おばさん × おばあさん), っ (きて × きって), ん como sílaba (こな × こんな),
-e/o no fim que não viram i/u (さけ × さき) e つ (つき × すき). Cada som tem a explicação falada e os
+e/o no fim que não viram i/u (さけ × さき, まち × まて), つ (つき × すき) e o R do começo, que é
+batido e não aspirado (れい × へい, らく × はく). Cada som tem a explicação falada e os
 pares mínimos para ouvir; no fim, o treino toca uma palavra do par e a pessoa escolhe qual ouviu (a
 errada volta uma vez). Não guarda progresso nem tranca nada (`tests/curso-sons.test.ts`).
 
