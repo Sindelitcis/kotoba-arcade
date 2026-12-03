@@ -6,7 +6,8 @@ import preact from '@preact/preset-vite';
 export default defineConfig({
   plugins: [preact()],
   test: {
-    environment: 'happy-dom',
+    // Node, não happy-dom: o fetch do happy-dom manda a própria origem e o site recusa (403).
+    environment: 'node',
     include: ['tests/professor-persona.eval.ts'],
     testTimeout: 15 * 60_000,
   },

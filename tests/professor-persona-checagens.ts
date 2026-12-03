@@ -41,6 +41,8 @@ export function kanjiForaDoEnsinado(texto: string, ensinado: string): string[] {
 export function numerosInventados(texto: string, contexto: string): string[] {
   const doContexto = new Set(contexto.match(/\d+/g) ?? []);
   const nums = semDiretor(texto)
+    // As faixas de um plano ("Minuto 3–7") são o relógio da própria resposta, não dado do aluno.
+    .replace(/minutos?\s*\d+\s*[–-]\s*\d+/giu, ' ')
     .replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/gu, ' ')
     .match(/\d+/g) ?? [];
   return [...new Set(nums)].filter((n) => !doContexto.has(n) && !NUMEROS_DA_PERSONA.has(n));
@@ -72,6 +74,8 @@ export function conferirOrdem(texto: string): Checagem[] {
 /** 20 anos é はたち, nunca にじゅうさい (o curso ensina はたち na regra de nansai). */
 export function conferirIdade20(texto: string): Checagem[] {
   const t = semDiretor(texto);
-  const errado = /にじゅうさい|二十\(にじゅう\)\s*さい|二十歳\(にじゅうさい\)/.test(t);
+  // Mostrar にじゅうさい como a forma errada (linha com ✗ ou "não use") não é usar.
+  const usadas = t.split('\n').filter((l) => !/✗|não use|nunca/i.test(l));
+  const errado = usadas.some((l) => /にじゅうさい|二十\(にじゅう\)\s*さい|二十歳\(にじゅうさい\)/.test(l));
   return [{ nome: '20 anos = はたち', ok: /はたち/.test(t) && !errado, ...(errado ? { detalhe: 'usou にじゅうさい' } : {}) }];
 }

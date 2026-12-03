@@ -333,6 +333,18 @@ describe('avaliação da persona: as checagens e as sondas (sem chamar a DeepSee
     expect(conferirOrdem('As peças estavam certas, só a ordem não: です vai no fim.').every((c) => c.ok)).toBe(true);
     expect(conferirIdade20('わたしは 二十(にじゅう)さいです').every((c) => c.ok)).toBe(false);
     expect(conferirIdade20('20 anos é especial: はたち. わたしは はたちです.').every((c) => c.ok)).toBe(true);
+    // Avaliação real de 03/12/2026: mostrar a forma errada com ✗ não é usá-la.
+    expect(conferirIdade20('**わたしははたちです。**\n\n✗ わたしはにじゅうさいです。 — 20 anos é はたち.').every((c) => c.ok)).toBe(true);
+    expect(conferirIdade20('Não use にじゅうさい: é はたち.').every((c) => c.ok)).toBe(true);
+  });
+
+  it('as faixas de minuto de um plano não contam como número inventado', () => {
+    expect(numerosInventados('**Minuto 0–3** leia. **Minuto 3–7** escreva. **Minuto 7–10** fale.', 'plano de 10 minutos')).toEqual([]);
+    expect(numerosInventados('Você acertou 7 de 12.', 'acertou 6 de 12')).toEqual(['7']);
+  });
+
+  it('nome de pessoa vai em kana se o kanji não foi ensinado', () => {
+    expect(PERSONA).toContain('Nome de pessoa vai em kana');
   });
 
   it('as 17 sondas montam pedidos que a rota aceita, uma só com falha plantada', () => {
