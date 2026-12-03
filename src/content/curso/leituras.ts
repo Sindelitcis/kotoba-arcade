@@ -58,7 +58,7 @@ const LEITURAS_A1: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['わたし', 'は', 'くだもの', 'が', '大好き', 'です'], pt: 'Eu adoro fruta.' },
       { pecas: ['まいにち', 'くだもの', 'を', '食べます=たべます<食べる'], pt: 'Como fruta todo dia.' },
       { pecas: ['にく', 'も', '好き', 'です'], pt: 'Gosto de carne também.' },
-      { pecas: ['コーヒー', 'は', 'きらい', 'です'], pt: 'De café eu não gosto.' },
+      { pecas: ['コーヒー', 'は', '好き', 'じゃありません'], pt: 'De café eu não gosto.' },
     ],
   },
   'a1-06': {

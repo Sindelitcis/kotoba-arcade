@@ -103,3 +103,27 @@ describe('あなた e as reações curtas', () => {
     expect(dialogo('a1-12').map((f) => f.jp)).not.toContain('見たいです。');
   });
 });
+
+describe('falas que um nativo diria', () => {
+  it('não gostar é 好きじゃありません; きらい fica para "detesto"', () => {
+    expect(escuta('a1-05').tarefa!.falas.map((f) => f.jp)).toContain('いいえ、コーヒーは好きじゃありません。');
+    for (const f of escuta('a1-05').tarefa!.falas) expect(f.jp).not.toContain('きらい');
+  });
+
+  it('a quem parece mal se pergunta どうしたんですか, não どうしてかなしいんですか', () => {
+    for (const f of tudo()) expect(f.jp, f.jp).not.toContain('どうしてかなしい');
+    expect(escuta('a2-15').imediatas.map((i) => i.fala.jp)).toContain('どうしたんですか？');
+  });
+
+  it('na despedida, おせわになりました se devolve com こちらこそ', () => {
+    const i = escuta('a2-19').imediatas.find((x) => x.fala.jp.includes('おせわになりました'))!;
+    expect(i.respostas[0]!.jp).toBe('こちらこそ、おせわになりました。');
+  });
+
+  it('frase que soa dura vem com nota de quando usar', () => {
+    for (const jp of ['いやです。', 'それはちがいます。', 'おさけがきらいです。']) {
+      expect(usoDa(u('a1-15')).concat(usoDa(u('a1-05'))).find((e) => e.jp === jp)?.nota, jp).toBeTruthy();
+    }
+    expect(usoDa(u('a2-03')).find((e) => e.jp === 'しつれいですよ。')?.nota).toBeTruthy();
+  });
+});

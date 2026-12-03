@@ -706,3 +706,7 @@ mas o aluno ouvia um japonês só, de livro. Desde então (`tests/curso-contexto
   reagem ao que ouvem (そうですか, いいですね, なるほど), e convite se aceita com いいですね.
   Atenção: uma frase de uso que muda de lote pode partir uma parte de uso em duas e mudar a
   impressão das partes (`curso-motor`); confira antes de trocar palavras de uma frase.
+- **Falas de nativo:** não gostar é 好きじゃありません (きらい é "detesto" e vem com nota); a quem
+  parece mal se pergunta どうしたんですか; na despedida, おせわになりました se devolve com こちらこそ;
+  recusa é すみません + 〜はちょっと no ar. Frase de uso que soa dura (いやです, それはちがいます,
+  しつれいですよ) leva nota de quando se diz.

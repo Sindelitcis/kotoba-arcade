@@ -574,13 +574,13 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
     imediatas: [
       {
         quem: 'Amigo',
-        fala: { pecas: ['どうして', 'かなしい', 'んです', 'か'], fim: '？', pt: 'Por que você está triste?' },
+        fala: { pecas: ['どう', 'した<する', 'んです', 'か'], fim: '？', pt: 'O que aconteceu?' },
         respostas: [
           { pecas: ['犬', 'が', '死んで=しんで<死ぬ', 'しまった<しまう', 'んです'], pt: 'É que meu cachorro morreu.' },
           { pecas: ['犬', 'を', 'しかりました<しかる'], pt: 'Dei bronca no cachorro.' },
           { pecas: ['かなしい', 'です', 'か'], fim: '？', pt: 'Está triste?' },
         ],
-        porque: 'どうして pede o motivo: 〜んです explica.',
+        porque: 'どうしたんですか é o que se diz a quem parece mal: pergunta o que houve, e 〜んです explica.',
       },
       {
         quem: 'Mãe',
@@ -735,11 +735,11 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         quem: 'Colega',
         fala: { pecas: ['長い', 'あいだ', 'おせわになりました'], pt: 'Obrigado por tudo durante esse tempo.' },
         respostas: [
-          { pecas: ['いいえ', '、', 'また', '会いましょう=あいましょう<会う'], pt: 'Imagina. Vamos nos ver de novo.' },
+          { pecas: ['こちらこそ', '、', 'おせわになりました'], pt: 'Eu é que agradeço por tudo.' },
           { pecas: ['おせわになります'], pt: 'Conto com você desde já.' },
           { pecas: ['はじめまして'], pt: 'Muito prazer.' },
         ],
-        porque: 'É uma despedida: responde-se com gentileza e um até a próxima. おせわになります é para o começo.',
+        porque: 'Na despedida, devolve-se o agradecimento: こちらこそ、おせわになりました. おせわになります é para o começo.',
       },
     ],
   },
@@ -903,7 +903,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
       contexto: 'Na lanchonete, a Yamada e o Rafael fazem o pedido.',
       falas: [
         { quem: 'Yamada', pecas: ['ラファエル', 'さん', 'は', 'コーヒー', 'が', '好き', 'です', 'か'], fim: '？', pt: 'Rafael, você gosta de café?' },
-        { quem: 'Rafael', pecas: ['いいえ', '、', 'コーヒー', 'は', 'きらい', 'です'], pt: 'Não, de café eu não gosto.' },
+        { quem: 'Rafael', pecas: ['いいえ', '、', 'コーヒー', 'は', '好き', 'じゃありません'], pt: 'Não, de café eu não gosto.', nota: 'きらい é forte, quase "detesto". Para dizer que não gosta, 好きじゃありません.' },
         { quem: 'Rafael', pecas: ['こうちゃ', 'が', '好き', 'です'], pt: 'Gosto de chá preto.' },
         { quem: 'Yamada', pecas: ['わたし', 'は', 'コーヒー', 'を', '飲みます=のみます<飲む'], pt: 'Eu vou tomar café.' },
         { quem: 'Yamada', pecas: ['パン', 'と', 'たまご', 'も', '食べます=たべます<食べる'], pt: 'E vou comer pão e ovo também.' },
@@ -1181,7 +1181,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
           { pecas: ['はい', '、', 'ひま', 'じゃありません'], pt: 'Sim, não estou livre.' },
           { pecas: ['はい', '、', 'いそがしい', 'です'], pt: 'Sim, estou ocupado.' },
         ],
-        porque: 'Para recusar com educação, basta 〜はちょっと. Não precisa explicar.',
+        porque: 'すみません e 〜はちょっと, deixando a frase no ar, já é a recusa educada; quem ouve entende. Responder com はい ou いいえ seco soa duro.',
       },
     ],
   },
