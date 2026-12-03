@@ -6,17 +6,24 @@
  * - Escuta: a conversa da tarefa só no áudio, a pergunta "o que vai fazer primeiro?", e depois o texto
  *   com a tradução; em seguida, as respostas imediatas (ouvir uma fala e escolher a resposta).
  * - Leitura aplicada: o aviso ou o e-mail inteiro (T mostra a tradução) e as perguntas.
+ * - Escrever (escrever.ts): do português para o japonês digitando, e a escrita livre, pulável.
  */
-import { useLayoutEffect, useMemo, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Unidade } from '../content/curso';
-import { Furigana } from '../core/Furigana';
+import { app, commit } from '../core/app';
+import { avaliar, foiApresentado, notaDaPratica, registrarErro } from '../core/ensino';
+import { Furigana, Misto } from '../core/Furigana';
+import { romajiToHiragana } from '../core/kana';
+import { TresFrases } from '../professor/PorQueErrei';
 import { Icone } from '../core/Icone';
 import { useSemLegenda } from '../core/LegendaVoz';
 import { shuffle } from '../core/rng';
 import { tocarSequencia, type Trecho } from '../core/sequencia';
 import { contador } from './contador';
 import { falaDoExemplo, type Exemplo } from './exemplos';
-import type { Bloco } from './motor';
+import { avaliarPonto, cartaDoPonto, type Bloco } from './motor';
+import { comparaComModelo, conferirFrase, escreverDa, outrosJeitos, tarefaLivreDa, type ItemDeEscrever } from './escrever';
+import { avisoDasFaladas, confereKana } from './exercicios';
 import type { Contraste, Escuta, ItemDeContrasteMontado, LeituraAplicada } from './partes-novas';
 import { useTeclado } from './teclado';
 import './partes-novas.css';
@@ -24,10 +31,11 @@ import './partes-novas.css';
 type Fim = (acertos?: number) => void;
 
 /** O bloco novo na tela. CursoTela chama este componente para os tipos que não conhece. */
-export function BlocoNovo({ bloco, onFim }: { unidade: Unidade; bloco: Bloco; onFim: Fim }) {
+export function BlocoNovo({ unidade, bloco, onFim }: { unidade: Unidade; bloco: Bloco; onFim: Fim }) {
   if (bloco.tipo === 'contraste') return <ContrasteView contraste={bloco.contraste} onFim={onFim} />;
   if (bloco.tipo === 'escuta') return <EscutaView escuta={bloco.escuta} onFim={onFim} />;
   if (bloco.tipo === 'aplicada') return <AplicadaView leitura={bloco.leitura} onFim={onFim} />;
+  if (bloco.tipo === 'escrever') return <EscreverView unidade={unidade} onFim={onFim} />;
   return null;
 }
 
@@ -377,6 +385,186 @@ function AplicadaView({ leitura, onFim }: { leitura: LeituraAplicada; onFim: Fim
         </button>
         <button class="primary" disabled={i >= 0 && escolha === null} onClick={seguir} data-testid="cs-seguir">
           {i < 0 ? 'Responder' : 'Seguir'} <kbd>Enter</kbd>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ───────── Escrever ───────── */
+
+const ptDo = (it: ItemDeEscrever) => (it.tipo === 'palavra' ? it.item.certa : it.exemplo.pt);
+
+/**
+ * Escrever: palavras e frases do português para o japonês (romaji vira kana, ou o teclado japonês,
+ * com ou sem kanji); a errada mostra a certa e volta uma vez no fim. Depois, "Sua vez": a tarefa da
+ * unidade em escrita livre, comparada com um jeito de responder. Pular não custa nada.
+ */
+function EscreverView({ unidade, onFim }: { unidade: Unidade; onFim: Fim }) {
+  const itens = useMemo(() => escreverDa(unidade, Math.random), [unidade]);
+  const livre = useMemo(() => tarefaLivreDa(unidade), [unidade]);
+  const [fila, setFila] = useState<number[]>(() => itens.map((_, n) => n));
+  const [i, setI] = useState(0);
+  const [texto, setTexto] = useState('');
+  const [conferido, setConferido] = useState<{ ok: boolean; aviso: string } | null>(null);
+  const [acertos, setAcertos] = useState(0);
+  const [fase, setFase] = useState<'traduzir' | 'livre'>(itens.length > 0 ? 'traduzir' : 'livre');
+  const [comparou, setComparou] = useState(false);
+  const inicio = useRef(Date.now());
+  const campo = useRef<HTMLInputElement>(null);
+  const it = itens[fila[i] ?? -1];
+  const deNovo = fila.indexOf(fila[i] ?? -1) < i;
+  useLayoutEffect(() => {
+    inicio.current = Date.now();
+    campo.current?.focus();
+  }, [i, fase]);
+
+  const kana = romajiToHiragana(texto, true);
+  const conferir = () => {
+    if (!it || conferido !== null || !texto.trim()) return;
+    const agora = Date.now();
+    const cards = app.data.cards;
+    let ok: boolean;
+    let aviso = '';
+    if (it.tipo === 'palavra') {
+      ok = confereKana(kana, it.item.kana, it.item.jp);
+      if (!deNovo && foiApresentado(cards, it.item.carta))
+        avaliar(cards, it.item.carta, notaDaPratica(ok, agora - inicio.current, 'digitado'), agora, ok ? undefined : { exercicio: 'pratica', enunciado: `Escrever em japonês: “${it.item.certa}”`, dada: kana, certa: it.item.kana, unidade: unidade.id });
+    } else {
+      const c = conferirFrase(kana, it.exemplo);
+      ok = c !== null;
+      aviso = avisoDasFaladas(c);
+      const detalhe = { exercicio: 'montar' as const, enunciado: `Escrever a frase em japonês: “${it.exemplo.pt}”`, dada: kana, certa: it.exemplo.jp, unidade: unidade.id };
+      if (!deNovo) avaliarPonto(cards, it.exemplo.ponto, ok, agora, detalhe);
+      else if (!ok) registrarErro(cartaDoPonto(it.exemplo.ponto), detalhe, agora);
+    }
+    commit();
+    setConferido({ ok, aviso });
+    if (ok && !deNovo) setAcertos((a) => a + 1);
+    if (!ok && !deNovo) setFila((f) => [...f, f[i]!]);
+    if (it.tipo === 'frase') void tocarSequencia([falaDoExemplo(it.exemplo)]);
+  };
+  const seguir = () => {
+    if (fase === 'livre') return onFim(acertos);
+    if (conferido === null) return conferir();
+    setTexto('');
+    setConferido(null);
+    if (i + 1 < fila.length) setI(i + 1);
+    else if (livre) setFase('livre');
+    else onFim(acertos);
+  };
+  useTeclado((tecla) => {
+    if (tecla === 'Enter' && (fase === 'traduzir' || comparou)) {
+      seguir();
+      return true;
+    }
+    return false;
+  });
+
+  if (fase === 'livre' && livre) {
+    const linhas = texto.split('\n').map((l) => romajiToHiragana(l, true));
+    const comp = comparou ? comparaComModelo(linhas.join(''), livre.modelo) : null;
+    return (
+      <div class="koma lc-quadro" data-testid="cs-escrever-livre">
+        <div class="lc-conteudo">
+          <span class="gr-tag">Escrever · Sua vez</span>
+          <p class="lc-enunciado">
+            <Misto texto={livre.pedido} />
+          </p>
+          <p class="muted">Escreva do seu jeito, curto. Uma frase já vale. Se hoje não der, pule: isto não conta nota.</p>
+          <textarea class="cs-ditado-campo" rows={3} value={texto} disabled={comparou} onInput={(ev) => setTexto((ev.target as HTMLTextAreaElement).value)} aria-label="Suas frases" spellcheck={false} data-testid="cs-escrever-texto" />
+          <p class="cs-ditado-kana" lang="ja" data-testid="cs-escrever-kana">
+            {linhas.filter((l) => l.trim()).join('　') || ' '}
+          </p>
+          {comp && (
+            <div class="lc-retorno" role="status" data-testid="cs-escrever-modelo">
+              <p>Um jeito de responder:</p>
+              {livre.modelo.map((e) => (
+                <p key={e.jp} lang="ja">
+                  <Frase e={e} /> <span class="lc-ex-pt">{e.pt}</span>
+                </p>
+              ))}
+              {comp.usou.length > 0 && (
+                <p>
+                  Do modelo, você usou:{' '}
+                  <span lang="ja">{comp.usou.map((p) => p.t).join('、')}</span>.
+                </p>
+              )}
+              {comp.faltou.length > 0 && (
+                <p class="muted">
+                  O modelo também usa: <span lang="ja">{comp.faltou.slice(0, 5).map((p) => p.t).join('、')}</span>. Não precisa ser igual: compare e veja se o seu diz o que você queria.
+                </p>
+              )}
+            </div>
+          )}
+          {comparou && <TresFrases unidade={unidade} />}
+        </div>
+        <div class="actions center">
+          {!comparou ? (
+            <>
+              <button class="ghost" onClick={() => onFim(acertos)} data-testid="cs-escrever-pular">
+                Pular por hoje
+              </button>
+              <button class="primary" disabled={!texto.trim()} onClick={() => setComparou(true)} data-testid="cs-escrever-comparar">
+                Comparar com o modelo
+              </button>
+            </>
+          ) : (
+            <button class="primary" onClick={() => onFim(acertos)} data-testid="cs-seguir">
+              Seguir <kbd>Enter</kbd>
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (!it) return null;
+  const jeitos = it.tipo === 'frase' ? outrosJeitos(it.exemplo) : [];
+  return (
+    <div class="koma lc-quadro" data-testid="cs-escrever" data-i={i} data-tipo={it.tipo} data-resposta={it.tipo === 'palavra' ? it.item.kana : it.exemplo.kana} data-de-novo={deNovo ? 'sim' : undefined}>
+      <div class="lc-conteudo">
+        <span class="gr-tag">Escrever · {contador(i, fila.length, itens.length)}</span>
+        <p class="lc-enunciado">{it.tipo === 'palavra' ? 'Escreva a palavra em japonês:' : 'Escreva a frase em japonês:'}</p>
+        <p class="lc-linha cs-montar-pt" data-testid="cs-escrever-pt">
+          “{ptDo(it)}”
+        </p>
+        <input
+          ref={campo}
+          class="cs-ditado-campo"
+          value={texto}
+          disabled={conferido !== null}
+          onInput={(ev) => setTexto((ev.target as HTMLInputElement).value)}
+          onKeyDown={(ev) => {
+            if (ev.key === 'Enter' && !ev.isComposing) {
+              ev.preventDefault();
+              seguir();
+            }
+          }}
+          aria-label="Em japonês"
+          autocomplete="off"
+          spellcheck={false}
+          data-testid="cs-escrever-campo"
+        />
+        <p class="cs-ditado-kana" lang="ja" data-testid="cs-escrever-kana">
+          {kana || ' '}
+        </p>
+        <p class="muted so-teclado">Digite em romaji (watashi vira わたし) ou use o teclado japonês, com ou sem kanji.</p>
+        {conferido !== null && (
+          <div class={conferido.ok ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
+            <p>
+              {conferido.ok ? `Isso.${conferido.aviso}` : deNovo ? 'Ainda não. Compare com a certa.' : 'Quase. Compare com a certa; ela volta no fim para você tentar de novo.'}
+            </p>
+            <p lang="ja">
+              {it.tipo === 'palavra' ? <Furigana texto={it.item.jp} leitura={it.item.kana} /> : <Frase e={it.exemplo} />} <span class="lc-ex-pt">({it.tipo === 'palavra' ? it.item.kana : it.exemplo.kana})</span>
+            </p>
+            {jeitos.length > 0 && <p class="muted">Também vale: {jeitos.join('; ')}.</p>}
+          </div>
+        )}
+      </div>
+      <div class="actions center">
+        <button class="primary" disabled={!texto.trim()} onClick={seguir} data-testid="cs-seguir">
+          {conferido === null ? 'Conferir' : 'Seguir'} <kbd>Enter</kbd>
         </button>
       </div>
     </div>

@@ -1,0 +1,157 @@
+/**
+ * A parte "Escrever", no fim da unidade (antes do mini-teste), a única do caminho em que a pessoa
+ * vai do português para o japonês digitando:
+ *
+ * - traduzir: 2 palavras e 2 frases curtas da unidade, digitadas em romaji (vira kana) ou com o
+ *   teclado japonês. A correção aceita as variações certas (ordem livre dos pedaços, は no lugar de
+ *   が ou を onde cabe, sem わたしは, sem o は depois de きょう) e recusa as erradas;
+ * - sua vez: uma tarefa de uso da unidade em escrita livre, curta e pulável. Sem IA: a pessoa
+ *   compara com um jeito de responder e vê quais palavras do modelo usou. A Fuku corrige se quiser.
+ *
+ * Auditoria de 03/12/2026 (pilar 4): até aqui, o único português → japonês digitado era 1 palavra
+ * na prova, e a escrita livre ficava fora do caminho.
+ */
+import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
+import { MODELOS, TAREFAS } from '../content/curso/tarefas';
+import type { Unidade } from '../content/curso';
+import { shuffle, type Rng } from '../core/rng';
+import { casar, ditadoDa, escritasDa, normalizar, type Conferencia, type Escrita, type Molde } from './exercicios';
+import { exemplosDaUnidade, montarLinha, type Exemplo, type Peca } from './exemplos';
+import { itensAte, type ItemPratica } from './motor';
+import { boaParaProduzir, ordensAceitas, TEMPO_SEM_PARTICULA } from './prova';
+
+export const PALAVRAS_PARA_ESCREVER = 2;
+export const FRASES_PARA_ESCREVER = 2;
+
+export type ItemDeEscrever = { tipo: 'palavra'; item: ItemPratica } | { tipo: 'frase'; exemplo: Exemplo };
+
+/** Predicados com que は no lugar de が também é natural (ねこはすきです, 日本語はわかります). */
+const GOSTO_E_SABER = new Set(['すき', '好き', 'きらい', 'じょうず', '上手', 'へた', 'ほしい', 'わかる', '分かる', 'できる']);
+const PERGUNTA = new Set(['だれ', 'どなた', 'なに', 'なん', '何', 'どれ', 'どこ', 'いつ', 'どちら']);
+const negativa = (p: Peca) => /(ません|ない)(でした)?$/u.test(p.t) || /(ません|ない)$/u.test(p.kana);
+
+/**
+ * As frases da parte: as mais curtas da unidade depois das do ditado (essas a pessoa acabou de
+ * ouvir e escrever), de 3 a 6 peças (8 se faltar), de pontos diferentes.
+ */
+export function frasesParaEscrever(u: Unidade, max = FRASES_PARA_ESCREVER): Exemplo[] {
+  const ditado = new Set(ditadoDa(u).map((e) => e.jp));
+  const pecas = (e: Exemplo) => e.pecas.filter((p) => p.t !== '、').length;
+  const fora = exemplosDaUnidade(u)
+    .filter((e) => !ditado.has(e.jp) && pecas(e) >= 3)
+    .sort((a, b) => a.kana.length - b.kana.length || a.jp.localeCompare(b.jp));
+  const out: Exemplo[] = [];
+  // Até 6 peças, uma de cada ponto; faltando, até 8 (a unidade com frases longas).
+  for (const teto of [6, 8])
+    for (const e of fora) if (out.length < max && pecas(e) <= teto && !out.includes(e) && !out.some((x) => x.ponto === e.ponto)) out.push(e);
+  for (const e of fora) if (out.length < max && pecas(e) <= 8 && !out.includes(e)) out.push(e);
+  return out;
+}
+
+/** As palavras: da unidade, de 2 a 6 kana, sem outra com o mesmo som ou o mesmo sentido (como na prova). */
+export function palavrasParaEscrever(u: Unidade, rng: Rng, max = PALAVRAS_PARA_ESCREVER): ItemPratica[] {
+  const ate = itensAte(u.ordem);
+  const antes = new Set(itensAte(u.ordem - 1).map((i) => i.id));
+  return shuffle(
+    rng,
+    ate.filter((i) => !antes.has(i.id) && boaParaProduzir(i, ate)),
+  ).slice(0, max);
+}
+
+/** Os itens da parte, palavras primeiro (mais fáceis), depois as frases. */
+export function escreverDa(u: Unidade, rng: Rng): ItemDeEscrever[] {
+  return [...palavrasParaEscrever(u, rng).map((item) => ({ tipo: 'palavra' as const, item })), ...frasesParaEscrever(u).map((exemplo) => ({ tipo: 'frase' as const, exemplo }))];
+}
+
+/** As peças da frase numa das ordens aceitas (`ordensAceitas` dá o texto delas separado por espaço). */
+function pecasNaOrdem(e: Exemplo, ordem: string): Peca[] {
+  const sobra = e.pecas.filter((p) => p.t !== '、');
+  return ordem.split(' ').map((t) => {
+    const i = sobra.findIndex((p) => p.t === t);
+    return sobra.splice(i, 1)[0]!;
+  });
+}
+
+const PARTICULA_WA: Escrita[] = escritasDa({ t: 'は', kana: 'は' });
+
+/**
+ * As vagas de uma ordem, com as variações que continuam certas: は no lugar de が antes de すき,
+ * わかる, できる...; は no lugar de を com o verbo negativo (肉は食べません); o は depois de palavra
+ * de tempo pode sair (きょう学校に行きます). Nada mais troca: に por で, outro verbo, outra forma
+ * continuam errados.
+ */
+function vagasDe(ps: readonly Peca[]): Escrita[][] {
+  return ps.map((p, i) => {
+    const vaga = escritasDa(p);
+    const antes = ps[i - 1];
+    const resto = ps.slice(i + 1);
+    if (p.t === 'が' && antes && !PERGUNTA.has(antes.t) && resto.some((q) => GOSTO_E_SABER.has(q.t) || GOSTO_E_SABER.has(q.base ?? ''))) vaga.push(...PARTICULA_WA);
+    if (p.t === 'を' && resto.some(negativa)) vaga.push(...PARTICULA_WA);
+    if (p.t === 'は' && antes && TEMPO_SEM_PARTICULA.has(antes.t)) vaga.push({ t: '' });
+    return vaga;
+  });
+}
+
+/** Os moldes que valem para a frase: cada ordem certa, com e sem わたしは. */
+export function moldesDaFrase(e: Exemplo): Molde[] {
+  const out: Molde[] = [];
+  for (const ordem of ordensAceitas(e)) {
+    const ps = pecasNaOrdem(e, ordem);
+    out.push(vagasDe(ps));
+    // わたしは pode sair (o japonês deixa de fora quem fala), se sobra uma frase.
+    const k = ps.findIndex((p, i) => (p.t === 'わたし' || p.t === '私') && ps[i + 1]?.t === 'は');
+    if (k >= 0 && ps.length > 3) out.push(vagasDe([...ps.slice(0, k), ...ps.slice(k + 2)]));
+  }
+  return out;
+}
+
+/** A frase digitada vale? `null` se não; se sim, com as partículas escritas como se fala. */
+export function conferirFrase(digitado: string, e: Exemplo): Conferencia | null {
+  for (const m of moldesDaFrase(e)) {
+    const c = casar(digitado, m);
+    if (c) return c;
+  }
+  return null;
+}
+
+/** O que mais vale além do modelo, para dizer na tela (só o que a frase tem). */
+export function outrosJeitos(e: Exemplo): string[] {
+  const out: string[] = [];
+  if (ordensAceitas(e).length > 1) out.push('os pedaços com partícula podem trocar de lugar');
+  if (e.pecas.some((p, i) => (p.t === 'わたし' || p.t === '私') && e.pecas[i + 1]?.t === 'は')) out.push('sem わたしは também vale');
+  return out;
+}
+
+/* ───────── Sua vez: escrita livre ───────── */
+
+export interface TarefaLivre {
+  pedido: string;
+  modelo: Exemplo[];
+}
+
+/** A tarefa de uso da unidade que tem um jeito de responder escrito (a primeira). */
+export function tarefaLivreDa(u: Unidade): TarefaLivre | undefined {
+  const tarefas = TAREFAS[u.id] ?? [];
+  const modelos = MODELOS[u.id] ?? [];
+  const i = tarefas.findIndex((_, k) => (modelos[k]?.length ?? 0) > 0);
+  if (i < 0) return undefined;
+  return { pedido: tarefas[i]!, modelo: modelos[i]!.map((l) => montarLinha(`tarefa ${u.id}`, u, l)) };
+}
+
+/**
+ * A comparação com o modelo, sem IA: as palavras do modelo (nomes, verbos, adjetivos) que aparecem no
+ * texto, com kanji ou em kana, e as que não. Não é nota: é só para a pessoa olhar o dela ao lado.
+ */
+export function comparaComModelo(texto: string, modelo: readonly Exemplo[]): { usou: Peca[]; faltou: Peca[] } {
+  const t = normalizar(texto);
+  const usou: Peca[] = [];
+  const faltou: Peca[] = [];
+  const vistas = new Set<string>();
+  for (const p of modelo.flatMap((e) => e.pecas)) {
+    if (GRAMATICA_EM_KANA.has(p.t) || p.t === '、' || vistas.has(p.t)) continue;
+    vistas.add(p.t);
+    const tem = [normalizar(p.t), normalizar(p.kana)].some((x) => x.length > 0 && t.includes(x));
+    (tem ? usou : faltou).push(p);
+  }
+  return { usou, faltou };
+}

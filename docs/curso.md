@@ -135,7 +135,7 @@ próxima parte; a tecla U mostra o mapa das unidades.
   leitura graduada com shadowing, as notas culturais, o diálogo da situação (`content/curso/dialogos.ts`, um em
   toda unidade com conteúdo novo, feito só com o que já foi ensinado, conferido em `tests/curso-leituras.test.ts`:
   primeiro a conversa inteira sem tradução e uma pergunta de compreensão, depois o shadowing fala por fala, com a
-  tradução) e, no fim, o mini-teste (8 perguntas da unidade, com quatro alternativas, como na
+  tradução), a parte Escrever e, no fim, o mini-teste (8 perguntas da unidade, com quatro alternativas, como na
   prova). A unidade de revisão tem só o objetivo e uma prática com o que já foi visto. O progresso
   conta as partes feitas; quando a ordem delas muda, `VERSAO_DAS_PARTES` sobe e quem estava no meio
   de uma unidade volta para a primeira parte que não é de palavras: pode rever, nunca pular. Na
@@ -173,6 +173,16 @@ próxima parte; a tecla U mostra o mapa das unidades.
     anúncio de vaga, saquinho de remédio), de 150 a 300 caracteres, com 2 ou 3 perguntas. Vem
     depois da leitura graduada.
   - As frases delas entram na lista de vozes e de furigana (`frasesDasPartesNovas`).
+  - **Escrever** (`escrever.ts`, desde 03/12/2026, sem subir a versão: entra logo antes do
+    mini-teste, então nenhuma contagem `feitos` passa por cima dela): do português para o japonês
+    digitando, 2 palavras da unidade e 2 frases curtas dela (3 a 6 peças, de pontos diferentes, fora
+    as do ditado). A frase vale em qualquer ordem certa dos pedaços (`ordensAceitas`), sem わたしは,
+    com は no lugar de が antes de すき/わかる/できる e de を no negativo, sem o は depois de palavra de
+    tempo; partícula trocada (に × で), fim faltando ou outra forma continuam erradas. A errada mostra
+    a certa e volta uma vez no fim; só a primeira tentativa conta. Depois, "Sua vez": a primeira
+    tarefa de uso da unidade com modelo, em escrita livre (uma frase já vale), pulável sem custo.
+    Sem IA: "Comparar com o modelo" mostra um jeito de responder e quais palavras dele a pessoa
+    usou (`comparaComModelo`); a Fuku corrige só se a pessoa pedir. Não vale nota.
   - Nas perguntas em português do diálogo, da escuta de tarefa e da leitura aplicada, a certa não é
     a mais longa mais do que o acaso (até 1/3, `tests/curso-partes-novas.test.ts`). As respostas
     imediatas são frases japonesas já gravadas: a certa é a mais longa em 31 de 77 (40%), e

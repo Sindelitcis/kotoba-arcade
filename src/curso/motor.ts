@@ -17,6 +17,7 @@
  *   aplicada    leitura aplicada do A2: um aviso, um e-mail ou um folheto, com perguntas
  *   dialogo     a situação da unidade: escuta sem tradução, pergunta de compreensão e repetição
  *   escuta      escuta de tarefa (o que a pessoa vai fazer primeiro?) e resposta imediata
+ *   escrever    do português para o japonês digitando (palavras e frases) e a escrita livre, pulável
  *   miniteste   小テスト: perguntas da unidade com todas as alternativas, sem perder nada
  *   revisao     unidade de revisão: prática com o que já foi visto no nível
  *
@@ -71,6 +72,8 @@ export type Bloco =
   | { tipo: 'contraste'; id: string; contraste: Contraste }
   | { tipo: 'aplicada'; id: string; leitura: LeituraAplicada }
   | { tipo: 'escuta'; id: string; escuta: Escuta }
+  /** Do português para o japonês digitando, e a escrita livre (escrever.ts), antes do mini-teste. */
+  | { tipo: 'escrever'; id: string }
   | { tipo: 'miniteste'; id: string }
   | { tipo: 'revisao'; id: string };
 
@@ -94,6 +97,7 @@ export const NOME_BLOCO: Readonly<Record<TipoBloco, string>> = {
   contraste: 'Contraste',
   aplicada: 'Leitura aplicada',
   escuta: 'Escuta',
+  escrever: 'Escrever',
   miniteste: 'Mini-teste',
   revisao: 'Revisão',
 };
@@ -382,6 +386,9 @@ export function montarBlocos(u: Unidade, palavras: readonly Palavra[], tamanho: 
   // A escuta de tarefa depois do diálogo: a mesma situação, agora sem texto nenhum até a resposta.
   const escuta = escutaDa(u);
   if (escuta) out.push({ tipo: 'escuta', id: `${u.id}:escuta`, escuta });
+  // Logo antes da última parte: quem estava no meio da unidade não pula nada (`feitos` é uma
+  // contagem, e a parte nova só entra antes da última, que conclui a unidade).
+  if (exemplosDaUnidade(u).length > 0) out.push({ tipo: 'escrever', id: `${u.id}:escrever` });
   out.push({ tipo: 'miniteste', id: `${u.id}:miniteste` });
   return numerarUso(u, juntarUsoSozinho(out, tamanho.uso));
 }

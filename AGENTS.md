@@ -40,7 +40,7 @@ Estado em 02/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   [docs/curso.md](docs/curso.md#conteúdo-do-a2).
 - **Motor** em `src/curso/`: a tela inicial abre com "Continuar o curso" (Enter), o tocador percorre
   a unidade em partes curtas (palavras com figura, kanji e, intercalados com eles, aula falada, gramática com
-  exemplo, formas, montar frases e palavras em uso; no fim, completar, ditado, leitura com shadowing, notas, diálogo, mini-teste) e o progresso
+  exemplo, formas, montar frases e palavras em uso; no fim, completar, ditado, leitura com shadowing, notas, diálogo, escrever do português para o japonês e escrita livre pulável, mini-teste) e o progresso
   fica salvo. O Módulo 0 (kana e sons, onze lições de 3 a 7 lotes, pequenos antes dos combinados, exemplos só com kana já vistos) fica no alto do mapa e não tranca o A1. Os exemplos só usam o que já foi ensinado
   (`tests/curso-exemplos.test.ts`). Detalhes em [docs/curso.md](docs/curso.md#o-motor-do-curso).
 - **Provas e impressos** em `src/curso/prova.ts`, `ProvaTela.tsx` e `Impresso.tsx`: cada unidade

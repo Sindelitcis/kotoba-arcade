@@ -792,7 +792,7 @@ function indiceDe(ate: readonly ItemPratica[]) {
 }
 
 /** Palavra boa de ditar ou de escrever: curta, em kana, sem outra palavra do curso com o mesmo som ou sentido. */
-function boaParaProduzir(i: ItemPratica, ate: readonly ItemPratica[]): boolean {
+export function boaParaProduzir(i: ItemPratica, ate: readonly ItemPratica[]): boolean {
   if (i.tipo !== 'palavra') return false;
   const n = [...i.kana].length;
   if (n < 2 || n > 6 || !/^[぀-ゟ゠-ヿー]+$/u.test(i.kana)) return false;
@@ -807,7 +807,7 @@ const CABE_NO_PEDACO: ReadonlySet<string> = new Set(['の', 'さん', 'と', '�
 /** Peças que ligam uma parte da frase à outra (razão, tempo, limite): com elas, só a ordem do exemplo vale. */
 const LIGA: ReadonlySet<string> = new Set(['から', 'まで', 'けど', 'ながら', 'たり', 'まえ', 'あと', 'ために']);
 /** Palavras de tempo que vão sem partícula (きょう 学校に 行きます): viram um pedaço sozinhas. */
-const TEMPO_SEM_PARTICULA: ReadonlySet<string> = new Set([
+export const TEMPO_SEM_PARTICULA: ReadonlySet<string> = new Set([
   'きょう', '今日', 'あした', '明日', 'きのう', '昨日', 'けさ', '今朝', 'こんばん', '今晩', 'まいにち', '毎日', 'まいあさ', '毎朝', 'まいばん',
   'まいしゅう', '毎週', 'まいつき', '毎月', 'まいとし', '毎年', 'いま', '今', 'こんしゅう', '今週', 'らいしゅう', '来週', 'せんしゅう', '先週',
   'こんげつ', '今月', 'らいげつ', '来月', 'せんげつ', '先月', 'ことし', '今年', 'らいねん', '来年', 'きょねん', '去年', 'いつも', 'ときどき', 'よく',
