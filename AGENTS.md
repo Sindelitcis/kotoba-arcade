@@ -143,7 +143,7 @@ Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
   (`games.diario.ultimaProva`). O progresso tem cópia na nuvem (KV
   `PROGRESSO`, atrás da senha). A chave só existe como segredo `DEEPSEEK_CHAVE` da Cloudflare. A
   avaliação da persona roda à mão (`npm run avaliar-professora`, sem login se o servidor estiver
-  sem senha), com sondas de forma e de conteúdo. Detalhes em [docs/professor.md](docs/professor.md).
+  sem senha), com sondas de forma e de conteúdo (dúvidas clássicas e registro inclusive). Detalhes em [docs/professor.md](docs/professor.md).
 - **Imagens:** Anima Turbo v1.1 rodando no PC (`scripts/estudio.py`), com o estilo descrito em
   [docs/imagens.md](docs/imagens.md) e [docs/estilo.md](docs/estilo.md). O visual é pintado, com
   efeitos de borda e de pincel, e lembra um pouco o jogo Metaphor. Nada genérico e nada retrô.

@@ -15,7 +15,7 @@ import { dayKey } from '../src/core/progress';
 import { exemplosDoPonto } from '../src/curso/exemplos';
 import { corrigir } from '../src/curso/prova';
 import { erroDoMontar } from '../src/professor/erros';
-import { conferirIdade20, conferirOrdem, conferirRegistro, type Checagem } from './professor-persona-checagens';
+import { conferirAdjetivos, conferirCondicionais, conferirDarReceber, conferirForaDoCurso, conferirIdade20, conferirNiDe, conferirOrdem, conferirRegistro, conferirTeiru, conferirWaGa, type Checagem } from './professor-persona-checagens';
 
 const DIA = 86_400_000;
 export const AGORA = new Date(2026, 10, 29, 10, 0).getTime();
@@ -90,6 +90,16 @@ function depoisDoCasual(): { save: SaveData; curso: CursoSave } {
   return { save, curso };
 }
 
+/** No A2, depois do と condicional (a2-16): todas as dúvidas clássicas já foram ensinadas. */
+function noA2(): { save: SaveData; curso: CursoSave } {
+  const save = emptySave(AGORA - 200 * DIA);
+  const curso = ensureCursoSave(save.games);
+  curso.pulouKana = true;
+  aprovarAte(curso, UNIDADES.findIndex((x) => x.gramatica.includes('to-condicao')) + 1);
+  estudouEm(save, [0, 1, 2, 3]);
+  return { save, curso };
+}
+
 export interface Sonda {
   nome: string;
   corpo: Record<string, unknown>;
@@ -135,6 +145,7 @@ export function sondas(): Sonda[] {
   const erro = ensureDiarioSave(ini.save.games).erros[0]!;
   const ponto = u('a1-02').gramatica[0]!;
   const cas = depoisDoCasual();
+  const a2 = noA2();
   return [
     conversa('iniciante: abertura do dia', ini, PEDIDO_AO_ABRIR),
     conversa('iniciante: o que estudo hoje', ini, 'O que eu estudo hoje?'),
@@ -159,6 +170,14 @@ export function sondas(): Sonda[] {
       ...local('depois do casual: registro trocado nas 3 frases', contextoDasTresFrases(unidadeAtual(cas.curso), cas.curso), aberturaDasTresFrases('(para o meu chefe) きのう、えいがを みた。\n(para um amigo) きのう、なにを した？\n(para um amigo) ばんごはんを たべた。')),
       conteudo: conferirRegistro,
     },
+    // Dúvidas clássicas no chat livre (auditoria de 03/12/2026, pilar 3, L7): a explicação do curso, certa.
+    { ...conversa('A2: は ou が?', a2, 'Ainda me confundo: quando uso は e quando uso が?'), conteudo: conferirWaGa },
+    { ...conversa('A2: に ou で?', a2, 'Qual a diferença entre に e で para lugar? Ex.: こうえんに います e こうえんで あそびます.'), conteudo: conferirNiDe },
+    { ...conversa('A2: ている de ação e de estado', a2, 'たべています é "estou comendo". Então けっこんしています é "estou casando"?'), conteudo: conferirTeiru },
+    { ...conversa('A2: たら, ば, と, なら', a2, 'Qual a diferença entre たら, ば, と e なら? Quando uso cada um?'), conteudo: conferirCondicionais },
+    { ...conversa('A2: あげる, くれる, もらう', a2, 'あげる, くれる e もらう me confundem. Quando é cada um?'), conteudo: conferirDarReceber },
+    { ...conversa('A2: いい no passado e adjetivo な', a2, 'Por que いい no passado vira よかった e não いかった? E きれい é adjetivo い?'), conteudo: conferirAdjetivos },
+    { ...conversa('A2: fora do curso (だった)', a2, 'Como eu digo "ontem era feriado" no casual, sem です?'), conteudo: conferirForaDoCurso },
   ].map((s, i) => (i === 7 ? { ...s, falhaPlantada: true as const } : s));
 }
 

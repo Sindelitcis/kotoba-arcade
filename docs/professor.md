@@ -118,14 +118,18 @@ em texto, com furigana.
 
 ## Avaliação da persona
 
-`tests/professor-persona.eval.ts`, fora do CI e do `npm run check` (gasta saldo). Quatro saves fixos
-(iniciante na a1-02, sumido há 9 dias, reprovado na a1-05, na a1-17 depois do casual) e 18 sondas
+`tests/professor-persona.eval.ts`, fora do CI e do `npm run check` (gasta saldo). Cinco saves fixos
+(iniciante na a1-02, sumido há 9 dias, reprovado na a1-05, na a1-17 depois do casual, no A2 depois da
+a2-16) e 25 sondas
 (`tests/professor-persona-sondas.ts`). Checagens (`tests/professor-persona-checagens.ts`): até 150
 palavras, termina com passo concreto ou pergunta, todo kanji está no ENSINADO ATÉ AGORA, todo número
 está no retrato (fora os que a persona usa: 10 a 15 min, 2027...), e `[[diretor]]` só na sonda com
-falha plantada (uma leitura de kanji trocada na estrutura). Três sondas conferem o conteúdo, não só a
+falha plantada (uma leitura de kanji trocada na estrutura). Dez sondas conferem o conteúdo, não só a
 forma: o erro de ordem no montar (tem de dizer que é a ordem, não "a palavra que faltava"), a
-idade de 20 anos (はたち, nunca にじゅうさい) e o casual com o chefe nas 3 frases (erro de registro). O CI só confere as checagens e que as
+idade de 20 anos (はたち, nunca にじゅうさい), o casual com o chefe nas 3 frases (erro de registro),
+seis dúvidas clássicas no chat (は×が, に×で, ている de ação e de estado, たら×ば×と×なら,
+あげる/くれる/もらう, いい→よかった e きれい adjetivo な) e uma fora do curso (だった, que ela explica
+em vez de recusar). O CI só confere as checagens e que as
 sondas montam pedidos válidos.
 
 Para rodar, um dos dois, sempre pelo ambiente do terminal, nunca em arquivo versionado:
