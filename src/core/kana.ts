@@ -94,9 +94,11 @@ export function hasKanji(s: string): boolean {
 /**
  * "kin'youbi" → きんようび, "issho ni" → いっしょに, "shucchou" → しゅっちょう.
  * Com `imeNn`, "nn" sempre vira só ん, como no teclado japonês (kinnyoubi → きんようび).
+ * O traço é a vogal longa, como no teclado japonês: "ke-ki" → けーき, que confere com ケーキ. Antes
+ * ele sumia, e "ke-ki" virava けき (auditoria de prática, segunda rodada, 03/12/2026).
  */
 export function romajiToHiragana(input: string, imeNn = false): string {
-  const s = toHalfWidth(input).toLowerCase().replace(/[\s\-.]/g, '');
+  const s = toHalfWidth(input).toLowerCase().replace(/[\s.]/g, '').replace(/-/g, 'ー');
   let out = '';
   let i = 0;
   while (i < s.length) {

@@ -73,6 +73,17 @@ function pecasNaOrdem(e: Exemplo, ordem: string): Peca[] {
 }
 
 const PARTICULA_WA: Escrita[] = escritasDa({ t: 'は', kana: 'は' });
+const PARTICULA_NI: Escrita[] = escritasDa({ t: 'に', kana: 'に' });
+const PARTICULA_E: Escrita[] = escritasDa({ t: 'へ', kana: 'へ' });
+const PARTICULA_WO: Escrita[] = escritasDa({ t: 'を', kana: 'を' });
+
+/** Verbos de ir e vir: o destino deles leva へ ou に, as duas servem (o Contraste da a1-08 ensina isso). */
+const IR_E_VIR = new Set(['行く', 'いく', '来る', 'くる', '帰る', 'かえる', '戻る', 'もどる', '出かける', 'でかける', '着く', 'つく', '引っ越す', 'ひっこす', '入る', 'はいる']);
+const deIrEVir = (q: Peca | undefined) => !!q && (IR_E_VIR.has(q.base ?? '') || IR_E_VIR.has(q.t));
+/** Hora, dia, mês: o に dele é de tempo e não vira へ (九時に行きます). */
+const deTempo = (q: Peca) => /[時分日曜月年]|ごろ$/u.test(q.t) || /(じ|ふん|ぷん|び|ようび|がつ|ねん|ごろ)$/u.test(q.kana) || TEMPO_SEM_PARTICULA.has(q.t);
+/** 〜たい (食べたい, 行きたかった): o objeto leva が ou を. */
+const deTai = (q: Peca) => /たい(です|でした|かった|かったです|ですか)?$/u.test(q.kana);
 
 /**
  * As vagas de uma ordem, com as variações que continuam certas: は no lugar de が antes de すき,
@@ -88,18 +99,26 @@ function vagasDe(ps: readonly Peca[]): Escrita[][] {
     if (p.t === 'が' && antes && !PERGUNTA.has(antes.t) && resto.some((q) => GOSTO_E_SABER.has(q.t) || GOSTO_E_SABER.has(q.base ?? ''))) vaga.push(...PARTICULA_WA);
     if (p.t === 'を' && resto.some(negativa)) vaga.push(...PARTICULA_WA);
     if (p.t === 'は' && antes && TEMPO_SEM_PARTICULA.has(antes.t)) vaga.push({ t: '' });
+    // Destino de ir e vir: へ ou に (だいがくにいきます vale para だいがくへ行きます, e o contrário).
+    if (p.t === 'へ' && deIrEVir(resto[0])) vaga.push(...PARTICULA_NI);
+    if (p.t === 'に' && antes && !deTempo(antes) && deIrEVir(resto[0])) vaga.push(...PARTICULA_E);
+    // Com 〜たい, o objeto pode levar を (おにぎりを食べたい é o mais comum hoje).
+    if (p.t === 'が' && antes && resto.some(deTai)) vaga.push(...PARTICULA_WO);
     return vaga;
   });
 }
 
-/** Os moldes que valem para a frase: cada ordem certa, com e sem わたしは. */
+/** Quem fala ou com quem se fala, que o japonês deixa de fora quando está claro. */
+const QUEM = new Set(['わたし', '私', 'あなた']);
+
+/** Os moldes que valem para a frase: cada ordem certa, com e sem わたしは (ou あなたは). */
 export function moldesDaFrase(e: Exemplo): Molde[] {
   const out: Molde[] = [];
   for (const ordem of ordensAceitas(e)) {
     const ps = pecasNaOrdem(e, ordem);
     out.push(vagasDe(ps));
-    // わたしは pode sair (o japonês deixa de fora quem fala), se sobra uma frase.
-    const k = ps.findIndex((p, i) => (p.t === 'わたし' || p.t === '私') && ps[i + 1]?.t === 'は');
+    // わたしは e あなたは podem sair (o japonês deixa de fora quem fala e com quem), se sobra uma frase.
+    const k = ps.findIndex((p, i) => QUEM.has(p.t) && ps[i + 1]?.t === 'は');
     if (k >= 0 && ps.length > 3) out.push(vagasDe([...ps.slice(0, k), ...ps.slice(k + 2)]));
   }
   return out;
@@ -114,11 +133,24 @@ export function conferirFrase(digitado: string, e: Exemplo): Conferencia | null 
   return null;
 }
 
+/**
+ * A frase pedida é casual (de amigo, sem です nem ます)? O enunciado diz, porque o português não
+ * mostra: "Vou brincar no parque" cabe em あそぶ e em あそびます, e a correção só aceita a forma do
+ * modelo (auditoria de prática, segunda rodada, 03/12/2026).
+ */
+export function fraseCasual(e: Exemplo): boolean {
+  const fim = e.kana.replace(/[。、？！?!\s]/gu, '').replace(/(か|ね|よ|の)+$/u, '');
+  if (/(です|ます|ません|ました|ませんでした|ましょう|ください|でしょう|でした)$/u.test(fim)) return false;
+  return /(る|う|く|ぐ|す|つ|ぬ|ぶ|む|た|だ|ない|い)$/u.test(fim);
+}
+
 /** O que mais vale além do modelo, para dizer na tela (só o que a frase tem). */
 export function outrosJeitos(e: Exemplo): string[] {
   const out: string[] = [];
   if (ordensAceitas(e).length > 1) out.push('os pedaços com partícula podem trocar de lugar');
-  if (e.pecas.some((p, i) => (p.t === 'わたし' || p.t === '私') && e.pecas[i + 1]?.t === 'は')) out.push('sem わたしは também vale');
+  const quem = e.pecas.find((p, i) => QUEM.has(p.t) && e.pecas[i + 1]?.t === 'は');
+  if (quem) out.push(`sem ${quem.t}は também vale`);
+  if (e.pecas.some((p, i) => p.t === 'へ' && deIrEVir(e.pecas[i + 1]))) out.push('に no lugar de へ também vale');
   return out;
 }
 

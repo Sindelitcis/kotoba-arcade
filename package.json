@@ -18,6 +18,7 @@
     "comparar-kana": "python -I scripts/comparar-kana.py",
     "vozes-pt": "python -I scripts/placa.py --nome vozes-pt --vram 11 -- node scripts/gravar-vozes-pt.mjs",
     "furigana": "node scripts/furigana.mjs",
+    "grafias": "node scripts/grafias.mjs",
     "avaliar-professora": "vitest run --config vitest.persona.config.ts"
   },
   "dependencies": {

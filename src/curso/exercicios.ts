@@ -10,6 +10,7 @@
 import { GRAMATICA, UNIDADES, type Unidade } from '../content/curso';
 import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
 import { kataToHira } from '../core/kana';
+import { comAlgarismos, grafiasDe } from './grafias';
 import { shuffle, type Rng } from '../core/rng';
 import { exemplosDaUnidade, type Exemplo, type Peca } from './exemplos';
 
@@ -268,7 +269,9 @@ for (const [v, ks] of [
  */
 export function normalizar(s: string): string {
   let out = '';
-  for (const c of kataToHira(s).replace(PONTUACAO, '')) out += c === 'ー' ? (VOGAL.get(out.slice(-1)) ?? c) : c;
+  // Algarismo de largura cheia (９) é o mesmo que o comum (9): o teclado japonês põe os dois.
+  const t = kataToHira(s).replace(/[０-９]/gu, (d) => String.fromCharCode(d.charCodeAt(0) - 0xfee0));
+  for (const c of t.replace(PONTUACAO, '')) out += c === 'ー' ? (VOGAL.get(out.slice(-1)) ?? c) : c;
   return out;
 }
 
@@ -287,7 +290,10 @@ const SOM_DA_PARTICULA: Readonly<Record<string, string>> = { は: 'わ', へ: '�
 /** Os jeitos de escrever a peça: com kanji ou em kana (o teclado japonês converte, o romaji não). */
 export function escritasDa(p: { t: string; kana: string }): Escrita[] {
   const out: Escrita[] = [];
-  for (const t of [normalizar(p.t), normalizar(p.kana)]) if (!out.some((x) => x.t === t)) out.push({ t });
+  // Com kanji, em kana, com outra grafia que o teclado japonês põe (だいがく → 大学, `grafias.ts`) e
+  // com o número em algarismos (九時 → 9時). A gramática em kana fica só em kana: は não vira 葉.
+  const outras = GRAMATICA_EM_KANA.has(p.t) ? [] : [...grafiasDe(p.t), comAlgarismos(p.t) ?? ''];
+  for (const t of [normalizar(p.t), normalizar(p.kana), ...outras.map(normalizar)]) if (t && !out.some((x) => x.t === t)) out.push({ t });
   const som = SOM_DA_PARTICULA[p.t];
   if (som) out.push({ t: som, falada: p.t });
   return out;
@@ -341,7 +347,7 @@ export const confereDitado = (digitado: string, e: Exemplo): boolean => conferir
 /** A palavra digitada bate com o kana dela ou com a escrita com kanji (`jp`), sem ligar para katakana nem pontuação. */
 export function confereKana(digitado: string, kana: string, jp?: string): boolean {
   const d = normalizar(digitado);
-  return d.length > 0 && (d === normalizar(kana) || (jp !== undefined && d === normalizar(jp)));
+  return d.length > 0 && escritasDa({ t: jp ?? kana, kana }).some((e) => e.t === d);
 }
 
 /** O aviso de quando a partícula foi escrita como se fala: vale, mas a escrita é outra. */

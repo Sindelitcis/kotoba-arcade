@@ -22,7 +22,7 @@ import { tocarSequencia, type Trecho } from '../core/sequencia';
 import { contador } from './contador';
 import { falaDoExemplo, type Exemplo } from './exemplos';
 import { avaliarPonto, cartaDoPonto, type Bloco } from './motor';
-import { comparaComModelo, conferirFrase, escreverDa, outrosJeitos, tarefaLivreDa, type ItemDeEscrever } from './escrever';
+import { comparaComModelo, conferirFrase, escreverDa, fraseCasual, outrosJeitos, tarefaLivreDa, type ItemDeEscrever } from './escrever';
 import { avisoDasFaladas, confereKana } from './exercicios';
 import type { Contraste, Escuta, ItemDeContrasteMontado, LeituraAplicada } from './partes-novas';
 import { useTeclado } from './teclado';
@@ -528,7 +528,9 @@ function EscreverView({ unidade, onFim }: { unidade: Unidade; onFim: Fim }) {
     <div class="koma lc-quadro" data-testid="cs-escrever" data-i={i} data-tipo={it.tipo} data-resposta={it.tipo === 'palavra' ? it.item.kana : it.exemplo.kana} data-de-novo={deNovo ? 'sim' : undefined}>
       <div class="lc-conteudo">
         <span class="gr-tag">Escrever · {contador(i, fila.length, itens.length)}</span>
-        <p class="lc-enunciado">{it.tipo === 'palavra' ? 'Escreva a palavra em japonês:' : 'Escreva a frase em japonês:'}</p>
+        <p class="lc-enunciado" data-testid="cs-escrever-enunciado">
+          {it.tipo === 'palavra' ? 'Escreva a palavra em japonês:' : fraseCasual(it.exemplo) ? 'Escreva a frase em japonês, na forma casual (de amigo, sem です nem ます):' : 'Escreva a frase em japonês:'}
+        </p>
         <p class="lc-linha cs-montar-pt" data-testid="cs-escrever-pt">
           “{ptDo(it)}”
         </p>
