@@ -19,7 +19,10 @@ describe('fontes recortadas', () => {
     // Kanji novo no conteúdo sem rodar scripts/recortar-fontes.py sairia na fonte do sistema, fora do estilo.
     const recorte = new Set(readFileSync(join(SRC, 'assets/fontes/caracteres.txt'), 'utf-8'));
     const faltando = new Set<string>();
-    for (const f of arquivos(SRC).filter((f) => /\.(tsx?|json)$/.test(f))) {
+    // As grafias com kanji (grafias.json e o mapa de homófonos) só conferem o que a pessoa digita: não
+    // aparecem na tela, e o que a pessoa digita sai na fonte do sistema de qualquer jeito.
+    const naoMostra = /[\\/](grafias\.json|grafias-entradas\.ts)$/;
+    for (const f of arquivos(SRC).filter((f) => /\.(tsx?|json)$/.test(f) && !naoMostra.test(f))) {
       for (const c of readFileSync(f, 'utf-8')) if (c.codePointAt(0)! >= 0x3000 && !recorte.has(c)) faltando.add(c);
     }
     expect([...faltando].join('')).toBe('');

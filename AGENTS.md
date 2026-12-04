@@ -83,9 +83,10 @@ Estado em 03/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
       respostas imediatas a certa ainda é a mais longa em uns 40%; a fala não é avaliada (abaixo).
   - **Segunda rodada da auditoria dos 5 pilares (03/12/2026, noite; veredito NÃO; notas 7,5, 6, 8,
     5 e 6,5):** relatórios em `D:\Rafael\Documents\Rafael\auditoria-5-pilares-2026-12-03-rodada2`.
-    Já entraram a trava da fila e as partes que ficaram para trás (Memória, abaixo). Falta, na ordem
-    do consolidado: o Escrever e o romaji recusam resposta certa (`ke-ki` vira けき; に por へ, kanji
-    do teclado); a prova passa sem frase nenhuma; a persona da professora diz que だった, a relativa
+    Já entraram a trava da fila, as partes que ficaram para trás (Memória, abaixo) e as respostas
+    certas que o Escrever recusava (に/へ, を com たい, algarismos, kanji do teclado pelo
+    `grafias.json`, `ke-ki` → けーき; docs/curso.md, "Escrever"). Falta, na ordem do consolidado: a
+    prova passa sem frase nenhuma; a persona da professora diz que だった, a relativa
     e と思います não estão no curso, e as sondas só procuram palavra-chave; a Yamada fala です/ます nas
     escutas, a nota da a1-13 contradiz a fala seguinte e a história se contradiz (onsen na a1-15 e
     na a1-17); leituras de kanji e palavras em kanji que faltam, textos no tamanho do JLPT,
@@ -161,8 +162,9 @@ Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 - **Furigana em todo kanji** para quem está começando, só em cima do kanji. A leitura que o
   conteúdo não traz fica em `src/content/data/furigana.json`, feita por `npm run furigana`
   (OpenJTalk, conferido com as vozes). Texto novo com kanji pede rodar de novo; o teste
-  `tests/furigana-cobertura.test.tsx` e o e2e falham se faltar leitura. Nos Ajustes dá para
-  esconder a leitura do kanji já firme. Detalhes em [docs/furigana.md](docs/furigana.md).
+  `tests/furigana-cobertura.test.tsx` e o e2e falham se faltar leitura. Do mesmo jeito, palavra
+  nova em kana pede `npm run grafias` (as grafias com kanji que o Escrever aceita; o teste do
+  Escrever falha se faltar). Nos Ajustes dá para esconder a leitura do kanji já firme. Detalhes em [docs/furigana.md](docs/furigana.md).
 - **Pronúncia:** sempre a mais comum.
 
 ## Como está feito

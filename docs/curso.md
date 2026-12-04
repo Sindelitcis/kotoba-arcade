@@ -185,7 +185,18 @@ próxima parte; a tecla U mostra o mapa das unidades.
     digitando, 2 palavras da unidade e 2 frases curtas dela (3 a 6 peças, de pontos diferentes, fora
     as do ditado). A frase vale em qualquer ordem certa dos pedaços (`ordensAceitas`), sem わたしは,
     com は no lugar de が antes de すき/わかる/できる e de を no negativo, sem o は depois de palavra de
-    tempo; partícula trocada (に × で), fim faltando ou outra forma continuam erradas. A errada mostra
+    tempo; partícula trocada (に × で), fim faltando ou outra forma continuam erradas. Também valem
+    (segunda rodada da auditoria, 04/12/2026, `tests/curso-escrever-variantes.test.ts`): に por へ e
+    へ por に antes de verbo de ir e vir (não depois de palavra de tempo), を por が com 〜たい, sem
+    あなたは, hora e preço em algarismos (9時, ９時), e a grafia com kanji que o teclado japonês põe
+    numa palavra que o curso escreve em kana (だいがく → 大学, とって → 撮って). Essas grafias ficam
+    em `src/content/data/grafias.json`, feito por `npm run grafias` (`scripts/grafias.ts` e
+    `grafias_jmdict.py`, com o JMdict e as listas do JLPT de `D:\KotobaArcade\dadosrutos`): só
+    no sentido do curso (はし aceita 箸, não 橋; o mapa `HOMOFONOS` de `grafias-entradas.ts` resolve
+    os homófonos), sem kanji para o que o JLPT escreve em kana (はい) nem para katakana, e verbo
+    sempre com a terminação (遊 sozinho não é あそぶ). Texto novo em kana pede rodar de novo; o teste
+    falha se faltar. Quando a frase é casual, o enunciado diz "na forma casual (de amigo, sem です nem
+    ます)" (`fraseCasual`). No romaji, o traço vira ー (`ke-ki` → けーき). A errada mostra
     a certa e volta uma vez no fim; só a primeira tentativa conta. Depois, "Sua vez": a primeira
     tarefa de uso da unidade com modelo, em escrita livre (uma frase já vale), pulável sem custo.
     Sem IA: "Comparar com o modelo" mostra um jeito de responder e quais palavras dele a pessoa

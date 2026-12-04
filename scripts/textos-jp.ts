@@ -39,8 +39,11 @@ function arquivos(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? arquivos(join(dir, e.name)) : [join(dir, e.name)]));
 }
 
-/** Pastas de dados do código que não aparecem como texto (peças de kanji, acentos, traços). */
-const SEM_TEXTO = /[\\/](pecas[\\/]dados|data)[\\/]|\.json$|[\\/]pecas[\\/](engine|recorte|tracos)/;
+/**
+ * Pastas de dados do código que não aparecem como texto (peças de kanji, acentos, traços) e o mapa
+ * de homófonos das grafias, que só serve para conferir o que a pessoa digita.
+ */
+const SEM_TEXTO = /[\\/](pecas[\\/]dados|data)[\\/]|\.json$|[\\/]pecas[\\/](engine|recorte|tracos)|[\\/]curso[\\/]grafias-entradas\.ts$/;
 
 /**
  * Do código: nome em japonês de tela, carta, relíquia e lugar, opção de lição, e o japonês no meio
