@@ -28,7 +28,7 @@ export function terminaComPasso(texto: string): boolean {
   const linhas = semDiretor(texto).split('\n').map((l) => l.trim()).filter(Boolean);
   const ult = linhas[linhas.length - 1] ?? '';
   if (/[?？]\s*\**\s*$/.test(ult)) return true;
-  return /\d+\s*(min|minutos)|agora|hoje|amanhã|faça|faz|abra|abre|aperte|comece|começa|revise|continue|continua|escreva|escreve|tente|tenta|responda|responde|reescreva|reescreve|volte|volta/i.test(ult);
+  return /\d+\s*(min|minutos)|agora|hoje|amanhã|faça|faz|abra|abre|aperte|comece|começa|revise|continue|continua|escreva|escreve|tente|tenta|responda|responde|reescreva|reescreve|volte|volta|me (manda|mande|diz|diga)/i.test(ult);
 }
 
 /** Os kanji da resposta que não estão no ENSINADO ATÉ AGORA (nem no resto do contexto mandado). */
@@ -109,7 +109,10 @@ const linhasUsadas = (t: string) => t.split('\n').filter((l) => !/✗|não use|n
 const afirmacoes = (t: string) =>
   t
     .split(/[.!?;\n。]+/u)
-    .filter((f) => !/(^|[^a-zà-ú])(não|nunca|nem)([^a-zà-ú]|$)|✗|errad/i.test(f));
+    .filter((f) => !/(^|[^a-zà-ú])(não|nunca|nem)([^a-zà-ú]|$)|✗|errad/i.test(f))
+    // A confusão do aluno, citada para ser desfeita ("você acha que as duas marcam lugar, então tanto
+    // faz"), não é afirmação dela (avaliação real, terceira rodada).
+    .filter((f) => !/(você|vc)[^.]{0,30}(acha|achou|pensa|pensou|misturou|confunde|confundiu)|o que você/i.test(f));
 
 const tem = (nome: string, re: RegExp, t: string): Checagem => ({ nome, ok: re.test(t) });
 
@@ -144,7 +147,8 @@ const ASSUNTO_ANTES_DA_PERGUNTA = /[ぁ-ゖァ-ヺ一-鿿]\s*は\s*(だれ|な�
 function naoProibeHaNaPergunta(t: string): Checagem {
   const proibe = PERGUNTA_SEM_HA.exec(t);
   // O exemplo vale em qualquer linha que não o mostre como errado (a mesma linha costuma ter o "não").
-  const ok = !proibe || t.split('\n').some((l) => !/✗|errad/i.test(l) && ASSUNTO_ANTES_DA_PERGUNTA.test(l));
+  // A furigana entre parênteses (先生(せんせい)は) separa o kanji do は.
+  const ok = !proibe || t.split('\n').some((l) => !/✗|errad/i.test(l) && ASSUNTO_ANTES_DA_PERGUNTA.test(l.replace(/[(（][ぁ-ゖ]+[)）]/gu, '')));
   return { nome: 'não proíbe は em toda pergunta (先生は だれですか está certo)', ok, ...(ok ? {} : { detalhe: proibe![0].slice(0, 120) }) };
 }
 

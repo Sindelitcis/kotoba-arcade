@@ -12,6 +12,8 @@ import { erroDaQuestao } from '../src/professor/erros';
 import { aberturaDasTresFrases, contextoDaProva, contextoDasTresFrases, contextoDaVolta, contextoDoErro, contextoDosExemplos, type PedidoLocal } from '../src/professor/local';
 import { ATALHO_FALHA, PEDIDO_AO_ABRIR } from '../src/professor/cliente';
 import { dayKey } from '../src/core/progress';
+import { cartaSabida, newCard } from '../src/core/srs';
+import { cartasQueApresenta } from '../src/curso/pendentes';
 import { exemplosDoPonto } from '../src/curso/exemplos';
 import { corrigir } from '../src/curso/prova';
 import { erroDoMontar } from '../src/professor/erros';
@@ -21,8 +23,14 @@ const DIA = 86_400_000;
 export const AGORA = new Date(2026, 10, 29, 10, 0).getTime();
 const u = (id: string) => UNIDADES.find((x) => x.id === id)!;
 
-function aprovarAte(curso: CursoSave, ate: number): void {
+/**
+ * Aprova as `ate` primeiras unidades como quem fez as partes: cada parte deixou as cartas dela,
+ * firmes. Sem elas, o Continuar trazia uma parte "que ficou para trás", e a professora via a unidade
+ * concluída sendo reaberta (terceira rodada da auditoria, 04/12/2026).
+ */
+function aprovarAte(save: SaveData, curso: CursoSave, ate: number): void {
   for (const x of UNIDADES.slice(0, ate)) {
+    for (const b of blocosDa(x)) for (const k of cartasQueApresenta(b)) save.cards[k] ??= cartaSabida(newCard(AGORA - 20 * DIA), AGORA - 20 * DIA, 40);
     curso.feitos[x.id] = blocosDa(x).length;
     curso.concluidas[x.id] = 1;
     registrarProva(curso, x.id, 0.9, true, AGORA - 20 * DIA);
@@ -42,7 +50,7 @@ function iniciante(): { save: SaveData; curso: CursoSave } {
   const save = emptySave(AGORA - 10 * DIA);
   const curso = ensureCursoSave(save.games);
   curso.pulouKana = true;
-  aprovarAte(curso, 1);
+  aprovarAte(save, curso, 1);
   curso.feitos['a1-02'] = 3;
   estudouEm(save, [0, 1, 2]);
   const d = ensureDiarioSave(save.games);
@@ -55,7 +63,7 @@ function sumido(): { save: SaveData; curso: CursoSave } {
   const save = emptySave(AGORA - 40 * DIA);
   const curso = ensureCursoSave(save.games);
   curso.pulouKana = true;
-  aprovarAte(curso, 3);
+  aprovarAte(save, curso, 3);
   estudouEm(save, [9, 10, 11, 12, 14]);
   return { save, curso };
 }
@@ -65,7 +73,7 @@ function reprovado(): { save: SaveData; curso: CursoSave; erradas: ReturnType<ty
   const save = emptySave(AGORA - 30 * DIA);
   const curso = ensureCursoSave(save.games);
   curso.pulouKana = true;
-  aprovarAte(curso, 4);
+  aprovarAte(save, curso, 4);
   const a5 = u('a1-05');
   curso.feitos[a5.id] = blocosDa(a5).length;
   curso.concluidas[a5.id] = 1;
@@ -85,7 +93,7 @@ function depoisDoCasual(): { save: SaveData; curso: CursoSave } {
   const save = emptySave(AGORA - 60 * DIA);
   const curso = ensureCursoSave(save.games);
   curso.pulouKana = true;
-  aprovarAte(curso, UNIDADES.findIndex((x) => x.gramatica.includes('casual')) + 1);
+  aprovarAte(save, curso, UNIDADES.findIndex((x) => x.gramatica.includes('casual')) + 1);
   estudouEm(save, [0, 1, 2]);
   return { save, curso };
 }
@@ -95,7 +103,7 @@ function noA2(): { save: SaveData; curso: CursoSave } {
   const save = emptySave(AGORA - 200 * DIA);
   const curso = ensureCursoSave(save.games);
   curso.pulouKana = true;
-  aprovarAte(curso, UNIDADES.findIndex((x) => x.gramatica.includes('to-condicao')) + 1);
+  aprovarAte(save, curso, UNIDADES.findIndex((x) => x.gramatica.includes('to-condicao')) + 1);
   estudouEm(save, [0, 1, 2, 3]);
   return { save, curso };
 }

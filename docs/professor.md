@@ -39,6 +39,9 @@ O retrato e todo contexto local levam o bloco ENSINADO ATÉ AGORA (`ensinadoAteA
 unidades antes da atual liberaram (gramática, kanji como "日 = に, em 日本", palavras como
 日本(にほん)) e o que a unidade atual tem. A estrutura do curso conta como pular (nivelamento e
 prova direta). A atual é a do Continuar (`proximaLicao`), ou a do erro se vier depois.
+Quando o Continuar traz uma parte que ficou para trás (`pendentes.ts`), o "Próximo passo no site"
+do retrato diz isso e que não é falha: antes, a professora via a unidade concluída sendo reaberta e
+mandava `[[diretor]]` (terceira rodada da auditoria, 04/12/2026).
 
 ## Persona
 

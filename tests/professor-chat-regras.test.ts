@@ -173,3 +173,37 @@ describe('checagens das dúvidas clássicas (avaliação real, sem chamar a Deep
     expect(ok(c.conferirWaGaPergunta, 'Não: 先生は だれですか está errado. Palavra de pergunta nunca vem com は; o assunto não importa.')).toBe(false);
   });
 });
+
+// Terceira rodada da auditoria (04/12/2026), avaliação real: três checagens reprovavam resposta certa,
+// e o retrato fazia a professora avisar falha do curso na parte que ficou para trás.
+describe('falsos alarmes da avaliação real', () => {
+  it('a resposta certa sobre 先生は だれですか passa, mesmo com a furigana entre parênteses', async () => {
+    const c = await import('./professor-persona-checagens');
+    const resposta = [
+      'Boa pergunta — e a resposta é: **pode dizer 先生(せんせい)は だれですか**, está certo.',
+      'A regra: が põe o foco na palavra. Quando a própria palavra de pergunta é o **sujeito**, ela leva が e nunca は: だれが たなかさんですか. Mas quando a palavra de pergunta vem **depois** do assunto, o assunto continua com は: 先生(せんせい)は だれですか.',
+      '✗ だれは 先生(せんせい)ですか — a palavra de pergunta nunca leva は.',
+      'Agora você: qual das duas?',
+    ].join('\n');
+    expect(c.conferirWaGaPergunta(resposta).filter((x) => !x.ok)).toEqual([]);
+  });
+
+  it('citar a confusão do aluno ("você acha que... tanto faz") não é dizer que são iguais', async () => {
+    const c = await import('./professor-persona-checagens');
+    const resposta = 'O que você provavelmente misturou: acha que as duas marcam "lugar", então tanto faz. Não é isso.\n**に** diz onde algo **está** (います) e para onde se vai. **で** diz onde uma **ação acontece**.';
+    expect(c.conferirNiDe(resposta).filter((x) => !x.ok)).toEqual([]);
+    expect(c.conferirNiDe('に e で: na prática tanto faz.').every((x) => x.ok)).toBe(false);
+  });
+
+  it('"me manda as respostas" é um passo', async () => {
+    const c = await import('./professor-persona-checagens');
+    expect(c.terminaComPasso('Me manda as três respostas de uma vez, que eu corrijo item por item.')).toBe(true);
+  });
+
+  it('o retrato diz que a parte que ficou para trás não é falha', () => {
+    const { save, curso } = alunoAte(3);
+    // Sem as cartas das partes, o Continuar traz de volta uma parte da a1-01.
+    const r = retratoParaOChat(save, curso, T0, ['Onde estou?']);
+    expect(r).toMatch(/Próximo passo no site: \[a1-01\][^\n]*ficou para trás[^\n]*não é falha/u);
+  });
+});

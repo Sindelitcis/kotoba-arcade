@@ -229,7 +229,10 @@ export function retratoDoAluno(save: SaveData, curso: CursoSave, agora: number, 
   else if (passo?.tipo === 'unidade') {
     const prox = passo.lugar;
     const b = blocosDa(prox.unidade)[prox.bloco];
-    l.push(`- Próximo passo no site: [${prox.unidade.id}] ${prox.unidade.titulo}, ${prox.prova ? 'a prova' : `parte ${prox.bloco + 1} (${b ? NOME_BLOCO[b.tipo] : '?'})`}`);
+    // A parte que ficou para trás (pendentes.ts) reabre unidade concluída de propósito: sem dizer isso,
+    // a professora via a unidade fechada sendo reaberta e avisava falha do curso (terceira rodada).
+    const atras = passo.pendente ? ' — parte que ficou para trás: a unidade já foi concluída, mas algo desta parte (conteúdo novo ou kanji de unidade pulada) nunca foi apresentado; não é falha' : '';
+    l.push(`- Próximo passo no site: [${prox.unidade.id}] ${prox.unidade.titulo}, ${prox.prova ? 'a prova' : `parte ${prox.bloco + 1} (${b ? NOME_BLOCO[b.tipo] : '?'})`}${atras}`);
   } else l.push('- Próximo passo: o curso está todo feito.');
   for (const u of UNIDADES) {
     const linha = linhaDaUnidade(curso, u.id);
