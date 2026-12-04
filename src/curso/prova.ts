@@ -26,7 +26,7 @@ import { exemplosDaUnidade, exemplosDoPonto, leituraDa, type Exemplo, type Leitu
 import { cabeAli, classeDaPeca, confereKana, gramaticaAte, grupoDe, lacunaDo, pecasDoPonto, pontoDaPeca, type Lacuna } from './exercicios';
 import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { compreensaoDo, type PerguntaDeCompreensao } from './compreensao';
-import { textosDoSimulado, textosDoSimuladoAte } from './leituras-do-simulado';
+import { escutaDoSimulado, escutaDoSimuladoAte, textosDoSimulado, textosDoSimuladoAte } from './leituras-do-simulado';
 import { algumSentidoEm, explicacaoDoErro, itemDoKanji, itensAte, parecenca, sentidosDe, type ItemPratica } from './motor';
 
 export const NOTA_MINIMA = 0.8;
@@ -229,7 +229,7 @@ function universoDo(u: Unidade) {
 }
 
 /** As frases dos textos de leitura até a unidade (no fim da lista, para os códigos antigos valerem). */
-const frasesDeLeituraAte = (u: Unidade): Exemplo[] => [...UNIDADES.filter((y) => y.ordem <= u.ordem).flatMap((y) => leituraDa(y)?.frases ?? []), ...textosDoSimuladoAte(u).flatMap((x) => x.t.frases)];
+const frasesDeLeituraAte = (u: Unidade): Exemplo[] => [...UNIDADES.filter((y) => y.ordem <= u.ordem).flatMap((y) => leituraDa(y)?.frases ?? []), ...textosDoSimuladoAte(u).flatMap((x) => x.t.frases), ...escutaDoSimuladoAte(u)];
 
 const anterioresDo = (u: Unidade): readonly ItemPratica[] => (u.revisao ? itensAte(u.ordem - 1, u.nivel) : itensAte(u.ordem - 1));
 
@@ -1149,8 +1149,11 @@ function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[
   const usadas = new Set(gramatica.filter(deFrase).map((q) => q.frase.jp));
   const lidas = leitura.slice(0, SIMULADO.leitura);
   const escritas = [...gramatica.filter(deFrase).map((q) => q.frase.jp), ...lidas.flatMap((q) => (q.texto ? q.texto.frases.map((f) => f.jp) : [q.frase.jp]))];
-  const ouvir = shuffle(rng, frases.filter(naoEstaEscrita(escritas)));
-  const escuta = questoesDeEscuta([...ouvir.filter((e) => voltar.has(`f:${e.jp}`)), ...ouvir.filter((e) => !voltar.has(`f:${e.jp}`))], [], frases, usadas, SIMULADO.escuta, rng, false);
+  // Escuta: primeiro as frases novas (leituras-simulado.ts), que nenhuma unidade mostrou; as estudadas
+  // só completam. A que errou da última vez vem antes de tudo.
+  const novas = shuffle(rng, escutaDoSimulado(u).filter(naoEstaEscrita(escritas)));
+  const ouvir = [...novas, ...shuffle(rng, frases.filter(naoEstaEscrita(escritas)))];
+  const escuta = questoesDeEscuta([...ouvir.filter((e) => voltar.has(`f:${e.jp}`)), ...ouvir.filter((e) => !voltar.has(`f:${e.jp}`))], [], [...novas, ...frases], usadas, SIMULADO.escuta, rng, false);
   const producao = questoesDeProducao(anteriores, anteriores, frases, conhecidas, ['ditado', 'escrever', 'montar', 'escrever'], rng, usadas, voltar, escuta.map((q) => q.frase.jp));
   return numerar([...vocab, ...gramatica, ...lidas, ...escuta, ...producao]);
 }

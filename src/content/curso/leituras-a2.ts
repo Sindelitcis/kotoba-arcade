@@ -83,6 +83,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['ラファエル', 'は', 'ていねい', 'に', '答えました=こたえました<答える'], pt: 'O Rafael respondeu com educação.' },
       { pecas: ['日本語', 'の', 'けいご', 'は', 'まだ', 'にがて', 'です'], pt: 'O keigo ainda é o ponto fraco dele.' },
       { pecas: ['でも', '、', 'がんばります<がんばる'], pt: 'Mas ele vai se esforçar.' },
+      { pecas: ['来週', 'から', 'その', '店', 'で', '働く=はたらく<働く', 'こと', 'に', 'なりました<なる'], pt: 'Ficou decidido que ele começa a trabalhar nessa loja na semana que vem.' },
     ],
   },
   'a2-09': {
@@ -133,6 +134,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['アニメ', 'の', '歌', 'を', '歌ったり=うたったり<歌う', '、', 'おどったり<おどる', 'しました<する'], pt: 'Cantamos músicas de anime, dançamos, essas coisas.' },
       { pecas: ['あとで', '海', 'の', 'ちかく', 'を', '歩きました=あるきました<歩く'], pt: 'Depois, caminhamos perto do mar.' },
       { pecas: ['とても', '楽しかった=たのしかった<楽しい', 'です'], pt: 'Foi muito divertido.' },
+      { pecas: ['来週', 'も', 'また', 'いっしょに', '行きたい=いきたい<行く', 'です'], pt: 'Quero ir junto de novo na semana que vem.' },
     ],
   },
   'a2-14': {
@@ -153,6 +155,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['妹', 'は', 'とても', 'さびしがっています<さびしい'], pt: 'Ela está com muita saudade.' },
       { pecas: ['ラファエル', 'は', '妹', 'に', '日本', 'へ', '来て=きて<来る', 'ほしい', 'です'], pt: 'O Rafael quer que a irmã venha ao Japão.' },
       { pecas: ['でも', '、', '妹', 'は', 'まだ', '学生', 'です'], pt: 'Mas ela ainda é estudante.' },
+      { pecas: ['学校', 'を', '休んで=やすんで<休む', '日本', 'へ', '来る=くる<来る', 'の', 'は', 'むずかしい', 'です'], pt: 'Faltar à escola para vir ao Japão é difícil.' },
     ],
   },
   'a2-16': {
@@ -173,6 +176,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['日曜日', 'に', '友だち', 'と', '花見', 'を', 'しました<する'], pt: 'No domingo, fiz hanami com os amigos.' },
       { pecas: ['夜', 'まで', '公園', 'で', '食べたり=たべたり<食べる', '、', '飲んだり=のんだり<飲む', 'しました<する'], pt: 'Até a noite, comemos e bebemos no parque.' },
       { pecas: ['日本', 'の', '春', 'は', 'とても', 'きれい', 'です'], pt: 'A primavera do Japão é muito bonita.' },
+      { pecas: ['来年', 'も', 'みんな', 'で', '花見', 'に', '行きたい=いきたい<行く', 'です'], pt: 'No ano que vem, quero ir ao hanami com todos de novo.' },
     ],
   },
   'a2-18': {

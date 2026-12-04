@@ -5,7 +5,7 @@ import { CONTRASTES, LACUNA } from '../src/content/curso/contrastes';
 import { DIALOGOS } from '../src/content/curso/dialogos';
 import { ESCUTAS } from '../src/content/curso/escutas';
 import { LEITURAS_APLICADAS } from '../src/content/curso/leituras-aplicadas';
-import { LEITURAS_DO_SIMULADO } from '../src/content/curso/leituras-simulado';
+import { ESCUTAS_DO_SIMULADO, LEITURAS_DO_SIMULADO } from '../src/content/curso/leituras-simulado';
 import { GRAMATICA_EM_KANA, type ExemploLinha } from '../src/content/curso/exemplos';
 import { problemasDaLinha } from '../src/curso/exemplos';
 import { gramaticaAte } from '../src/curso/exercicios';
@@ -25,6 +25,7 @@ function linhas(): { id: string; rotulo: string; l: ExemploLinha }[] {
   }
   for (const [id, a] of Object.entries(LEITURAS_APLICADAS)) for (const l of a.frases) out.push({ id, rotulo: `aplicada ${id}`, l });
   for (const [id, ts] of Object.entries(LEITURAS_DO_SIMULADO)) for (const t of ts) for (const l of t.frases) out.push({ id, rotulo: `simulado ${id}`, l });
+  for (const [id, ls] of Object.entries(ESCUTAS_DO_SIMULADO)) for (const l of ls) out.push({ id, rotulo: `escuta do simulado ${id}`, l });
   return out;
 }
 

@@ -86,6 +86,42 @@ export const LEITURAS_DO_SIMULADO: Readonly<Record<string, readonly TextoDoSimul
         { pergunta: 'O que é preciso levar?', certa: 'Dicionário e caderno', erradas: ['Livro e caneta', 'Só o caderno', 'Nada'], apoio: 5 },
       ],
     },
+    {
+      titulo: 'Carta para a família',
+      frases: [
+        { pecas: ['お父さん', '、', 'お母さん', '、', '元気', 'です', 'か'], fim: '？', pt: 'Pai, mãe, tudo bem?' },
+        { pecas: ['わたし', 'は', '毎日', '日本語', 'の', '学校', 'へ', '行って=いって<行く', 'います'], pt: 'Eu vou todo dia à escola de japonês.' },
+        { pecas: ['学校', 'は', '駅', 'の', 'ちかく', 'に', 'あります'], pt: 'A escola fica perto da estação.' },
+        { pecas: ['クラス', 'に', 'は', '学生', 'が', '十人=じゅうにん<人', 'います'], pt: 'Na turma há dez alunos.' },
+        { pecas: ['先生', 'は', 'とても', 'やさしい', 'です'], pt: 'O professor é muito gentil.' },
+        { pecas: ['きのう', 'は', '友だち', 'と', '山', 'へ', '行きました=いきました<行く'], pt: 'Ontem fui à montanha com um amigo.' },
+        { pecas: ['山', 'の', '上', 'は', 'とても', 'さむかった<さむい', 'です'], pt: 'No alto da montanha estava muito frio.' },
+        { pecas: ['来月', '、', 'また', 'てがみ', 'を', '書きます=かきます<書く'], pt: 'No mês que vem escrevo outra carta.' },
+      ],
+      perguntas: [
+        { pergunta: 'Onde fica a escola?', certa: 'Perto da estação', erradas: ['Perto do parque', 'Ao lado do hospital', 'Longe de casa'], apoio: 2 },
+        { pergunta: 'Quantos alunos há na turma?', certa: 'Dez', erradas: ['Quatro', 'Cinco', 'Vinte'], apoio: 3 },
+        { pergunta: 'Como estava o alto da montanha?', certa: 'Muito frio', erradas: ['Muito quente', 'Cheio de gente', 'Com chuva'], apoio: 6 },
+      ],
+    },
+    {
+      titulo: 'A casa nova',
+      frases: [
+        { pecas: ['わたし', 'は', 'あたらしい', 'アパート', 'に', 'すんでいます'], pt: 'Eu moro num prédio novo.' },
+        { pecas: ['アパート', 'は', '駅', 'から', 'ちかくて<ちかい', '、', 'べんり', 'です'], pt: 'O prédio é perto da estação e prático.' },
+        { pecas: ['へや', 'は', '二かい=にかい<かい', 'に', 'あります'], pt: 'O apartamento fica no segundo andar.' },
+        { pecas: ['へや', 'は', 'あまり', 'ひろく<ひろい', 'ありません<あります'], pt: 'O apartamento não é muito espaçoso.' },
+        { pecas: ['でも', '、', 'まど', 'が', '大きくて=おおきくて<大きい', '、', 'あかるい', 'です'], pt: 'Mas a janela é grande, e ele é claro.' },
+        { pecas: ['アパート', 'の', '前', 'に', 'コンビニ', 'が', 'あります'], pt: 'Na frente do prédio há uma konbini.' },
+        { pecas: ['コンビニ', 'の', 'となり', 'に', 'きっさてん', 'が', 'あります'], pt: 'Ao lado da konbini há um café.' },
+        { pecas: ['日曜日', 'は', 'その', 'きっさてん', 'で', 'コーヒー', 'を', '飲みます=のみます<飲む'], pt: 'No domingo, tomo café nesse café.' },
+      ],
+      perguntas: [
+        { pergunta: 'Por que o apartamento é claro?', certa: 'A janela é grande', erradas: ['Fica no segundo andar', 'Tem muitas luzes', 'Fica perto da estação'], apoio: 4 },
+        { pergunta: 'O que há na frente do prédio?', certa: 'Uma konbini', erradas: ['Um café', 'Uma estação', 'Um parque'], apoio: 5 },
+        { pergunta: 'O que a pessoa faz no domingo?', certa: 'Toma café no café', erradas: ['Vai à estação', 'Lava a roupa', 'Dorme até tarde'], apoio: 7 },
+      ],
+    },
   ],
   'a2-20': [
     {
@@ -100,6 +136,7 @@ export const LEITURAS_DO_SIMULADO: Readonly<Record<string, readonly TextoDoSimul
         { pecas: ['にわ', 'に', 'おいて<おく', 'ください'], pt: 'Deixem no jardim.' },
         { pecas: ['友だち', 'を', 'へや', 'に', 'よぶ', 'とき', 'は', '、', 'よる', '十時=じゅうじ<十', 'まで', 'に', 'して<する', 'ください'], pt: 'Quem chamar amigos ao apartamento, que seja até as dez da noite.' },
         { pecas: ['分からない=わからない<分かる', 'こと', 'が', 'あったら<あります', '、', '電話', 'を', 'ください'], pt: 'Se tiverem alguma dúvida, liguem.' },
+        { pecas: ['みなさん', '、', 'よろしくおねがいします'], pt: 'Contamos com todos vocês.' },
       ],
       perguntas: [
         { pergunta: 'Qual é o problema que o aviso conta?', certa: 'Gente pondo vidro no dia errado', erradas: ['Gente fazendo festa', 'Bicicletas roubadas', 'Falta de água'], apoio: 1 },
@@ -162,5 +199,79 @@ export const LEITURAS_DO_SIMULADO: Readonly<Record<string, readonly TextoDoSimul
         { pergunta: 'Por que não se deve ir de carro?', certa: 'O parque não tem estacionamento', erradas: ['A rua está em obras', 'A festa é muito perto', 'É proibido no bairro'], apoio: 4 },
       ],
     },
+    {
+      titulo: 'Um mês de trabalho',
+      frases: [
+        { pecas: ['アルバイト', 'を', '始めて=はじめて<始める', 'から', '、', '一か月', 'に', 'なりました<なる'], pt: 'Faz um mês que comecei o bico.' },
+        { pecas: ['さいしょ', 'は', '、', 'レジ', 'の', '使い方=つかいかた<使う', 'が', '分からなくて=わからなくて<分かる', '、', 'こまりました<こまる'], pt: 'No começo, eu não sabia usar o caixa e passei aperto.' },
+        { pecas: ['でも', '、', '店長', 'が', 'ていねい', 'に', 'おしえて<おしえる', 'くれました<くれる'], pt: 'Mas o gerente me ensinou com paciência.' },
+        { pecas: ['今', 'は', '一人', 'で', 'レジ', 'が', 'できる', 'ように', 'なりました<なる'], pt: 'Agora consigo cuidar do caixa sozinho.' },
+        { pecas: ['店', 'に', 'は', 'いろいろな<いろいろ', '国', 'の', 'おきゃくさま', 'が', '来ます=きます<来る'], pt: 'Vêm à loja clientes de vários países.' },
+        { pecas: ['先週', 'は', 'おきゃくさま', 'に', 'ありがとう', 'と', '言われて=いわれて<言う', '、', 'うれしかった<うれしい', 'です'], pt: 'Na semana passada, um cliente me agradeceu, e fiquei feliz.' },
+        { pecas: ['来月', 'から', 'は', '、', '朝', 'の', '仕事', 'も', 'する', 'こと', 'に', 'なりました<なる'], pt: 'A partir do mês que vem, vou trabalhar de manhã também.' },
+        { pecas: ['朝', 'は', '六時=ろくじ<六', 'に', 'おきなければ<おきる', 'なりません<なる'], pt: 'De manhã, preciso acordar às seis.' },
+        { pecas: ['それで', '、', '夜', 'は', 'はやく<はやい', 'ねる', 'ように', 'して<する', 'います'], pt: 'Por isso, procuro dormir cedo.' },
+      ],
+      perguntas: [
+        { pergunta: 'O que foi difícil no começo?', certa: 'Usar o caixa', erradas: ['Falar com o gerente', 'Chegar cedo', 'Limpar a loja'], apoio: 1 },
+        { pergunta: 'O que muda no mês que vem?', certa: 'Vai trabalhar de manhã também', erradas: ['Vai virar gerente', 'Vai trabalhar só à noite', 'Vai mudar de loja'], apoio: 6 },
+        { pergunta: 'A que horas precisa acordar?', certa: 'Às seis', erradas: ['Às sete', 'Às cinco', 'Às oito'], apoio: 7 },
+      ],
+    },
+    {
+      titulo: 'Viagem de fim de semana',
+      frases: [
+        { pecas: ['先週', 'の', '土曜日', 'と', '日曜日', 'に', '、', '友だち', 'と', '二人', 'で', '旅行', 'しました<する'], pt: 'No sábado e no domingo passados, viajei com um amigo, só nós dois.' },
+        { pecas: ['朝', 'はやく<はやい', 'うち', 'を', '出て=でて<出る', '、', '電車', 'で', '三時間=さんじかん<時間', 'かかりました<かかる'], pt: 'Saímos cedo de casa, e o trem levou três horas.' },
+        { pecas: ['着いて=ついて<着く', 'すぐに', '、', 'ゆうめいな<ゆうめい', '公園', 'へ', '行きました=いきました<行く'], pt: 'Assim que chegamos, fomos a um parque famoso.' },
+        { pecas: ['公園', 'は', 'とても', 'ひろくて<ひろい', '、', '木', 'が', 'たくさん', 'ありました<あります'], pt: 'O parque era muito grande e tinha muitas árvores.' },
+        { pecas: ['昼ご飯', 'は', '駅', 'の', 'ちかく', 'の', '店', 'で', 'カレー', 'を', '食べました=たべました<食べる'], pt: 'No almoço, comemos curry numa loja perto da estação.' },
+        { pecas: ['夜', 'は', 'りょかん', 'に', 'とまりました<とまる'], pt: 'À noite, ficamos num ryokan.' },
+        { pecas: ['日曜日', 'は', '雨', 'が', 'ふって<ふる', 'いた<いる', 'ので', '、', 'あまり', '外', 'に', '出ません=でません<出る', 'でした'], pt: 'No domingo estava chovendo, então quase não saímos.' },
+        { pecas: ['でも', '、', '友だち', 'と', 'いろいろな<いろいろ', '話', 'が', 'できて<できる', '、', '楽しかった=たのしかった<楽しい', 'です'], pt: 'Mas deu para conversar sobre muita coisa com o amigo, e foi divertido.' },
+        { pecas: ['また', '行きたい=いきたい<行く', 'と', '思います=おもいます<思う'], pt: 'Acho que quero ir de novo.' },
+        { pecas: ['日曜日', 'の', '夜', 'おそく<おそい', 'うち', 'に', 'かえりました<かえる'], pt: 'No domingo, voltei para casa tarde da noite.' },
+      ],
+      perguntas: [
+        { pergunta: 'Quanto tempo levou o trem?', certa: 'Três horas', erradas: ['Uma hora', 'Duas horas', 'Cinco horas'], apoio: 1 },
+        { pergunta: 'Onde eles dormiram?', certa: 'Num ryokan', erradas: ['Num hotel', 'Na casa de um amigo', 'No trem'], apoio: 5 },
+        { pergunta: 'Por que quase não saíram no domingo?', certa: 'Estava chovendo', erradas: ['Estavam cansados', 'Fazia muito calor', 'O trem atrasou'], apoio: 6 },
+      ],
+    },
+  ],
+};
+
+/**
+ * Escuta do simulado (segunda rodada dos 5 pilares, 04/12/2026): a escuta usava frases de exemplo que
+ * o aluno já tinha estudado. Estas frases não aparecem em nenhuma unidade; vêm antes das estudadas.
+ */
+export const ESCUTAS_DO_SIMULADO: Readonly<Record<string, readonly ExemploLinha[]>> = {
+  'a1-20': [
+      { pecas: ['あした', 'の', 'あさ', '、', '駅', 'の', '前', 'で', 'まって<まつ', 'います'], pt: 'Amanhã de manhã, espero na frente da estação.' },
+      { pecas: ['この', 'みせ', 'の', 'パン', 'は', '安くて=やすくて<安い', 'おいしい', 'です'], pt: 'O pão desta loja é barato e gostoso.' },
+      { pecas: ['きのう', 'は', '雨', 'でした', 'から', '、', 'うち', 'で', '本', 'を', '読みました=よみました<読む'], pt: 'Ontem choveu, então li um livro em casa.' },
+      { pecas: ['先生', 'に', 'しつもん', 'が', 'あります'], pt: 'Tenho uma pergunta para o professor.' },
+      { pecas: ['ここ', 'で', 'しゃしん', 'を', 'とって<とる', 'も', 'いい', 'です', 'か'], fim: '？', pt: 'Posso tirar foto aqui?' },
+      { pecas: ['いもうと', 'は', 'ギター', 'が', 'じょうず', 'です'], pt: 'Minha irmã toca violão bem.' },
+      { pecas: ['日曜日', 'に', 'いっしょに', 'えいが', 'を', '見ませんか=みませんか<見る'], fim: '？', pt: 'Vamos ver um filme juntos no domingo?' },
+      { pecas: ['この', 'ぼうし', 'は', 'ちょっと', '大きい', 'です'], pt: 'Este boné é um pouco grande.' },
+      { pecas: ['のど', 'が', 'いたい', 'から', '、', 'きょう', 'は', '休みます=やすみます<休む'], pt: 'Estou com dor de garganta, então hoje vou faltar.' },
+      { pecas: ['駅', 'から', '学校', 'まで', 'バス', 'で', '行きます=いきます<行く'], pt: 'Da estação até a escola, vou de ônibus.' },
+      { pecas: ['へや', 'の', '電気', 'を', 'つけて<つける', 'ください'], pt: 'Acenda a luz do quarto, por favor.' },
+      { pecas: ['日本', 'の', 'なつ', 'は', 'ブラジル', 'より', 'あつい', 'です', 'か'], fim: '？', pt: 'O verão do Japão é mais quente que o do Brasil?' },
+  ],
+  'a2-20': [
+      { pecas: ['この', '薬', 'は', 'ごはん', 'の', 'あとで', '飲んで=のんで<飲む', 'ください'], pt: 'Tome este remédio depois da refeição.' },
+      { pecas: ['電車', 'が', 'おくれて<おくれる', '、', '会社', 'に', 'ちこくしました<ちこくする'], pt: 'O trem atrasou, e cheguei atrasado à empresa.' },
+      { pecas: ['ゴミ', 'は', '火曜日', 'と', '金曜日', 'に', '出して=だして<出す', 'ください'], pt: 'Ponha o lixo na terça e na sexta.' },
+      { pecas: ['雨', 'が', 'ふりそう<ふる', 'です', 'から', '、', 'かさ', 'を', '持って=もって<持つ', '行きます=いきます<行く'], pt: 'Parece que vai chover, então vou levar guarda-chuva.' },
+      { pecas: ['店長', 'に', 'あした', '休んで=やすんで<休む', 'も', 'いい', 'か', '聞いて=きいて<聞く', 'みます<みる'], pt: 'Vou perguntar ao gerente se posso faltar amanhã.' },
+      { pecas: ['日本', 'に', '来て=きて<来る', 'から', '、', 'もう', '一年', 'に', 'なります<なる'], pt: 'Já faz um ano que vim ao Japão.' },
+      { pecas: ['この', '漢字', 'の', '読み方=よみかた<読む', 'を', 'おしえて<おしえる', 'くれません<くれる', 'か'], fim: '？', pt: 'Pode me ensinar a leitura deste kanji?' },
+      { pecas: ['うち', 'に', '着いたら=ついたら<着く', '、', '電話', 'を', 'ください'], pt: 'Quando chegar em casa, me ligue.' },
+      { pecas: ['先週', '、', '友だち', 'に', 'にもつ', 'を', '運んで=はこんで<運ぶ', 'もらいました<もらう'], pt: 'Na semana passada, um amigo carregou minhas coisas para mim.' },
+      { pecas: ['あした', 'は', '台風', 'が', '来る=くる<来る', 'かもしれません'], pt: 'Talvez amanhã venha um tufão.' },
+      { pecas: ['もっと', '日本語', 'が', '話せる=はなせる<話す', 'ように', 'なりたい<なる', 'です'], pt: 'Quero conseguir falar melhor o japonês.' },
+      { pecas: ['この', 'へや', 'で', 'は', 'たばこ', 'を', 'すわないで<すう', 'ください'], pt: 'Não fume nesta sala, por favor.' },
   ],
 };

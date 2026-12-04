@@ -94,8 +94,9 @@ Estado em 03/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
     em que aparece, e as palavras vistas só em kana voltam com kanji
     (`tests/curso-leituras-alinhadas.test.ts`). A gramática de conversa aparece em cena
     (`tests/curso-conversa-em-cena.test.ts`), e há restaurante (escuta da a2-13) e telefonema
-    formal (escuta da a2-08); partes versão 15, com retrato da 14. Falta, na ordem do consolidado:
-    textos e escutas no tamanho do JLPT.
+    formal (escuta da a2-08); partes versão 15, com retrato da 14. Textos e escutas no tamanho do JLPT:
+    leitura do A1 com 80+ caracteres da a1-04 em diante, seis textos por simulado (dois longos) e
+    escuta do simulado com frases novas (`ESCUTAS_DO_SIMULADO`). A segunda rodada está toda feita.
   - **Provas:** corte de 80% e mínimo por seção (simulado: 60% por parte e os mínimos do JLPT);
     erradas da própria unidade; seção de produção (ditado, escrever, montar com peças sobrando),
     que só passa com a frase montada certa;

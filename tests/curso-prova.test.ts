@@ -4,6 +4,7 @@ import { jlptDo, UNIDADES } from '../src/content/curso';
 import { seededRng } from '../src/core/rng';
 import { blocosDa, itensAte, sentidosDe } from '../src/curso/motor';
 import { exemplosDaUnidade } from '../src/curso/exemplos';
+import { escutaDoSimulado, textosDoSimulado } from '../src/curso/leituras-do-simulado';
 import {
   codigoDaProva,
   deEscolher,
@@ -157,13 +158,33 @@ describe('montagem da prova', () => {
   it('no simulado, as frases só usam o que já foi ensinado, e a escuta não repete frase da gramática', () => {
     for (const u of SIMULADOS) {
     // A gramática do A2 também traz pontos do A1 (MISTURA_DO_NIVEL_ANTERIOR); nada de depois.
-    const doNivel = new Set(UNIDADES.filter((x) => x.ordem < u.ordem).flatMap(exemplosDaUnidade).map((e) => e.jp));
+    // As frases novas da escuta do simulado (leituras-simulado.ts) só usam o que foi ensinado: curso-partes-novas confere.
+    const doNivel = new Set([...UNIDADES.filter((x) => x.ordem < u.ordem).flatMap(exemplosDaUnidade), ...escutaDoSimulado(u)].map((e) => e.jp));
     for (const s of SEMENTES) {
       const frases = montarProva(u, s).questoes.filter((q) => !deItem(q));
       for (const q of frases.filter(deFrase)) if (q.tipo !== 'texto' && q.tipo !== 'compreensao') expect(doNivel.has(q.frase.jp), q.frase.jp).toBe(true);
       const gram = new Set(frases.filter(deFrase).filter((q) => q.secao === 'gramatica').map((q) => q.frase.jp));
       for (const q of frases.filter(deFrase).filter((x) => x.secao === 'escuta')) expect(gram.has(q.frase.jp)).toBe(false);
     }
+    }
+  });
+
+  // Segunda rodada dos 5 pilares (04/12/2026): a escuta do simulado usava frases de exemplo já estudadas,
+  // e os textos eram só 4 por nível e curtos (89 a 189 caracteres).
+  it('a escuta do simulado é de frases novas, e os textos têm o tamanho do JLPT', () => {
+    for (const u of SIMULADOS) {
+      const novas = new Set(escutaDoSimulado(u).map((e) => e.jp));
+      expect(novas.size, u.id).toBeGreaterThanOrEqual(10);
+      const estudadas = new Set(UNIDADES.flatMap(exemplosDaUnidade).map((e) => e.jp));
+      for (const jp of novas) expect(estudadas.has(jp), jp).toBe(false);
+      for (const s of SEMENTES) {
+        const escuta = montarProva(u, s).questoes.filter((q) => q.secao === 'escuta' && deFrase(q));
+        expect(escuta.filter((q) => deFrase(q) && novas.has(q.frase.jp)).length, `${u.id} ${s}`).toBeGreaterThanOrEqual(escuta.length - 2);
+      }
+      const tamanhos = textosDoSimulado(u).map((x) => x.t.frases.map((f) => f.jp).join('').length);
+      expect(tamanhos.length, u.id).toBeGreaterThanOrEqual(6);
+      const longo = u.nivel === 'A1' ? 120 : 200;
+      expect(tamanhos.filter((n) => n >= longo).length, `${u.id}: ${tamanhos.join(', ')}`).toBeGreaterThanOrEqual(2);
     }
   });
 

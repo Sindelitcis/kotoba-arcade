@@ -9,12 +9,15 @@ import { blocosDa } from '../src/curso/motor';
 const conteudo = UNIDADES.filter((u) => !u.revisao);
 
 describe('leitura graduada', () => {
-  it('toda unidade de conteúdo tem leitura, de 4 ou 5 frases', () => {
+  // Segunda rodada dos 5 pilares (04/12/2026): a leitura do A1 tinha de 31 a 66 caracteres, abaixo
+  // do texto curto do JLPT. Da unidade 4 em diante (antes disso o aluno sabe pouco), pelo menos 80.
+  it('toda unidade de conteúdo tem leitura, de 4 a 8 frases, e do tamanho de um texto curto do JLPT', () => {
     for (const u of conteudo) {
       const l = leituraDa(u);
       expect(l, u.id).toBeDefined();
-      expect(l!.frases.length).toBeGreaterThanOrEqual(4);
-      expect(l!.frases.length).toBeLessThanOrEqual(5);
+      expect(l!.frases.length, u.id).toBeGreaterThanOrEqual(4);
+      expect(l!.frases.length, u.id).toBeLessThanOrEqual(8);
+      if (u.ordem >= 4) expect(l!.frases.map((f) => f.jp).join('').length, u.id).toBeGreaterThanOrEqual(80);
     }
   });
 

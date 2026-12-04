@@ -36,6 +36,7 @@ import { LUGARES } from '../src/games/cena/lugares';
 import { falasDaFicha, fichaDe, todosOsAlvos } from '../src/content/aprofundar/fichas';
 import { falasDoCurso } from '../src/curso/cartoes';
 import { dialogoDa, exemplosDaUnidade, leituraDa, partesDaFala, usoDa, type Exemplo } from '../src/curso/exemplos';
+import { escutaDoSimulado } from '../src/curso/leituras-do-simulado';
 import { AULAS_DO_CURSO } from '../src/content/curso/aulas';
 import { UNIDADES } from '../src/content/curso';
 import { LICOES_KANA } from '../src/curso/modulo0';
@@ -386,6 +387,7 @@ function exemplosDoCurso(): Fala[] {
     ...(dialogoDa(u)?.falas ?? []).map((e) => falaDoExemploDoCurso(e, `curso/${u.id}/dialogo`)),
     ...usoDa(u).map((e) => falaDoExemploDoCurso(e, `curso/${u.id}/uso`)),
     ...frasesDasPartesNovas(u).map((e) => falaDoExemploDoCurso(e, `curso/${u.id}/partes-novas`)),
+    ...escutaDoSimulado(u).map((e) => falaDoExemploDoCurso(e, `curso/${u.id}/escuta-do-simulado`)),
   ]);
 }
 

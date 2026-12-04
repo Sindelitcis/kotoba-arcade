@@ -419,9 +419,11 @@ está em `src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
   unidade em `semKanji` (ele vai no código).
 - **Simulado do nível:** é a prova da unidade de revisão, nas partes do JLPT, em ordem e sem tempo
   marcado: vocabulário (文字・語彙, 16), gramática (文法, 12), leitura (読解, 8: duas perguntas de
-  compreensão em cada um de quatro textos novos, que nenhuma unidade mostra, em
-  `leituras-simulado.ts`; sem eles, a leitura graduada com `compreensao.ts`), escuta
-  (聴解, 10) e produção (4). Os kanji já ensinados ficam sem furigana, como no JLPT. Passa com 80% no
+  compreensão em cada um de quatro textos sorteados entre seis novos, que nenhuma unidade mostra, em
+  `leituras-simulado.ts`, dois deles longos, de 120 caracteres ou mais no N5 e 200 ou mais no N4;
+  sem eles, a leitura graduada com `compreensao.ts`), escuta (聴解, 10, primeiro com as 12 frases
+  novas de `ESCUTAS_DO_SIMULADO`, que nenhuma parte mostrou) e produção (4). A leitura graduada do
+  A1, da a1-04 em diante, tem pelo menos 80 caracteres (`tests/curso-leituras.test.ts`). Os kanji já ensinados ficam sem furigana, como no JLPT. Passa com 80% no
   total, 60% em cada parte e acima dos mínimos do JLPT na conta proporcional (120 de conhecimento e
   leitura, 60 de escuta; no N5, 80, 38 e 19). O certificado só sai com as duas coisas.
 - **Certificado:** com o simulado aprovado, a pessoa escreve o nome (fica no save) e abre
