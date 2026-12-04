@@ -76,7 +76,9 @@ export async function firmarCartas(page: Page, chaves: readonly string[]): Promi
           reps: 6,
           lapses: 0,
           state: 2,
-          last_review: agora - 2 * dia,
+          // Resposta recente: a carta de leitura que entrou no curso depois (LEITURAS_DEPOIS_DO_PAR)
+          // com resposta de antes disso é desfeita como cópia ao abrir o site.
+          last_review: agora - 60_000,
         };
       }
       localStorage.setItem(chave, JSON.stringify(save));
