@@ -139,7 +139,7 @@ export const MODELOS: Readonly<Record<string, readonly (readonly ExemploLinha[] 
   ],
   'a1-05': [
     [f('Eu como pão.', 'わたし', 'は', 'パン', 'を', '食べます=たべます<食べる'), f('Bebo café.', 'コーヒー', 'を', '飲みます=のみます<飲む')],
-    [f('Gosto de curry.', 'カレー', 'が', '好き', 'です'), f('Gosto de peixe.', 'さかな', 'が', '好き', 'です'), f('Não gosto de coisa apimentada.', 'からい', 'もの', 'は', 'きらい', 'です')],
+    [f('Gosto de curry.', 'カレー', 'が', '好き', 'です'), f('Gosto de peixe.', 'さかな', 'が', '好き', 'です'), f('Não gosto de coisa apimentada.', 'からい', 'もの', 'は', '好き', 'じゃありません')],
   ],
   'a1-06': [
     [f('Amanhã trabalho às nove.', 'あした', 'は', '九時', 'に', 'はたらきます<はたらく'), f('À uma, almoço.', '一時', 'に', 'ひるごはん', 'を', '食べます=たべます<食べる'), f('À noite vejo TV.', 'よる', 'は', 'テレビ', 'を', '見ます=みます<見る'), f('Às dez, durmo.', '十時=じゅうじ<十', 'に', 'ねます<ねる')],
@@ -167,7 +167,7 @@ export const MODELOS: Readonly<Record<string, readonly (readonly ExemploLinha[] 
     [f('Quero, vamos ver.', 'はい', '、', '見ましょう=みましょう<見る'), f('Desculpa, sábado fica difícil.', 'すみません', '、', '土曜日', 'は', 'ちょっと')],
   ],
   'a1-13': [
-    [f('Me empreste o guarda-chuva, por favor.', 'かさ', 'を', 'かして<かす', 'ください'), f('Abra a janela, por favor.', 'まど', 'を', 'あけて<あける', 'ください'), f('Feche a porta, por favor.', 'ドア', 'を', 'しめて<しめる', 'ください')],
+    [f('Escreva em hiragana, por favor.', 'ひらがな', 'で', '書いて=かいて<書く', 'ください'), f('Abra a janela, por favor.', 'まど', 'を', 'あけて<あける', 'ください'), f('Feche a porta, por favor.', 'ドア', 'を', 'しめて<しめる', 'ください')],
     [f('Fale devagar, por favor.', 'ゆっくり', '話して=はなして<話す', 'ください'), f('Diga mais uma vez, por favor.', 'もう一度', '言って=いって<言う', 'ください')],
   ],
   'a1-14': [
@@ -216,7 +216,7 @@ export const MODELOS: Readonly<Record<string, readonly (readonly ExemploLinha[] 
   ],
   'a2-06': [
     [f('O guarda-chuva foi caro e mesmo assim quebrou logo.', 'この', 'かさ', 'は', '高かった=たかかった<高い', 'のに', '、', 'すぐに', 'こわれました<こわれる'), f('Como o tamanho era outro, devolvi na loja.', 'サイズ', 'が', 'ちがった<ちがう', 'ので', '、', 'みせ', 'に', 'かえしました<かえす')],
-    [f('Com licença, o tamanho desta camisa é outro.', 'すみません', '、', 'この', 'シャツ', 'は', 'サイズ', 'が', 'ちがう', 'んです'), f('Troque, por favor.', 'かえて<かえる', 'ください')],
+    [f('Com licença, o tamanho desta camisa é outro.', 'すみません', '、', 'この', 'シャツ', 'は', 'サイズ', 'が', 'ちがう', 'んです'), f('Queria trocar.', 'こうかんしたい<こうかんする', 'んです', 'が')],
   ],
   'a2-07': [
     [f('Decidi ir ao Japão no ano que vem.', '来年', '日本', 'へ', '行く', 'こと', 'に', 'しました<する'), f('Ficou decidido que vou trabalhar numa empresa nova.', 'あたらしい', '会社', 'で', 'はたらく', 'こと', 'に', 'なりました')],

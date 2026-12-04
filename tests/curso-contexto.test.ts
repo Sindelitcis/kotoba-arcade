@@ -170,3 +170,54 @@ describe('leitura do mundo real', () => {
     }
   });
 });
+
+// Segunda rodada da auditoria (03/12/2026, noite, pilar 2): a Yamada, já amiga casual desde a a1-16,
+// voltava ao です/ます em 8 escutas, e os "Amigo/Amiga" das respostas imediatas também. A história se
+// contradizia (o Rafael, que mora no Japão, "nunca foi ao Japão" na a1-17; "voltar para Tóquio" na
+// despedida de quem vai para o Brasil), e a nota da a1-13 era desmentida na fala seguinte.
+describe('amigos no casual também nas escutas, e a história sem contradição', () => {
+  const depoisDoCasual = UNIDADES.filter((x) => x.ordem >= u('a1-16').ordem);
+  const POLIDO = /です|ます|ください|でしょう/;
+
+  it('nas escutas de tarefa, Rafael e Yamada só falam no casual depois da a1-16', () => {
+    let conversas = 0;
+    for (const x of depoisDoCasual) {
+      const falas = escutaDa(x)?.tarefa?.falas ?? [];
+      if (!falas.some((f) => f.quem === 'Yamada')) continue;
+      conversas++;
+      for (const f of falas) {
+        expect(['Rafael', 'Yamada'], `${x.id}: ${f.jp}`).toContain(f.quem);
+        expect(f.jp, `${x.id}: ${f.jp}`).not.toMatch(POLIDO);
+      }
+    }
+    expect(conversas).toBeGreaterThanOrEqual(8);
+  });
+
+  it('quem é Amigo ou Amiga numa resposta imediata fala no casual, e a resposta certa também', () => {
+    let amigos = 0;
+    for (const x of depoisDoCasual)
+      for (const i of escutaDa(x)?.imediatas ?? []) {
+        if (!/Amig|Yamada/.test(i.quem)) continue;
+        amigos++;
+        for (const t of [i.fala.jp, ...i.respostas.map((r) => r.jp)]) expect(t, `${x.id}: ${t}`).not.toMatch(POLIDO);
+      }
+    expect(amigos).toBeGreaterThan(0);
+  });
+
+  it('o Rafael mora no Japão: depois da a1-07 ninguém pergunta se ele já foi ao Japão, e ele volta para o Brasil', () => {
+    const depoisDoJapao = UNIDADES.filter((x) => x.ordem > u('a1-07').ordem);
+    for (const x of depoisDoJapao)
+      for (const f of [...(dialogoDa(x)?.falas ?? []), ...frasesDaEscuta(x)]) {
+        expect(f.jp, `${x.id}: ${f.jp}`).not.toMatch(/日本に行ったこと|日本へ旅行/);
+        expect(f.jp, `${x.id}: ${f.jp}`).not.toMatch(/東京にもどって/);
+      }
+    // Esteve no onsen na a1-15: na a1-17 não diz que nunca entrou.
+    expect(dialogo('a1-17').map((f) => f.jp).join('')).not.toContain('一回もありません');
+  });
+
+  it('a nota da a1-13 não é desmentida: pedir na aula para repetir cabe, favor de quem não tem obrigação não', () => {
+    const nota = dialogo('a1-13').find((f) => f.nota)!.nota!;
+    expect(nota).toMatch(/repita|devagar/);
+    expect(nota).toMatch(/favor/);
+  });
+});
