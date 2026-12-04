@@ -24,6 +24,8 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       { k: '足', leitura: 'あし', em: '足' },
       { k: '目', leitura: 'め', em: '目' },
       { k: '死', leitura: 'し', em: '死ぬ' },
+      { k: '運', leitura: 'うん', em: '運動', muda: 'Em 運ぶ (unidade 3), 運 era はこ, de carregar. Em 運動, exercício, vem a leitura chinesa うん.' },
+      { k: '動', leitura: 'どう', em: '運動', muda: 'Em 動く, com く em kana, 動 é うご. Em 運動, junto de outro kanji, é a chinesa どう.' },
     ],
     palavras: [
       '医者|いしゃ|médico|É o いしゃ do A1, agora com os kanji: 医 é curar, 者 é a pessoa.',
@@ -73,6 +75,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       '大分|だいぶ|bastante, bem mais',
       '気持ち|きもち|sensação; o que se sente',
       '運動|うんどう|exercício físico',
+      '自動車|じどうしゃ|automóvel|Na unidade 7, em kana; agora com o kanji: 自 de 自分, 動 de 運動 e 車.',
     ],
     notas: [
       {
@@ -114,6 +117,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       { k: '飯', leitura: 'はん', em: 'ご飯' },
       { k: '野', leitura: 'や', em: '野菜' },
       { k: '菜', leitura: 'さい', em: '野菜', extra: true, significado: 'verdura', historia: 'Uma plantinha em cima de uma mão que colhe da árvore (木): o que se colhe para comer, a verdura.' },
+      { k: '回', leitura: 'まわ', em: '回す', extra: true, muda: 'Em 一回, 回 é かい, a vez. No verbo 回す, girar, com す em kana, lê-se まわ: uma vez é uma volta.' },
     ],
     palavras: [
       '料理|りょうり|comida, prato; culinária|É o りょうり do A1, agora com os kanji.',
@@ -325,6 +329,8 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       },
       { k: '高', leitura: 'こう', em: '高校', muda: 'Em 高い, com kana no fim, é a leitura japonesa たか. Em 高校, junto de 校, é a chinesa こう.' },
       { k: '小', leitura: 'しょう', em: '小学校', muda: 'Em 小さい, com kana no fim, é ちい. Em 小学校, junto de outros kanji, é a chinesa しょう.' },
+      { k: '開', leitura: 'ひら', em: '開く', muda: 'Em 開ける, 開 é あ. Em 開く lido ひらく (abrir um livro, uma loja, uma festa), é ひら. O mesmo 開く também pode ser あく; o furigana mostra qual.' },
+      { k: '写', leitura: 'うつ', em: '写す', muda: 'Em 写真, 写 é しゃ. No verbo 写す, copiar ou fotografar, com す em kana, é a leitura japonesa うつ.' },
     ],
     palavras: [
       '勉強|べんきょう|estudo',
@@ -436,6 +442,9 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       },
       { k: '犬', leitura: 'いぬ', em: '犬' },
       { k: '主', leitura: 'しゅ', em: '主人' },
+      { k: '大', leitura: 'たい', em: '大切', muda: 'Em 大好き, 大 é だい; em 大きい, おお. Em 大切, importante, é たい, outra leitura chinesa do mesmo kanji.' },
+      { k: '兄', leitura: 'きょう', em: '兄弟', muda: 'Sozinho, 兄 é あに. Em 兄弟, irmãos, junto de 弟, é a leitura chinesa きょう.' },
+      { k: '弟', leitura: 'だい', em: '兄弟', muda: 'Sozinho, 弟 é おとうと. Em 兄弟, depois de 兄, é a leitura chinesa だい.' },
     ],
     palavras: [
       '兄|あに|irmão mais velho (o meu)|É o あに do A1, agora com o kanji.',
@@ -492,6 +501,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       'つれる|つれる|levar junto (pessoa, bicho)',
       'たずねる|たずねる|visitar',
       'おもちゃ|おもちゃ|brinquedo',
+      '兄弟|きょうだい|irmãos|Na unidade 9, em kana; agora com o kanji.',
     ],
     notas: [
       {

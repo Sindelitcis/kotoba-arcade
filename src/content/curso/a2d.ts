@@ -20,12 +20,6 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
         muda: 'Em 通る, 通 é とお: passar por um lugar. Em 通う, ir sempre ao mesmo lugar (a escola, o trabalho), ele é かよ. As duas são leituras japonesas: a terminação em hiragana mostra qual é.',
       },
       { k: '道', leitura: 'みち', em: '道' },
-      {
-        k: '運',
-        leitura: 'うん',
-        em: '運転',
-        muda: 'Em 運ぶ (unidade 3), 運 era はこ, de carregar. Em 運転, dirigir, vem a leitura chinesa うん.',
-      },
       { k: '転', leitura: 'てん', em: '運転' },
       { k: '地', leitura: 'ち', em: '地図' },
       { k: '図', leitura: 'ず', em: '地図' },
@@ -46,6 +40,9 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       { k: '園', leitura: 'えん', em: '公園', extra: true },
       { k: '台', leitura: 'だい', em: '一台' },
       { k: '建', leitura: 'た', em: '建てる' },
+      { k: '建', leitura: 'たて', em: '建物', muda: 'Em 建てる, 建 é た e o て vem em kana. Em 建物, prédio, o て entra no kanji: たてもの.' },
+      { k: '手', leitura: 'しゅ', em: '運転手', muda: 'Sozinho, 手 é て, mão. No fim de 運転手, motorista, é a leitura chinesa しゅ: quem faz aquele trabalho.' },
+      { k: '空', leitura: 'す', em: '空く', muda: 'Em 空, céu, é そら; em 空港, くう. No verbo 空く, com く em kana, lê-se す: ficar vazio, como o assento ou a barriga.' },
     ],
     palavras: [
       '通る|とおる|passar (por um lugar)',
@@ -151,6 +148,8 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
         em: 'お正月',
         muda: 'Em 正しい (unidade 10), 正 era ただ. Em お正月, o Ano-Novo (o "mês certo", o primeiro), vem a leitura chinesa しょう.',
       },
+      { k: '小', leitura: 'こ', em: '小鳥', muda: 'Em 小さい, 小 é ちい; em 小学校, しょう. Na frente de alguns nomes, como 小鳥, passarinho, é こ: pequeno.' },
+      { k: '止', leitura: 'や', em: '止む', muda: 'Em 止まる, 止 é と. No verbo 止む, a chuva parar, lê-se や.' },
     ],
     palavras: [
       '春|はる|primavera|É o はる do A1, agora com o kanji.',
@@ -211,6 +210,7 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       'つり|つり|pesca',
       'つる|つる|pescar',
       'すいえい|すいえい|natação',
+      '毎朝|まいあさ|toda manhã|Na unidade 3, em kana; agora com o kanji.',
     ],
     notas: [
       {
@@ -251,6 +251,7 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       },
       { k: '口', leitura: 'こう', em: '人口', muda: 'Sozinho, 口 é くち; em 出口, ぐち. Em 人口, junto de 人, é a leitura chinesa こう: as bocas de um lugar, a população.' },
       { k: '行', leitura: 'おこな', em: '行う', muda: 'Em 行く, 行 é い. Em 行う, outra palavra japonesa com o mesmo kanji, lê-se おこな: realizar, mais da escrita.' },
+      { k: '西', leitura: 'せい', em: '西洋', muda: 'Sozinho, 西 é にし, oeste. Em 西洋, junto de 洋, é a leitura chinesa せい: o Ocidente.' },
     ],
     palavras: [
       '世界|せかい|mundo',
@@ -328,6 +329,7 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
         em: '東京',
         muda: 'No A1, 東 era ひがし, o leste (東口). Em 東京, a "capital do leste", vem a leitura chinesa とう.',
       },
+      { k: '生', leitura: 'い', em: '生きる', muda: 'Em 先生, 生 é せい; em 生まれる, う. No verbo 生きる, viver, com きる em kana, lê-se い.' },
     ],
     palavras: [
       '去年|きょねん|ano passado|É o きょねん do A1, agora com os kanji.',

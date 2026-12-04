@@ -36,6 +36,8 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
         muda: 'Em 新しい, 新 é あたら, leitura japonesa com o resto em hiragana. Em 新聞, o jornal (as "notícias ouvidas"), vem a leitura chinesa しん.',
       },
       { k: '聞', leitura: 'ぶん', em: '新聞', muda: 'Em 聞く, com kana no fim, é き. Em 新聞, junto de outro kanji, é a chinesa ぶん: o que se ouve de novo, as notícias.' },
+      { k: '着', leitura: 'き', em: '着る', muda: 'Em 着く, chegar, 着 é つ. Em 着る, vestir, lê-se き, e também em 着物 e em 下着, onde o き ganha os risquinhos: ぎ.' },
+      { k: '下', leitura: 'さ', em: '下げる', muda: 'Sozinho, 下 é した; em 以下, か. No verbo 下げる, abaixar, com げる em kana, lê-se さ.' },
     ],
     palavras: [
       '売る|うる|vender|É o うる do A1, agora com o kanji.',
@@ -91,6 +93,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'さわる|さわる|tocar, mexer em',
       '下げる|さげる|abaixar, baixar',
       'りょうほう|りょうほう|os dois, ambos',
+      '着る|きる|vestir (da cintura para cima)|Na unidade 11, em kana; agora com o kanji.',
     ],
     notas: [
       {
