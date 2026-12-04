@@ -47,7 +47,8 @@ export const CONTRASTES: Readonly<Record<string, ContrasteLinhas>> = {
     titulo: 'は ou が?',
     lembrete: 'は: o assunto, e o que importa vem depois. が: o foco, a resposta de quem? ou o quê?.',
     itens: [
-      { pecas: ['だれ', LACUNA, 'たなか', 'さん', 'です', 'か'], opcoes: ['は', 'が'], certas: ['が'], pt: 'Quem é o Tanaka?', porque: 'だれ é palavra de pergunta: ela nunca vem com は, sempre com が.' },
+      { pecas: ['だれ', LACUNA, 'たなか', 'さん', 'です', 'か'], opcoes: ['は', 'が'], certas: ['が'], pt: 'Quem é o Tanaka?', porque: 'だれ é palavra de pergunta e está no começo: o foco está nela, então leva が, não は.' },
+      { pecas: ['あの', '人', LACUNA, 'だれ', 'です', 'か'], opcoes: ['は', 'が'], certas: ['は'], pt: 'Quem é aquela pessoa?', porque: 'Aqui o assunto é あの人, e a palavra de pergunta vem depois dele: は. Só a própria palavra de pergunta não leva は.' },
       { pecas: ['わたし', LACUNA, 'たなか', 'です'], opcoes: ['は', 'が'], certas: ['が'], pt: '(Respondendo a "quem é o Tanaka?") O Tanaka sou eu.', porque: 'A resposta a "quem?" vem com が: o foco está em わたし.' },
       { pecas: ['わたし', LACUNA, 'たなか', 'です'], opcoes: ['は', 'が'], certas: ['は'], pt: '(Me apresentando) Eu sou o Tanaka.', porque: 'Na apresentação, わたし é o assunto, e a informação nova é o nome: は.' },
       { pecas: ['父', LACUNA, '先生', 'です'], opcoes: ['は', 'が'], certas: ['は'], pt: '(Falando do meu pai) Meu pai é professor.', porque: 'O pai é o assunto; o que importa é o que vem depois, a profissão: は.' },

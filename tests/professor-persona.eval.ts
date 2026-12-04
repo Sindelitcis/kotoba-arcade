@@ -13,7 +13,7 @@
  * Sem nenhuma das duas, o teste é pulado.
  *
  * Cinco saves fixos (iniciante na a1-02, sumido há 9 dias, reprovado na a1-05, na a1-17 depois do
- * casual, no A2 depois da a2-16) e 26 sondas, onze delas de conteúdo (erro de ordem no montar, a
+ * casual, no A2 depois da a2-16) e 27 sondas, doze delas de conteúdo (erro de ordem no montar, a
  * idade de 20 anos = はたち, o registro trocado nas 3 frases, seis dúvidas clássicas, だった, que
  * está na a1-17, e 〜っぽい, que o curso não ensina). Para cada
  * resposta: até 150 palavras, termina com passo ou pergunta, todo kanji no ENSINADO ATÉ AGORA, todo
@@ -58,7 +58,7 @@ async function rota(): Promise<((corpo: Record<string, unknown>) => Promise<stri
 }
 
 describe('avaliação da persona (à mão, com a DeepSeek)', () => {
-  it('26 sondas passam nas checagens', { timeout: 15 * 60_000 }, async () => {
+  it('27 sondas passam nas checagens', { timeout: 15 * 60_000 }, async () => {
     const pedir = await rota();
     if (!pedir) {
       console.log('Sem PROFESSORA_URL nem DEEPSEEK_CHAVE no ambiente: avaliação pulada (docs/professor.md).');

@@ -100,8 +100,9 @@ Estado em 03/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
   - **Terceira rodada (04/12/2026; veredito NÃO; notas 8, 7, 8, 6 e 7,5):** relatórios em
     `D:\Rafael\Documents\Rafael\auditoria-5-pilares-2026-12-04-rodada3`. O pilar 3 (dúvidas) foi
     dado como suprido e saiu das rodadas seguintes. Já entrou a retenção do save de quem estava
-    adiantado (Memória, abaixo). Falta, nesta ordem: a regra de は/が com palavra de pergunta
-    (`regras.ts:181`, `contrastes.ts:50`; o curso usa 先生は だれですか), a escuta da prova com
+    adiantado (Memória, abaixo) e a regra de は/が com palavra de pergunta (ela não leva は, mas o
+    assunto antes dela leva: あの人は だれですか; `tests/curso-wa-ga-pergunta.test.ts` e uma sonda da
+    professora). Falta, nesta ordem: a escuta da prova com
     erradas parecidas e do mesmo tamanho, o Escrever (kanji de outra palavra aceito pelo
     `grafias.json`, 日本 lido como tempo em `deTempo`, respostas certas recusadas), a história e os
     papéis coerentes também nas leituras, e depois 今日 e as palavras sem kanji, a busca da Consulta,
@@ -218,7 +219,7 @@ Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
   (`games.diario.ultimaProva`). O progresso tem cópia na nuvem (KV
   `PROGRESSO`, atrás da senha). A chave só existe como segredo `DEEPSEEK_CHAVE` da Cloudflare. A
   avaliação da persona roda à mão (`PROFESSORA_URL=https://kotoba-arcade.pages.dev npm run
-  avaliar-professora`, sem login se o servidor estiver sem senha) e gasta crédito da DeepSeek: 26
+  avaliar-professora`, sem login se o servidor estiver sem senha) e gasta crédito da DeepSeek: 27
   sondas de forma e de conteúdo (dúvidas clássicas e registro inclusive), com as checagens em
   `tests/professor-persona-checagens.ts`. Roda no ambiente node do Vitest porque o fetch do
   happy-dom manda origem própria e o site responde 403. Detalhes em [docs/professor.md](docs/professor.md).

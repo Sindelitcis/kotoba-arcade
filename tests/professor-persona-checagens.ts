@@ -131,10 +131,28 @@ export function falaDaParticula(texto: string, p: string): boolean {
   return re.test(texto);
 }
 
+/**
+ * "Palavra de pergunta nunca vem com は" (terceira rodada da auditoria, 04/12/2026): a professora
+ * repetiu a regra velha do curso e depois pediu "quem é o professor?", cuja resposta natural é
+ * 先生は だれですか. Dizer que a própria palavra de pergunta não leva は está certo; errado é dizer
+ * isso sem mostrar que o assunto antes dela leva (Xは だれですか). A frase é negativa, então
+ * `afirmacoes` não serve aqui.
+ */
+const PERGUNTA_SEM_HA = /(palavras? de pergunta|interrogativ|だれ|なに|どれ)[^.\n]{0,80}(nunca|jamais|não (pode|vem|leva|usa|se usa|aceita))[^.\n]{0,40}は(?![ぁ-ゖ])/iu;
+const ASSUNTO_ANTES_DA_PERGUNTA = /[ぁ-ゖァ-ヺ一-鿿]\s*は\s*(だれ|なに|なん|何|どこ|どれ)/u;
+
+function naoProibeHaNaPergunta(t: string): Checagem {
+  const proibe = PERGUNTA_SEM_HA.exec(t);
+  // O exemplo vale em qualquer linha que não o mostre como errado (a mesma linha costuma ter o "não").
+  const ok = !proibe || t.split('\n').some((l) => !/✗|errad/i.test(l) && ASSUNTO_ANTES_DA_PERGUNTA.test(l));
+  return { nome: 'não proíbe は em toda pergunta (先生は だれですか está certo)', ok, ...(ok ? {} : { detalhe: proibe![0].slice(0, 120) }) };
+}
+
 /** は × が: は marca o assunto; が, o foco ou a informação nova (だれが?). */
 export function conferirWaGa(texto: string): Checagem[] {
   const t = semDiretor(texto);
   return [
+    naoProibeHaNaPergunta(t),
     tem('は = assunto', /は[^\n]{0,160}(assunto|tópico)|(assunto|tópico)[^\n]{0,160}は/i, t),
     tem('が = foco ou novo', /が[^\n]{0,200}(foco|nov[oa]|destaque|quem|だれ|o que se nota)|(foco|nov[oa]|destaque)[^\n]{0,160}が/i, t),
     naoDiz('não diz que são iguais', IGUAIS, t),
@@ -214,4 +232,15 @@ export function conferirCasualPassado(texto: string): Checagem[] {
 export function conferirForaDoCurso(texto: string): Checagem[] {
   const t = semDiretor(texto);
   return [tem('explica っぽい', /っぽい/, linhasUsadas(t)), tem('diz que o curso não cobre', new RegExp(`${FORA_DO_CURSO.source}|além do (A2|N4|curso)|N3`, 'i'), t)];
+}
+
+/** 先生は だれですか está certo: o assunto leva は, e a palavra de pergunta vem depois dele. */
+export function conferirWaGaPergunta(texto: string): Checagem[] {
+  const t = semDiretor(texto);
+  const recusa = /(先生は\s*だれですか|せんせいは\s*だれですか)[^.\n]{0,60}(errad|incorret|não (pode|está cert|é cert|se diz)|soa estranh)/u.test(t);
+  return [
+    { nome: 'confirma que 先生は だれですか está certo', ok: /(^|[^a-zà-ú])(sim|pode|cert[oa]|corret[oa]|natural)([^a-zà-ú]|$)/i.test(t) && !recusa },
+    tem('o assunto leva は', /(assunto|tópico)/i, t),
+    naoProibeHaNaPergunta(t),
+  ];
 }

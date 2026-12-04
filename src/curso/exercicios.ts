@@ -190,7 +190,7 @@ export function lacunaDeContraste(e: Exemplo, rng: Rng, conhecidas = gramaticaAt
     const meio = j < 0 ? [] : e.pecas.slice(i + 1, j);
     const limpo = !meio.some((q) => ['に', 'へ', 'で'].includes(q.t) || PASSA_POR.has(q.t) || PASSA_POR.has(`${q.t}する`)) && depois.t !== 'いい';
     const base = verbo && limpo ? (verbo.base ?? (verbo.t.startsWith('あ') ? 'ある' : 'いる')) : undefined;
-    if (p.t === 'が' && PERGUNTA.has(antes.t)) casos.push({ i, certas: ['が'], porque: 'Palavra de pergunta (だれ, 何, どれ, どこ) vem com が, nunca com は.', familia: FAMILIA_ASSUNTO });
+    if (p.t === 'が' && PERGUNTA.has(antes.t)) casos.push({ i, certas: ['が'], porque: 'Logo depois da palavra de pergunta (だれ, 何, どれ, どこ) vem が, não は: o foco está nela. O assunto, antes dela, é que leva は (あの人は だれですか).', familia: FAMILIA_ASSUNTO });
     if (p.t === 'は' && nome(antes) && PERGUNTA.has(depois.t) && /^(です|でした|だ)$/u.test(e.pecas[i + 2]?.t ?? ''))
       casos.push({ i, certas: ['は'], porque: 'O assunto vem com は, e a pergunta vem depois dele: 〜はどこですか.', familia: FAMILIA_ASSUNTO });
     if (!nome(antes) || !base) return;

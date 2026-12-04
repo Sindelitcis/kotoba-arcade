@@ -178,7 +178,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
 
   'wa-ga': {
     pt: 'は ou が?',
-    regra: 'は apresenta o assunto, e o que importa vem depois dele: ちちは がくせいじゃありません (meu pai não é estudante). が põe o foco na própria palavra: é a resposta de quem? ou de o quê?. だれが たなかさんですか (quem é o Tanaka?) → わたしが たなかです (o Tanaka sou eu). A palavra de pergunta (だれ, なに, どれ) nunca vem com は: vem com が, e a resposta também. は também contrasta: にくは たべません (carne eu não como; outras coisas, sim). Por isso, no negativo e no não gosto, は costuma entrar no lugar de を e de が: コーヒーは きらいです. As duas podem vir juntas: にほんは たべものが おいしいです (no Japão, a comida é gostosa).',
+    regra: 'は apresenta o assunto, e o que importa vem depois dele: ちちは がくせいじゃありません (meu pai não é estudante). が põe o foco na própria palavra: é a resposta de quem? ou de o quê?. だれが たなかさんですか (quem é o Tanaka?) → わたしが たなかです (o Tanaka sou eu). A palavra de pergunta (だれ, なに, どれ) não leva は: o foco está nela, então ela leva が, e a resposta também. Mas o assunto da pergunta continua com は, e a palavra de pergunta vem depois dele: あの人は だれですか (quem é aquela pessoa?), これは なんですか (o que é isto?). は também contrasta: にくは たべません (carne eu não como; outras coisas, sim). Por isso, no negativo e no não gosto, は costuma entrar no lugar de を e de が: コーヒーは きらいです. As duas podem vir juntas: にほんは たべものが おいしいです (no Japão, a comida é gostosa).',
   },
 
   /* Unidade 10 */

@@ -166,5 +166,10 @@ describe('checagens das dúvidas clássicas (avaliação real, sem chamar a Deep
     expect(ok(c.conferirAdjetivos, 'いい vira よかった. きれい é adjetivo い, mas parece な.')).toBe(false);
     expect(ok(c.conferirTeiru, 'ている é ação em andamento ou estado. Sim, é estou casando.')).toBe(false);
     expect(ok(c.conferirNiDe, 'に diz onde está; で diz onde a ação acontece, mas tanto faz.')).toBe(false);
+    // Terceira rodada: "palavra de pergunta nunca vem com は" passava, porque a frase é negativa.
+    expect(ok(c.conferirWaGa, 'は marca o assunto. が põe o foco: だれが きましたか. A palavra de pergunta nunca vem com は, sempre com が.')).toBe(false);
+    expect(ok(c.conferirWaGa, 'は marca o assunto. が põe o foco: だれが きましたか. だれ não leva は, mas o assunto antes dela leva: 先生は だれですか.')).toBe(true);
+    expect(ok(c.conferirWaGaPergunta, 'Sim, 先生は だれですか está certo: 先生 é o assunto, com は, e だれ vem depois. Só だれ não leva は.')).toBe(true);
+    expect(ok(c.conferirWaGaPergunta, 'Não: 先生は だれですか está errado. Palavra de pergunta nunca vem com は; o assunto não importa.')).toBe(false);
   });
 });

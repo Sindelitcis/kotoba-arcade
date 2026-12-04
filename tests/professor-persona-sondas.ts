@@ -15,7 +15,7 @@ import { dayKey } from '../src/core/progress';
 import { exemplosDoPonto } from '../src/curso/exemplos';
 import { corrigir } from '../src/curso/prova';
 import { erroDoMontar } from '../src/professor/erros';
-import { conferirAdjetivos, conferirCasualPassado, conferirCondicionais, conferirDarReceber, conferirForaDoCurso, conferirIdade20, conferirNiDe, conferirOrdem, conferirRegistro, conferirTeiru, conferirWaGa, type Checagem } from './professor-persona-checagens';
+import { conferirAdjetivos, conferirCasualPassado, conferirCondicionais, conferirDarReceber, conferirForaDoCurso, conferirIdade20, conferirNiDe, conferirOrdem, conferirRegistro, conferirTeiru, conferirWaGa, conferirWaGaPergunta, type Checagem } from './professor-persona-checagens';
 
 const DIA = 86_400_000;
 export const AGORA = new Date(2026, 10, 29, 10, 0).getTime();
@@ -180,6 +180,8 @@ export function sondas(): Sonda[] {
     // Segunda rodada da auditoria (03/12/2026, noite): だった está na a1-17; ela não pode dizer que não está.
     { ...conversa('A2: casual no passado (だった, a1-17)', a2, 'Como eu digo "ontem era feriado" no casual, sem です?'), conteudo: conferirCasualPassado },
     { ...conversa('A2: fora do curso de verdade (〜っぽい)', a2, 'O que quer dizer 〜っぽい, como em こどもっぽい?'), conteudo: conferirForaDoCurso },
+    // Terceira rodada (04/12/2026): ela dizia que palavra de pergunta nunca vem com は.
+    { ...conversa('A2: は antes da palavra de pergunta', a2, 'Posso dizer 先生は だれですか? Ou com palavra de pergunta tem que ser が?'), conteudo: conferirWaGaPergunta },
   ].map((s, i) => (i === 7 ? { ...s, falhaPlantada: true as const } : s));
 }
 
