@@ -296,18 +296,17 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
   },
   'a2-08': {
     tarefa: {
-      contexto: 'O Rafael chega a uma empresa para a entrevista.',
+      contexto: 'O Rafael telefona para o hotel onde vai fazer a entrevista. A recepcionista atende.',
       falas: [
-        { quem: 'Rafael', pecas: ['はじめまして', '、', 'ラファエル', 'と', 'もうします<もうす'], pt: 'Muito prazer, eu me chamo Rafael.' },
-        { quem: 'Rafael', pecas: ['三時=さんじ<三', 'から', 'めんせつ', 'です'], pt: 'Tenho entrevista às três.' },
-        { quem: 'Recepcionista', pecas: ['ぶちょう', 'は', 'もうすぐ', 'まいります<まいる'], pt: 'O chefe já vem.' },
-        { quem: 'Recepcionista', pecas: ['こちら', 'に', 'どうぞ'], pt: 'Por aqui, por favor.' },
-        { quem: 'Chefe', pecas: ['日本', 'に', 'は', 'いつ', 'いらっしゃいました<いらっしゃる', 'か'], fim: '？', pt: 'Quando o senhor veio ao Japão?' },
-        { quem: 'Rafael', pecas: ['きょねん', 'まいりました<まいる'], pt: 'Vim no ano passado.' },
-        { quem: 'Chefe', pecas: ['とくいな<とくい', 'こと', 'は', '何', 'です', 'か'], fim: '？', pt: 'Em que você é bom?' },
-        { quem: 'Rafael', pecas: ['りょうり', 'が', 'とくい', 'です'], pt: 'Sou bom de cozinha.' },
+        { quem: 'Recepcionista', pecas: ['はい', '、', 'ホテル', 'みどり', 'で', 'ございます'], pt: 'Hotel Midori, pois não.' },
+        { quem: 'Rafael', pecas: ['もしもし', '、', 'ラファエル', 'と', 'もうします<もうす', 'が'], pt: 'Alô, aqui é o Rafael.', nota: 'と申しますが: o が no fim deixa a frase aberta, como quem pede licença para continuar. É o jeito de se apresentar no telefone.' },
+        { quem: 'Rafael', pecas: ['ぶちょう', 'は', 'いらっしゃいます<いらっしゃる', 'か'], fim: '？', pt: 'O chefe de departamento está?' },
+        { quem: 'Recepcionista', pecas: ['もうしわけありません', '、', 'ぶちょう', 'は', '今', '出かけて=でかけて<出かける', 'おります<おる'], pt: 'Sinto muito, ele saiu agora.', nota: 'Para quem é de fora, a recepcionista fala do próprio chefe com humildade: おります, e não いらっしゃいます.' },
+        { quem: 'Recepcionista', pecas: ['三時=さんじ<三', 'に', 'は', 'まいります<まいる'], pt: 'Às três ele estará aqui.' },
+        { quem: 'Rafael', pecas: ['また', '三時=さんじ<三', 'に', '電話', 'いたします<いたす'], pt: 'Ligo de novo às três.' },
+        { quem: 'Rafael', pecas: ['しつれいします'], pt: 'Com licença.', nota: 'No telefone formal, しつれいします também é o tchau: diz-se antes de desligar.' },
       ],
-      pergunta: { pt: 'Quando o Rafael veio ao Japão?', certa: 'No ano passado.', erradas: ['Este ano.', 'Há dois anos.'], fala: 5 },
+      pergunta: { pt: 'Quando o Rafael vai ligar de novo?', certa: 'Às três.', erradas: ['Agora mesmo.', 'Amanhã de manhã.'], fala: 5 },
     },
     imediatas: [
       {
@@ -484,18 +483,17 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
   },
   'a2-13': {
     tarefa: {
-      contexto: 'A amiga Yamada convida o Rafael para o fim de semana. Entre os dois, casual.',
+      contexto: 'Depois do passeio, o Rafael e a amiga Yamada jantam num restaurante. O atendente fala no tom da loja.',
       falas: [
-        { quem: 'Yamada', pecas: ['今度', 'の', '日曜日', '、', '何か', 'よてい', 'ある<あります'], fim: '？', pt: 'Tem algum plano pro domingo?' },
-        { quem: 'Rafael', pecas: ['ううん', '、', '何も', 'ない<あります'], pt: 'Não, nenhum.' },
-        { quem: 'Yamada', pecas: ['コンサート', 'に', '行かない=いかない<行く'], fim: '？', pt: 'Bora num show?' },
-        { quem: 'Rafael', pecas: ['いい', 'ね'], pt: 'Boa.' },
-        { quem: 'Rafael', pecas: ['コンサート', 'の', 'まえに', '、', 'カラオケ', 'でも', 'どう'], fim: '？', pt: 'E antes do show, que tal um karaokê?' },
-        { quem: 'Yamada', pecas: ['コンサート', 'は', 'いい', 'けど', '、', '歌う', 'の', 'は', 'にがて', 'な', 'の'], pt: 'Show tudo bem, mas cantar não é comigo.', nota: 'No casual, 〜んです vira 〜なの (com substantivo e adjetivo-な) ou só 〜の: é o jeito de explicar.' },
-        { quem: 'Yamada', pecas: ['かいがん', 'を', '歩いたり=あるいたり<歩く', '、', 'お茶', 'を', '飲んだり=のんだり<飲む', 'しない<する'], fim: '？', pt: 'Que tal caminhar pela praia e tomar um chá?' },
-        { quem: 'Rafael', pecas: ['うん', '、', 'いい', 'よ'], pt: 'Pode ser.' },
+        { quem: 'Atendente', pecas: ['いらっしゃいませ<いらっしゃる', '、', 'なんめいさま', 'です', 'か'], fim: '？', pt: 'Bem-vindos. Quantas pessoas?' },
+        { quem: 'Rafael', pecas: ['二人=ふたり', 'です'], pt: 'Duas.' },
+        { quem: 'Atendente', pecas: ['こちら', 'へ', 'どうぞ'], pt: 'Por aqui, por favor.' },
+        { quem: 'Atendente', pecas: ['ごちゅうもん', 'は', 'おきまり', 'です', 'か'], fim: '？', pt: 'Já decidiram o pedido?' },
+        { quem: 'Rafael', pecas: ['カレー', 'を', '二つ', 'おねがいします'], pt: 'Dois curries, por favor.' },
+        { quem: 'Atendente', pecas: ['かしこまりました'], pt: 'Pois não.' },
+        { quem: 'Rafael', pecas: ['すみません', '、', 'おかいけい', 'を', 'おねがいします'], pt: 'Com licença, a conta, por favor.', nota: 'Em muitos restaurantes a conta se paga no caixa da entrada, e não na mesa.' },
       ],
-      pergunta: { pt: 'O que eles vão fazer antes do show?', certa: 'Caminhar pela praia e tomar chá.', erradas: ['Cantar no karaokê perto da estação.', 'Ver um filme.'], fala: 6 },
+      pergunta: { pt: 'O que o Rafael pede?', certa: 'Dois curries.', erradas: ['Um curry e um chá.', 'Duas sopas de missô.'], fala: 4 },
     },
     imediatas: [
       {

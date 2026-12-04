@@ -126,6 +126,10 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['さかな', 'や', 'やさい', 'など', 'を', '食べます=たべます<食べる'], pt: 'Como peixe, verdura e outras coisas.' },
     { pecas: ['あした', 'おべんとう', 'を', 'うります<うる'], pt: 'Amanhã vamos vender bentô.' },
     { pecas: ['わたし', 'は', '大学', 'の', '学生', 'です'], pt: 'Sou estudante da universidade.' },
+    { pecas: ['なんめいさま', 'です', 'か'], fim: '？', pt: 'Quantas pessoas?' },
+    { pecas: ['ごちゅうもん', 'は', 'おきまり', 'です', 'か'], fim: '？', pt: 'Já decidiu o pedido?' },
+    { pecas: ['コーヒー', 'を', '一つ', 'おねがいします'], pt: 'Um café, por favor.' },
+    { pecas: ['おかいけい', 'を', 'おねがいします'], pt: 'A conta, por favor.' },
   ],
   'a1-06': [
     { pecas: ['まいばん', 'テレビ', 'を', '見ます=みます<見る'], pt: 'Vejo TV toda noite.' },

@@ -820,6 +820,12 @@ progressão e nas dúvidas (`tests/curso-cinco-pilares.test.ts`):
   けど, だった, じゃなかった, ちゃう, なきゃ e てくれませんか aparecem pelo menos duas vezes em
   diálogo ou escuta depois do ponto (a1-16, a1-17, a2-01, a2-09, a2-13, a2-15, a2-16, a2-17, a2-19;
   `tests/curso-conversa-em-cena.test.ts`).
+- **Restaurante e telefonema formal** (segunda rodada, 04/12/2026): a escuta da a2-13 é um jantar
+  com atendente (いらっしゃいませ, なんめいさまですか, ごちゅうもんは おきまりですか, かしこまりました,
+  おかいけいを おねがいします), com as palavras do restaurante na a1-05 (partes versão 15, com
+  retrato da 14). A escuta da a2-08 é um telefonema para o hotel da entrevista: もしもし,
+  〜と もうしますが, ぶちょうは いらっしゃいますか, a recepcionista com おります e まいります, e
+  しつれいします para desligar.
 
 ## Contexto de uso
 

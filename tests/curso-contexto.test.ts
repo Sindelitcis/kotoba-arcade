@@ -70,7 +70,8 @@ describe('papéis e registro', () => {
   it('Rafael e Yamada, já amigos, falam no casual no A2', () => {
     const entreAmigos = [
       ...['a2-01', 'a2-07', 'a2-12', 'a2-15', 'a2-17'].flatMap((id) => dialogo(id)),
-      ...escuta('a2-13').tarefa!.falas,
+      // A escuta da a2-13 virou o restaurante (segunda rodada, 04/12): a de casual entre os dois é a da a2-15.
+      ...escuta('a2-15').tarefa!.falas,
     ];
     for (const f of entreAmigos) {
       expect(['Rafael', 'Yamada'], f.jp).toContain(f.quem);

@@ -393,6 +393,11 @@ export const A1: readonly UnidadeEscrita[] = [
       'かう|かう|comprar|Na forma educada: かいます.',
       'うる|うる|vender|Na forma educada: うります.',
       '大学|だいがく|universidade|Na unidade 1, em kana; agora com o kanji.',
+      'おねがいします|おねがいします|por favor (ao pedir algo)|Com um nome antes: カレーを おねがいします. É o mesmo おねがい de よろしくおねがいします.',
+      'なんめいさま|なんめいさま|quantas pessoas? (do atendente)|A pergunta de quem recebe no restaurante. Responde-se com o número: 二人です.',
+      'ごちゅうもん|ごちゅうもん|o pedido (do atendente)|ちゅうもん é o pedido; o ご é o respeito do atendente pelo cliente.',
+      'おきまり|おきまり|já decidido (do atendente)|ごちゅうもんは おきまりですか: já escolheram? Responde-se pedindo o prato.',
+      'おかいけい|おかいけい|a conta|おかいけいを おねがいします: a conta, por favor.',
     ],
     notas: [
       {
