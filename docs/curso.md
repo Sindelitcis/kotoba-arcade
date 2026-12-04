@@ -817,7 +817,10 @@ mas o aluno ouvia um japonês só, de livro. Desde então (`tests/curso-contexto
   da frase, antes da resposta.
 - **Papéis fixos:** o Tanaka é o professor; o aluno diz 先生 ou たなか先生, nunca たなかさん (e
   たなかくん não existe). A Yamada é colega de classe e vira amiga na a1-16: dali em diante os dois
-  falam no casual (a2-01, a2-07, a2-12, a2-13 escuta, a2-15, a2-17). Mãe e filho, casual. Vizinho,
+  falam no casual (a2-01, a2-07, a2-12, a2-13 escuta, a2-15, a2-17), também nas escutas de tarefa
+  da a1-17 em diante e em toda resposta imediata de Amigo ou Amiga (segunda rodada da auditoria,
+  03/12/2026: oito escutas e várias imediatas ainda tinham です/ます; as de tom educado viraram
+  Colega). Mãe e filho, casual. Vizinho,
   colega da konbini e desconhecido da festa são personagens próprios (`VOZ_DE` em
   `conversa-da-unidade.ts` dá a voz deles). Nas frases soltas, família e telefone usam Yamada e
   Suzuki. 〜てる e 好きじゃない aparecem só no casual do A2, com nota.
@@ -826,6 +829,11 @@ mas o aluno ouvia um japonês só, de livro. Desde então (`tests/curso-contexto
   reagem ao que ouvem (そうですか, いいですね, なるほど), e convite se aceita com いいですね.
   Atenção: uma frase de uso que muda de lote pode partir uma parte de uso em duas e mudar a
   impressão das partes (`curso-motor`); confira antes de trocar palavras de uma frase.
+- **História sem contradição:** o Rafael mora no Japão desde a a1-07 e volta para o Brasil no fim
+  do A2; ninguém pergunta se ele já foi ao Japão, e ele já entrou num onsen (a1-15) antes da a1-17.
+- **Pedido:** 〜てください é pedido direto, que cabe quando a pessoa já espera fazer aquilo (o
+  professor dando instrução, o aluno pedindo na aula que repita); favor de quem não tem obrigação
+  soa como ordem (nota da a1-13, e os modelos de tarefa seguem isso).
 - **Falas de nativo:** não gostar é 好きじゃありません (きらい é "detesto" e vem com nota); a quem
   parece mal se pergunta どうしたんですか; na despedida, おせわになりました se devolve com こちらこそ;
   recusa é すみません + 〜はちょっと no ar. Frase de uso que soa dura (いやです, それはちがいます,

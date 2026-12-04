@@ -142,10 +142,12 @@ describe('re-revisão de 02/12/2026', () => {
     expect(duplas).toEqual([]);
   });
 
-  // a1-19: o Rafael respondia com でしょう como se fosse a previsão do tempo; agora cita a TV antes.
-  it('na escuta da a1-19, o でしょう do Rafael vem depois de ele dizer onde viu o tempo', () => {
+  // a1-19: o Rafael respondia com でしょう como se fosse a previsão do tempo; agora cita a TV antes
+  // (e, com a Yamada, fala no casual: と思う no lugar de でしょう).
+  it('na escuta da a1-19, o palpite do Rafael vem depois de ele dizer onde viu o tempo', () => {
     const falas = ESCUTAS['a1-19']!.tarefa!.falas;
-    const i = falas.findIndex((f) => f.quem === 'Rafael' && tem(f, 'でしょう'));
+    const i = falas.findIndex((f) => f.quem === 'Rafael' && (tem(f, 'でしょう') || tem(f, 'おもう')));
+    expect(i).toBeGreaterThan(0);
     expect(falas[i - 1]!.quem).toBe('Rafael');
     expect(falas[i - 1]!.pecas).toContain('テレビ');
   });

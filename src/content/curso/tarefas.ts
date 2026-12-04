@@ -167,7 +167,7 @@ export const MODELOS: Readonly<Record<string, readonly (readonly ExemploLinha[] 
     [f('Quero, vamos ver.', 'はい', '、', '見ましょう=みましょう<見る'), f('Desculpa, sábado fica difícil.', 'すみません', '、', '土曜日', 'は', 'ちょっと')],
   ],
   'a1-13': [
-    [f('Escreva em hiragana, por favor.', 'ひらがな', 'で', '書いて=かいて<書く', 'ください'), f('Abra a janela, por favor.', 'まど', 'を', 'あけて<あける', 'ください'), f('Feche a porta, por favor.', 'ドア', 'を', 'しめて<しめる', 'ください')],
+    [f('Escreva o nome, por favor.', '名前', 'を', '書いて=かいて<書く', 'ください'), f('Abra a janela, por favor.', 'まど', 'を', 'あけて<あける', 'ください'), f('Feche a porta, por favor.', 'ドア', 'を', 'しめて<しめる', 'ください')],
     [f('Fale devagar, por favor.', 'ゆっくり', '話して=はなして<話す', 'ください'), f('Diga mais uma vez, por favor.', 'もう一度', '言って=いって<言う', 'ください')],
   ],
   'a1-14': [
