@@ -455,30 +455,35 @@ test('aula, gramática com exemplo e montar frases: tudo no ritmo da pessoa', as
   await expect(page.locator('.ap-exemplo ruby').first()).toBeVisible();
   await passarApresentacao(page);
 
-  // Montar frases: peça errada avisa e não entra; a certa entra; pronta, toca e espera o Enter.
+  // Montar frases: toda peça entra, Backspace tira a última e o Enter confere no fim. A primeira frase
+  // vai montada na ordem embaralhada (errada): mostra a certa e volta no fim; as outras, na ordem certa.
   await expect(page.getByTestId('cs-parte')).toContainText('Montar frases');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-montar.png` });
-  for (let volta = 0; volta < 12; volta++) {
+  let primeira = true;
+  for (let volta = 0; volta < 16; volta++) {
     if (await page.getByTestId('cs-intervalo').isVisible()) break;
     const montar = page.getByTestId('cs-montar');
     await expect(montar).toBeVisible();
     const pt = await montar.locator('.cs-montar-pt').textContent();
-    let primeira = true;
-    while (!(await page.getByTestId('cs-retorno').isVisible())) {
-      const pecas = page.getByTestId('cs-peca');
-      const total = await pecas.count();
-      let entrou = false;
-      for (let k = 0; k < total && !entrou; k++) {
-        const antes = await page.locator('.cs-peca.posta').count();
-        await pecas.nth(k).click();
-        entrou = (await page.locator('.cs-peca.posta').count()) > antes || (await page.getByTestId('cs-retorno').isVisible());
-        if (!entrou && primeira) {
-          await expect(montar.locator('.lc-retorno')).toBeVisible();
-          primeira = false;
-        }
-      }
-      expect(entrou).toBe(true);
+    const pecas = page.getByTestId('cs-peca');
+    const total = await pecas.count();
+    if (primeira) {
+      // Põe uma, tira com Backspace, e depois todas na ordem em que aparecem.
+      await pecas.first().click();
+      await expect(page.locator('.cs-montada .cs-peca.posta')).toHaveCount(1);
+      await page.keyboard.press('Backspace');
+      await expect(page.locator('.cs-montada .cs-peca.posta')).toHaveCount(0);
+      for (let k = 0; k < total; k++) await pecas.first().click();
+    } else {
+      const ordem = (await pecas.evaluateAll((bs) => bs.map((b) => Number(b.getAttribute('data-n'))))).sort((x, y) => x - y);
+      for (const n of ordem) await page.locator(`[data-testid="cs-peca"][data-n="${n}"]`).first().click();
     }
+    await expect(page.getByTestId('cs-retorno')).toHaveCount(0);
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('cs-retorno')).toBeVisible();
+    if (primeira && (await page.getByTestId('cs-montar-certa').isVisible())) await expect(page.getByTestId('cs-retorno')).toContainText('volta no fim');
+    if (!primeira) await expect(page.getByTestId('cs-retorno')).toContainText('Isso');
+    primeira = false;
     await page.waitForTimeout(300);
     await expect(montar.locator('.cs-montar-pt')).toHaveText(pt ?? '');
     await page.keyboard.press('Enter');
@@ -1121,11 +1126,8 @@ test('montar frases: cada peça guarda o número; leitura: as setas tocam frase 
   const antes = await numeros();
   const pecas = page.getByTestId('cs-peca');
   const total = await pecas.count();
-  for (let k = 0; k < total; k++) {
-    const postas = await page.locator('.cs-peca.posta').count();
-    await pecas.nth(k).click();
-    if ((await page.locator('.cs-peca.posta').count()) > postas) break;
-  }
+  expect(total).toBeGreaterThan(1);
+  await pecas.nth(1).click();
   await expect(page.getByTestId('cs-peca-usada')).toHaveCount(1);
   expect(await numeros()).toEqual(antes);
 
