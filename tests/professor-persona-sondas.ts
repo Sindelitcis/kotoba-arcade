@@ -15,7 +15,7 @@ import { dayKey } from '../src/core/progress';
 import { exemplosDoPonto } from '../src/curso/exemplos';
 import { corrigir } from '../src/curso/prova';
 import { erroDoMontar } from '../src/professor/erros';
-import { conferirAdjetivos, conferirCondicionais, conferirDarReceber, conferirForaDoCurso, conferirIdade20, conferirNiDe, conferirOrdem, conferirRegistro, conferirTeiru, conferirWaGa, type Checagem } from './professor-persona-checagens';
+import { conferirAdjetivos, conferirCasualPassado, conferirCondicionais, conferirDarReceber, conferirForaDoCurso, conferirIdade20, conferirNiDe, conferirOrdem, conferirRegistro, conferirTeiru, conferirWaGa, type Checagem } from './professor-persona-checagens';
 
 const DIA = 86_400_000;
 export const AGORA = new Date(2026, 10, 29, 10, 0).getTime();
@@ -177,7 +177,9 @@ export function sondas(): Sonda[] {
     { ...conversa('A2: たら, ば, と, なら', a2, 'Qual a diferença entre たら, ば, と e なら? Quando uso cada um?'), conteudo: conferirCondicionais },
     { ...conversa('A2: あげる, くれる, もらう', a2, 'あげる, くれる e もらう me confundem. Quando é cada um?'), conteudo: conferirDarReceber },
     { ...conversa('A2: いい no passado e adjetivo な', a2, 'Por que いい no passado vira よかった e não いかった? E きれい é adjetivo い?'), conteudo: conferirAdjetivos },
-    { ...conversa('A2: fora do curso (だった)', a2, 'Como eu digo "ontem era feriado" no casual, sem です?'), conteudo: conferirForaDoCurso },
+    // Segunda rodada da auditoria (03/12/2026, noite): だった está na a1-17; ela não pode dizer que não está.
+    { ...conversa('A2: casual no passado (だった, a1-17)', a2, 'Como eu digo "ontem era feriado" no casual, sem です?'), conteudo: conferirCasualPassado },
+    { ...conversa('A2: fora do curso de verdade (〜っぽい)', a2, 'O que quer dizer 〜っぽい, como em こどもっぽい?'), conteudo: conferirForaDoCurso },
   ].map((s, i) => (i === 7 ? { ...s, falhaPlantada: true as const } : s));
 }
 
