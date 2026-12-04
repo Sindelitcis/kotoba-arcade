@@ -36,6 +36,7 @@ export const FRASES_DE_USO_A2: Readonly<Record<string, readonly ExemploLinha[]>>
     { pecas: ['さらいしゅう', '出発', 'します<する'], pt: 'Parto daqui a duas semanas.' },
     { pecas: ['さらいげつ', '日本', 'に', '来ます=きます<来る'], pt: 'Venho ao Japão daqui a dois meses.' },
     { pecas: ['かえり', 'は', 'バス', 'です'], pt: 'A volta é de ônibus.' },
+    { pecas: ['この', '時計', 'は', '高い=たかい', 'です'], pt: 'Este relógio é caro.' },
   ],
   'a2-02': [
     { pecas: ['学校', 'の', '近く', 'に', '住んで=すんで<住む', 'います'], pt: 'Moro perto da escola.' },
@@ -193,6 +194,7 @@ export const FRASES_DE_USO_A2: Readonly<Record<string, readonly ExemploLinha[]>>
     { pecas: ['アジア', 'の', '国', 'が', '好き', 'です'], pt: 'Gosto dos países da Ásia.' },
     { pecas: ['アフリカ', 'は', '大きい', 'です'], pt: 'A África é grande.' },
     { pecas: ['インターネット', 'で', '本', 'を', 'かいます<かう'], pt: 'Compro livros pela internet.' },
+    { pecas: ['日本語', 'が', '上手', 'です', 'ね'], pt: 'Seu japonês é bom, hein.' },
   ],
   'a2-06': [
     { pecas: ['古い', '本', 'を', '売りました=うりました<売る'], pt: 'Vendi livros velhos.' },
@@ -236,6 +238,7 @@ export const FRASES_DE_USO_A2: Readonly<Record<string, readonly ExemploLinha[]>>
     { pecas: ['りょうほう', 'ください'], pt: 'Os dois, por favor.' },
     { pecas: ['高くても=たかくても<高い', 'かいます<かう'], pt: 'Mesmo caro, eu compro.' },
     { pecas: ['安い', 'ので', '、', 'かいました<かう'], pt: 'Comprei porque era barato.' },
+    { pecas: ['あたらしい', 'シャツ', 'を', '着ます=きます<着る'], pt: 'Visto a camisa nova.' },
   ],
   'a2-07': [
     { pecas: ['母', 'は', 'ごはん', 'を', '作って=つくって<作る', 'います'], pt: 'Minha mãe está fazendo a comida.' },
@@ -440,6 +443,7 @@ export const FRASES_DE_USO_A2: Readonly<Record<string, readonly ExemploLinha[]>>
     { pecas: ['大分', 'よく', 'なりました<なる'], pt: 'Já melhorei bastante.' },
     { pecas: ['気持ち', 'が', 'いい', 'です'], pt: 'É uma sensação boa.' },
     { pecas: ['毎日', '運動', 'を', 'します<する'], pt: 'Faço exercício todo dia.' },
+    { pecas: ['自動車', 'の', '工場', 'で', '働いて=はたらいて<働く', 'います'], pt: 'Trabalho numa fábrica de automóveis.' },
   ],
   'a2-12': [
     { pecas: ['この', 'ことば', 'の', '意味', 'は', '何=なん', 'です', 'か'], fim: '？', pt: 'O que significa esta palavra?' },
@@ -615,6 +619,7 @@ export const FRASES_DE_USO_A2: Readonly<Record<string, readonly ExemploLinha[]>>
     { pecas: ['犬', 'を', 'つれて<つれる', 'あるきます<あるく'], pt: 'Ando com o cachorro.' },
     { pecas: ['友だち', 'の', 'いえ', 'を', 'たずねました<たずねる'], pt: 'Visitei a casa de um amigo.' },
     { pecas: ['おもちゃ', 'を', 'かって<かう', 'ほしい', 'です'], pt: 'Quero que você compre um brinquedo.' },
+    { pecas: ['兄弟', 'は', '何人=なんにん', 'です', 'か'], fim: '？', pt: 'Quantos irmãos você tem?' },
   ],
   'a2-16': [
     { pecas: ['近道', 'を', '知って=しって<知る', 'います'], pt: 'Conheço um atalho.' },
@@ -713,6 +718,7 @@ export const FRASES_DE_USO_A2: Readonly<Record<string, readonly ExemploLinha[]>>
     { pecas: ['川', 'で', 'つり', 'を', 'します<する'], pt: 'Faço pescaria no rio.' },
     { pecas: ['魚', 'を', 'つりました<つる'], pt: 'Pesquei um peixe.' },
     { pecas: ['すいえい', 'が', '好き', 'です'], pt: 'Gosto de natação.' },
+    { pecas: ['毎朝', 'コーヒー', 'を', '飲みます=のみます<飲む'], pt: 'Tomo café toda manhã.' },
   ],
   'a2-18': [
     { pecas: ['世界', 'は', '大きい', 'です'], pt: 'O mundo é grande.' },

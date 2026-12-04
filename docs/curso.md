@@ -159,6 +159,9 @@ próxima parte; a tecla U mostra o mapa das unidades.
   `tests/curso-re-revisao.test.ts`.
   Na versão 13 (auditoria dos 5 pilares, 03/12/2026) entraram pontos e leituras novas (ver "Auditoria
   dos 5 pilares", no fim); a migração usa o retrato da 12 (`retratos/partes-v12.json`).
+  Na versão 14 (segunda rodada dos 5 pilares, 04/12/2026) entraram os cartões das leituras que
+  faltavam e palavras que voltam com kanji (ver "Leituras de kanji", no fim); a migração usa o
+  retrato da 13 (`retratos/partes-v13.json`).
 - **Partes novas da versão 11** (`partes-novas.ts`, `PartesNovas.tsx`, conteúdo em `content/curso/`):
   - **Contraste** (`contrastes.ts`): a mesma frase e a partícula que dá o sentido pedido; o erro
     diz o porquê. に × へ × で no fim da unidade 8, は × が na 9 e と × ば × たら × なら na a2-16, antes do completar;
@@ -795,6 +798,19 @@ progressão e nas dúvidas (`tests/curso-cinco-pilares.test.ts`):
 - **Leituras de kanji:** cartões novos com o porquê: 会 あ (a1-12), 話 わ (a1-13), 分 わ (a1-14),
   生 う (a1-17), 口 くち (a1-18), 港 みなと (a2-01), 上 あ (a2-03) e じょう (a2-04), 聞 ぶん (a2-06),
   安 あん e 火 ひ (a2-10), 高 こう e 小 しょう (a2-14), 口 こう e 行 おこな (a2-18).
+  Na segunda rodada (04/12/2026): 話 はなし (a1-13), 入 い (a1-15), 先 さき (a1-16), 月 つき
+  (a1-17), 下 か (a2-04), 着 き e 下 さ (a2-06), 運 うん e 動 どう (a2-11, antes 運 うん só vinha
+  na a2-16), 回 まわ (a2-12), 開 ひら e 写 うつ (a2-14), 大 たい, 兄 きょう e 弟 だい (a2-15), 建
+  たて, 手 しゅ e 空 す (a2-16), 小 こ e 止 や (a2-17), 西 せい (a2-18) e 生 い (a2-19). Palavras que
+  só tinham sido vistas em kana voltam com kanji, com a nota "Na unidade N, em kana; agora com o
+  kanji": 大学 (a1-05), 入れる (a1-15), 先 (a1-16), 電気 (a1-18), 時計 (a2-01), 上手 (a2-05),
+  着る (a2-06), 自動車 (a2-11), 兄弟 (a2-15) e 毎朝 (a2-17). 時々 fica em kana:
+  o curso ainda não ensina o 々. あげる (dar) também: com esse sentido, escreve-se em kana.
+  `tests/curso-leituras-alinhadas.test.ts` alinha cada palavra com
+  kanji (da lista, dos exemplos, do diálogo, da escuta e da leitura) com a leitura dela, kanji por
+  kanji, e pede cartão para cada leitura até a unidade; ficam de fora, com o motivo no teste, as
+  leituras de número e de dia do mês, 来 こ das formas de 来る, 何 なん na a1-01 (a nota de 何
+  explica) e as palavras de leitura especial (大人, 一日, 時計, 上手...).
 - **Carga:** a a2-16 tinha 6 pontos; `aida` foi para a a2-17. Nenhuma unidade passa de 5 (a a1-01
   tem 7, mas um deles é a lista de cumprimentos).
 - **Gramática de conversa:** `kedo` (けど, a1-16), `te-kuremasenka` (〜てくれませんか e

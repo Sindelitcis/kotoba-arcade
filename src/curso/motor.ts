@@ -47,6 +47,7 @@ import RETRATO_V9 from './retratos/partes-v9.json';
 import RETRATO_V10 from './retratos/partes-v10.json';
 import RETRATO_V11 from './retratos/partes-v11.json';
 import RETRATO_V12 from './retratos/partes-v12.json';
+import RETRATO_V13 from './retratos/partes-v13.json';
 import ESCRITA_ANTES_DA_V11 from './retratos/escrita-antes-da-v11.json';
 
 /* ───────── Blocos ───────── */
@@ -707,8 +708,11 @@ export interface CursoSave {
  *    nas unidades 1 a 10 do A1). Mesma migração da 11, com o retrato da 11 (`retratos/partes-v11.json`).
  * 13: a auditoria dos 5 pilares (03/12) pôs pontos novos (cumprimentos, casual no passado, frase que
  *    descreve um nome...), leituras de kanji e contrastes. Mesma migração, com o retrato da 12.
+ * 14: a segunda rodada da auditoria dos 5 pilares (04/12) pôs os cartões das leituras de kanji que
+ *    faltavam (話 はなし, 運動, 大切...) e palavras que só tinham sido vistas em kana voltam com kanji
+ *    (大学, 電気, 着る...). Mesma migração, com o retrato da 13.
  */
-export const VERSAO_DAS_PARTES = 13;
+export const VERSAO_DAS_PARTES = 14;
 
 /**
  * As chaves do retrato: o que cada parte apresenta ou exercita, como em `conteudoDo`, com a fala da
@@ -731,7 +735,7 @@ export function chavesDoRetrato(b: Bloco, antigas: Readonly<Record<string, strin
 const ESCRITA_ANTIGA: Readonly<Record<string, string>> = ESCRITA_ANTES_DA_V11;
 
 /** O retrato da ordem das partes numa versão antiga: unidade → partes → chaves. */
-const RETRATOS: Readonly<Record<number, Readonly<Record<string, string>>>> = { 8: RETRATO_V9, 9: RETRATO_V9, 10: RETRATO_V10, 11: RETRATO_V11, 12: RETRATO_V12 };
+const RETRATOS: Readonly<Record<number, Readonly<Record<string, string>>>> = { 8: RETRATO_V9, 9: RETRATO_V9, 10: RETRATO_V10, 11: RETRATO_V11, 12: RETRATO_V12, 13: RETRATO_V13 };
 export function partesDoRetrato(versao: number, unidade: string): string[][] | undefined {
   return RETRATOS[versao]?.[unidade]?.split(',').map((b) => b.split(' '));
 }

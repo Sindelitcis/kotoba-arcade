@@ -90,9 +90,11 @@ Estado em 03/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
     não nega mais だった, a relativa e と思います, e as checagens das sondas reprovam explicação errada
     (a avaliação real não foi rodada de novo: gasta crédito). A Yamada e os
     amigos falam no casual também nas escutas, a nota da a1-13 não é mais desmentida e a história não
-    se contradiz (docs/curso.md, "Contexto de uso"). Falta, na ordem do consolidado: leituras de
-    kanji e palavras em kanji que faltam, gramática de conversa em cena, textos no tamanho do JLPT,
-    restaurante e telefonema formal.
+    se contradiz (docs/curso.md, "Contexto de uso"). Cada leitura de kanji tem cartão até a unidade
+    em que aparece, e as palavras vistas só em kana voltam com kanji
+    (`tests/curso-leituras-alinhadas.test.ts`; partes versão 14, com retrato da 13). Falta, na ordem
+    do consolidado: gramática de conversa em cena, textos no tamanho do JLPT, restaurante e
+    telefonema formal.
   - **Provas:** corte de 80% e mínimo por seção (simulado: 60% por parte e os mínimos do JLPT);
     erradas da própria unidade; seção de produção (ditado, escrever, montar com peças sobrando),
     que só passa com a frase montada certa;

@@ -90,6 +90,7 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
       'さらいしゅう|さらいしゅう|daqui a duas semanas',
       'さらいげつ|さらいげつ|daqui a dois meses',
       'かえり|かえり|a volta',
+      '時計|とけい|relógio|Na unidade 15, em kana; agora com o kanji. Leitura especial: os dois kanji juntos se leem とけい, e 時 aqui não é じ nem とき.',
     ],
     notas: [
       {
@@ -303,6 +304,7 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
       },
       { k: '以', leitura: 'い', em: '以上' },
       { k: '上', leitura: 'じょう', em: '以上', muda: 'Sozinho, 上 é うえ; no verbo 上がる, あ. Em 以上, junto de outro kanji, é a leitura chinesa じょう.' },
+      { k: '下', leitura: 'か', em: '以下', muda: 'Sozinho, 下 é した, embaixo. Em 以下, junto de 以, é a leitura chinesa か: dali para baixo, o contrário de 以上.' },
     ],
     palavras: [
       '自分|じぶん|a própria pessoa, eu mesmo',
@@ -431,6 +433,7 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
       'アジア|アジア|Ásia',
       'アフリカ|アフリカ|África',
       'インターネット|インターネット|internet',
+      '上手|じょうず|bom em (alguma coisa)|Na unidade 16, em kana; agora com o kanji. Leitura especial: じょうず; o 手 aqui soa ず.',
     ],
     notas: [
       {

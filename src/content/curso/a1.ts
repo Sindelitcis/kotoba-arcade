@@ -392,6 +392,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'など|など|etc., e outros',
       'かう|かう|comprar|Na forma educada: かいます.',
       'うる|うる|vender|Na forma educada: うります.',
+      '大学|だいがく|universidade|Na unidade 1, em kana; agora com o kanji.',
     ],
     notas: [
       {
@@ -915,6 +916,7 @@ export const A1: readonly UnidadeEscrita[] = [
       { k: '言', leitura: 'い', em: '言う', extra: true },
       { k: '度', leitura: 'ど', em: 'もう一度', extra: true },
       { k: '話', leitura: 'わ', em: '電話', muda: 'Em 話す, com kana no fim, é a leitura japonesa はな. Em 電話, junto de outro kanji, é a chinesa わ.' },
+      { k: '話', leitura: 'はなし', em: '話', muda: 'Em 話す, com す em kana, 話 é はな; em 電話, わ. O substantivo 話, conversa ou história, lê-se はなし: o し que no verbo vinha em kana entra no kanji.' },
     ],
     palavras: [
       '話す|はなす|falar',
@@ -1071,6 +1073,7 @@ export const A1: readonly UnidadeEscrita[] = [
         em: '出す',
         muda: 'Em 出口 (unidade 7), 出 era で, de 出る (でる), "sair". Em 出す, 出 se lê だ: "pôr para fora, entregar": ゴミを出す, jogar o lixo.',
       },
+      { k: '入', leitura: 'い', em: '入れる', muda: 'Em 入る, entrar, 入 é はい; em 入口, いり. Em 入れる, pôr dentro, lê-se い: o mesmo kanji, com a terminação em kana mostrando qual verbo é.' },
     ],
     palavras: [
       '入る|はいる|entrar',
@@ -1112,6 +1115,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'かびん|かびん|vaso (de flor)',
       'とけい|とけい|relógio',
       'でんき|でんき|luz; eletricidade',
+      '入れる|いれる|pôr dentro|Na unidade 13, em kana; agora com o kanji.',
     ],
     notas: [
       {
@@ -1138,6 +1142,7 @@ export const A1: readonly UnidadeEscrita[] = [
     kanji: [
       { k: '今', leitura: 'いま', em: '今' },
       { k: '半', leitura: 'はん', em: '半' },
+      { k: '先', leitura: 'さき', em: '先', muda: 'Em 先生, 先 é せん, a leitura chinesa. Sozinho, 先 (à frente, antes) é a japonesa さき.' },
     ],
     palavras: [
       '今|いま|agora|Na unidade 3, em kana; agora com o kanji.',
@@ -1173,6 +1178,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'スプーン|スプーン|colher',
       'フォーク|フォーク|garfo',
       'ナイフ|ナイフ|faca',
+      '先|さき|à frente, adiante|Na unidade 8, em kana; agora com o kanji.',
     ],
     notas: [
       {
@@ -1221,6 +1227,7 @@ export const A1: readonly UnidadeEscrita[] = [
       },
       { k: '回', leitura: 'かい', em: '一回', extra: true },
       { k: '生', leitura: 'う', em: '生まれる', muda: 'Em 学生 e 先生, 生 é a leitura chinesa せい. No verbo 生まれる, com kana no fim, é a japonesa う: nascer.' },
+      { k: '月', leitura: 'つき', em: '毎月', muda: 'Em 月曜日 e 今月, 月 é げつ; nos meses, como 一月, がつ. Em 毎月 vem a leitura japonesa つき, a lua: todo mês.' },
     ],
     palavras: [
       '午前|ごぜん|de manhã (a.m.)|Na unidade 3, em kana; agora com o kanji.',
@@ -1311,6 +1318,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'どうして|どうして|por quê',
       'なぜ|なぜ|por quê (mais formal)',
       'どう|どう|como; que tal',
+      '電気|でんき|luz; eletricidade|Na unidade 15, em kana; agora com o kanji.',
     ],
     notas: [
       {

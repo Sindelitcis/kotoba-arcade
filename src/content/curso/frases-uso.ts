@@ -125,6 +125,7 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['この', 'コーヒー', 'は', 'まずい', 'です'], pt: 'Este café é ruim.' },
     { pecas: ['さかな', 'や', 'やさい', 'など', 'を', '食べます=たべます<食べる'], pt: 'Como peixe, verdura e outras coisas.' },
     { pecas: ['あした', 'おべんとう', 'を', 'うります<うる'], pt: 'Amanhã vamos vender bentô.' },
+    { pecas: ['わたし', 'は', '大学', 'の', '学生', 'です'], pt: 'Sou estudante da universidade.' },
   ],
   'a1-06': [
     { pecas: ['まいばん', 'テレビ', 'を', '見ます=みます<見る'], pt: 'Vejo TV toda noite.' },
@@ -417,6 +418,7 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['しゃしん', 'を', 'とります<とる'], pt: 'Tiro foto.' },
     { pecas: ['ゴミ', 'を', '出します=だします<出す'], pt: 'Ponho o lixo para fora.' },
     { pecas: ['へや', 'に', '入ります=はいります<入る'], pt: 'Entro no quarto.' },
+    { pecas: ['コーヒー', 'に', 'さとう', 'を', '入れます=いれます<入れる'], pt: 'Ponho açúcar no café.' },
   ],
   'a1-16': [
     { pecas: ['今', '、', '何時'], fim: '？', pt: 'Que horas são agora?' },
@@ -443,6 +445,7 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['コップ', 'を', 'とって<とる'], pt: 'Me passa o copo.' },
     { pecas: ['スプーン', 'と', 'フォーク', 'は', 'どこ'], fim: '？', pt: 'Onde estão a colher e o garfo?' },
     { pecas: ['ナイフ', 'は', 'つかわない<つかう'], pt: 'Não uso faca.' },
+    { pecas: ['先', 'に', '食べて=たべて<食べる', 'ください'], pt: 'Pode comer primeiro.' },
   ],
   'a1-17': [
     { pecas: ['あの', '人', 'は', '年上', 'です'], pt: 'Aquela pessoa é mais velha.' },
@@ -492,6 +495,7 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['ねこ', 'が', 'しにました<しぬ'], pt: 'O gato morreu.' },
     { pecas: ['どうして', '休みました=やすみました<休む', 'か'], fim: '？', pt: 'Por que você faltou?' },
     { pecas: ['なぜ', 'です', 'か'], fim: '？', pt: 'Por quê?' },
+    { pecas: ['電気', 'を', 'けして<けす', 'ください'], pt: 'Apague a luz, por favor.' },
   ],
   'a1-19': [
     { pecas: ['あした', 'は', 'はれ', 'でしょう'], pt: 'Amanhã deve fazer céu limpo.' },
