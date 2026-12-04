@@ -35,6 +35,9 @@ export function focoDeTeclado(alvo: EventTarget | null): boolean {
   if (alvo.closest('input, textarea, select')) return true;
   const botao = alvo.closest('button, a[href]');
   if (!botao) return false;
+  // Botão desligado não faz nada com o Enter. A peça do montar vira botão desligado ao ser posta e
+  // ficava com o foco: no GitHub Actions o Enter ia para ela, e a frase montada nunca era conferida.
+  if (botao instanceof HTMLButtonElement && botao.disabled) return false;
   try {
     return botao.matches(':focus-visible');
   } catch {
