@@ -800,7 +800,10 @@ progressão e nas dúvidas (`tests/curso-cinco-pilares.test.ts`):
 - **Gramática de conversa:** `kedo` (けど, a1-16), `te-kuremasenka` (〜てくれませんか e
   〜てもらえますか, a2-07), `chau` (〜ちゃう) e `o-kudasai` (お〜ください) na a2-09, `nakya` (なきゃ e
   ないと, a2-10), `koto-ga-aru` (às vezes, a2-14) e `you-to-suru` (〜ようとする, a2-15). O teste da
-  forma conjugada também confere なきゃ e ちゃう.
+  forma conjugada também confere なきゃ e ちゃう. Na segunda rodada (04/12/2026) elas entraram em cena:
+  けど, だった, じゃなかった, ちゃう, なきゃ e てくれませんか aparecem pelo menos duas vezes em
+  diálogo ou escuta depois do ponto (a1-16, a1-17, a2-01, a2-09, a2-13, a2-15, a2-16, a2-17, a2-19;
+  `tests/curso-conversa-em-cena.test.ts`).
 
 ## Contexto de uso
 

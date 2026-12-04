@@ -260,7 +260,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
       { quem: 'Rafael', pecas: ['うん', '、', 'ひま', 'だ', 'よ'], pt: 'Tô, sim.' },
       { quem: 'Yamada', pecas: ['いっしょに', 'えいが', 'を', '見る'], fim: '？', pt: 'Vamos ver um filme juntos?' },
       { quem: 'Rafael', pecas: ['いい', 'ね'], pt: 'Boa!' },
-      { quem: 'Rafael', pecas: ['でも', '、', 'あさ', 'は', '行かない=いかない<行く'], pt: 'Mas de manhã eu não vou.' },
+      { quem: 'Rafael', pecas: ['えいが', 'は', '好き', 'だ', 'けど', '、', 'あさ', 'は', '行かない=いかない<行く'], pt: 'Gosto de cinema, mas de manhã eu não vou.' },
       { quem: 'Yamada', pecas: ['じゃあ', '、', 'よる', 'は'], fim: '？', pt: 'Então, de noite?' },
       { quem: 'Rafael', pecas: ['うん', '、', 'いい', 'よ'], pt: 'É, pode ser.' },
       { quem: 'Yamada', pecas: ['じゃあね'], pt: 'Tchau!' },
@@ -532,7 +532,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
     falas: [
       { quem: 'Rafael', pecas: ['妹', 'が', '犬', 'を', 'ほしがってる<ほしい'], pt: 'Minha irmã tá querendo um cachorro.', nota: 'ほしがってる: ほしがっている, com o い que cai na fala entre amigos. 食べている vira 食べてる, 見ている vira 見てる.' },
       { quem: 'Rafael', pecas: ['でも', '、', '母', 'は', '犬', 'が', '好きじゃない=すきじゃない<好き'], pt: 'Mas a minha mãe não gosta de cachorro.' },
-      { quem: 'Yamada', pecas: ['私', 'は', 'きのう', '弟', 'に', 'ケーキ', 'を', '食べられた=たべられた<食べる'], pt: 'Ontem o meu irmão comeu o meu bolo.' },
+      { quem: 'Yamada', pecas: ['私', 'は', 'きのう', '弟', 'に', 'ケーキ', 'を', '食べられちゃった=たべられちゃった<食べる'], pt: 'Ontem o meu irmão comeu o meu bolo.' },
       { quem: 'Rafael', pecas: ['ほんとう'], fim: '？', pt: 'Sério?' },
       { quem: 'Yamada', pecas: ['弟', 'に', 'あやまって<あやまる', 'ほしい'], pt: 'Quero que ele peça desculpa.' },
       { quem: 'Yamada', pecas: ['それに', '、', 'ケーキ', 'も', '買って=かって<買う', 'ほしい'], pt: 'E que compre outro bolo também.' },
@@ -544,7 +544,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
     titulo: 'O caminho da biblioteca',
     contexto: 'Na rua, uma senhora pergunta ao Rafael como chegar à biblioteca.',
     falas: [
-      { quem: 'Senhora', pecas: ['すみません', '、', '図書館', 'は', 'どこ', 'です', 'か'], fim: '？', pt: 'Com licença, onde fica a biblioteca?' },
+      { quem: 'Senhora', pecas: ['すみません', '、', '図書館', 'へ', 'の', '道', 'を', 'おしえて<おしえる', 'くれません<くれる', 'か'], fim: '？', pt: 'Com licença, pode me ensinar o caminho até a biblioteca?' },
       { quem: 'Rafael', pecas: ['この', '道', 'を', 'まっすぐ', '行って=いって<行く', 'ください'], pt: 'Siga reto por esta rua.' },
       { quem: 'Rafael', pecas: ['二つ目', 'の', 'かど', 'を', '右', 'に', 'まがる', 'と', '、', '公園', 'が', 'あります'], pt: 'Virando à direita na segunda esquina, tem um parque.' },
       { quem: 'Rafael', pecas: ['図書館', 'は', '公園', 'の', 'となり', 'です'], pt: 'A biblioteca fica ao lado do parque.' },
