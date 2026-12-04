@@ -85,14 +85,16 @@ Estado em 03/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
     5 e 6,5):** relatórios em `D:\Rafael\Documents\Rafael\auditoria-5-pilares-2026-12-03-rodada2`.
     Já entraram a trava da fila, as partes que ficaram para trás (Memória, abaixo) e as respostas
     certas que o Escrever recusava (に/へ, を com たい, algarismos, kanji do teclado pelo
-    `grafias.json`, `ke-ki` → けーき; docs/curso.md, "Escrever"). Falta, na ordem do consolidado: a
-    prova passa sem frase nenhuma; a persona da professora diz que だった, a relativa
+    `grafias.json`, `ke-ki` → けーき; docs/curso.md, "Escrever"); a prova pede uma frase certa na
+    produção, e o montar da prática aceita a peça errada e confere no fim. Falta, na ordem do
+    consolidado: a persona da professora diz que だった, a relativa
     e と思います não estão no curso, e as sondas só procuram palavra-chave; a Yamada fala です/ます nas
     escutas, a nota da a1-13 contradiz a fala seguinte e a história se contradiz (onsen na a1-15 e
     na a1-17); leituras de kanji e palavras em kanji que faltam, textos no tamanho do JLPT,
     restaurante e telefonema formal.
   - **Provas:** corte de 80% e mínimo por seção (simulado: 60% por parte e os mínimos do JLPT);
-    erradas da própria unidade; seção de produção (ditado, escrever, montar com peças sobrando);
+    erradas da própria unidade; seção de produção (ditado, escrever, montar com peças sobrando),
+    que só passa com a frase montada certa;
     gramática por ponto; retentativa com prática do que errou, metade dele de volta e no máximo 3
     por dia; prova direta com 90%; nivelamento de 6 por unidade com checagem a cada 4; mini-simulado
     nas unidades 5, 10 e 15. O código da prova carrega o que vem do save, então tela, folha e gabarito

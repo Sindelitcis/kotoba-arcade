@@ -46,7 +46,10 @@
 .cs-cursor { width: 2px; height: 1.4em; background: var(--brand); opacity: 0.6; }
 .cs-pecas { display: flex; flex-wrap: wrap; gap: 8px; }
 .cs-peca { font-size: 1.3rem; line-height: 2; display: inline-flex; align-items: center; gap: 6px; padding: 2px 12px; border-radius: var(--r-m); }
-.cs-peca.posta { padding: 0 2px; }
+.cs-peca.posta { padding: 0 2px; border-color: transparent; background: none; font-size: inherit; line-height: inherit; }
+.cs-peca.posta:disabled { opacity: 1; cursor: default; }
+.cs-montada.errada { border-bottom-color: var(--erro-text); }
+.cs-montada-certa { font-size: 1.5rem; line-height: 2.1; margin: 4px 0; }
 .cs-peca.usada { opacity: 0.3; }
 .cs-peca.errada { border-color: var(--erro-text); background: var(--erro-soft); }
 .cs-peca.certa { border-color: var(--ok-text); background: var(--ok-soft); }
