@@ -97,6 +97,15 @@ Estado em 03/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
     formal (escuta da a2-08); partes versão 15, com retrato da 14. Textos e escutas no tamanho do JLPT:
     leitura do A1 com 80+ caracteres da a1-04 em diante, seis textos por simulado (dois longos) e
     escuta do simulado com frases novas (`ESCUTAS_DO_SIMULADO`). A segunda rodada está toda feita.
+  - **Terceira rodada (04/12/2026; veredito NÃO; notas 8, 7, 8, 6 e 7,5):** relatórios em
+    `D:\Rafael\Documents\Rafael\auditoria-5-pilares-2026-12-04-rodada3`. O pilar 3 (dúvidas) foi
+    dado como suprido e saiu das rodadas seguintes. Já entrou a retenção do save de quem estava
+    adiantado (Memória, abaixo). Falta, nesta ordem: a regra de は/が com palavra de pergunta
+    (`regras.ts:181`, `contrastes.ts:50`; o curso usa 先生は だれですか), a escuta da prova com
+    erradas parecidas e do mesmo tamanho, o Escrever (kanji de outra palavra aceito pelo
+    `grafias.json`, 日本 lido como tempo em `deTempo`, respostas certas recusadas), a história e os
+    papéis coerentes também nas leituras, e depois 今日 e as palavras sem kanji, a busca da Consulta,
+    as checagens das sondas e a previsão de fim do nível.
   - **Provas:** corte de 80% e mínimo por seção (simulado: 60% por parte e os mínimos do JLPT);
     erradas da própria unidade; seção de produção (ditado, escrever, montar com peças sobrando),
     que só passa com a frase montada certa;
@@ -122,7 +131,11 @@ Estado em 03/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
     `curso-semanas-tdah.test.ts` simulam o curso inteiro com memória 6% pior que a do FSRS (uns 4
     minutos) e pedem que nada fique um mês sem voltar. Partes que ficaram para trás
     (`curso/pendentes.ts`): o Continuar traz antes a parte de unidade vencida com palavra, kanji ou
-    ponto sem carta (conteúdo novo de unidade já concluída, kanji de unidade pulada `semKanji`).
+    ponto sem carta (conteúdo novo de unidade já concluída, kanji de unidade pulada `semKanji`),
+    e as partes já feitas da unidade em andamento. O ponto que vem assim vence na revisão uma hora
+    depois do cartão (`pontoVenceuParaRevisao`). A migração das leituras não cria carta de leitura
+    nova (`LEITURAS_DEPOIS_DO_PAR`, ou kanji que já tem par), e a cópia que fazia até 04/12 é
+    desfeita (`desfazerLeiturasCopiadas`, `tests/curso-leituras-copiadas.test.ts`).
   - **Re-revisão das provas:** testes com as estratégias de chute em
     `tests/curso-re-revisao-provas.test.ts`. Lacuna sem tradução só com partículas que ali não cabem;
     montar só troca pedaços que são nomes; erradas = uma parecida com a certa, uma sorteada e uma
@@ -244,7 +257,9 @@ Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
 - **Textos públicos:** em português simples e humano, sem cara de texto gerado por IA.
 - **Auditorias:** cada pilar ou frente num agente independente, só leitura; os relatórios ficam
   fora do repositório, em `D:\Rafael\Documents\Rafael\auditoria-*`. O pedido para refazer a dos 5
-  pilares está em `D:\Rafael\Documents\Rafael\auditoria-5-pilares-prompt.md`. Na correção, uma
+  pilares está em `D:\Rafael\Documents\Rafael\auditoria-5-pilares-prompt.md`; pilar dado como
+  suprido sai das rodadas seguintes, e a avaliação real da professora pode rodar sem perguntar
+  (gasta crédito da DeepSeek, e está liberado). Na correção, uma
   frente por worktree em `D:\KotobaArcade\worktrees`, com commit a cada item.
 - **Pedidos ambíguos:** quando não estiver claro se o pedido é de conteúdo ou de estrutura, mexer só
   no conteúdo.

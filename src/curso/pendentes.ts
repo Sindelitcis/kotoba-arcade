@@ -13,6 +13,7 @@
 import { UNIDADES } from '../content/curso';
 import { foiApresentado } from '../core/ensino';
 import type { CardState } from '../core/srs';
+import { LEITURAS_DEPOIS_DO_PAR } from './leituras-por-par';
 import { blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, venceu, type Bloco, type CursoSave, type Lugar } from './motor';
 
 /** As cartas que a parte apresenta (as mesmas que a tela registra no fim da apresentação). */
@@ -25,14 +26,20 @@ export function cartasQueApresenta(b: Bloco): string[] {
 
 /**
  * A primeira parte, na ordem do curso, de uma unidade já vencida que apresenta algo que nunca ganhou
- * carta. Para na primeira unidade ainda não vencida: dali em diante, o caminho normal ensina.
+ * carta. Na primeira unidade ainda não vencida, olha só as leituras novas (`LEITURAS_DEPOIS_DO_PAR`)
+ * das partes já feitas: a cópia delas é desfeita por `desfazerLeiturasCopiadas`, e sem isto a
+ * leitura nunca ganhava carta. Dali em diante, o caminho normal ensina.
  *
  * De passagem, tira de `semKanji` a unidade cujos kanji já foram todos apresentados (a pessoa fez as
  * partes de kanji): a prova e o fliperama passam a contar com eles.
  */
 export function partePendente(save: CursoSave, cards: Readonly<Record<string, CardState>>): Lugar | null {
   for (const u of UNIDADES) {
-    if (!venceu(save, u.id)) return null;
+    if (!venceu(save, u.id)) {
+      const feitas = blocosDa(u).slice(0, save.feitos[u.id] ?? 0);
+      const bloco = feitas.findIndex((b) => cartasQueApresenta(b).some((k) => k in LEITURAS_DEPOIS_DO_PAR && !foiApresentado(cards, k)));
+      return bloco >= 0 ? { unidade: u, bloco } : null;
+    }
     if (save.semKanji?.includes(u.id) && u.kanji.flatMap(cartasDoKanji).every((k) => foiApresentado(cards, k))) {
       const resto = save.semKanji.filter((x) => x !== u.id);
       if (resto.length > 0) save.semKanji = resto;

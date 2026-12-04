@@ -23,14 +23,57 @@ export function cartaDoKanjiDoPar(chave: string): string | null {
   return m ? `k:${m[1]}#reading` : null;
 }
 
+/**
+ * As leituras que entraram no curso depois das cartas por par (29/11/2026), com a hora em que
+ * chegaram ao site. Elas nunca existiram nos saves de carta única: a migração não pode dá-las como
+ * vistas. Até a terceira rodada da auditoria, dava: `leiturasVistas` conta toda leitura de unidade
+ * vencida, e o par novo nascia como cópia firme da carta do kanji (話 = はなし com 30 dias, 先 = さき
+ * com 59). Com a carta já criada, a parte pendente que ensinaria a leitura nunca vinha.
+ */
+const NA_V13 = Date.parse('2026-12-03T16:55:00-03:00');
+const NA_V15 = Date.parse('2026-12-04T13:55:00-03:00');
+export const LEITURAS_DEPOIS_DO_PAR: Readonly<Record<string, number>> = Object.fromEntries([
+  ...['小:しょう', '話:わ', '会:あ', '行:おこな', '火:ひ', '上:じょう', '高:こう', '分:わ', '聞:ぶん', '生:う', '口:くち', '港:みなと', '口:こう', '上:あ', '安:あん'].map((p) => [`k:${p}#reading`, NA_V13]),
+  ...['兄:きょう', '空:す', '入:い', '弟:だい', '大:たい', '西:せい', '下:か', '回:まわ', '月:つき', '先:さき', '話:はなし', '着:き', '止:や', '建:たて', '開:ひら', '動:どう', '手:しゅ', '生:い', '下:さ', '小:こ', '写:うつ'].map((p) => [`k:${p}#reading`, NA_V15]),
+]);
+
+/** O kanji já tem carta de algum par: o save já passou pela migração, e par novo dele é leitura nova. */
+const temPar = (cards: Readonly<Record<string, CardState>>, kanji: string): boolean => {
+  const prefixo = `k:${kanji}:`;
+  for (const c in cards) if (c.startsWith(prefixo)) return true;
+  return false;
+};
+
+/**
+ * Desfaz a cópia que a migração fez de leitura nova (`LEITURAS_DEPOIS_DO_PAR`): a carta do par cuja
+ * última notícia (a última resposta, ou o nascimento da carta nunca respondida) é de antes de a
+ * leitura existir não veio de ensino. Sem ela, a parte pendente traz o cartão da leitura.
+ */
+export function desfazerLeiturasCopiadas(cards: Record<string, CardState>): number {
+  let n = 0;
+  for (const [par, chegou] of Object.entries(LEITURAS_DEPOIS_DO_PAR)) {
+    const c = cards[par];
+    if (!c) continue;
+    const desde = c.last_review ?? c.due;
+    if (desde < chegou) {
+      delete cards[par];
+      n++;
+    }
+  }
+  return n;
+}
+
 export function migrarLeiturasPorPar(cards: Record<string, CardState>, save: CursoSave, agora = Date.now()): number {
+  desfazerLeiturasCopiadas(cards);
   const vistas = leiturasVistas(save);
   const novos: { par: string; doKanji: CardState; k: string }[] = [];
+  const jaMigrados = new Set<string>();
+  for (const u of UNIDADES) for (const k of u.kanji) if (!jaMigrados.has(k.k) && temPar(cards, k.k)) jaMigrados.add(k.k);
   for (const u of UNIDADES)
     for (const k of u.kanji) {
       const par = cartaDaLeitura(k);
       const doKanji = cards[`k:${k.k}#reading`];
-      if (cards[par] || !doKanji || !vistas.has(itemDoKanji(k).id) || novos.some((x) => x.par === par)) continue;
+      if (cards[par] || !doKanji || jaMigrados.has(k.k) || par in LEITURAS_DEPOIS_DO_PAR || !vistas.has(itemDoKanji(k).id) || novos.some((x) => x.par === par)) continue;
       novos.push({ par, doKanji, k: k.k });
     }
   const leituras = new Map<string, number>();

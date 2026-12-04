@@ -503,7 +503,11 @@ Tudo sai dos mesmos dados da lição, então o papel nunca fica diferente do sit
 - **Leitura de kanji por par:** cada par kanji e leitura tem a própria carta (`k:人:ひと#reading`).
   Os saves de antes ganham a carta do par com o progresso da carta do kanji (`leituras-por-par.ts`,
   ao abrir o site), e cada resposta do par também vale para a carta do kanji, que os jogos usam. A
-  carta `#meaning` do kanji não é mais criada: nada a cobrava.
+  carta `#meaning` do kanji não é mais criada: nada a cobrava. A migração nunca cria a carta de
+  leitura que entrou depois das cartas por par (`LEITURAS_DEPOIS_DO_PAR`) nem a de kanji que já tem
+  carta de algum par: essas são leituras novas, e vêm pela parte pendente. A cópia que ela fazia
+  dessas leituras até 04/12/2026 (a carta com notícia de antes de a leitura existir) é desfeita ao
+  abrir o site (`desfazerLeiturasCopiadas`).
 - **Mini-simulado nas unidades 5, 10 e 15:** a revisão do meio do nível não é unidade nova: a
   prova dessas unidades traz um mini-simulado de 20 questões com tudo do nível até ali (`prova.ts`).
 - **O A1 dentro do A2:** o simulado e os mini-simulados do A2 trazem um quarto do vocabulário e um
@@ -713,7 +717,10 @@ A quarta rodada (29/11/2026), com uma aluna que lê kana e fez uns meses de Duol
   decide, não a versão do save. Assim entram o conteúdo que chegou a uma unidade depois de a pessoa
   passar dela (os cumprimentos da a1-01 e os pontos novos da versão 13 nunca ganhavam carta nem
   entravam na revisão) e os kanji de unidade pulada sem eles. O fim dessa parte diz que ela tinha
-  ficado para trás e o Enter segue o curso.
+  ficado para trás e o Enter segue o curso. Na unidade em andamento, o Continuar olha as partes já
+  feitas. O ponto que vem assim só passa pelo cartão, sem as partes que dão nota: a carta dele, ainda
+  "New", vence na revisão de hoje uma hora depois (`pontoVenceuParaRevisao`), e a revisão de
+  gramática dá a primeira nota. Antes ele nunca voltava.
 - **Teste do kana:** sempre na aba do Módulo 0; "Treinar os que errou" apresenta e treina só esses,
   que passam a voltar na revisão (`kanaDaRevisao`).
 - **Revisão:** uma tecla, uma ação (`useTeclado` ignora o evento já tratado); a pausa é gravada na
