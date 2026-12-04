@@ -86,11 +86,11 @@ Estado em 03/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
     Já entraram a trava da fila, as partes que ficaram para trás (Memória, abaixo) e as respostas
     certas que o Escrever recusava (に/へ, を com たい, algarismos, kanji do teclado pelo
     `grafias.json`, `ke-ki` → けーき; docs/curso.md, "Escrever"); a prova pede uma frase certa na
-    produção, e o montar da prática aceita a peça errada e confere no fim. Falta, na ordem do
-    consolidado: a persona da professora diz que だった, a relativa
-    e と思います não estão no curso, e as sondas só procuram palavra-chave; a Yamada fala です/ます nas
-    escutas, a nota da a1-13 contradiz a fala seguinte e a história se contradiz (onsen na a1-15 e
-    na a1-17); leituras de kanji e palavras em kanji que faltam, textos no tamanho do JLPT,
+    produção, e o montar da prática aceita a peça errada e confere no fim; a persona da professora
+    não nega mais だった, a relativa e と思います, e as checagens das sondas reprovam explicação errada
+    (a avaliação real não foi rodada de novo: gasta crédito). Falta, na ordem do consolidado: a
+    Yamada fala です/ます nas escutas, a nota da a1-13 contradiz a fala seguinte e a história se
+    contradiz (onsen na a1-15 e na a1-17); leituras de kanji e palavras em kanji que faltam, textos no tamanho do JLPT,
     restaurante e telefonema formal.
   - **Provas:** corte de 80% e mínimo por seção (simulado: 60% por parte e os mínimos do JLPT);
     erradas da própria unidade; seção de produção (ditado, escrever, montar com peças sobrando),
@@ -200,7 +200,7 @@ Regras de ensino que valem em tudo ([docs/ensino.md](docs/ensino.md)):
   (`games.diario.ultimaProva`). O progresso tem cópia na nuvem (KV
   `PROGRESSO`, atrás da senha). A chave só existe como segredo `DEEPSEEK_CHAVE` da Cloudflare. A
   avaliação da persona roda à mão (`PROFESSORA_URL=https://kotoba-arcade.pages.dev npm run
-  avaliar-professora`, sem login se o servidor estiver sem senha) e gasta crédito da DeepSeek: 25
+  avaliar-professora`, sem login se o servidor estiver sem senha) e gasta crédito da DeepSeek: 26
   sondas de forma e de conteúdo (dúvidas clássicas e registro inclusive), com as checagens em
   `tests/professor-persona-checagens.ts`. Roda no ambiente node do Vitest porque o fetch do
   happy-dom manda origem própria e o site responde 403. Detalhes em [docs/professor.md](docs/professor.md).
