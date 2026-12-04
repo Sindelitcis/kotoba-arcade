@@ -355,10 +355,10 @@ describe('avaliação da persona: as checagens e as sondas (sem chamar a DeepSee
     expect(PERSONA).toContain('Nome de pessoa vai em kana');
   });
 
-  it('as 25 sondas montam pedidos que a rota aceita, uma só com falha plantada', () => {
+  it('as 26 sondas montam pedidos que a rota aceita, uma só com falha plantada', () => {
     const ss = sondas();
-    expect(ss).toHaveLength(25);
-    expect(ss.filter((s) => s.conteudo)).toHaveLength(10);
+    expect(ss).toHaveLength(26);
+    expect(ss.filter((s) => s.conteudo)).toHaveLength(11);
     expect(ss.filter((s) => s.falhaPlantada)).toHaveLength(1);
     for (const s of ss) {
       expect(typeof lerPedido(s.corpo), s.nome).toBe('object');
