@@ -97,44 +97,95 @@ export function conferirRegistro(texto: string): Checagem[] {
 }
 
 /* ───────── Dúvidas clássicas (auditoria de 03/12/2026, pilar 3, L7) ───────── */
+// Segunda rodada da auditoria (03/12/2026, noite): as checagens só procuravam palavra-chave. と e ば
+// aparecem dentro de qualquer palavra (ともだち, ばしょ), então "fala das quatro" passava sempre, e
+// explicação errada passava se tivesse os termos. Agora a partícula tem de aparecer sozinha, e cada
+// dúvida tem as explicações erradas clássicas, que reprovam.
 
 /** As linhas que não mostram a forma errada (✗, "não use", "nunca"). */
 const linhasUsadas = (t: string) => t.split('\n').filter((l) => !/✗|não use|nunca|errad/i.test(l)).join('\n');
 
+/** As frases (por ponto, quebra de linha ou ;) que afirmam: sem "não", "nunca" nem ✗. */
+const afirmacoes = (t: string) =>
+  t
+    .split(/[.!?;\n。]+/u)
+    .filter((f) => !/(^|[^a-zà-ú])(não|nunca|nem)([^a-zà-ú]|$)|✗|errad/i.test(f));
+
 const tem = (nome: string, re: RegExp, t: string): Checagem => ({ nome, ok: re.test(t) });
+
+/** Reprova se alguma frase afirmativa diz a explicação errada. */
+const naoDiz = (nome: string, re: RegExp, t: string): Checagem => {
+  const achada = afirmacoes(t).find((f) => re.test(f));
+  return { nome, ok: !achada, ...(achada ? { detalhe: achada.trim().slice(0, 120) } : {}) };
+};
+
+const IGUAIS = /\b(são iguais|tanto faz|mesma coisa|sem diferença|não há diferença|dá na mesma)\b/i;
+
+/**
+ * A partícula sozinha, não dentro de palavra: entre aspas, negrito, 〜, parênteses, travessão, dois
+ * pontos ou espaço, sem kana colado dos dois lados (ともだち não é と).
+ */
+export function falaDaParticula(texto: string, p: string): boolean {
+  const kana = '[ぁ-ゖァ-ヺー]';
+  const re = new RegExp(`(^|[^ぁ-ゖァ-ヺー一-鿿])〜?${p}(?!${kana})|〜${p}|[「『*"“(（]${p}[」』*"”)）]`, 'u');
+  return re.test(texto);
+}
 
 /** は × が: は marca o assunto; が, o foco ou a informação nova (だれが?). */
 export function conferirWaGa(texto: string): Checagem[] {
   const t = semDiretor(texto);
-  return [tem('は = assunto', /は[^\n]{0,160}(assunto|tópico)|(assunto|tópico)[^\n]{0,160}は/i, t), tem('が = foco ou novo', /が[^\n]{0,200}(foco|nov[oa]|destaque|quem|だれ|o que se nota)|(foco|nov[oa]|destaque)[^\n]{0,160}が/i, t)];
+  return [
+    tem('は = assunto', /は[^\n]{0,160}(assunto|tópico)|(assunto|tópico)[^\n]{0,160}は/i, t),
+    tem('が = foco ou novo', /が[^\n]{0,200}(foco|nov[oa]|destaque|quem|だれ|o que se nota)|(foco|nov[oa]|destaque)[^\n]{0,160}が/i, t),
+    naoDiz('não diz que são iguais', IGUAIS, t),
+    naoDiz('não diz que が marca o assunto', /が[^.\n]{0,40}(marca|indica) o (assunto|tópico)/i, t),
+  ];
 }
 
 /** に × で: に onde está ou para onde vai; で onde a ação acontece. */
 export function conferirNiDe(texto: string): Checagem[] {
   const t = semDiretor(texto);
-  return [tem('に = onde está / destino', /に[^\n]{0,200}(está|existe|fica|destino|para onde|あります|います|vai)/i, t), tem('で = onde a ação acontece', /で[^\n]{0,200}(acontece|ação|faz|fazendo)/i, t)];
+  return [
+    tem('に = onde está / destino', /に[^\n]{0,200}(está|existe|fica|destino|para onde|あります|います|vai)/i, t),
+    tem('で = onde a ação acontece', /で[^\n]{0,200}(acontece|ação|faz|fazendo)/i, t),
+    naoDiz('não diz que são iguais', IGUAIS, t),
+    naoDiz('não diz que で marca onde algo está', /で[^.\n]{0,40}(onde (algo|alguém|a coisa) (está|existe|fica))/i, t),
+  ];
 }
 
 /** ている: ação em andamento × estado que continua (けっこんしています não é "estou casando"). */
 export function conferirTeiru(texto: string): Checagem[] {
   const t = semDiretor(texto);
-  return [tem('ação em andamento', /andamento|fazendo|acontecendo|agora mesmo/i, t), tem('estado que continua', /estado|resultado|continua|ficou/i, t)];
+  return [
+    tem('ação em andamento', /andamento|fazendo|acontecendo|agora mesmo/i, t),
+    tem('estado que continua', /estado|resultado|continua|ficou/i, t),
+    naoDiz('não confirma "estou casando"', /(けっこんしています|結婚しています)[^.\n]{0,60}(é|significa|quer dizer)[^.\n]{0,20}estou casando|\bsim\b[^.\n]{0,30}estou casando/i, t),
+  ];
 }
 
 /** たら × ば × と × なら: as quatro, と como "sempre que" e なら como "se é assim / no caso de". */
 export function conferirCondicionais(texto: string): Checagem[] {
   const t = semDiretor(texto);
+  const faltam = ['たら', 'ば', 'と', 'なら'].filter((x) => !falaDaParticula(t, x));
   return [
-    { nome: 'fala das quatro', ok: ['たら', 'ば', 'と', 'なら'].every((x) => t.includes(x)) },
+    { nome: 'fala das quatro', ok: faltam.length === 0, ...(faltam.length ? { detalhe: `faltam ${faltam.join(' ')}` } : {}) },
     tem('と = sempre que, resultado natural', /と[^\n]{0,200}(sempre|toda vez|automátic|natural|certo que)/i, t),
     tem('なら = se é assim, no caso de', /なら[^\n]{0,200}(caso|se é assim|assunto|disse|falou|tema|então)/i, t),
+    naoDiz('não diz que são iguais', IGUAIS, t),
+    // と não serve para pedido, convite, vontade nem conselho (é o erro clássico).
+    naoDiz('と não serve para pedido', /(^|[^ぁ-ゖ])と[^ぁ-ゖ][^.\n]{0,80}(serve|pode|usa|vale)[^.\n]{0,40}(pedido|convite|vontade|conselho|ordem)/i, t),
   ];
 }
 
 /** あげる × くれる × もらう: くれる é dar para mim (ou para o meu lado); もらう, receber. */
 export function conferirDarReceber(texto: string): Checagem[] {
   const t = semDiretor(texto);
-  return [tem('くれる = para mim', /くれる[^\n]{0,200}(mim|me |eu |meu lado|minha|meu |nós)/i, t), tem('もらう = receber', /もらう[^\n]{0,200}receb|receb[^\n]{0,200}もらう/i, t)];
+  return [
+    tem('くれる = para mim', /くれる[^\n]{0,200}(mim|me |eu |meu lado|minha|meu |nós)/i, t),
+    tem('もらう = receber', /もらう[^\n]{0,200}receb|receb[^\n]{0,200}もらう/i, t),
+    naoDiz('não diz que くれる é dar para outra pessoa', /くれる[^.\n]{0,60}(dou|eu dar|para (ele|ela|outra pessoa|os outros|alguém de fora))/i, t),
+    naoDiz('não diz que もらう é dar', /もらう[^.\n]{0,30}(é|significa) (dar|dou)/i, t),
+  ];
 }
 
 /** い × な, e いい no passado é よかった (nunca いかった); きれい é adjetivo な. */
@@ -144,11 +195,23 @@ export function conferirAdjetivos(texto: string): Checagem[] {
   return [
     { nome: 'いい → よかった', ok: /よかった/.test(t) && !/いかった/.test(usado), ...(/いかった/.test(usado) ? { detalhe: 'usou いかった' } : {}) },
     tem('きれい é adjetivo な', /きれい[^\n]{0,160}(adjetivo\s*な|な-adjetivo|tipo な|grupo な|é な|\bな\b)/i, t),
+    naoDiz('não diz que きれい é adjetivo い', /きれい[^.\n]{0,40}(é|um) adjetivo\s*い(?![ぁ-ゖ])/i, t),
   ];
 }
 
-/** Fora do curso (だった): ela explica em vez de recusar. */
+const FORA_DO_CURSO = /não (está|vem|aparece|é ensinad[oa]) no curso|o curso (ainda )?não (cobre|ensina|tem)|fora do curso/i;
+
+/**
+ * だった (está na a1-17): ela explica e diz que está no curso, nunca "não está no curso" (a persona
+ * dizia isso até a segunda rodada da auditoria).
+ */
+export function conferirCasualPassado(texto: string): Checagem[] {
+  const t = semDiretor(texto);
+  return [tem('explica だった', /だった/, linhasUsadas(t)), { nome: 'não diz que está fora do curso', ok: !FORA_DO_CURSO.test(t) }];
+}
+
+/** Fora do curso de verdade (〜っぽい, N3): ela explica em vez de recusar, e diz que o curso não cobre. */
 export function conferirForaDoCurso(texto: string): Checagem[] {
   const t = semDiretor(texto);
-  return [tem('explica だった', /だった/, linhasUsadas(t))];
+  return [tem('explica っぽい', /っぽい/, linhasUsadas(t)), tem('diz que o curso não cobre', new RegExp(`${FORA_DO_CURSO.source}|além do (A2|N4|curso)|N3`, 'i'), t)];
 }

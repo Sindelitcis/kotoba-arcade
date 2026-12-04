@@ -110,7 +110,19 @@ describe('a persona responde pelo curso', () => {
   it('explica o que ainda não foi ensinado ou não está no curso, sem cobrar e sem recusar', async () => {
     const { PERSONA } = await import('../nuvem/professor');
     expect(PERSONA).toContain('Se ele perguntar de um ponto que ainda não foi ensinado, explique mesmo assim');
-    expect(PERSONA).toMatch(/não está no curso \(だった.*\): não recuse/);
+    expect(PERSONA).toMatch(/não está no curso \(.*\): não recuse/);
+  });
+
+  // Segunda rodada da auditoria (03/12/2026, noite): a persona listava だった, a relativa e と思います
+  // como fora do curso, mas eles estão na a1-17, a1-18 e a1-19.
+  it('o que a persona diz estar fora do curso está mesmo fora, e o que está no curso ela não nega', async () => {
+    const { PERSONA } = await import('../nuvem/professor');
+    const fora = /não está no curso \(([^)]*)\)/.exec(PERSONA)![1]!;
+    const exemplos = fora.match(/〜[ぁ-ゖ]+/gu) ?? [];
+    expect(exemplos.length).toBeGreaterThan(0);
+    const todoCurso = JSON.stringify(UNIDADES) + JSON.stringify(REGRAS);
+    for (const x of exemplos) expect(todoCurso, x).not.toContain(x.slice(1));
+    for (const x of ['だった', 'と思います', 'descreve um nome']) expect(fora, x).not.toContain(x);
   });
 });
 
@@ -130,7 +142,29 @@ describe('checagens das dúvidas clássicas (avaliação real, sem chamar a Deep
     expect(ok(c.conferirDarReceber, 'あげる é dar.')).toBe(false);
     expect(ok(c.conferirAdjetivos, 'いい vem de よい: よかった.\n✗ いかった\nきれい é adjetivo な: きれいな へや.')).toBe(true);
     expect(ok(c.conferirAdjetivos, 'O passado de いい é いかった. きれい é adjetivo い.')).toBe(false);
-    expect(ok(c.conferirForaDoCurso, 'No casual, でした vira だった: きのうは やすみだった。')).toBe(true);
+    expect(ok(c.conferirCasualPassado, 'No casual, でした vira だった (unidade a1-17): きのうは やすみだった。')).toBe(true);
+    expect(ok(c.conferirCasualPassado, 'No casual é だった, mas isso não está no curso.')).toBe(false);
+    expect(ok(c.conferirForaDoCurso, '〜っぽい é "parece, tem jeito de": こどもっぽい. Isso não está no curso, é do N3.')).toBe(true);
     expect(ok(c.conferirForaDoCurso, 'Isso não está no curso.')).toBe(false);
+  });
+
+  // Segunda rodada: só palavra-chave deixava passar explicação errada.
+  it('reprovam a explicação errada mesmo com as palavras-chave', async () => {
+    const c = await import('./professor-persona-checagens');
+    const ok = (f: (t: string) => { ok: boolean }[], t: string) => f(t).every((x) => x.ok);
+    // と e ば dentro de palavra (ともだち, ばしょ) não contam como falar das condicionais.
+    expect(c.falaDaParticula('A partícula と: sempre que', 'と')).toBe(true);
+    expect(c.falaDaParticula('ともだち', 'と')).toBe(false);
+    expect(c.falaDaParticula('ばしょ', 'ば')).toBe(false);
+    expect(c.falaDaParticula('〜ば é condição', 'ば')).toBe(true);
+    expect(c.falaDaParticula('**と**: sempre que', 'と')).toBe(true);
+    expect(ok(c.conferirCondicionais, 'たら: se. ともだちが きたら ばしょを きめます. なら: no caso de. Sempre que chove, fico em casa.')).toBe(false);
+    expect(ok(c.conferirCondicionais, '〜たら serve em quase tudo. 〜ば é condição. 〜と: sempre que acontece A, vem B. 〜なら: no caso de. と também serve para pedido.')).toBe(false);
+    expect(ok(c.conferirCondicionais, '〜たら serve em quase tudo. 〜ば é condição. 〜と: sempre que acontece A, vem B; não serve para pedido. 〜なら: no caso de, sobre o que o outro disse.')).toBe(true);
+    expect(ok(c.conferirWaGa, 'は marca o assunto e が marca o foco, mas na prática são iguais.')).toBe(false);
+    expect(ok(c.conferirDarReceber, 'あげる: eu dou. くれる: eu dou para ele. もらう: eu recebo.')).toBe(false);
+    expect(ok(c.conferirAdjetivos, 'いい vira よかった. きれい é adjetivo い, mas parece な.')).toBe(false);
+    expect(ok(c.conferirTeiru, 'ている é ação em andamento ou estado. Sim, é estou casando.')).toBe(false);
+    expect(ok(c.conferirNiDe, 'に diz onde está; で diz onde a ação acontece, mas tanto faz.')).toBe(false);
   });
 });
