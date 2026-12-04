@@ -133,8 +133,9 @@ test('quem já lê kana começa pela unidade 1: objetivo, palavras, prática, e 
 });
 
 test('a unidade 2 só libera depois da prova da 1; com ela aprovada, abre', async ({ page }) => {
-  // As cartas da unidade 1 vêm do motor pelo Vite, que leva uns segundos para subir.
-  test.setTimeout(60_000);
+  // As cartas da unidade 1 vêm do motor pelo Vite, que leva uns segundos para subir; com todos os
+  // testes em paralelo, já passou de um minuto (04/12/2026).
+  test.setTimeout(120_000);
   await page.keyboard.press('u');
   // O mapa tem uma aba por parte do curso; o aluno novo cai no Módulo 0.
   await expect(page.getByTestId('cs-aba')).toHaveCount(3);
