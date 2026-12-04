@@ -478,6 +478,9 @@ test('aula, gramática com exemplo e montar frases: tudo no ritmo da pessoa', as
       const ordem = (await pecas.evaluateAll((bs) => bs.map((b) => Number(b.getAttribute('data-n'))))).sort((x, y) => x - y);
       for (const n of ordem) await page.locator(`[data-testid="cs-peca"][data-n="${n}"]`).first().click();
     }
+    // Enter antes de a última peça aparecer posta chegava ao montar ainda incompleto e não conferia
+    // (falhou assim no GitHub Actions, que é mais lento).
+    await expect(page.locator('.cs-montada .cs-peca.posta')).toHaveCount(total);
     await expect(page.getByTestId('cs-retorno')).toHaveCount(0);
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('cs-retorno')).toBeVisible();
