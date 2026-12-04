@@ -120,10 +120,22 @@ export function venceuParaRevisao(c: CardState | undefined, now: number): boolea
   return c.state === State.Review || c.due <= now - HORA;
 }
 
+/**
+ * O ponto de gramática apresentado e nunca avaliado também vence, uma hora depois do cartão. O ponto
+ * que entrou numa unidade já concluída vem pela parte pendente só com o cartão (as partes que dão a
+ * nota ficam para trás), e a carta ficava "New" para sempre, fora da revisão: era o caso de quem já
+ * tinha passado da a1-19 quando だった, けど e と思います entraram (auditoria de retenção, terceira
+ * rodada, 04/12/2026). A revisão de gramática cobra o próprio ponto, e é ela que dá a primeira nota.
+ */
+export function pontoVenceuParaRevisao(c: CardState | undefined, now: number): boolean {
+  if (c?.state === State.New) return c.due <= now - HORA;
+  return venceuParaRevisao(c, now);
+}
+
 /** O que venceu, do mais esquecido para o menos. */
-function vencidos<T>(xs: readonly T[], carta: (x: T) => string, cards: Cards, now: number): T[] {
+function vencidos<T>(xs: readonly T[], carta: (x: T) => string, cards: Cards, now: number, venceu = venceuParaRevisao): T[] {
   return xs
-    .filter((x) => foiApresentado(cards, carta(x)) && venceuParaRevisao(cards[carta(x)], now))
+    .filter((x) => foiApresentado(cards, carta(x)) && venceu(cards[carta(x)], now))
     .sort((a, b) => retrievability(cards[carta(a)], now) - retrievability(cards[carta(b)], now));
 }
 
@@ -226,7 +238,7 @@ export function revisaoDeHoje(save: CursoSave, cards: Cards, now: number): Revis
   const volta = voltando(save, now);
   const kana = vencidos(kanaDaRevisao(save, cards), (k) => k.carta, cards, now);
   const itens = ate > 0 ? vencidos(itensAte(ate), (i) => i.carta, cards, now) : [];
-  const pontos = ate > 0 ? vencidos(pontosAte(ate), cartaDoPonto, cards, now) : [];
+  const pontos = ate > 0 ? vencidos(pontosAte(ate), cartaDoPonto, cards, now, pontoVenceuParaRevisao) : [];
   const antes = deNivelAnterior(ate);
   const n = volta ? ITENS_DE_HOJE : tetoDeHoje(itens.length);
   const daRodada = comNivelAnterior(comAtrasados(itens, n, (i) => cards[i.carta]!.due), n, (i) => antes.itens.has(i.carta));

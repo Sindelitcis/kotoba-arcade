@@ -7,10 +7,10 @@
 import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { apresentar } from '../src/core/ensino';
-import type { CardState } from '../src/core/srs';
-import { proximoPasso } from '../src/curso/hoje';
+import { cartaSabida, State, type CardState } from '../src/core/srs';
+import { proximoPasso, revisaoDeHoje } from '../src/curso/hoje';
 import { LOTES_DO_MODULO } from '../src/curso/modulo0';
-import { blocosDa, ensureCursoSave, registrarBloco, registrarProva, type CursoSave } from '../src/curso/motor';
+import { avaliarPonto, blocosDa, ensureCursoSave, registrarBloco, registrarProva, type CursoSave } from '../src/curso/motor';
 import { cartasQueApresenta, partePendente } from '../src/curso/pendentes';
 import { marcarComoSabida } from '../src/curso/sabida';
 
@@ -61,6 +61,25 @@ describe('partes que ficaram para trás', () => {
     const bloco = blocosDa(u).findIndex((b) => b.tipo === 'gramatica' && b.pontos.includes('nakatta'));
     delete cards['g:nakatta#recall'];
     expect(partePendente(save, cards)).toEqual({ unidade: u, bloco });
+  });
+
+  it('o ponto que veio pela parte pendente entra na revisão de hoje e ganha nota (terceira rodada)', () => {
+    const { save, cards } = a1Feito();
+    // Tudo o que o caminho ensinou já está firme: só o ponto novo fica para trás.
+    for (const k of Object.keys(cards)) cards[k] = cartaSabida(cards[k]!, T0, 60);
+    const carta = 'g:nakatta#recall';
+    delete cards[carta];
+    const lugar = partePendente(save, cards)!;
+    const T1 = T0 + 1000;
+    // A tela só apresenta o cartão do ponto (CursoTela, bloco de gramática).
+    apresentar(cards, cartasQueApresenta(blocosDa(lugar.unidade)[lugar.bloco]!), T1);
+    expect(cards[carta]!.state).toBe(State.New);
+    expect(revisaoDeHoje(save, cards, T1 + 10 * 60_000).pontos).not.toContain('nakatta');
+    // Antes, o ponto ficava "New" para sempre e nunca voltava.
+    const depois = T1 + 2 * 3_600_000;
+    expect(revisaoDeHoje(save, cards, depois).pontos).toContain('nakatta');
+    avaliarPonto(cards, 'nakatta', true, depois);
+    expect(cards[carta]!.state).not.toBe(State.New);
   });
 
   it('pulou sem os kanji: o Continuar traz as partes de kanji antes de seguir, e depois tira a unidade de semKanji', () => {
