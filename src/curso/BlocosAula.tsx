@@ -24,6 +24,7 @@ import { avaliarPonto, cartaDoPonto } from './motor';
 import { FORMAS, NOME_DO_TIPO, perguntasDeForma, type PerguntaDeForma } from './formas';
 import { exemplosDoPonto, falaDoExemplo, falaEscrita, pecasParaMontar, trechosDoQuadro, type Exemplo, type Leitura } from './exemplos';
 import { useTeclado } from './teclado';
+import { juntarPecas, ordensAceitas } from './prova';
 import { DICA_DO_MONTAR, erroDaForma, erroDoCompletar, erroDoDitado, erroDoMontar } from '../professor/erros';
 import { registrarErro } from '../core/ensino';
 import { PorQueErrei } from '../professor/PorQueErrei';
@@ -101,51 +102,67 @@ export function AulaView({ quadros, onFim }: { quadros: readonly QuadroAula[]; o
 
 /* ───────── Montar frases ───────── */
 
+/**
+ * Montar frases: toda peça entra onde a pessoa puser, e a frase só é conferida no fim (Enter). Antes a
+ * peça errada não entrava, então a frase sempre terminava certa e montar virava tentativa e erro
+ * (auditoria dos 5 pilares, segunda rodada, pilar 4). Vale qualquer ordem certa (`ordensAceitas`); a
+ * errada mostra a certa e volta uma vez no fim. Backspace (ou clicar na peça posta) tira a última.
+ */
 export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; onFim: (acertos: number) => void }) {
+  const [fila, setFila] = useState<readonly Exemplo[]>(exemplos);
   const [i, setI] = useState(0);
-  const e = exemplos[i];
-  const pecas = useMemo(() => (e ? pecasParaMontar(e, Math.random) : []), [e]);
+  const e = fila[i];
+  const pecas = useMemo(() => (e ? pecasParaMontar(e, Math.random) : []), [e, i]);
   const [postas, setPostas] = useState<number[]>([]);
-  const [errou, setErrou] = useState<number | null>(null);
-  const [erros, setErros] = useState(0);
+  const [conferida, setConferida] = useState<null | { certa: boolean }>(null);
   const [ultimoErro, setUltimoErro] = useState<ReturnType<typeof erroDoMontar> | null>(null);
   const [acertos, setAcertos] = useState(0);
-  const pronta = postas.length === pecas.length && pecas.length > 0;
+  const [voltou] = useState(() => new Set<number>());
+  const cheia = postas.length === pecas.length && pecas.length > 0;
+  const deVolta = i >= exemplos.length;
 
   const ouvir = () => {
-    if (e && pronta) void tocarSequencia([falaDoExemplo(e)]);
+    if (e && conferida) void tocarSequencia([falaDoExemplo(e)]);
   };
 
   const por = (k: number) => {
-    const p = pecas[k];
-    if (!p || pronta || postas.includes(k)) return;
-    // A próxima peça certa é a de menor posição ainda não posta (o texto, para peças repetidas).
-    const proxima = pecas.filter((_, j) => !postas.includes(j)).sort((a, b) => a.n - b.n)[0];
-    if (proxima && p.t === proxima.t) {
-      const novas = [...postas, k];
-      setPostas(novas);
-      setErrou(null);
-      if (novas.length === pecas.length) {
-        if (erros === 0) setAcertos((a) => a + 1);
-        void tocarSequencia([falaDoExemplo(e as Exemplo)]);
-      }
-    } else {
-      setErrou(k);
-      setErros((x) => x + 1);
-      // Só o primeiro erro da frase vai para a professora: os outros seriam o mesmo engano.
-      const erro = erroDoMontar(e as Exemplo, postas.map((j) => pecas[j]!.t).join(''), p.t, proxima?.t ?? '', { daPeca: p.n, vaga: postas.length, total: pecas.length });
+    if (!pecas[k] || conferida || cheia || postas.includes(k)) return;
+    setPostas([...postas, k]);
+  };
+
+  const tirar = () => {
+    if (!conferida && postas.length > 0) setPostas(postas.slice(0, -1));
+  };
+
+  const conferir = () => {
+    if (!e || !cheia || conferida) return;
+    const montada = postas.map((k) => pecas[k]!);
+    const certa = ordensAceitas(e).includes(juntarPecas(montada.map((p) => p.t)));
+    setConferida({ certa });
+    if (certa && !deVolta) setAcertos((a) => a + 1);
+    if (!certa) {
+      // A primeira peça fora do lugar vai para a professora (o resto costuma ser o mesmo engano).
+      const vaga = montada.findIndex((p, j) => p.n !== j);
+      const dada = montada[vaga]!;
+      const devia = pecas.find((p) => p.n === vaga)!;
+      const erro = erroDoMontar(e, montada.slice(0, vaga).map((p) => p.t).join(''), dada.t, devia.t, { daPeca: dada.n, vaga, total: pecas.length });
       setUltimoErro(erro);
-      if (erros === 0) registrarErro(cartaDoPonto((e as Exemplo).ponto), erro, Date.now());
+      registrarErro(cartaDoPonto(e.ponto), erro, Date.now());
+      // Volta uma vez no fim, para montar de novo depois de ver a certa.
+      if (!voltou.has(i) && !deVolta) {
+        voltou.add(i);
+        setFila((f) => [...f, e]);
+      }
     }
+    void tocarSequencia([falaDoExemplo(e)]);
   };
 
   const seguir = () => {
-    if (!pronta) return;
-    if (i + 1 < exemplos.length) {
+    if (!conferida) return conferir();
+    if (i + 1 < fila.length) {
       setI(i + 1);
       setPostas([]);
-      setErrou(null);
-      setErros(0);
+      setConferida(null);
       setUltimoErro(null);
     } else onFim(acertos);
   };
@@ -156,6 +173,10 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
     if (/^[1-9]$/.test(tecla)) {
       const k = Number(tecla) - 1;
       if (k < pecas.length && !postas.includes(k)) por(k);
+      return true;
+    }
+    if (tecla === 'Backspace') {
+      tirar();
       return true;
     }
     if (tecla === 'Enter' || tecla === ' ') {
@@ -170,27 +191,35 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
   });
 
   if (!e) return null;
+  const montadaJp = postas.map((k) => pecas[k]!);
   return (
     <div class="koma lc-quadro" data-testid="cs-montar" data-i={i}>
       <div class="lc-conteudo">
         <span class="gr-tag">
-          Montar frases · {i + 1} de {exemplos.length}
+          Montar frases · {Math.min(i + 1, exemplos.length)} de {exemplos.length}
+          {deVolta ? ' · de novo' : ''}
         </span>
-        <p class="lc-enunciado">Monte em japonês:</p>
+        <p class="lc-enunciado">Monte em japonês e confira no fim:</p>
         <p class="lc-linha cs-montar-pt">“{e.pt}”</p>
-        <div class="cs-montada" lang="ja" data-testid="cs-montada">
-          {pronta ? (
+        <div class={`cs-montada${conferida && !conferida.certa ? ' errada' : ''}`} lang="ja" data-testid="cs-montada">
+          {conferida?.certa ? (
             <Furigana texto={e.jp} leitura={e.kana} />
           ) : (
-            postas.map((k) => (
-              <span key={k} class="cs-peca posta">
-                <Furigana texto={pecas[k]!.t} leitura={pecas[k]!.kana} />
-              </span>
+            montadaJp.map((p, j) => (
+              <button
+                key={postas[j]}
+                class="cs-peca posta"
+                disabled={!!conferida || j !== montadaJp.length - 1}
+                onClick={tirar}
+                aria-label={j === montadaJp.length - 1 && !conferida ? 'tirar esta peça' : undefined}
+              >
+                <Furigana texto={p.t} leitura={p.kana} />
+              </button>
             ))
           )}
-          {!pronta && <span class="cs-cursor" aria-hidden="true" />}
+          {!conferida && !cheia && <span class="cs-cursor" aria-hidden="true" />}
         </div>
-        {!pronta && (
+        {!conferida && (
           <div class="cs-pecas" lang="ja">
             {pecas.map((p, k) =>
               postas.includes(k) ? (
@@ -198,33 +227,47 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
                   <kbd>{k + 1}</kbd> <Furigana texto={p.t} leitura={p.kana} />
                 </button>
               ) : (
-                <button key={k} class={`cs-peca${errou === k ? ' errada' : ''}`} onClick={() => por(k)} data-testid="cs-peca" data-t={p.t}>
+                <button key={k} class="cs-peca" onClick={() => por(k)} data-testid="cs-peca" data-t={p.t} data-n={p.n}>
                   <kbd>{k + 1}</kbd> <Furigana texto={p.t} leitura={p.kana} />
                 </button>
               ),
             )}
           </div>
         )}
-        {errou !== null && !pronta && (
-          <p class="lc-retorno" role="status">
-            {DICA_DO_MONTAR}
+        {!conferida && postas.length > 0 && (
+          <p class="muted so-teclado">
+            <kbd>Backspace</kbd> tira a última peça.{cheia ? ' Enter confere.' : ''}
           </p>
         )}
-        {/* Montada, o botão sai; o painel já aberto fica até ele fechar. */}
-        {ultimoErro && <PorQueErrei erro={ultimoErro} soAberto={pronta} />}
-        {pronta && (
-          <p class={erros === 0 ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
-            {erros === 0 ? 'Isso, de primeira.' : 'Montada. Ouça e repita em voz alta.'}
+        {conferida && !conferida.certa && (
+          <div class="lc-retorno" role="status" data-testid="cs-retorno">
+            <p>Não é essa a ordem. {DICA_DO_MONTAR}</p>
+            <p class="cs-montada-certa" lang="ja" data-testid="cs-montar-certa">
+              <Furigana texto={e.jp} leitura={e.kana} />
+            </p>
+            <p>{deVolta ? 'Ouça e repita em voz alta.' : 'Ouça e repita em voz alta. Ela volta no fim para você montar de novo.'}</p>
+          </div>
+        )}
+        {ultimoErro && <PorQueErrei erro={ultimoErro} />}
+        {conferida?.certa && (
+          <p class="lc-retorno bom" role="status" data-testid="cs-retorno">
+            Isso. Ouça e repita em voz alta.
           </p>
         )}
       </div>
       <div class="actions center">
-        <button onClick={ouvir} disabled={!pronta}>
+        <button onClick={ouvir} disabled={!conferida}>
           <Icone nome="volume-2" /> Ouvir <kbd>R</kbd>
         </button>
-        <button class="primary" disabled={!pronta} onClick={seguir} data-testid="cs-seguir">
-          Seguir <kbd>Enter</kbd>
-        </button>
+        {conferida ? (
+          <button class="primary" onClick={seguir} data-testid="cs-seguir">
+            Seguir <kbd>Enter</kbd>
+          </button>
+        ) : (
+          <button class="primary" disabled={!cheia} onClick={conferir} data-testid="cs-conferir">
+            Conferir <kbd>Enter</kbd>
+          </button>
+        )}
       </div>
     </div>
   );

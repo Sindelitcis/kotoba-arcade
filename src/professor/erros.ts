@@ -41,7 +41,7 @@ export function erroDaForma(q: PerguntaDeForma, dada: string, unidade: string): 
 }
 
 /** A dica que o montar mostra quando a peça vem fora de ordem (e que vai junto para a professora). */
-export const DICA_DO_MONTAR = 'Essa peça vem depois. Pense na ordem do japonês: o que fecha a frase, como です, fica no fim.';
+export const DICA_DO_MONTAR = 'Pense na ordem do japonês: o verbo e o que fecha a frase, como です e か, ficam no fim.';
 
 /** Onde a peça escolhida entraria e onde o aluno tentou pôr (contando de 0). */
 export interface PosicaoNoMontar {

@@ -70,24 +70,47 @@ describe('Por que errei?', () => {
 });
 
 // Revisor 1: o "Por que errei?" continuava na tela depois de a frase do montar ficar certa.
+// Auditoria dos 5 pilares, segunda rodada (pilar 4): a peça errada não entrava, então a frase sempre
+// terminava certa. Agora entra, e a frase é conferida no fim.
 describe('Por que errei? no montar', () => {
-  it('some quando a frase fica montada; o painel aberto não é cortado', async () => {
-    // O áudio da frase montada não toca no teste.
+  const e = exemplosDoPonto('desu').find((x) => x.pecas.filter((p) => p.t !== '、').length >= 3)!;
+  const montar = async (ordem: 'certa' | 'invertida') => {
     vi.stubGlobal('fetch', async () => new Response(null, { status: 404 }));
-    const e = exemplosDoPonto('desu').find((x) => x.pecas.filter((p) => p.t !== '、').length >= 3)!;
     const el = document.createElement('div');
     document.body.appendChild(el);
-    render(<MontarView exemplos={[e]} onFim={() => undefined} />, el);
-    const certas = e.pecas.filter((p) => p.t !== '、').map((p) => p.t);
+    let fim: number | null = null;
+    render(<MontarView exemplos={[e]} onFim={(a) => (fim = a)} />, el);
     const botoes = () => [...el.querySelectorAll<HTMLButtonElement>('[data-testid="cs-peca"]')];
-    // Erra de propósito: a última peça primeiro.
-    await act(async () => botoes().find((b) => b.dataset.t === certas[certas.length - 1] && b.dataset.t !== certas[0])!.click());
-    expect(el.querySelector('[data-testid="prof-por-que"]')).not.toBeNull();
-    for (const t of certas) await act(async () => botoes().find((b) => b.dataset.t === t)!.click());
-    expect(el.querySelector('[data-testid="cs-retorno"]')?.textContent).toContain('Montada');
-    expect(el.querySelector('[data-testid="prof-por-que"]')).toBeNull();
-    render(null, el);
-    el.remove();
+    const total = botoes().length;
+    for (let k = 0; k < total; k++) {
+      const ns = botoes().map((b) => Number(b.dataset.n));
+      const n = ordem === 'certa' ? Math.min(...ns) : Math.max(...ns);
+      await act(async () => botoes().find((b) => Number(b.dataset.n) === n)!.click());
+    }
+    expect(el.querySelector('[data-testid="cs-retorno"]')).toBeNull();
+    await act(async () => (el.querySelector('[data-testid="cs-conferir"]') as HTMLButtonElement).click());
+    return { el, fim: () => fim, sair: () => (render(null, el), el.remove()) };
+  };
+
+  it('a frase fora de ordem entra inteira, e no fim mostra a certa e o Por que errei?', async () => {
+    const m = await montar('invertida');
+    expect(m.el.querySelector('[data-testid="cs-retorno"]')?.textContent).toContain('volta no fim');
+    expect(m.el.querySelector('[data-testid="cs-montar-certa"]')?.textContent).toContain(e.pecas[0]!.t);
+    expect(m.el.querySelector('[data-testid="prof-por-que"]')).not.toBeNull();
+    // A errada volta: seguir não termina a parte.
+    await act(async () => (m.el.querySelector('[data-testid="cs-seguir"]') as HTMLButtonElement).click());
+    expect(m.fim()).toBeNull();
+    expect(m.el.textContent).toContain('de novo');
+    m.sair();
+  });
+
+  it('na ordem certa, conta o acerto e não abre o Por que errei?', async () => {
+    const m = await montar('certa');
+    expect(m.el.querySelector('[data-testid="cs-retorno"]')?.textContent).toContain('Isso');
+    expect(m.el.querySelector('[data-testid="prof-por-que"]')).toBeNull();
+    await act(async () => (m.el.querySelector('[data-testid="cs-seguir"]') as HTMLButtonElement).click());
+    expect(m.fim()).toBe(1);
+    m.sair();
   });
 });
 

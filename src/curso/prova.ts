@@ -1250,6 +1250,9 @@ export function minimoDaSecao(u: Unidade, secao: Secao, total: number): number {
   return 0;
 }
 
+/** O motivo de quando a produção não teve nenhuma frase certa. */
+export const FRASE_DA_PRODUCAO = 'Na produção, a frase montada ficou errada: para passar, pelo menos uma frase precisa estar certa.';
+
 const pctTexto = (n: number) => `${Math.round(n * 100)}%`;
 
 /**
@@ -1278,6 +1281,11 @@ export function corrigir(p: Prova, respostas: readonly (string | undefined)[], o
     const nome = NOME_CURTO[secao];
     if (s.acertos < s.minimo) motivos.push(`${nome[0]!.toUpperCase()}${nome.slice(1)} ficou em ${s.acertos} de ${s.total}; precisa de ${s.minimo}.`);
   }
+  // A produção precisa de pelo menos uma frase: o mínimo da seção (2 de 3) fechava só com as
+  // palavras, e quem deixava o montar em branco passava em 96% das provas (auditoria dos 5 pilares,
+  // segunda rodada, 03/12/2026).
+  const frases = p.questoes.flatMap((q, i) => (q.secao === 'producao' && q.tipo === 'montar' ? [i] : []));
+  if (frases.length > 0 && !frases.some((i) => acertou(p.questoes[i]!, respostas[i]))) motivos.push(FRASE_DA_PRODUCAO);
   if (p.unidade.revisao) {
     const jlpt = jlptDo(p.unidade.nivel);
     if (!passariaNoJlpt(notaJlpt(p, respostas), jlpt)) motivos.push(`Na escala do JLPT, ficou abaixo do mínimo do ${jlpt}.`);

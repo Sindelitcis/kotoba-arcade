@@ -257,8 +257,11 @@ Feito na fase 4, em `src/content/curso/`:
   (かえる como たべる), o て de outro final (のいて), outra forma do mesmo ponto. Errou, aparece a
   forma certa, o grupo e a regra, e a pergunta volta uma vez no fim. A lista de verbos e adjetivos
   das tabelas é conferida à mão, com o grupo escrito.
-- **Montar frases**: o sentido em português e as peças embaralhadas; a peça fora de ordem avisa e
-  não entra. Pronta, a frase toca e espera o Enter.
+- **Montar frases**: o sentido em português e as peças embaralhadas. Toda peça entra onde a pessoa
+  puser (Backspace ou clicar na última tira) e a frase só é conferida no fim, com o Enter; vale
+  qualquer ordem certa (`ordensAceitas`). Certa, toca; errada, mostra a certa, toca e volta uma vez
+  no fim. Antes a peça fora de ordem não entrava e a frase sempre terminava certa (auditoria dos 5
+  pilares, segunda rodada, pilar 4).
 - **Completar e ditado** (`src/curso/exercicios.ts`): no completar, a frase vem com uma peça de
   gramática apagada e quatro opções, todas já apresentadas. Peças que se trocam sem a frase ficar
   errada (は, が, も e を; に e へ; と e や; os fins de frase) nunca são opção errada uma da outra, e a
@@ -381,7 +384,9 @@ está em `src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
   folha impressa do começo da prova é outra prova, de treino, com código próprio; o papel não
   libera a unidade.
 - **Corte por seção:** passa com 80% no total e pelo menos 2 de cada 3 na gramática, na escuta e
-  na produção (`minimoDaSecao`). Antes só o total contava, e dava para passar zerando a gramática. O
+  na produção (`minimoDaSecao`), e a produção pede pelo menos uma frase montada certa
+  (`FRASE_DA_PRODUCAO`; antes o 2 de 3 fechava só com as palavras, `tests/curso-prova-frase.test.ts`).
+  Antes só o total contava, e dava para passar zerando a gramática. O
   resultado mostra a nota de cada seção e diz por que não passou; em cada erro, "você marcou X, que
   é Y" (`explicarErro`).
 - **A escuta não está escrita:** a frase da escuta nunca está contida num texto da leitura ou numa
