@@ -40,6 +40,7 @@ import { figuraUrl, temFigura } from '../core/figuras';
 import { aquecimentoDa, avaliarPonto, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, estadoDasPartes, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, pausaDepois, proximaLicao, leiturasVistas, duracaoDaUnidade, registrarBloco, resumoDaParte, soOVisto, revendoParte, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
 import { previsaoDoNivel, textoDaPrevisao } from './ritmo';
 import { avisoDasQueFaltam, avisoDoFreio, avisoDoReforco, avisoDosUrgentes } from './avisos';
+import { detalheDoFraco, oQueEstaFraco } from './fracos';
 import { abrirImpresso } from './Impresso';
 import { lerCodigo, OPCOES_PROVA } from './prova';
 import { falaDoExemplo, type Dialogo, type Exemplo, type Leitura } from './exemplos';
@@ -1446,6 +1447,7 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
           </p>
         )}
         <FilaDaRevisao />
+        <OQueEstaFraco />
       </div>
       <div class="actions center">
         <button class="primary" onClick={seguir} data-testid="cs-revisao-seguir">
@@ -1608,6 +1610,31 @@ function FilaDaRevisao() {
         </p>
       )}
     </>
+  );
+}
+
+/**
+ * O que está fraco (fracos.ts): o que mais escapou da memória e o que venceu há mais tempo. Para o
+ * aluno ver onde focar, sem castigo; tudo isso já volta sozinho na revisão.
+ */
+function OQueEstaFraco() {
+  const fracos = oQueEstaFraco(cursoSave(), app.data.cards, Date.now());
+  if (fracos.length === 0) return null;
+  return (
+    <div class="cs-fracos" data-testid="cs-revisao-fracos">
+      <p class="lc-linha">O que está mais fraco agora (já volta sozinho nas próximas revisões):</p>
+      <ul class="lc-linha">
+        {fracos.map((f) => (
+          <li key={f.item.carta}>
+            {f.item.tipo === 'kanji' && <span lang="ja">{f.item.destaque} em </span>}
+            <span lang="ja">
+              <Furigana texto={f.item.jp} leitura={f.item.kana} />
+            </span>{' '}
+            · {f.item.certa} <small class="muted">({detalheDoFraco(f)})</small>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
