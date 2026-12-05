@@ -61,7 +61,7 @@ export const CONTRASTES: Readonly<Record<string, ContrasteLinhas>> = {
   'a2-16': {
     titulo: 'と, ば, たら ou なら?',
     pergunta: 'Qual forma dá este sentido?',
-    lembrete: 'と: sempre que, como numa máquina. ば: a condição, se isto, aquilo. たら: depois que acontecer; é a única que serve para pedido e vontade em tudo. なら: se é assim, uma dica sobre o assunto, e o que vem depois pode acontecer antes.',
+    lembrete: 'と: sempre que, como numa máquina. ば: a condição, se isto, aquilo. たら: depois que acontecer; é a mais livre, serve também para pedido e vontade. なら: se é assim, uma dica sobre o assunto, e o que vem depois pode acontecer antes.',
     itens: [
       { pecas: ['駅', 'に', LACUNA, '、', '電話', 'して<する', 'ください'], opcoes: ['ついたら<着く', 'つくと<着く', 'つけば<着く'], certas: ['ついたら<着く'], pt: 'Quando chegar à estação, me ligue.', porque: 'Pedido depois que algo acontece: たら. と e ば não combinam com pedido depois de uma ação.' },
       { pecas: ['この', 'ボタン', 'を', LACUNA, '、', 'きっぷ', 'が', '出ます=でます<出る'], opcoes: ['おすと<おす', 'おせば<おす', 'おすなら<おす'], certas: ['おすと<おす', 'おせば<おす'], pt: 'Apertando este botão, sai o bilhete.', porque: 'Resultado que vem sempre, como numa máquina: と, ou ば. なら seria "se é isso que você vai fazer".' },

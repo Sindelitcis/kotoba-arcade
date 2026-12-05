@@ -238,7 +238,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
 
   /* Unidade 14 */
   'te-imasu': {
-    regra: 'A forma て mais います diz o que está acontecendo agora: よんでいます (estou lendo). Também diz um estado que continua: すんでいます (moro), けっこんしています (sou casado). Com verbo de mudança (けっこんする, くる, いく, すむ), ている é o estado depois da mudança: きています é veio e está aqui. Com verbo que dura (よむ, たべる), é a ação em andamento. E serve para o que se faz sempre: アルバイトを しています. しる é especial: sei é しっています, mas não sei é しりません (しっていません não se usa).',
+    regra: 'A forma て mais います diz o que está acontecendo agora: よんでいます (estou lendo). Também diz um estado que continua: すんでいます (moro), けっこんしています (sou casado). Com verbo de mudança (けっこんする, くる, いく), ている é o estado depois da mudança: きています é veio e está aqui. すむ quase só aparece assim: すんでいます é moro, nunca "estou me mudando". Com verbo que dura (よむ, たべる), é a ação em andamento. E serve para o que se faz sempre: アルバイトを しています. しる é especial: sei é しっています, mas não sei é しりません (しっていません não se usa).',
   },
 
   /* Unidade 15 */

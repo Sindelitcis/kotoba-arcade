@@ -192,7 +192,7 @@ describe('contextos locais (sem o curso inteiro)', () => {
     expect(ex.local).toContain('はたち');
     const er = contextoDoErro({ ...detalhe(), unidade: u.id, item: 'g:numeros' }, curso);
     expect(er.local).toContain(REGRAS.nansai!.regra);
-    expect(PERSONA).toContain('sem a regra no contexto, não use o ponto');
+    expect(PERSONA).toContain('para os exemplos, prefira pontos que têm a regra no contexto');
   });
 
   it('a volta depois de dias sem estudar traz o ritmo, o próximo passo e os erros', () => {

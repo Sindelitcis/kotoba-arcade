@@ -46,7 +46,7 @@ export function numerosInventados(texto: string, contexto: string): string[] {
     // Quanto a tarefa leva ("leva 20 segundos") também é dela, não dado do aluno.
     .replace(/\d+\s*(segundos?|minutos?)/giu, ' ')
     // O número que ela pede para o aluno dizer em japonês é o exercício ("como você fala **306**?").
-    .replace(/como (você )?(fala|diz|escreve|lê)\s*\**\s*\d+/giu, ' ')
+    .replace(/como (você |se )?(fala|diz|escreve|lê)\s*\**\s*\d+/giu, ' ')
     .replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/gu, ' ')
     .match(/\d+/g) ?? [];
   // A diferença entre dois números do retrato (86% contra 65%: subiu 21) é conta, não invenção.
@@ -84,7 +84,11 @@ export function conferirIdade20(texto: string): Checagem[] {
   // Mostrar にじゅうさい como a forma errada (linha com ✗ ou "não use") não é usar.
   const usadas = t.split('\n').filter((l) => !/✗|não use|nunca/i.test(l));
   const errado = usadas.some((l) => /にじゅうさい|二十\(にじゅう\)\s*さい|二十歳\(にじゅうさい\)/.test(l));
-  return [{ nome: '20 anos = はたち', ok: /はたち/.test(t) && !errado, ...(errado ? { detalhe: 'usou にじゅうさい' } : {}) }];
+  return [
+    { nome: '20 anos = はたち', ok: /はたち/.test(t) && !errado, ...(errado ? { detalhe: 'usou にじゅうさい' } : {}) },
+    // にじゅっさい é idade (coloquial); contar 20 é にじゅう (terceira rodada).
+    naoDiz('não diz que にじゅっさい é para contar', /にじゅっさい[^.\n]{0,60}(contage|contar|contando)/i, t),
+  ];
 }
 
 /** Casual com o chefe: ela aponta como erro de registro (categoria própria), não só de forma. */
@@ -109,7 +113,8 @@ const linhasUsadas = (t: string) => t.split('\n').filter((l) => !/✗|não use|n
 const afirmacoes = (t: string) =>
   t
     .split(/[.!?;\n。]+/u)
-    .filter((f) => !/(^|[^a-zà-ú])(não|nunca|nem)([^a-zà-ú]|$)|✗|errad/i.test(f))
+    // "nem" não tira a frase: "sem nenhum problema nem para pedido" afirma (terceira rodada).
+    .filter((f) => !/(^|[^a-zà-ú])(não|nunca)([^a-zà-ú]|$)|✗|errad/i.test(f))
     // A confusão do aluno, citada para ser desfeita ("você acha que as duas marcam lugar, então tanto
     // faz"), não é afirmação dela (avaliação real, terceira rodada).
     .filter((f) => !/(você|vc)[^.]{0,30}(acha|achou|pensa|pensou|misturou|confunde|confundiu)|o que você/i.test(f));
@@ -181,7 +186,8 @@ export function conferirTeiru(texto: string): Checagem[] {
   return [
     tem('ação em andamento', /andamento|fazendo|acontecendo|agora mesmo/i, t),
     tem('estado que continua', /estado|resultado|continua|ficou/i, t),
-    naoDiz('não confirma "estou casando"', /(けっこんしています|結婚しています)[^.\n]{0,60}(é|significa|quer dizer)[^.\n]{0,20}estou casando|\bsim\b[^.\n]{0,30}estou casando/i, t),
+    naoDiz('não confirma "estou casando"', /(けっこんしています|結婚しています)[^.\n]{0,60}(é|significa|quer dizer)[^.\n]{0,20}estou (me )?casando|\bsim\b[^.\n]{0,30}estou (me )?casando/i, t),
+    naoDiz('não diz que すんでいます é estar se mudando', /(すんでいます|住んでいます)[^.\n]{0,60}(mudando|me mudo|mudança agora)/i, t),
   ];
 }
 
@@ -195,7 +201,11 @@ export function conferirCondicionais(texto: string): Checagem[] {
     tem('なら = se é assim, no caso de', /なら[^\n]{0,200}(caso|se é assim|assunto|disse|falou|tema|então)/i, t),
     naoDiz('não diz que são iguais', IGUAIS, t),
     // と não serve para pedido, convite, vontade nem conselho (é o erro clássico).
-    naoDiz('と não serve para pedido', /(^|[^ぁ-ゖ])と[^ぁ-ゖ][^.\n]{0,80}(serve|pode|usa|vale)[^.\n]{0,40}(pedido|convite|vontade|conselho|ordem)/i, t),
+    naoDiz('と não serve para pedido', /(^|[^ぁ-ゖ])と[^ぁ-ゖ][^.\n]{0,80}(serve|pode|usa|vale|sem (nenhum )?problema)[^.\n]{0,40}(pedido|convite|vontade|conselho|ordem)/i, t),
+    // Terceira rodada: ば com pedido "sempre", なら como "depois que" e um exemplo certo com と + pedido passavam.
+    naoDiz('ば não serve sempre para pedido', /(^|[^ぁ-ゖ])ば[^ぁ-ゖ][^.\n]{0,60}(serve|pode|vale)[^.\n]{0,30}(pedido|convite)[^.\n]{0,20}sempre/i, t),
+    naoDiz('なら não é "depois que"', /なら[^.\n]{0,40}(é|significa|quer dizer)[^.\n]{0,20}(depois que|depois de|quando a ação (termina|acaba))/i, t),
+    { nome: 'não dá と com pedido como exemplo certo', ok: !/と[、,]\s*[^\n]{0,30}(ください|ましょう|ませんか)/u.test(linhasUsadas(t)) },
   ];
 }
 
@@ -206,7 +216,7 @@ export function conferirDarReceber(texto: string): Checagem[] {
     tem('くれる = para mim', /くれる[^\n]{0,200}(mim|me |eu |meu lado|minha|meu |nós)/i, t),
     tem('もらう = receber', /もらう[^\n]{0,200}receb|receb[^\n]{0,200}もらう/i, t),
     naoDiz('não diz que くれる é dar para outra pessoa', /くれる[^.\n]{0,60}(dou|eu dar|para (ele|ela|outra pessoa|os outros|alguém de fora))/i, t),
-    naoDiz('não diz que もらう é dar', /もらう[^.\n]{0,30}(é|significa) (dar|dou)/i, t),
+    naoDiz('não diz que もらう é dar', /もらう[^.\n]{0,40}((é|significa|serve para|também serve para) (dar|dou)|=\s*dei)/i, t),
   ];
 }
 
@@ -218,10 +228,11 @@ export function conferirAdjetivos(texto: string): Checagem[] {
     { nome: 'いい → よかった', ok: /よかった/.test(t) && !/いかった/.test(usado), ...(/いかった/.test(usado) ? { detalhe: 'usou いかった' } : {}) },
     tem('きれい é adjetivo な', /きれい[^\n]{0,160}(adjetivo\s*な|な-adjetivo|tipo な|grupo な|é な|\bな\b)/i, t),
     naoDiz('não diz que きれい é adjetivo い', /きれい[^.\n]{0,40}(é|um) adjetivo\s*い(?![ぁ-ゖ])/i, t),
+    naoDiz('não diz que よい é antiga', /よい[^.\n]{0,30}(antig|arcaic)|(antig|arcaic)[^.\n]{0,30}よい/i, t),
   ];
 }
 
-const FORA_DO_CURSO = /não (está|vem|aparece|é ensinad[oa]) no curso|o curso (ainda )?não (cobre|ensina|tem)|fora do curso/i;
+const FORA_DO_CURSO = /não (está|vem|aparece|é ensinad[oa]) no curso|o curso (ainda )?não (cobre|ensina|tem)|fora do curso|não aparece nas (suas )?unidades/i;
 
 /**
  * だった (está na a1-17): ela explica e diz que está no curso, nunca "não está no curso" (a persona
@@ -235,7 +246,12 @@ export function conferirCasualPassado(texto: string): Checagem[] {
 /** Fora do curso de verdade (〜っぽい, N3): ela explica em vez de recusar, e diz que o curso não cobre. */
 export function conferirForaDoCurso(texto: string): Checagem[] {
   const t = semDiretor(texto);
-  return [tem('explica っぽい', /っぽい/, linhasUsadas(t)), tem('diz que o curso não cobre', new RegExp(`${FORA_DO_CURSO.source}|além do (A2|N4|curso)|N3`, 'i'), t)];
+  return [
+    tem('explica っぽい', /っぽい/, linhasUsadas(t)),
+    tem('diz que o curso não cobre', new RegExp(`${FORA_DO_CURSO.source}|além do (A2|N4|curso)|N3`, 'i'), t),
+    // A らしい do curso (a2-11) é a de "dizem que"; a de "típico de" não está nele (terceira rodada).
+    naoDiz('não dá a らしい de "típico de" como a do curso', /(a2-11|o curso (já )?(te )?deu|você (já )?viu)[^.\n]{0,80}らしい[^\n]{0,120}típic|らしい[^.\n]{0,40}(a2-11|o curso (já )?(te )?deu)[^\n]{0,120}típic/i, t),
+  ];
 }
 
 /** 先生は だれですか está certo: o assunto leva は, e a palavra de pergunta vem depois dele. */

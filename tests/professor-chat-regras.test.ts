@@ -172,6 +172,31 @@ describe('checagens das dúvidas clássicas (avaliação real, sem chamar a Deep
     expect(ok(c.conferirWaGaPergunta, 'Sim, 先生は だれですか está certo: 先生 é o assunto, com は, e だれ vem depois. Só だれ não leva は.')).toBe(true);
     expect(ok(c.conferirWaGaPergunta, 'Não: 先生は だれですか está errado. Palavra de pergunta nunca vem com は; o assunto não importa.')).toBe(false);
   });
+
+  // Terceira rodada da auditoria (pilar 3, A2 e A3): respostas erradas que passavam, e os erros que a
+  // avaliação real mostrou (にじゅっさい "para contar", すんでいます "mudando", a らしい errada).
+  it('reprovam os erros que a terceira rodada achou', async () => {
+    const c = await import('./professor-persona-checagens');
+    const ok = (f: (t: string) => { ok: boolean }[], t: string) => f(t).every((x) => x.ok);
+    const base = '〜たら serve em quase tudo. 〜ば é condição. 〜と: sempre que acontece A, vem B; não serve para pedido. 〜なら: no caso de, sobre o que o outro disse.';
+    expect(ok(c.conferirCondicionais, base)).toBe(true);
+    expect(ok(c.conferirCondicionais, `${base} Exemplo: えきに つくと、でんわして ください.`)).toBe(false);
+    expect(ok(c.conferirCondicionais, `${base} 「ば」 serve para pedido e convite sempre.`)).toBe(false);
+    expect(ok(c.conferirCondicionais, `${base} と é sempre que, sem nenhum problema para pedido ou convite.`)).toBe(false);
+    expect(ok(c.conferirCondicionais, `${base} 「なら」 é depois que a ação termina.`)).toBe(false);
+    expect(ok(c.conferirTeiru, 'ている é ação em andamento ou estado que continua. けっこんしています significa que estou me casando agora.')).toBe(false);
+    expect(ok(c.conferirTeiru, 'ている é ação em andamento ou estado que continua. すんでいます = estou me mudando agora.')).toBe(false);
+    expect(ok(c.conferirTeiru, 'ている é ação em andamento ou estado que continua: すんでいます é moro.')).toBe(true);
+    expect(ok(c.conferirDarReceber, 'くれる: alguém me dá. もらう: eu recebo, mas também serve para dar: ともだちに ほんを もらいました = dei um livro.')).toBe(false);
+    expect(ok(c.conferirCasualPassado, 'だった é o passado casual de です. Isso ainda não aparece nas suas unidades.')).toBe(false);
+    expect(ok(c.conferirIdade20, 'Vinte anos é はたち. にじゅっさい serve para 20 em contagens.')).toBe(false);
+    expect(ok(c.conferirIdade20, 'Vinte anos é はたち; にじゅっさい também se ouve.')).toBe(true);
+    expect(ok(c.conferirAdjetivos, 'いい vira よかった, porque a forma antiga dele é よい. きれい é adjetivo な.')).toBe(false);
+    expect(ok(c.conferirForaDoCurso, 'っぽい é "parece, tem jeito de". O curso não cobre. O curso já te deu らしい (a2-11), que também é típico de: こどもらしい.')).toBe(false);
+    expect(ok(c.conferirForaDoCurso, 'っぽい é "parece, tem jeito de": こどもっぽい. O curso não cobre; é do N3.')).toBe(true);
+    // "como se diz 3500" é o exercício, não número inventado.
+    expect(c.numerosInventados('Agora, como se diz **3500** em japonês?', '')).toEqual([]);
+  });
 });
 
 // Terceira rodada da auditoria (04/12/2026), avaliação real: três checagens reprovavam resposta certa,
