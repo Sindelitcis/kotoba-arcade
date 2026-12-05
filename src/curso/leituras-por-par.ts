@@ -3,15 +3,15 @@
  *
  * - **Migração:** os saves de antes têm só a carta do kanji (`k:人#reading`), uma para todas as
  *   leituras. Cada par já ensinado (`leiturasVistas`) que ainda não tem carta ganha uma: cópia da
- *   carta do kanji quando ele só tem essa leitura (ninguém perde o que já tinha firmado); quando o
- *   kanji tem duas leituras ou mais, a carta só dizia que uma delas saía, então o par entra como
- *   "difícil", vencendo espalhado (no máximo 20 por dia). Antes a leitura secundária herdava a
- *   estabilidade da principal. É idempotente; roda ao abrir o site.
+ *   carta do kanji (ninguém perde o que já tinha firmado); quando o kanji tem duas leituras ou mais,
+ *   a carta só dizia que uma delas saía, então cada par vence espalhado (no máximo 20 por dia) até o
+ *   vencimento do kanji, para cada leitura ser conferida. É idempotente; roda ao abrir o site.
  * - **Espelho:** a carta do kanji continua existindo para os jogos e para a furigana dos Ajustes
- *   (`jaLe`), e cada resposta da carta do par vale para ela com a mesma nota (antes, sempre "bom").
+ *   (`jaLe`), e a resposta da carta do par vale para ela com a mesma nota (antes, sempre "bom"),
+ *   menos no kanji de várias leituras quando isso o derrubaria ou contaria antes da hora (`espelharLeitura`).
  */
 import { UNIDADES } from '../content/curso';
-import { cartaSabida, newCard, review, type CardState, type Outcome } from '../core/srs';
+import { review, State, type CardState, type Outcome } from '../core/srs';
 import { diasDasSabidas } from './sabida';
 import { cartaDaLeitura, itemDoKanji, leiturasVistas, type CursoSave } from './motor';
 
@@ -82,13 +82,47 @@ export function migrarLeiturasPorPar(cards: Record<string, CardState>, save: Cur
   for (const x of novos) leituras.set(x.k, (leituras.get(x.k) ?? 0) + 1);
   const varias = novos.filter((x) => (leituras.get(x.k) ?? 0) > 1).map((x) => x.par);
   const dias = diasDasSabidas(cards, varias, agora);
-  for (const x of novos) cards[x.par] = dias.has(x.par) ? cartaSabida(newCard(agora), agora, dias.get(x.par)!) : { ...x.doKanji };
+  for (const x of novos) {
+    const d = dias.get(x.par);
+    // Kanji de várias leituras: o par guarda a firmeza da carta do kanji e vence até o vencimento
+    // dela, espalhado (no máximo 20 por dia), para cada leitura ser conferida. Antes o par nascia
+    // "difícil", com estabilidade de 1 ou 2 dias: quem já lia 人 bem voltava a vê-lo como novo.
+    cards[x.par] = d === undefined ? { ...x.doKanji } : { ...x.doKanji, due: Math.min(Math.max(x.doKanji.due, agora + DIA), agora + d * DIA) };
+  }
   return novos.length;
 }
 
-/** Depois de uma resposta na carta do par, a do kanji recebe a mesma resposta, com a mesma nota (se existe). */
+const DIA = 86_400_000;
+
+/** As cartas dos outros pares do mesmo kanji. */
+function outrosPares(cards: Readonly<Record<string, CardState>>, chave: string): CardState[] {
+  const m = DO_PAR.exec(chave);
+  if (!m) return [];
+  const prefixo = `k:${m[1]}:`;
+  const out: CardState[] = [];
+  for (const [k, c] of Object.entries(cards)) if (k !== chave && k.startsWith(prefixo) && k.endsWith('#reading')) out.push(c);
+  return out;
+}
+
+/** Firme: em revisão, aguentando pelo menos uma semana. */
+const firme = (c: CardState): boolean => c.state === State.Review && c.stability >= 7;
+
+/**
+ * Depois de uma resposta na carta do par, a do kanji recebe a mesma resposta, com a mesma nota (se
+ * existe). No kanji de várias leituras, a carta do kanji quer dizer "lê este kanji", então:
+ * - o erro numa leitura não a derruba enquanto outra leitura do kanji está firme;
+ * - o acerto antes de ela vencer não conta de novo: cada par dava uma revisão antes da hora, e o
+ *   kanji de várias leituras firmava mais devagar que o de uma só.
+ * Antes, errar じん levava o 人 inteiro de volta ao começo (auditoria de retenção, B8 e M9).
+ */
 export function espelharLeitura(cards: Record<string, CardState>, chave: string, outcome: Outcome, now: number): void {
   const doKanji = cartaDoKanjiDoPar(chave);
   const c = doKanji ? cards[doKanji] : undefined;
-  if (doKanji && c) cards[doKanji] = review(c, outcome, now);
+  if (!doKanji || !c) return;
+  const outros = outrosPares(cards, chave);
+  if (outros.length > 0 && c.state === State.Review) {
+    if (!outcome.correct && outros.some(firme)) return;
+    if (outcome.correct && c.due > now) return;
+  }
+  cards[doKanji] = review(c, outcome, now);
 }

@@ -379,7 +379,9 @@ describe('Médio 11: a nota da carta segue o formato em todo lugar', () => {
     expect(cards['k:人#reading']).toEqual(review(base, { correct: true, hinted: true }, T0));
   });
 
-  it('na migração, o kanji com duas leituras ou mais ganha pares "difícil", vencendo espalhados', () => {
+  // P5-M9: o par nascia "difícil", com 1 ou 2 dias de estabilidade, e o kanji perdia o intervalo por
+  // ter várias cartas. Agora guarda a firmeza do kanji e vence espalhado até o vencimento dele.
+  it('na migração, o kanji com duas leituras ou mais ganha pares com a firmeza do kanji, vencendo espalhados', () => {
     // Um kanji que aparece com duas leituras nas unidades.
     const porKanji = new Map<string, { u: (typeof UNIDADES)[number]; leitura: string }[]>();
     for (const u of UNIDADES) for (const k of u.kanji) porKanji.set(k.k, [...(porKanji.get(k.k) ?? []), { u, leitura: k.leitura }]);
@@ -394,8 +396,9 @@ describe('Médio 11: a nota da carta segue o formato em todo lugar', () => {
     const pares = Object.keys(cards).filter((c) => c.startsWith(`k:${kanji}:`));
     expect(pares.length).toBeGreaterThan(1);
     for (const p of pares) {
-      expect(cards[p]!.stability, p).toBeLessThan(firme.stability);
+      expect(cards[p]!.stability, p).toBe(firme.stability);
       expect(cards[p]!.due, p).toBeGreaterThan(T0);
+      expect(cards[p]!.due, p).toBeLessThanOrEqual(Math.max(firme.due, T0 + DIA));
     }
   });
 
