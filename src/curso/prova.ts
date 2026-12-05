@@ -27,7 +27,7 @@ import { cabeAli, classeDaPeca, confereKana, gramaticaAte, grupoDe, lacunaDo, pe
 import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { compreensaoDo, type PerguntaDeCompreensao } from './compreensao';
 import { escutaDoSimulado, escutaDoSimuladoAte, textosDoSimulado, textosDoSimuladoAte } from './leituras-do-simulado';
-import { algumSentidoEm, explicacaoDoErro, itemDoKanji, itensAte, parecenca, sentidosDe, type ItemPratica } from './motor';
+import { algumSentidoEm, explicacaoDoErro, itemDoKanji, itensAte, parecenca, pistasDoUso, sentidosDe, temSentido, type ItemPratica } from './motor';
 
 export const NOTA_MINIMA = 0.8;
 /** A prova direta (sem ter feito as partes) pede mais: ela vale como a unidade inteira. */
@@ -741,9 +741,50 @@ function naoEstaEscrita(escritas: readonly string[]): (e: Exemplo) => boolean {
 const fraseQueConta = (e: Exemplo) => e.pt.length >= 14;
 
 /**
- * A frase só no áudio; qual é o sentido. As erradas são sentidos de outras frases: com `recentes`,
- * pelo menos duas da própria unidade (quando há) e o resto das anteriores, para a recência não
- * entregar a certa.
+ * As erradas da escuta, uma por vez, entre as `candidatas`: a que fala das palavras da certa que
+ * ainda nenhuma errada tem (`pistasDoUso`), com o tamanho mais perto do da certa, do lado (mais curta
+ * ou mais longa) que `lados` pede para aquela vaga. Antes eram frases sorteadas: quem pegava só 台風
+ * no áudio achava a única opção com "tufão" (87% das escutas da prova de unidade e 100% das do
+ * simulado se resolviam por uma palavra), e no simulado a certa era a mais longa em 58% das vezes
+ * (terceira rodada da auditoria, 04/12/2026).
+ */
+function escolherErradas(e: Exemplo, candidatas: readonly Exemplo[], ja: Exemplo[], quantas: number, faltam: Set<string>, pistas: readonly string[], lados: readonly number[]): void {
+  const n = e.pt.length;
+  for (let i = 0; i < quantas; i++) {
+    const lado = lados[ja.length] ?? 0;
+    const doLado = (f: Exemplo) => lado === 0 || (lado > 0 ? f.pt.length > n : f.pt.length < n);
+    let melhor: Exemplo | undefined;
+    let nota = -Infinity;
+    for (const f of candidatas) {
+      if (ja.some((x) => x.pt === f.pt || x.jp === f.jp)) continue;
+      const cobre = pistas.filter((s) => faltam.has(s) && temSentido(f.pt, s)).length * 100 + pistas.filter((s) => temSentido(f.pt, s)).length * 10;
+      // Fora do lado pedido pesa menos que uma palavra da certa a mais: o lado é o segundo critério.
+      const v = cobre - Math.round((20 * Math.abs(f.pt.length - n)) / n) - (doLado(f) ? 0 : 60);
+      if (v > nota) {
+        nota = v;
+        melhor = f;
+      }
+    }
+    if (!melhor) return;
+    ja.push(melhor);
+    for (const s of pistas) if (temSentido(melhor.pt, s)) faltam.delete(s);
+  }
+}
+
+/**
+ * Onde a certa fica entre as opções, por tamanho, sorteado: quantas erradas são mais curtas que ela
+ * (de 0 a 3), cada posição com a mesma chance. Sem isso, as erradas do tamanho da certa a deixavam
+ * sempre no meio, e "nem a mais longa nem a mais curta" virava o atalho.
+ */
+function ladosDasErradas(rng: Rng): number[] {
+  const curtas = Math.floor(rng() * OPCOES_PROVA);
+  return shuffle(rng, Array.from({ length: OPCOES_PROVA - 1 }, (_, i) => (i < curtas ? -1 : 1)));
+}
+
+/**
+ * A frase só no áudio; qual é o sentido. As erradas são sentidos de outras frases parecidas com a
+ * certa (`escolherErradas`): com `recentes`, pelo menos duas da própria unidade (quando há) e o resto
+ * das anteriores, para a recência não entregar a certa.
  */
 function questoesDeEscuta(frases: readonly Exemplo[], recentes: readonly Exemplo[], todas: readonly Exemplo[], usadas: Set<string>, max: number, rng: Rng, embaralhar = true): QuestaoDeFrase[] {
   const out: QuestaoDeFrase[] = [];
@@ -751,13 +792,15 @@ function questoesDeEscuta(frases: readonly Exemplo[], recentes: readonly Exemplo
   for (const e of embaralhar ? shuffle(rng, frases) : frases) {
     if (out.length >= max) break;
     if (usadas.has(e.jp) || !fraseQueConta(e)) continue;
-    const pode = (f: Exemplo, ja: readonly Exemplo[]) => f.jp !== e.jp && f.pt !== e.pt && fraseQueConta(f) && !ja.some((x) => x.pt === f.pt);
+    const pode = (f: Exemplo) => f.jp !== e.jp && f.pt !== e.pt && fraseQueConta(f);
+    const pistas = pistasDoUso(e);
+    const faltam = new Set(pistas);
+    const lados = ladosDasErradas(rng);
     const erradas: Exemplo[] = [];
-    if (recentes.length > 0) {
-      for (const f of shuffle(rng, recentes)) if (erradas.length < 2 && pode(f, erradas)) erradas.push(f);
-      for (const f of shuffle(rng, todas)) if (erradas.length < OPCOES_PROVA - 1 && !daqui.has(f.jp) && pode(f, erradas)) erradas.push(f);
-    }
-    for (const f of shuffle(rng, todas)) if (erradas.length < OPCOES_PROVA - 1 && pode(f, erradas)) erradas.push(f);
+    if (recentes.length > 0) escolherErradas(e, shuffle(rng, recentes.filter(pode)), erradas, 2, faltam, pistas, lados);
+    const deFora = recentes.length > 0 ? todas.filter((f) => pode(f) && !daqui.has(f.jp)) : todas.filter(pode);
+    escolherErradas(e, shuffle(rng, deFora), erradas, OPCOES_PROVA - 1 - erradas.length, faltam, pistas, lados);
+    if (erradas.length < OPCOES_PROVA - 1) escolherErradas(e, shuffle(rng, todas.filter(pode)), erradas, OPCOES_PROVA - 1 - erradas.length, faltam, pistas, lados);
     if (erradas.length < OPCOES_PROVA - 1) continue;
     usadas.add(e.jp);
     out.push({

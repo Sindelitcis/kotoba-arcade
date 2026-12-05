@@ -444,7 +444,7 @@ export interface PerguntaDeUso {
 }
 
 /** O sentido `s` aparece no português (palavra inteira, sem ligar para maiúscula). */
-function temSentido(pt: string, s: string): boolean {
+export function temSentido(pt: string, s: string): boolean {
   if (s.length < 3) return false;
   const t = pt.toLowerCase();
   for (let i = t.indexOf(s); i >= 0; i = t.indexOf(s, i + 1)) {
