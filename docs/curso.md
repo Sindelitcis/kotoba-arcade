@@ -876,7 +876,7 @@ progressão e nas dúvidas (`tests/curso-cinco-pilares.test.ts`):
 - **Contexto:** cumprimentos em cena (おはようございます, こんにちは, ただいま, お先にしつれいします),
   pedido com jeito em cena (〜てもらえますか no telefonema da a2-07 e na rua da a2-16, 〜てくれる？
   com a Yamada), nota nas frases de uso de favor com てください, telefonemas da a2-07 e da a2-08
-  refeitos (もしもし, すずきぶちょう, 戻ります), bilhete da senpai da konbini sem reunião, a fábrica dita
+  refeitos (もしもし, すずきぶちょう, かえってまいります), bilhete da senpai da konbini sem reunião, a fábrica dita
   outro trabalho (`tests/curso-contexto-rodada4.test.ts`).
 
 ## Contexto de uso
