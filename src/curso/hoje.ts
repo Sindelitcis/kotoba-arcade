@@ -27,7 +27,7 @@ import { boaParaProduzir } from './prova';
 import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { seededRng, shuffle, type Rng } from '../core/rng';
 import { diaDe } from './tentativas';
-import { partePendente } from './pendentes';
+import { ehPendente, partePendente } from './pendentes';
 
 /**
  * Kana por rodada: de 6 a 24, a metade do que venceu (`kanaDeHoje`). Cada pergunta de kana leva
@@ -398,11 +398,15 @@ export function freio(save: CursoSave, cards: Cards, now: number, lugar: Lugar, 
     delete save.freioDias;
     delete save.freioLiberou;
   }
-  const nova = lugar.bloco >= (save.feitos[lugar.unidade.id] ?? 0);
+  // A parte pendente (de unidade já feita, com algo que nunca ganhou carta) também é nova: antes ela
+  // passava por cima do freio, e numa migração grande as pendentes vinham todas seguidas com a fila
+  // acima da trava (auditoria de retenção, quinta rodada, M5).
+  const b = blocosDa(lugar.unidade)[lugar.bloco];
+  const nova = lugar.bloco >= (save.feitos[lugar.unidade.id] ?? 0) || ehPendente(save, cards, lugar);
   // Com algo vencido há mais de `ATRASO_URGENTE`, qualquer parte nova espera (na regra da trava):
   // o tempo do dia vai primeiro para o que está para passar de um mês sem voltar.
   const urgente = revisao.urgentes > 0;
-  if (!nova || (!urgente && (!save.freio || fila === 0 || !FREIA.has(blocosDa(lugar.unidade)[lugar.bloco]?.tipo ?? '')))) return null;
+  if (!nova || (!urgente && (!save.freio || fila === 0 || !FREIA.has(b?.tipo ?? '')))) return null;
   // A volta depois de dias parado: o freio segura no máximo `FREIO_DIAS` dias de estudo. Depois,
   // feita a revisão do dia, uma parte nova por dia passa, e a fila baixa com as rodadas de cada dia.
   const hoje = diaDe(now);

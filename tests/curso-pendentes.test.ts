@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { apresentar } from '../src/core/ensino';
 import { cartaSabida, State, type CardState } from '../src/core/srs';
-import { proximoPasso, revisaoDeHoje } from '../src/curso/hoje';
+import { FREIO_TRAVA, proximoPasso, revisaoDeHoje, TRAVA_DIAS } from '../src/curso/hoje';
 import { LOTES_DO_MODULO } from '../src/curso/modulo0';
 import { avaliarPonto, blocosDa, ensureCursoSave, registrarBloco, registrarProva, type CursoSave } from '../src/curso/motor';
 import { cartasQueApresenta, partePendente } from '../src/curso/pendentes';
@@ -103,6 +103,38 @@ describe('partes que ficaram para trás', () => {
     }
     expect(partePendente(save, cards)).toBeNull();
     expect(save.semKanji).toBeUndefined();
+  });
+
+  it('migração grande com a fila acima da trava: as partes pendentes de palavras obedecem ao freio (P5-M5)', () => {
+    const { save, cards } = a1Feito();
+    const DIA = 86_400_000;
+    // Tudo o que já existia venceu há 2 dias: a fila passa da trava, sem nada urgente.
+    for (const k of Object.keys(cards)) cards[k] = cartaSabida(cards[k]!, T0 - 3 * DIA, 1);
+    // A migração trouxe uma parte de palavras nova em cada unidade do A1 (como as 170 palavras da v17).
+    const pendentes = A1.map((u) => ({ u, bloco: blocosDa(u).findIndex((b) => b.tipo === 'palavras') })).filter((x) => x.bloco >= 0);
+    for (const { u, bloco } of pendentes) for (const k of cartasQueApresenta(blocosDa(u)[bloco]!)) delete cards[k];
+    const rev = revisaoDeHoje(save, cards, T0 + DIA);
+    expect(rev.vencidos - rev.vencidosKana).toBeGreaterThan(FREIO_TRAVA);
+    expect(rev.urgentes).toBe(0);
+    // Dez dias de estudo apertando Continuar; a revisão não mexe nas cartas, então a fila fica grande.
+    const porDia: number[] = [];
+    for (let dia = 1; dia <= 10; dia++) {
+      let feitas = 0;
+      for (let passo = 0, t = T0 + dia * DIA; passo < 12; passo++, t += 60_000) {
+        const p = proximoPasso(save, cards, t);
+        if (p?.tipo === 'revisao') save.revisouEm = t;
+        else if (p?.tipo === 'unidade' && p.pendente) {
+          apresentar(cards, cartasQueApresenta(blocosDa(p.lugar.unidade)[p.lugar.bloco]!), t);
+          feitas++;
+        } else break;
+      }
+      porDia.push(feitas);
+    }
+    // Antes: as pendentes vinham todas no primeiro dia, por cima do freio.
+    expect(Math.max(...porDia)).toBeLessThanOrEqual(1);
+    for (let d = 0; d + TRAVA_DIAS <= porDia.length; d++) expect(porDia.slice(d, d + TRAVA_DIAS).reduce((a, b) => a + b, 0), `dias ${d + 1} a ${d + TRAVA_DIAS}: ${porDia}`).toBeLessThanOrEqual(1);
+    // Mas não param: a trava deixa uma passar de tempos em tempos.
+    expect(porDia.reduce((a, b) => a + b, 0)).toBeGreaterThanOrEqual(2);
   });
 
   it('pulou com os kanji (nivelamento até o fim do A1): nada pendente', () => {

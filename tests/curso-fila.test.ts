@@ -8,10 +8,11 @@
 import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { apresentar, avaliar } from '../src/core/ensino';
-import type { CardState } from '../src/core/srs';
+import { cartaSabida, newCard, type CardState } from '../src/core/srs';
 import { ATRASO_URGENTE, comAtrasados, freio, kanaDaRevisao, FREIO_DIAS, FREIO_TRAVA, PARTE_DOS_ATRASADOS, PAUSA_COM_FILA, PAUSA_DA_REVISAO, proximoPasso, revisaoDeHoje, TRAVA_DIAS } from '../src/curso/hoje';
 import { LOTES_DO_MODULO } from '../src/curso/modulo0';
 import { blocosDa, cartaDoPonto, ensureCursoSave, itensAte, registrarProva } from '../src/curso/motor';
+import { cartasQueApresenta } from '../src/curso/pendentes';
 import { atrasoDoDia } from './aluno-simulado';
 
 const DIA = 86_400_000;
@@ -21,6 +22,16 @@ function vistas(chaves: readonly string[], em = T0): Record<string, CardState> {
   const cards: Record<string, CardState> = {};
   apresentar(cards, chaves, em);
   for (const c of chaves) avaliar(cards, c, { correct: true }, em);
+  return cards;
+}
+
+/**
+ * O resto do que as unidades antes de `u` apresentam, firme (vence daqui a um ano): elas foram feitas
+ * pelo caminho, então nada fica pendente. Sem isto a parte pendente (que agora obedece ao freio, P5-M5)
+ * entrava na frente da parte que o teste olha.
+ */
+function semPendentes(cards: Record<string, CardState>, u: (typeof UNIDADES)[number]): Record<string, CardState> {
+  for (const x of UNIDADES.filter((y) => y.ordem < u.ordem)) for (const b of blocosDa(x)) for (const k of cartasQueApresenta(b)) cards[k] ??= cartaSabida(newCard(T0), T0, 365);
   return cards;
 }
 
@@ -75,19 +86,20 @@ describe('a trava da fila', () => {
 
   it('acima da trava, a revisão volta depois de uma parte, não depois de 3 horas', () => {
     const { u, save, itens } = cenario();
-    // Parado antes de uma parte que o freio não segura (gramática): só a pausa decide.
+    // Parado antes de uma parte que o freio não segura (gramática): só a pausa decide. A fila venceu há
+    // 5 dias, sem nada urgente (com algo urgente, a gramática nova também espera).
     const gram = blocosDa(u).findIndex((b, i) => i > 0 && b.tipo === 'gramatica');
     expect(gram).toBeGreaterThan(0);
     save.feitos[u.id] = gram;
     const agora = T0 + 60 * DIA;
     save.revisouEm = agora - PAUSA_COM_FILA - 1000;
-    expect(proximoPasso(save, vistas(itens.slice(0, FREIO_TRAVA + 30)), agora)?.tipo).toBe('revisao');
+    expect(proximoPasso(save, semPendentes(vistas(itens.slice(0, FREIO_TRAVA + 30), agora - 5 * DIA), u), agora)?.tipo).toBe('revisao');
     // Dentro da pausa curta, a parte segue.
     save.revisouEm = agora - PAUSA_COM_FILA + 60_000;
-    expect(proximoPasso(save, vistas(itens.slice(0, FREIO_TRAVA + 30)), agora)?.tipo).toBe('unidade');
+    expect(proximoPasso(save, semPendentes(vistas(itens.slice(0, FREIO_TRAVA + 30), agora - 5 * DIA), u), agora)?.tipo).toBe('unidade');
     // Abaixo da trava, a pausa é a de sempre.
     save.revisouEm = agora - PAUSA_COM_FILA - 1000;
-    expect(proximoPasso(save, vistas(itens.slice(0, 40), agora - 5 * DIA), agora)?.tipo).toBe('unidade');
+    expect(proximoPasso(save, semPendentes(vistas(itens.slice(0, 40), agora - 5 * DIA), u), agora)?.tipo).toBe('unidade');
     expect(PAUSA_COM_FILA).toBeLessThan(PAUSA_DA_REVISAO);
   });
 });

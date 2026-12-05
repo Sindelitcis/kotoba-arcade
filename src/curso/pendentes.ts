@@ -25,6 +25,20 @@ export function cartasQueApresenta(b: Bloco): string[] {
 }
 
 /**
+ * A parte é pendente pelo mesmo critério de `partePendente` (sem procurar a primeira): de unidade já
+ * vencida, com algo que nunca ganhou carta, ou já feita numa unidade em curso, com leitura nova
+ * (`LEITURAS_DEPOIS_DO_PAR`) sem carta. O freio trata a pendente como parte nova.
+ */
+export function ehPendente(save: CursoSave, cards: Readonly<Record<string, CardState>>, lugar: Lugar): boolean {
+  const b = blocosDa(lugar.unidade)[lugar.bloco];
+  if (!b) return false;
+  const faltam = cartasQueApresenta(b).filter((k) => !foiApresentado(cards, k));
+  if (faltam.length === 0) return false;
+  if (venceu(save, lugar.unidade.id)) return true;
+  return lugar.bloco < (save.feitos[lugar.unidade.id] ?? 0) && faltam.some((k) => k in LEITURAS_DEPOIS_DO_PAR);
+}
+
+/**
  * A primeira parte, na ordem do curso, de uma unidade já vencida que apresenta algo que nunca ganhou
  * carta. Na primeira unidade ainda não vencida, olha só as leituras novas (`LEITURAS_DEPOIS_DO_PAR`)
  * das partes já feitas: a cópia delas é desfeita por `desfazerLeiturasCopiadas`, e sem isto a
