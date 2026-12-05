@@ -64,6 +64,8 @@ trabalho", "Auditorias".
     - Gramática por ponto: montar quando não há lacuna nem forma.
     - Seção de produção (ditado, escrever, montar com peças sobrando), que só passa com a frase certa.
     - A escuta nunca usa frase escrita na mesma prova, e as erradas são parecidas com a certa.
+    - Na escuta e em Palavras em uso, uma errada costuma ser a própria frase com outra negação, outro
+      tempo ou outra palavra do mesmo assunto (`curso/variantes.ts`, `tests/curso-erradas-da-frase.test.ts`).
   - **Simulado do JLPT:** a unidade de revisão é o simulado (vocabulário, gramática, leitura e
     escuta), com 60% por parte e os mínimos do JLPT. Ele dá o certificado do nível.
     - Seis textos novos (`leituras-simulado.ts`) e escutas novas (`ESCUTAS_DO_SIMULADO`).
@@ -82,7 +84,8 @@ trabalho", "Auditorias".
 - **Escrever** (`src/curso/escrever.ts`): aceita as variações certas.
   - Kanji do teclado pelo `grafias.json`, por peça e base (`npm run grafias`).
   - Algarismos, に/へ e を/が com たい.
-  - Recusa o kanji de outro sentido (`GRAFIAS_DE_OUTRA`, `HOMOFONOS`).
+  - Recusa o kanji de outro sentido (`GRAFIAS_DE_OUTRA`, `HOMOFONOS`, `semGrafiaDeOutroSentido`).
+  - Katakana digitado em hiragana vale, com aviso.
   - Avisa quando a frase está no casual e o pedido era polido.
 - **Memória** (FSRS).
   - **Nota pelo formato:** 2 ou 3 opções conta como difícil, em todo lugar. Nos passos de
