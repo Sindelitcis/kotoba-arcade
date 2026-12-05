@@ -39,7 +39,7 @@ import { imagemDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
 import { aquecimentoDa, avaliarPonto, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, estadoDasPartes, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, pausaDepois, proximaLicao, leiturasVistas, duracaoDaUnidade, registrarBloco, resumoDaParte, soOVisto, revendoParte, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
 import { previsaoDoNivel, textoDaPrevisao } from './ritmo';
-import { avisoDasQueFaltam, avisoDoFreio, avisoDosUrgentes } from './avisos';
+import { avisoDasQueFaltam, avisoDoFreio, avisoDoReforco, avisoDosUrgentes } from './avisos';
 import { abrirImpresso } from './Impresso';
 import { lerCodigo, OPCOES_PROVA } from './prova';
 import { falaDoExemplo, type Dialogo, type Exemplo, type Leitura } from './exemplos';
@@ -1357,10 +1357,12 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
   const lacunas = gramatica.flatMap((g) => (g.tipo === 'lacuna' ? [g.lacuna] : []));
   const formas = gramatica.flatMap((g) => (g.tipo === 'forma' ? [g.forma] : []));
   const montar = gramatica.flatMap((g) => (g.tipo === 'montar' ? [g] : []));
-  type Fase = 'kana' | 'itens' | 'escrever' | 'gramatica' | 'formas' | 'montar' | 'fim';
+  // O cartão de reforço da carta que escapou muitas vezes (hoje.ts, `reforco`), antes das perguntas.
+  const reforco = rev.reforco.flatMap((i) => cartaoDoItem(i, null, UNIDADES[0]!) ?? []);
+  type Fase = 'kana' | 'reforco' | 'itens' | 'escrever' | 'gramatica' | 'formas' | 'montar' | 'fim';
   const depoisDe = (f: Fase): Fase => {
-    const ordem: Fase[] = ['kana', 'itens', 'escrever', 'gramatica', 'formas', 'montar', 'fim'];
-    const tem: Record<Fase, boolean> = { kana: rev.kana.length > 0, itens: rev.itens.length > 0, escrever: rev.escrever.length > 0, gramatica: lacunas.length > 0, formas: formas.length > 0, montar: montar.length > 0, fim: true };
+    const ordem: Fase[] = ['kana', 'reforco', 'itens', 'escrever', 'gramatica', 'formas', 'montar', 'fim'];
+    const tem: Record<Fase, boolean> = { kana: rev.kana.length > 0, reforco: reforco.length > 0, itens: rev.itens.length > 0, escrever: rev.escrever.length > 0, gramatica: lacunas.length > 0, formas: formas.length > 0, montar: montar.length > 0, fim: true };
     return ordem.slice(ordem.indexOf(f) + 1).find((x) => tem[x]) ?? 'fim';
   };
   const [fase, setFaseCru] = useState<Fase>(() => (rev.kana.length > 0 ? 'kana' : depoisDe('kana')));
@@ -1402,6 +1404,20 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
           commit();
           setFase(depoisDe('kana'));
         }}
+      />
+    );
+  if (fase === 'reforco')
+    return (
+      <Apresentacao
+        itens={reforco}
+        modo="de-novo"
+        etiqueta="Reforço"
+        extra={() => (
+          <p class="lc-linha" data-testid="cs-revisao-reforco">
+            {avisoDoReforco(reforco.length)}
+          </p>
+        )}
+        onFim={() => setFase(depoisDe('reforco'))}
       />
     );
   if (fase === 'itens')

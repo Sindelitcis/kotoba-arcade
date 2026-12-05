@@ -3,7 +3,7 @@
  * constantes de `hoje.ts`. Antes os números estavam escritos direto no texto da tela: mudar uma regra
  * deixava o aviso dizendo outra coisa (auditoria de retenção, quinta rodada, M11).
  */
-import { ATRASO_URGENTE, FREIO_DIAS, FREIO_LIGA, FREIO_SOLTA, FREIO_TRAVA, TRAVA_DIAS } from './hoje';
+import { ATRASO_URGENTE, FREIO_DIAS, FREIO_LIGA, FREIO_SOLTA, FREIO_TRAVA, LAPSOS_DE_REFORCO, TRAVA_DIAS } from './hoje';
 
 const DIA = 86_400_000;
 
@@ -56,6 +56,14 @@ export function avisoDoFreio(r: RegrasDosAvisos = REGRAS_DOS_AVISOS): string {
     `Se a fila demorar, a partir do ${ordinal(r.diasDoFreio + 1)} dia uma parte nova de palavras por dia abre depois da revisão. ` +
     `Com mais de ${r.trava} na fila, ela abre ${aCada(r.diasDaTrava)}, também depois da revisão, e uma rodada curta vem depois de cada parte.`
   );
+}
+
+/** O aviso do cartão de reforço, antes das perguntas da revisão (`reforco` em `hoje.ts`). */
+export function avisoDoReforco(quantas: number, lapsos = LAPSOS_DE_REFORCO): string {
+  const vezes = `${porExtenso(lapsos)} vezes ou mais`;
+  return quantas === 1
+    ? `Esta escapou da memória ${vezes}. Veja o cartão com calma antes de responder: errar a mesma coisa várias vezes é normal, e rever assim ajuda a fixar.`
+    : `Estas escaparam da memória ${vezes}. Veja os cartões com calma antes de responder: errar a mesma coisa várias vezes é normal, e rever assim ajuda a fixar.`;
 }
 
 /** Quanto ficou para a próxima rodada. */

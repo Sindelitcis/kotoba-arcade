@@ -112,7 +112,19 @@ export interface RevisaoDeHoje {
   volta?: true;
   /** A rodada veio porque o freio está ligado: há palavras novas esperando a fila baixar. */
   freio?: true;
+  /**
+   * As palavras e os kanji da rodada (em `itens` ou `escrever`) que escaparam muitas vezes
+   * (`LAPSOS_DE_REFORCO`): a tela mostra o cartão de ensino deles antes das perguntas, com um aviso.
+   */
+  reforco: ItemPratica[];
 }
+
+/**
+ * Esquecida tantas vezes ou mais (lapsos do FSRS), a carta ganha reforço: o cartão de ensino volta
+ * antes da pergunta. Antes nada tratava a carta que o aluno erra sempre: 前 chegava a 24 lapsos e
+ * 大好き a 27, voltando sempre do mesmo jeito (auditoria de retenção, B9 e M6).
+ */
+export const LAPSOS_DE_REFORCO = 4;
 
 /** Os pontos que a revisão consegue cobrar (`gramaticaDoPonto` acha um formato para eles). */
 const pontosProntos = new Map<number, string[]>();
@@ -287,7 +299,8 @@ export function revisaoDeHoje(save: CursoSave, cards: Cards, now: number): Revis
     pontos: comNivelAnterior(comAtrasados(pontos, np, (p) => cards[cartaDoPonto(p)]!.due, urgente), np, (p) => antes.pontos.has(p)),
   };
   const total = kana.length + itens.length + pontos.length;
-  return { ...rodada, vencidos: total, vencidosKana: kana.length, faltam: total - tamanhoDaRodada(rodada), urgentes, urgentesKana, ...(volta ? { volta: true as const } : {}) };
+  const reforco = [...rodada.itens, ...escrever.map((e) => e.item)].filter((i) => (cards[i.carta]?.lapses ?? 0) >= LAPSOS_DE_REFORCO);
+  return { ...rodada, reforco, vencidos: total, vencidosKana: kana.length, faltam: total - tamanhoDaRodada(rodada), urgentes, urgentesKana, ...(volta ? { volta: true as const } : {}) };
 }
 
 /** Quantas perguntas a rodada tem. */
