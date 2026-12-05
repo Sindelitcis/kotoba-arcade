@@ -5,7 +5,35 @@
 import { UNIDADES, type Unidade } from '../content/curso';
 import { ESCUTAS_DO_SIMULADO, LEITURAS_DO_SIMULADO } from '../content/curso/leituras-simulado';
 import type { PerguntaDeCompreensao } from './compreensao';
+import { CONVERSAS_NOVAS_DO_SIMULADO, IMEDIATAS_NOVAS_DO_SIMULADO } from '../content/curso/escutas-do-simulado-novas';
 import { montarLinha, type Exemplo, type Leitura } from './exemplos';
+import type { Escuta, ImediataMontada } from './partes-novas';
+
+type Conversa = NonNullable<Escuta['tarefa']>;
+const conversas = new Map<string, { tarefas: Conversa[]; imediatas: ImediataMontada[] }>();
+
+/**
+ * As conversas e as respostas imediatas só do simulado da unidade de revisão `u` (vazio nas outras):
+ * o simulado não toca a escuta de nenhuma unidade (escutas-do-simulado-novas.ts).
+ */
+export function conversasDoSimulado(u: Unidade): { tarefas: Conversa[]; imediatas: ImediataMontada[] } {
+  let x = conversas.get(u.id);
+  if (!x) {
+    const r = `simulado-conversa:${u.id}`;
+    x = {
+      tarefas: (CONVERSAS_NOVAS_DO_SIMULADO[u.id] ?? []).map((t) => ({ contexto: t.contexto, falas: t.falas.map((f) => ({ ...montarLinha(r, u, f), quem: f.quem })), pergunta: t.pergunta })),
+      imediatas: (IMEDIATAS_NOVAS_DO_SIMULADO[u.id] ?? []).map((i) => ({ quem: i.quem, fala: montarLinha(r, u, i.fala), respostas: i.respostas.map((y) => montarLinha(r, u, y)), porque: i.porque })),
+    };
+    conversas.set(u.id, x);
+  }
+  return x;
+}
+
+/** Todas as frases das conversas e imediatas do simulado (para a voz e o teste). */
+export function frasesDasConversasDoSimulado(u: Unidade): Exemplo[] {
+  const c = conversasDoSimulado(u);
+  return [...c.tarefas.flatMap((t) => t.falas), ...c.imediatas.flatMap((i) => [i.fala, ...i.respostas])];
+}
 
 export interface TextoDoSimulado {
   t: Leitura;

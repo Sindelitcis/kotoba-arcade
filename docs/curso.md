@@ -444,9 +444,9 @@ está em `src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
   compreensão em cada um de quatro textos entre seis novos, que nenhuma unidade mostra, em
   `leituras-simulado.ts`; o mais longo do nível entra sempre, e o do N4, "Viagem de fim de semana",
   tem mais de 400 caracteres, do tamanho do 中文; sem eles, a leitura graduada com `compreensao.ts`),
-  escuta (聴解, 10: 3 perguntas sobre conversa, a da escuta de tarefa de uma unidade do nível com as
-  falas tocadas uma depois da outra; 3 de resposta imediata (即時応答), a fala e três respostas em
-  japonês, uma do A1 no simulado do A2; e 4 frases soltas, primeiro as novas de
+  escuta (聴解, 10: 3 perguntas sobre conversa, com as falas tocadas uma depois da outra; 3 de resposta imediata
+  (即時応答), a fala e três respostas em japonês, uma do simulado do A1 no do A2; as conversas e as
+  imediatas são só do simulado (`escutas-do-simulado-novas.ts`), nunca as escutas das unidades; e 4 frases soltas, primeiro as novas de
   `ESCUTAS_DO_SIMULADO`) e produção (4). Quarta rodada da auditoria, pilar 1
   (`tests/curso-simulado-formatos.test.ts`). A leitura graduada do
   A1, da a1-04 em diante, tem pelo menos 80 caracteres (`tests/curso-leituras.test.ts`). Os kanji já ensinados ficam sem furigana, como no JLPT. Passa com 80% no

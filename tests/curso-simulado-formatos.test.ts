@@ -63,10 +63,16 @@ describe('escuta do simulado', () => {
     }
   });
 
-  it('a conversa e a imediata são das unidades do nível (o A2 pode trazer do A1), nunca de depois', () => {
+  // Desde P1-M5 (melhorias de 05/12/2026), a conversa e a imediata são do próprio simulado (o do A2
+  // pode trazer uma do simulado do A1), nunca de uma unidade (tests/curso-simulado-escutas-novas.test.ts).
+  it('a conversa e a imediata são do simulado do nível (o A2 pode trazer do A1), nunca de depois', () => {
     for (const u of SIMULADOS) {
       const p = montarProva(u, 'ABCD');
-      for (const q of p.questoes) if (deFrase(q) && (q.tipo === 'conversa' || q.tipo === 'imediata')) expect(q.frase.unidade.ordem, q.frase.jp).toBeLessThan(u.ordem);
+      for (const q of p.questoes)
+        if (deFrase(q) && (q.tipo === 'conversa' || q.tipo === 'imediata')) {
+          expect(q.frase.unidade.ordem, q.frase.jp).toBeLessThanOrEqual(u.ordem);
+          expect(q.frase.unidade.revisao, q.frase.jp).toBe(true);
+        }
     }
   });
 });

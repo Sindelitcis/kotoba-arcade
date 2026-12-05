@@ -26,7 +26,7 @@ import { exemplosDaUnidade, exemplosDoPonto, leituraDa, unidadeDoPonto, type Exe
 import { cabeAli, classeDaPeca, confereKana, gramaticaAte, grupoDe, lacunaDo, pecasDoPonto, pontoDaPeca, type Lacuna } from './exercicios';
 import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { compreensaoDo, type PerguntaDeCompreensao } from './compreensao';
-import { escutaDoSimulado, escutaDoSimuladoAte, textosDoSimulado, textosDoSimuladoAte } from './leituras-do-simulado';
+import { conversasDoSimulado, escutaDoSimulado, escutaDoSimuladoAte, textosDoSimulado, textosDoSimuladoAte } from './leituras-do-simulado';
 import { escutaDa, type Escuta, type ImediataMontada } from './partes-novas';
 import { mudadasDaFrase, variantesDaFrase } from './variantes';
 import { algumSentidoEm, explicacaoDoErro, itemDoKanji, itensAte, parecenca, pistasDoUso, sentidosDe, temSentido, type ItemPratica } from './motor';
@@ -1405,18 +1405,19 @@ function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[
  * da última vez vem primeiro.
  */
 function conversasEImediatas(u: Unidade, rng: Rng, voltar: ReadonlyMap<string, string>): QuestaoDeFrase[] {
-  const antes = UNIDADES.filter((x) => x.ordem < u.ordem && !x.revisao);
-  const doNivel = antes.filter((x) => x.nivel === u.nivel);
-  const escutas = (us: readonly Unidade[]) => us.flatMap((x) => escutaDa(x) ?? []);
+  // Só as escutas próprias dos simulados (escutas-do-simulado-novas.ts): antes eram as das unidades,
+  // com a mesma pergunta, e quem lembrava a resposta acertava sem ouvir (melhorias de 05/12/2026, P1-M5).
+  const simulados = UNIDADES.filter((x) => x.ordem <= u.ordem && x.revisao);
+  const doNivel = simulados.filter((x) => x.nivel === u.nivel);
   const primeiro = <T,>(xs: readonly T[], jp: (x: T) => string) => [...xs.filter((x) => voltar.has(`f:${jp(x)}`)), ...xs.filter((x) => !voltar.has(`f:${jp(x)}`))];
   const tarefas = primeiro(
-    shuffle(rng, escutas(doNivel).flatMap((e) => (e.tarefa ? [e.tarefa] : []))),
+    shuffle(rng, doNivel.flatMap((x) => conversasDoSimulado(x).tarefas)),
     (t) => t.falas[t.pergunta.fala]?.jp ?? '',
   ).slice(0, CONVERSAS_DO_SIMULADO);
   const conversas = tarefas.map((t) => questaoDeConversa(t, rng));
-  // No A2, uma das imediatas vem do A1 (um quarto do simulado do A2 é do A1).
-  const imediatasDe = (us: readonly Unidade[]) => shuffle(rng, escutas(us).flatMap((e) => e.imediatas));
-  const doA1 = u.nivel === 'A2' ? imediatasDe(antes.filter((x) => x.nivel !== u.nivel)).slice(0, 1) : [];
+  // No A2, uma das imediatas vem do simulado do A1 (um quarto do simulado do A2 é do A1).
+  const imediatasDe = (us: readonly Unidade[]) => shuffle(rng, us.flatMap((x) => conversasDoSimulado(x).imediatas));
+  const doA1 = u.nivel === 'A2' ? imediatasDe(simulados.filter((x) => x.nivel !== u.nivel)).slice(0, 1) : [];
   const imediatas = primeiro([...imediatasDe(doNivel), ...doA1], (i) => i.fala.jp)
     .slice(0, IMEDIATAS_DO_SIMULADO - doA1.length)
     .concat(doA1)
@@ -1455,9 +1456,11 @@ function questaoDeImediata(i: ImediataMontada, rng: Rng): QuestaoDeFrase {
 function praticaDaEscuta(u: Unidade, jp: string, rng: Rng): QuestaoDeFrase | null {
   for (const x of UNIDADES.filter((y) => y.ordem <= u.ordem)) {
     const e = escutaDa(x);
-    if (!e) continue;
-    if (e.tarefa && e.tarefa.falas[e.tarefa.pergunta.fala]?.jp === jp) return questaoDeConversa(e.tarefa, rng);
-    const i = e.imediatas.find((y) => y.fala.jp === jp);
+    const s = conversasDoSimulado(x);
+    const tarefas = [...(e?.tarefa ? [e.tarefa] : []), ...s.tarefas];
+    const t = tarefas.find((y) => y.falas[y.pergunta.fala]?.jp === jp);
+    if (t) return questaoDeConversa(t, rng);
+    const i = [...(e?.imediatas ?? []), ...s.imediatas].find((y) => y.fala.jp === jp);
     if (i) return questaoDeImediata(i, rng);
   }
   return null;

@@ -8,9 +8,9 @@ import { UNIDADES, type Unidade } from '../src/content/curso';
 import { MODELOS } from '../src/content/curso/tarefas';
 import { dialogoDa, exemplosDaUnidade, leituraDa, montarLinha, usoDa, type Exemplo } from '../src/curso/exemplos';
 import { escutaDa, frasesDoContraste, leituraAplicadaDa } from '../src/curso/partes-novas';
-import { escutaDoSimulado, textosDoSimulado } from '../src/curso/leituras-do-simulado';
+import { conversasDoSimulado, escutaDoSimulado, textosDoSimulado } from '../src/curso/leituras-do-simulado';
 
-export type Fonte = 'exemplo' | 'uso' | 'dialogo' | 'escuta' | 'imediata' | 'leitura' | 'aplicada' | 'contraste' | 'modelo' | 'simulado' | 'simulado-escuta';
+export type Fonte = 'exemplo' | 'uso' | 'dialogo' | 'escuta' | 'imediata' | 'leitura' | 'aplicada' | 'contraste' | 'modelo' | 'simulado' | 'simulado-escuta' | 'simulado-conversa' | 'simulado-imediata';
 
 export interface FraseDoCurso {
   u: Unidade;
@@ -37,6 +37,9 @@ export function frasesDa(u: Unidade): FraseDoCurso[] {
   for (const m of MODELOS[u.id] ?? []) add('modelo', '', (m ?? []).map((l) => montarLinha(`tarefa:${u.id}`, u, l)));
   for (const t of textosDoSimulado(u)) add('simulado', t.t.titulo, t.t.frases);
   add('simulado-escuta', '', escutaDoSimulado(u));
+  const sc = conversasDoSimulado(u);
+  for (const t of sc.tarefas) for (const f of t.falas) add('simulado-conversa', f.quem, [f]);
+  for (const i of sc.imediatas) add('simulado-imediata', i.quem, [i.fala, ...i.respostas]);
   return out;
 }
 

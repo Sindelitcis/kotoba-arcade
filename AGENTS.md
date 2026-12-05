@@ -84,8 +84,8 @@ valendo.
     escuta), com 60% por parte e os mínimos do JLPT. Ele dá o certificado do nível.
     - Seis textos novos (`leituras-simulado.ts`), o mais longo sempre na prova (o do N4 com 400+
       caracteres), e escutas novas (`ESCUTAS_DO_SIMULADO`).
-    - Escuta com 3 perguntas de conversa e 3 de resposta imediata (即時応答), das escutas das
-      unidades (`tests/curso-simulado-formatos.test.ts`).
+    - Escuta com 3 perguntas de conversa e 3 de resposta imediata (即時応答), próprias do simulado e
+      nunca as das unidades (`escutas-do-simulado-novas.ts`, `tests/curso-simulado-escutas-novas.test.ts`).
     - Mini-simulado nas unidades 5, 10 e 15. No A2, um quarto vem do A1.
   - **Retentativa:**
     - prática do que errou, com metade dele de volta e o que reprovou primeiro (`errosParaVoltar`);
