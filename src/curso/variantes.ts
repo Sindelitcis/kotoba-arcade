@@ -272,6 +272,10 @@ function semNegacao(e: Exemplo): string | undefined {
   if (naos.length !== 1 || NEGACAO_DUPLA.test(e.pt)) return undefined;
   // "Não, ..." é resposta; "ainda não" sem o não fica estranho; ", não é?" é pergunta de confirmação.
   if (/^não[,.!?]/iu.test(e.pt) || /ainda não/iu.test(e.pt) || /não é\?|não\?/iu.test(e.pt)) return undefined;
+  // A pergunta negativa pede o mesmo que a afirmativa: "Não quer jantar comigo?" (ませんか) e "Quer
+  // jantar comigo?" são o mesmo convite, e "Não é gripe?" desconfia do mesmo que "É gripe?" (auditoria
+  // dos 5 pilares, rodada 7, pilar 4, M3). Como na afirmativa (`comNegacao`), pergunta fica de fora.
+  if (/[?？]/u.test(e.pt)) return undefined;
   const sem = e.pt.replace(/(^|[^\p{L}])não\s+/iu, '$1');
   if (sem === e.pt) return undefined;
   return sem[0]!.toUpperCase() + sem.slice(1);
