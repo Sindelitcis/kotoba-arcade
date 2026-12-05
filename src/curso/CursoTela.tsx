@@ -39,6 +39,7 @@ import { imagemDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
 import { aquecimentoDa, avaliarPonto, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, estadoDasPartes, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, pausaDepois, proximaLicao, leiturasVistas, duracaoDaUnidade, registrarBloco, resumoDaParte, soOVisto, revendoParte, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
 import { previsaoDoNivel, textoDaPrevisao } from './ritmo';
+import { avisoDasQueFaltam, avisoDoFreio, avisoDosUrgentes } from './avisos';
 import { abrirImpresso } from './Impresso';
 import { lerCodigo, OPCOES_PROVA } from './prova';
 import { falaDoExemplo, type Dialogo, type Exemplo, type Leitura } from './exemplos';
@@ -1577,18 +1578,17 @@ function FilaDaRevisao() {
     <>
       {urgentes > 0 && (
         <p class="lc-linha" data-testid="cs-revisao-urgentes">
-          {urgentes === 1 ? 'Uma coisa venceu' : `${urgentes} coisas venceram`} há mais de 10 dias. Enquanto isso não voltar, a revisão vem antes de qualquer parte nova, para nada ficar um mês sem rever. A cada três dias de estudo, uma parte nova passa mesmo assim.
+          {avisoDosUrgentes(urgentes)}
         </p>
       )}
       {faltam > 0 && (
         <p class="lc-linha" data-testid="cs-revisao-faltam">
-          Faltam {faltam} para rever. Ficam para a próxima rodada.
+          {avisoDasQueFaltam(faltam)}
         </p>
       )}
       {cursoSave().freio && (
         <p class="lc-linha" data-testid="cs-revisao-freio">
-          Por enquanto, as palavras novas esperam um pouco. Quando a fila passa de 60, palavra nova em cima vira esquecimento; com ela abaixo de 30, as palavras novas voltam. As partes vêm
-          em ordem, então o que vem depois delas na unidade também espera, e cada rodada de revisão já ajuda. Se a fila demorar, a partir do terceiro dia uma parte nova de palavras por dia abre depois da revisão. Com mais de 150 na fila, ela abre a cada três dias de estudo, também depois da revisão, e uma rodada curta vem depois de cada parte.
+          {avisoDoFreio()}
         </p>
       )}
     </>
