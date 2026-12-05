@@ -101,10 +101,10 @@ const COM_OBJETO = new Set(['しりません', '知りません', '見る', 'み
 const baseDe = (q: Peca | undefined) => q?.base ?? q?.t ?? '';
 
 /**
- * Sobrenomes que o curso escreve em kana e o teclado japonês põe em kanji (たなか → 田中). さとう só
- * com さん depois: sozinho é açúcar.
+ * Sobrenomes que o curso escreve em kana e o teclado japonês põe em kanji (たなか → 田中). さとう fica
+ * de fora: sozinho é açúcar, e o kanji dele não está na fonte do site.
  */
-const SOBRENOMES: Readonly<Record<string, string>> = { たなか: '田中', やまだ: '山田', すずき: '鈴木', きむら: '木村', さとう: '佐藤' };
+const SOBRENOMES: Readonly<Record<string, string>> = { たなか: '田中', やまだ: '山田', すずき: '鈴木', きむら: '木村' };
 
 /**
  * As vagas de uma ordem, com as variações que continuam certas: は no lugar de が antes de すき,
@@ -118,7 +118,7 @@ function vagasDe(ps: readonly Peca[]): Escrita[][] {
     const antes = ps[i - 1];
     const resto = ps.slice(i + 1);
     const nome = SOBRENOMES[p.t];
-    if (nome && (p.t !== 'さとう' || resto[0]?.t === 'さん')) vaga.push({ t: nome });
+    if (nome) vaga.push({ t: nome });
     // Do português para o japonês, a outra forma certa vale (はたち ou にじゅっさい); no ditado, não.
     for (const t of outrasFormas(p.t)) vaga.push({ t: normalizar(t) });
     if (p.t === 'に' && antes && RECEBER.has(baseDe(resto[0]))) vaga.push(...PARTICULA_KARA);

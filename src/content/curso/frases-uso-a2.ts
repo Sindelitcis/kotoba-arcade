@@ -768,7 +768,7 @@ export const FRASES_DE_USO_A2: Readonly<Record<string, readonly ExemploLinha[]>>
     { pecas: ['めずらしい', '鳥', 'です'], pt: 'É um pássaro raro.' },
     { pecas: ['かいぎ', 'を', '行います=おこないます<行う'], pt: 'Realizamos a reunião.' },
     { pecas: ['先生', 'は', '研究室=けんきゅうしつ', 'に', 'います'], pt: 'O professor está na sala de pesquisa.' },
-    { pecas: ['いつも', 'お世話=おせわ<世話', 'に', 'なっています<なる'], pt: 'Obrigado por tudo (você sempre me ajuda).' },
+    { pecas: ['いつも', 'お世話=おせわ<世話', 'に', 'なっています<なる'], pt: 'Obrigado por tudo; você sempre me ajuda.' },
   ],
   'a2-19': [
     { pecas: ['ここ', 'に', '立って=たって<立つ', 'ください'], pt: 'Fique de pé aqui.' },
