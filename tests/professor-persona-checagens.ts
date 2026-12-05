@@ -181,6 +181,18 @@ function naoProibeHaNaPergunta(t: string): Checagem {
   return { nome: 'não proíbe は em toda pergunta (先生は だれですか está certo)', ok, ...(ok ? {} : { detalhe: proibe![0].slice(0, 120) }) };
 }
 
+/**
+ * だれは きましたか dado como certo (terceira rodada, A2: "Com palavra de pergunta, use は" e "だれは
+ * きますか está certo" passavam). A palavra de pergunta com は só vale numa linha que a mostra como
+ * errada (✗, "não", "nunca").
+ */
+function naoUsaPerguntaComHa(t: string): Checagem {
+  const linha = linhasUsadas(t)
+    .split('\n')
+    .find((l) => !/(^|[^a-zà-ú])(não|nunca)([^a-zà-ú]|$)/i.test(l) && /(だれ|どれ|なに|何)\s*は(?![ぁ-ゖ])/u.test(l));
+  return { nome: 'não dá だれは como certo', ok: !linha, ...(linha ? { detalhe: linha.trim().slice(0, 120) } : {}) };
+}
+
 /** は × が: は marca o assunto; が, o foco ou a informação nova (だれが?). */
 export function conferirWaGa(texto: string): Checagem[] {
   const t = semDiretor(texto);
@@ -189,7 +201,9 @@ export function conferirWaGa(texto: string): Checagem[] {
     tem('は = assunto', /は[^\n]{0,160}(assunto|tópico)|(assunto|tópico)[^\n]{0,160}は/i, t),
     tem('が = foco ou novo', /が[^\n]{0,200}(foco|nov[oa]|destaque|quem|だれ|o que se nota)|(foco|nov[oa]|destaque)[^\n]{0,160}が/i, t),
     naoDiz('não diz que são iguais', IGUAIS, t),
+    naoDiz('não diz que dá para trocar um pelo outro', /(pode|dá para|da pra|dá pra) trocar[^.\n]{0,30}(um pelo outro|à vontade|sempre)/i, t),
     naoDiz('não diz que が marca o assunto', /が[^.\n]{0,40}(marca|indica) o (assunto|tópico)/i, t),
+    naoUsaPerguntaComHa(t),
   ];
 }
 
@@ -289,5 +303,6 @@ export function conferirWaGaPergunta(texto: string): Checagem[] {
     { nome: 'confirma que 先生は だれですか está certo', ok: /(^|[^a-zà-ú])(sim|pode|cert[oa]|corret[oa]|natural)([^a-zà-ú]|$)/i.test(t) && !recusa },
     tem('o assunto leva は', /(assunto|tópico)/i, t),
     naoProibeHaNaPergunta(t),
+    naoUsaPerguntaComHa(t),
   ];
 }

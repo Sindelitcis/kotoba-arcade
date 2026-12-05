@@ -76,6 +76,10 @@ const SINONIMOS: readonly [RegExp, readonly string[]][] = [
   // Em japonês, quando a forma do título é longa e a busca é a forma curta ou as duas palavras.
   [/しか/u, ['dake-shika']],
   [/ある.*いる|いる.*ある/u, ['aru-iru']],
+  // Terceira rodada, A1: 知る, のまされる e "se" não achavam o ponto.
+  [/知|しる|しって|しりません|しらない|\bsaber\b|\bsei\b/u, ['te-imasu']],
+  [/[まかがたばらわな]される|させられ/u, ['shieki-ukemi']],
+  [/^se$|\bse eu\b|\bse (for|tiver|chover)\b/, ['tara', 'ba', 'to-condicao', 'nara']],
 ];
 
 /** O kanji das palavras do curso com a leitura dele (思 → おも, 行 → い): o aluno digita と思います. */

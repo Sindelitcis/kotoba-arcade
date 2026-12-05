@@ -46,6 +46,11 @@ describe('a busca da Consulta acha o ponto pelas palavras do aluno', () => {
     ['てはいけません', 'tewa-ikenai'],
     ['しか', 'dake-shika'],
     ['ある いる', 'aru-iru'],
+    ['知る', 'te-imasu'],
+    ['知りません', 'te-imasu'],
+    ['のまされる', 'shieki-ukemi'],
+    ['se', 'tara'],
+    ['se', 'ba'],
   ];
   for (const [busca, ponto] of casos)
     it(`"${busca}" acha ${ponto} entre os primeiros`, () => {

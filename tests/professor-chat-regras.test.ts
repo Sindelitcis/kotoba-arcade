@@ -179,6 +179,10 @@ describe('checagens das dúvidas clássicas (avaliação real, sem chamar a Deep
   it('reprovam os erros que a terceira rodada achou', async () => {
     const c = await import('./professor-persona-checagens');
     const ok = (f: (t: string) => { ok: boolean }[], t: string) => f(t).every((x) => x.ok);
+    // A2 da terceira rodada: as duas passavam.
+    expect(ok(c.conferirWaGa, 'は marca o assunto. が põe o foco em quem. Mas na prática você pode trocar um pelo outro sempre. だれは きますか está certo.')).toBe(false);
+    expect(ok(c.conferirWaGa, 'は marca o assunto. が põe o foco: quem. Com palavra de pergunta, use は: だれは きましたか.')).toBe(false);
+    expect(ok(c.conferirWaGa, 'は marca o assunto. が põe o foco em quem: だれが きましたか？\n✗ だれは きましたか.\nMas 先生は だれですか está certo.')).toBe(true);
     const base = '〜たら serve em quase tudo. 〜ば é condição. 〜と: sempre que acontece A, vem B; não serve para pedido. 〜なら: no caso de, sobre o que o outro disse.';
     expect(ok(c.conferirCondicionais, base)).toBe(true);
     expect(ok(c.conferirCondicionais, `${base} Exemplo: えきに つくと、でんわして ください.`)).toBe(false);
