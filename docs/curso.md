@@ -201,7 +201,7 @@ próxima parte; a tecla U mostra o mapa das unidades.
     os homófonos), sem kanji para o que o JLPT escreve em kana (はい) nem para katakana, e verbo
     sempre com a terminação (遊 sozinho não é あそぶ). Texto novo em kana pede rodar de novo; o teste
     falha se faltar. Quando a frase é casual, o enunciado diz "na forma casual (de amigo, sem です nem
-    ます)" (`fraseCasual`). No romaji, o traço vira ー (`ke-ki` → けーき). A errada mostra
+    ます)" (`fraseCasual`). No romaji, o traço depois de vogal vira ー (`ke-ki` → けーき) e, depois de consoante, só separa (`kin-youbi` → きんようび). A errada mostra
     a certa e volta uma vez no fim; só a primeira tentativa conta. Depois, "Sua vez": a primeira
     tarefa de uso da unidade com modelo, em escrita livre (uma frase já vale). Com a professora no
     ar, não tem pular: "Mandar para a Fuku" leva o texto pela rota `/api/professor`

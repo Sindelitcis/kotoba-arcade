@@ -92,13 +92,22 @@ export function hasKanji(s: string): boolean {
 }
 
 /**
+ * O hífen depois de vogal é a vogal longa, como no teclado japonês (ke-ki → けーき); depois de
+ * consoante ele só separa, como o apóstrofo (kin-youbi → きんようび, shin-ya → しんや). Antes ele
+ * virava sempre ー, e kin-youbi dava きんーようび (auditoria dos 5 pilares, rodada 6, pilar 1, M9).
+ */
+function tracos(s: string): string {
+  return s.replace(/-/g, (_, i: number) => (VOWELS.includes(s[i - 1] ?? '') ? 'ー' : "'"));
+}
+
+/**
  * "kin'youbi" → きんようび, "issho ni" → いっしょに, "shucchou" → しゅっちょう.
  * Com `imeNn`, "nn" sempre vira só ん, como no teclado japonês (kinnyoubi → きんようび).
  * O traço é a vogal longa, como no teclado japonês: "ke-ki" → けーき, que confere com ケーキ. Antes
  * ele sumia, e "ke-ki" virava けき (auditoria de prática, segunda rodada, 03/12/2026).
  */
 export function romajiToHiragana(input: string, imeNn = false): string {
-  const s = toHalfWidth(input).toLowerCase().replace(/[\s.]/g, '').replace(/-/g, 'ー');
+  const s = tracos(toHalfWidth(input).toLowerCase().replace(/[\s.]/g, ''));
   let out = '';
   let i = 0;
   while (i < s.length) {
@@ -229,7 +238,7 @@ function leiturasDoTrecho(s: string, desvios: number, limite: number, memo: Map<
  * Antes havia uma leitura só, e "konnichiwa" virava こんいちわ (auditoria dos 5 pilares, rodada 5).
  */
 export function leiturasDoRomaji(input: string, limite = 512): string[] {
-  const trechos = toHalfWidth(input).toLowerCase().replace(/-/g, 'ー').split(/[\s.]+/).filter(Boolean);
+  const trechos = toHalfWidth(input).toLowerCase().split(/[\s.]+/).map(tracos).filter(Boolean);
   const porTrecho = trechos.map((t) => {
     const out: string[] = [];
     for (let d = 0; out.length < limite && d <= t.length; d++)
