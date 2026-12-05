@@ -529,7 +529,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Professor', pecas: ['テキスト', 'の', '三', 'から', '五', 'まで', 'です'], pt: 'Das lições três a cinco do livro.' },
         { quem: 'Rafael', pecas: ['まだ', 'よく', '書けません=かけません<書く'], pt: 'Ainda não consigo escrever bem.' },
         { quem: 'Professor', pecas: ['毎日', '少し', 'ずつ', '書く', 'ように', 'して<する', 'ください'], pt: 'Procure escrever um pouco todo dia.' },
-        { quem: 'Professor', pecas: ['まず', 'ふくしゅう', 'から', '始めなさい=はじめなさい<始める'], pt: 'Comece pela revisão.' },
+        { quem: 'Professor', pecas: ['まず', 'ふくしゅう', 'から', '始めなさい=はじめなさい<始める'], pt: 'Comece pela revisão.', nota: '〜なさい é a ordem de quem tem autoridade: o professor à turma, os pais aos filhos, e as instruções das provas. Fora disso, entre adultos, soa mandão: o normal é 〜てください.' },
         { quem: 'Rafael', pecas: ['はい', '、', 'がんばります<がんばる'], pt: 'Certo, vou me esforçar.' },
       ],
       pergunta: { pt: 'O que o professor manda fazer primeiro?', certa: 'Começar pela revisão.', erradas: ['Ler o dicionário.', 'Fazer a redação sobre o fim de semana.'], fala: 5 },
@@ -673,7 +673,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
       contexto: 'O professor Tanaka comenta uma notícia com o Rafael.',
       falas: [
         { quem: 'Tanaka', pecas: ['ニュース', 'を', '見ました=みました<見る', 'か'], fim: '？', pt: 'Você viu o noticiário?' },
-        { quem: 'Tanaka', pecas: ['きのう', 'の', 'じしん', 'は', '大きかった=おおきかった<大きい', 'って'], pt: 'Dizem que o terremoto de ontem foi grande.' },
+        { quem: 'Tanaka', pecas: ['きのう', 'の', 'じしん', 'は', '大きかった=おおきかった<大きい', 'そうです', 'ね'], pt: 'Dizem que o terremoto de ontem foi grande, né.' },
         { quem: 'Rafael', pecas: ['ええ', '、', 'わたし', 'の', '町', 'も', 'ゆれました<ゆれる'], pt: 'É, no meu bairro também tremeu.' },
         { quem: 'Tanaka', pecas: ['ニュース', 'によると', '、', 'けが', 'を', 'した<する', '人', 'は', '少ない', 'そうです'], pt: 'Segundo o noticiário, pouca gente se feriu.' },
         { quem: 'Rafael', pecas: ['よかった<いい', 'です', 'ね'], pt: 'Que bom.' },

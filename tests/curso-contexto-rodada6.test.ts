@@ -77,3 +77,31 @@ describe('P2-M5: no telefone, quem atende fala primeiro', () => {
     expect(dele.pecas[0]!.kana).toBe('わたくし');
   });
 });
+
+describe('P2-M6: o professor Tanaka fala polido com a turma', () => {
+  const falasDoProfessor = () =>
+    UNIDADES.flatMap((u) => [
+      ...(dialogoDa(u)?.falas ?? []).map((f) => ({ onde: `${u.id} diálogo`, f })),
+      ...(escutaDa(u)?.tarefa?.falas ?? []).map((f) => ({ onde: `${u.id} escuta`, f })),
+      ...(escutaDa(u)?.imediatas ?? []).map((i) => ({ onde: `${u.id} imediata`, f: { ...i.fala, quem: i.quem } })),
+    ]).filter(({ f }) => f.quem === 'Tanaka' || f.quem === 'Professor');
+
+  it('acha as falas do professor', () => {
+    expect(falasDoProfessor().length).toBeGreaterThan(40);
+  });
+
+  it('nenhuma fala em なさい sem nota', () => {
+    const ruins = falasDoProfessor()
+      .filter(({ f }) => /なさい[。？！]?$/u.test(f.jp) && !f.nota)
+      .map(({ onde, f }) => `${onde}: ${f.jp}`);
+    expect(ruins).toEqual([]);
+  });
+
+  it('nenhuma fala casual no meio da fala polida dele', () => {
+    const casual = /(って|だ|だよ|だね|じゃん|よね|ありがとう|かな)[。？！]?$/u;
+    const ruins = falasDoProfessor()
+      .filter(({ f }) => casual.test(f.jp))
+      .map(({ onde, f }) => `${onde}: ${f.jp}`);
+    expect(ruins).toEqual([]);
+  });
+});

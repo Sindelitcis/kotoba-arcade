@@ -605,7 +605,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
       { quem: 'Tanaka', pecas: ['また', '日本', 'に', '来て=きて<来る', 'ください', 'ね'], pt: 'Volte ao Japão um dia, viu?' },
       { quem: 'Rafael', pecas: ['はい', '、', 'いつか', 'かならず', 'もどります<もどる'], pt: 'Sim, algum dia eu volto, sem falta.' },
       { quem: 'Rafael', pecas: ['いろいろ', 'おせわになりました'], pt: 'Obrigado por tudo.' },
-      { quem: 'Tanaka', pecas: ['こちらこそ', '、', 'ありがとう'], pt: 'Eu é que agradeço.' },
+      { quem: 'Tanaka', pecas: ['こちらこそ', '、', 'ありがとうございます'], pt: 'Eu é que agradeço.' },
     ],
     pergunta: { pt: 'O que o Rafael pretende fazer no Brasil?', certa: 'Continuar estudando japonês.', erradas: ['Parar de estudar.', 'Trabalhar numa konbini.'], fala: 4 },
   },
