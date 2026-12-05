@@ -68,7 +68,8 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
   'a2-07': {
     titulo: 'Uma vaga na konbini',
     frases: [
-      { pecas: ['ラファエル', 'は', 'アルバイト', 'を', 'さがしています<さがす'], pt: 'O Rafael está procurando um bico.' },
+      { pecas: ['今', 'の', '店', 'は', 'じきゅう', 'が', '安い', 'です'], pt: 'A loja onde o Rafael faz bico paga pouco por hora.' },
+      { pecas: ['ラファエル', 'は', '新しい', 'アルバイト', 'を', 'さがしています<さがす'], pt: 'Ele está procurando outro bico.' },
       { pecas: ['駅前', 'の', 'コンビニ', 'で', 'ぼしゅう', 'が', 'ありました<あります'], pt: 'A konbini em frente à estação tinha uma vaga.' },
       { pecas: ['じきゅう', 'も', '高い', 'し', '、', '家', 'から', '近い', 'です'], pt: 'O pagamento por hora é bom, e fica perto de casa.' },
       { pecas: ['ラファエル', 'は', 'おうぼする', 'こと', 'に', 'しました<する'], pt: 'O Rafael decidiu se candidatar.' },

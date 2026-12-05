@@ -408,7 +408,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
   },
   'a2-07': {
     titulo: 'Um bico na konbini',
-    contexto: 'O Rafael conta à amiga Yamada que vai começar a trabalhar. Entre amigos, casual.',
+    contexto: 'O bico na loja paga pouco, e o Rafael quer juntar dinheiro para viajar. Ele conta à amiga Yamada que vai trabalhar numa konbini. Entre amigos, casual.',
     falas: [
       { quem: 'Yamada', pecas: ['ラファエル', '、', 'アルバイト', 'は', 'きまった<きまる'], fim: '？', pt: 'Rafael, e o bico, decidiu?' },
       { quem: 'Rafael', pecas: ['うん', '、', 'コンビニ', 'で', '働く', 'こと', 'に', 'した<する', 'よ'], pt: 'Decidi, vou trabalhar numa konbini.' },

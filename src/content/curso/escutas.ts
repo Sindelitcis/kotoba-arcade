@@ -259,7 +259,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
   },
   'a2-07': {
     tarefa: {
-      contexto: 'O Rafael liga para a konbini em frente à estação, que procura funcionário.',
+      contexto: 'O bico na loja paga pouco, e o Rafael liga para a konbini em frente à estação, que procura funcionário.',
       falas: [
         { quem: 'Rafael', pecas: ['もしもし', '、', 'ラファエル', 'です'], pt: 'Alô, aqui é o Rafael.', nota: 'No telefone, もしもし e o nome logo no começo: quem atende ainda não sabe quem é.' },
         { quem: 'Rafael', pecas: ['アルバイト', 'の', 'ぼしゅう', 'を', '見て=みて<見る', '、', '電話', 'しました<する'], pt: 'Vi o anúncio da vaga e liguei.' },
