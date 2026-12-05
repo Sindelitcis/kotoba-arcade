@@ -79,6 +79,8 @@ export const GRAFIAS_DE_OUTRA: Readonly<Record<string, readonly string[]>> = {
   はじめて: ['始めて'],
   はじめまして: ['始めまして'],
   はたち: ['二十'],
+  // 偽客 é a "sakura" de golpe (o cliente falso), não a cerejeira (sexta rodada, 05/12/2026).
+  さくら: ['偽客'],
 };
 
 const KANJI = /[\u4e00-\u9fff\u3005]/u;
