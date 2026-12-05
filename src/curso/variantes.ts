@@ -253,6 +253,10 @@ function dentroDeOutro(pt: string, s: string): boolean {
   return compostos.some((c) => c !== s && ondeEsta(c, s) >= 0 && ondeEsta(pt, c) >= 0);
 }
 
+const COMPRA = /(^|[^\p{L}])compr\p{L}*/iu;
+/** A frase é de compra e `s` vem depois de em, no, na: é o lugar (ou a hora) da compra. */
+const compraEm = (pt: string, s: string): boolean => COMPRA.test(pt) && ['em', 'no', 'na', 'nos', 'nas'].includes(palavraAntes(pt, s) ?? '');
+
 /** Uma frase errada feita da certa: o que mudou e, quando dá, o japonês dela (vazio quando não dá). */
 export interface Variante extends Exemplo {
   troca: Classe | 'negacao' | 'tempo';
@@ -397,6 +401,8 @@ export function variantesDaFrase(e: Exemplo): Variante[] {
     // "café" dentro de "café da manhã" não é o café: trocar dava "O ovo da manhã".
     if (dentroDeOutro(e.pt, cw.s)) return;
     if (p.base !== undefined) return;
+    // O papel de quem tem nome é fixo: o Tanaka é o professor, e "O estudante Tanaka" seria estranho.
+    if (NOMES.has(e.pecas[i - 1]?.t ?? '') || NOMES.has(e.pecas[i + 1]?.t ?? '')) return;
     ptsDaFrase.add(cw.s);
     if (cw.classe === 'substantivo') {
       // O substantivo da frase vem com artigo no singular, que concorda ("o água" não pode sair), ou
@@ -431,6 +437,8 @@ export function variantesDaFrase(e: Exemplo): Variante[] {
       // Sentido composto ("estação de trem") com uma palavra do sentido da certa confunde: fica de fora.
       if (palavrasDoPt(cv.s).some((x) => palavrasDoPt(cw.s).includes(x))) continue;
       if (cw.classe === 'substantivo' && !combinaNaFrase(e.pt, cw.s, s2)) continue;
+      // Onde se compra: "comprei uma camisa na piscina" não sai; o lugar novo é um em que o curso compra.
+      if (cw.classe === 'substantivo' && compraEm(e.pt, cw.s) && !todasAsFrases().some((f) => COMPRA.test(f) && ondeEsta(f, s2) >= 0)) continue;
       candidatas.push({ v, s2, dist });
     }
     candidatas.sort((a, b) => a.dist - b.dist || a.v.jp.localeCompare(b.v.jp));
@@ -451,7 +459,8 @@ export function variantesDaFrase(e: Exemplo): Variante[] {
       });
     }
   });
-  const neg = semNegacao(e) ?? comNegacao(e) ?? negarOVerbo(e);
+  // "Sim, pode entrar." não vira "Sim, não pode entrar.": o sim pede o verbo afirmativo.
+  const neg = /^sim[,.!]/iu.test(e.pt) ? undefined : (semNegacao(e) ?? comNegacao(e) ?? negarOVerbo(e));
   if (neg && !vistas.has(neg.toLowerCase())) {
     vistas.add(neg.toLowerCase());
     out.push({ ...e, pt: neg, jp: '', kana: '', troca: 'negacao', sai: '', entra: '' });
