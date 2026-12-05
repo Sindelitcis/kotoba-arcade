@@ -877,10 +877,17 @@ function distanciaEmPalavras(a: readonly string[], b: readonly string[]): number
  * - toda palavra da certa (`pistas`) aparece em alguma errada, senão uma palavra só resolvia;
  * - quantas erradas são mais curtas que a certa é sorteado, para o tamanho não entregar;
  * - uma errada pelo menos cobra a gramática (a negação ou o tempo), quando a frase deixa;
- * - no máximo uma palavra trocada por questão (a mesma pode vir com e sem a negação).
+ * - no máximo uma palavra trocada por questão (a mesma pode vir com e sem a negação);
+ * - nenhuma é a certa com um pedaço a menos e a mesma negação, que também seria verdade.
  */
 function erradasSemCentro(e: Exemplo, candidatas: readonly Candidata[], pistas: readonly string[], rng: Rng, comUnidade: boolean, pesoDaGramatica = 150, assunto?: ReadonlySet<string>): Candidata[] | undefined {
-  const pool = candidatas.filter((c, i) => c.pt !== e.pt && candidatas.findIndex((x) => x.pt === c.pt) === i);
+  // Nem a certa encurtada ("Tomei o café da manhã." para a que diz às sete): também é verdade.
+  const daCerta = palavrasDoPt(e.pt);
+  const encurtada = (pt: string) => {
+    const w = palavrasDoPt(pt);
+    return w.length < daCerta.length && w.every((x) => daCerta.includes(x)) && w.includes('não') === daCerta.includes('não');
+  };
+  const pool = candidatas.filter((c, i) => c.pt !== e.pt && !encurtada(c.pt) && candidatas.findIndex((x) => x.pt === c.pt) === i);
   if (pool.length < OPCOES_PROVA - 1) return undefined;
   const ws = [e.pt, ...pool.map((c) => c.pt)].map(palavrasDoPt);
   const d = ws.map((a) => ws.map((b) => distanciaEmPalavras(a, b)));
