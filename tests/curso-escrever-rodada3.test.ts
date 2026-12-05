@@ -83,9 +83,9 @@ describe('o kanji de outra palavra não vale', () => {
 
 describe('o aviso de frase casual', () => {
   it('かな e って são de amigo', () => {
-    expect(fraseCasual(ex('あしたは雨かな'))).toBe(true);
+    expect(fraseCasual(ex('明日は雨かな'))).toBe(true);
     expect(fraseCasual(ex('たなかさん、今日来ないって'))).toBe(true);
-    expect(fraseCasual(ex('あしたは休みだって'))).toBe(true);
+    expect(fraseCasual(ex('明日は休みだって'))).toBe(true);
   });
   it('なさい não é de amigo', () => {
     expect(fraseCasual(ex('テキストを開きなさい'))).toBe(false);

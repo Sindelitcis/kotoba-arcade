@@ -75,10 +75,10 @@ export const SEM_CARTAO = new Set([
   '来=こ', '何=なん', '手=ず',
 ]);
 /** Palavras de leitura especial, que não se dividem por kanji (a nota da palavra explica). */
-export const ESPECIAIS = new Set(['大人', '一日', '二日', '二十日', '時計', '切手', '大分', '今日', '今年']);
+export const ESPECIAIS = new Set(['大人', '一日', '二日', '二十日', '時計', '切手', '大分', '今日', '今年', '明日', '明後日', '今朝', '下手']);
 
 /** Palavras do dia a dia de leitura especial: valem quando os kanji dela já foram ensinados. */
-export const ESPECIAIS_DO_DIA = new Set(['今日', '今年']);
+export const ESPECIAIS_DO_DIA = new Set(['今日', '今年', '明日', '明後日', '今朝', '切手', '下手']);
 
 /**
  * Palavras que se escrevem em kana no dia a dia, embora tenham kanji: o curso não as cobra em kanji.
@@ -88,6 +88,8 @@ export const ESPECIAIS_DO_DIA = new Set(['今日', '今年']);
 export const EM_KANA = new Set([
   'こんにちは', 'おやすみなさい', 'ください', 'いってきます', 'いってらっしゃい', 'ただいま', 'おじさん', 'まるい', 'おりる', 'おくれる',
   'しまう', 'なかなか', 'したく', 'てつだう', 'てぶくろ', 'たいてい',
+  // 間に合う: 合 não é ensinado.
+  'まにあう',
   // 色々 pede o 々, que o curso não ensina como kanji; いろいろ em kana é tão comum quanto.
   'いろいろ',
 ]);

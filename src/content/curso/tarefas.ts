@@ -223,8 +223,8 @@ export const MODELOS: Readonly<Record<string, readonly (readonly ExemploLinha[] 
     [f('Estudo japonês para trabalhar no Japão.', '日本', 'で', '働く', 'ため', 'に', '、', '日本語', 'を', 'べんきょうして<べんきょうする', 'います'), f('Para não esquecer, escrevo no caderno todo dia.', 'わすれない<わすれる', 'ように', '、', '毎日', 'ノート', 'に', '書きます=かきます<書く')],
   ],
   'a2-08': [
-    [f('Meu ponto forte é ser cuidadoso.', 'ちょうしょ', 'は', 'ていねいな<ていねい', 'せいかく', 'です'), f('Meu passatempo é cozinhar.', 'しゅみ', 'は', 'りょうり', 'です'), f('Ponto fraco: o japonês ainda é fraco, mas estudo todo dia.', '日本語', 'は', 'まだ', 'へた', 'です', 'が', '、', '毎日', 'べんきょうして<べんきょうする', 'います')],
-    [f('O professor vem amanhã.', '先生', 'は', 'あした', 'いらっしゃいます<いらっしゃる'), f('O que o professor disse?', '先生', 'は', '何', 'と', 'おっしゃいました<おっしゃる', 'か', '？'), f('Sirva-se, por favor.', 'どうぞ', 'めしあがって<めしあがる', 'ください')],
+    [f('Meu ponto forte é ser cuidadoso.', 'ちょうしょ', 'は', 'ていねいな<ていねい', 'せいかく', 'です'), f('Meu passatempo é cozinhar.', 'しゅみ', 'は', 'りょうり', 'です'), f('Ponto fraco: o japonês ainda é fraco, mas estudo todo dia.', '日本語', 'は', 'まだ', '下手', 'です', 'が', '、', '毎日', 'べんきょうして<べんきょうする', 'います')],
+    [f('O professor vem amanhã.', '先生', 'は', '明日', 'いらっしゃいます<いらっしゃる'), f('O que o professor disse?', '先生', 'は', '何', 'と', 'おっしゃいました<おっしゃる', 'か', '？'), f('Sirva-se, por favor.', 'どうぞ', 'めしあがって<めしあがる', 'ください')],
   ],
   'a2-09': [
     [f('Muito prazer.', 'はじめまして'), f('Eu me chamo Rafael.', 'ラファエル', 'と', 'もうします<もうす'), f('A partir de hoje, conto com vocês.', '今日', 'から', 'おせわになります')],
@@ -236,14 +236,14 @@ export const MODELOS: Readonly<Record<string, readonly (readonly ExemploLinha[] 
   ],
   'a2-11': [
     [f('Estou com dor de garganta desde ontem.', 'きのう', 'から', 'のど', 'が', 'いたい', 'んです'), f('Pode ser resfriado.', 'かぜ', 'かもしれません')],
-    [f('Dizem que amanhã chove.', 'あした', 'は', '雨', 'が', 'ふる', 'そうです')],
+    [f('Dizem que amanhã chove.', '明日', 'は', '雨', 'が', 'ふる', 'そうです')],
   ],
   'a2-12': [
     [f('Primeiro, fervo água na panela.', 'まず', 'なべ', 'で', 'ゆ', 'を', 'わかします<わかす'), f('Corto a verdura.', '野菜', 'を', '切ります=きります<切る'), f('Quando a água ferver, ponho a verdura.', 'ゆ', 'が', 'わいたら<わく', '、', '野菜', 'を', '入れます=いれます<入れる'), f('Depois, coloco sal.', 'それから', 'しお', 'を', '入れます=いれます<入れる')],
     [f('Estudo ouvindo música.', 'おんがく', 'を', '聞きながら=ききながら<聞く', '、', 'べんきょうします<べんきょうする')],
   ],
   'a2-13': [
-    [f('No domingo vi filme, fiz compras e tal.', '日曜日', 'は', '映画', 'を', '見たり=みたり<見る', '、', 'かいもの', 'を', 'したり<する', 'しました<する')],
+    [f('No domingo vi filme, fiz compras e tal.', '日曜日', 'は', '映画', 'を', '見たり=みたり<見る', '、', '買い物', 'を', 'したり<する', 'しました<する')],
     [f('Não quer tomar um chá ou algo assim?', 'お茶', 'でも', '飲みません=のみません<飲む', 'か', '？')],
   ],
   'a2-14': [
@@ -256,14 +256,14 @@ export const MODELOS: Readonly<Record<string, readonly (readonly ExemploLinha[] 
   ],
   'a2-16': [
     [f('Saindo da estação, tem uma loja de conveniência à direita.', '駅', 'を', '出る', 'と', '、', '右', 'に', 'コンビニ', 'が', 'あります'), f('Quando atravessar a rua, olhe para a direita e a esquerda.', '道', 'を', 'わたる', 'とき', 'は', '、', '右', 'と', '左', 'を', '見て=みて<見る', 'ください')],
-    [f('Até sexta entrego o relatório.', '金曜日', 'までに', 'レポート', 'を', '出します=だします<出す'), f('Até amanhã devolvo o livro.', 'あした', 'までに', '本', 'を', 'かえします<かえす')],
+    [f('Até sexta entrego o relatório.', '金曜日', 'までに', 'レポート', 'を', '出します=だします<出す'), f('Até amanhã devolvo o livro.', '明日', 'までに', '本', 'を', 'かえします<かえす')],
   ],
   'a2-17': [
     [f('Gosto mais da primavera.', 'わたし', 'は', '春', 'が', '一番', '好き', 'です'), f('Na primavera fica quente.', '春', 'は', 'あたたかく<あたたかい', 'なります<なる'), f('Quando as cerejeiras florirem, faço hanami.', 'さくら', 'が', 'さいたら<さく', '、', '花見', 'を', 'します'), f('Como a marmita com os amigos debaixo das cerejeiras.', '友だち', 'と', 'さくら', 'の', '下', 'で', 'おべんとう', 'を', '食べます=たべます<食べる')],
     [f('Agora estou fazendo a lição.', '今', 'しゅくだい', 'を', 'して<する', 'いる', 'ところ', 'です'), f('Acabei de almoçar.', '今', '昼ご飯', 'を', '食べた=たべた<食べる', 'ところ', 'です')],
   ],
   'a2-18': [
-    [f('Segundo o noticiário, amanhã chove.', 'ニュース', 'によると', '、', 'あした', 'は', '雨', 'だ', 'そうです'), f('O professor disse que amanhã tem prova.', '先生', 'は', 'あした', 'テスト', 'が', 'ある<あります', 'と', '言っていました=いっていました<言う')],
+    [f('Segundo o noticiário, amanhã chove.', 'ニュース', 'によると', '、', '明日', 'は', '雨', 'だ', 'そうです'), f('O professor disse que amanhã tem prova.', '先生', 'は', '明日', 'テスト', 'が', 'ある<あります', 'と', '言っていました=いっていました<言う')],
     [f('O Brasil é maior que o Japão.', 'ブラジル', 'は', '日本', 'より', '大きい', 'です'), f('O verão do Japão não é tão quente quanto o do Brasil.', '日本', 'の', '夏', 'は', 'ブラジル', 'ほど', 'あつく<あつい', 'ありません<あります'), f('O inverno do Brasil não é tão frio quanto o do Japão.', 'ブラジル', 'の', '冬', 'は', '日本', 'ほど', 'さむく<さむい', 'ありません<あります')],
   ],
   'a2-19': [

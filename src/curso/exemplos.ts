@@ -124,7 +124,7 @@ export function problemasDaLinha(rotulo: string, ordem: number, linha: ExemploLi
   const erros: string[] = [];
   for (const s of linha.pecas) {
     const { t, r, base } = lerPeca(s);
-    for (const c of t) if (KANJI.test(c) && !kanji.has(c)) erros.push(`${rotulo}: kanji ${c} ainda não ensinado (em ${t})`);
+    for (const c of t) if (KANJI.test(c) && c.charCodeAt(0) !== 0x3005 /* a marca de repetição (時時 escrito curto) */ && !kanji.has(c)) erros.push(`${rotulo}: kanji ${c} ainda não ensinado (em ${t})`);
     if (base) {
       if (!vocab.has(base)) erros.push(`${rotulo}: a base ${base} de ${t} não é do vocabulário até a unidade de ordem ${ordem}`);
       if (KANJI.test(t) && !r) erros.push(`${rotulo}: ${t} tem kanji e precisa da leitura`);

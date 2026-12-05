@@ -79,7 +79,7 @@ describe('currículo do curso', () => {
     for (const u of UNIDADES) {
       for (const k of u.kanji) ensinados.add(k.k);
       for (const p of palavrasDa(u))
-        for (const c of p.jp) if (KANJI.test(c)) expect(ensinados.has(c), `${u.id}: ${p.jp} usa ${c}`).toBe(true);
+        for (const c of p.jp) if (KANJI.test(c) && c !== '々') expect(ensinados.has(c), `${u.id}: ${p.jp} usa ${c}`).toBe(true);
     }
   });
 

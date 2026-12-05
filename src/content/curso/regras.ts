@@ -493,6 +493,10 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   hazu: {
     regra: 'はず é o que deveria ser, pela lógica: なおるはずです (deve sarar). Se não acontece, a pessoa estranha.',
   },
+  'you-ni-iu': {
+    pt: 'disse para fazer, pediu que fizesse',
+    regra: 'Para contar uma ordem ou um pedido: o verbo na forma do dicionário (ou na forma ない), mais ように, mais いう ou たのむ. てんちょうは はやく くるように いいました (o gerente disse para eu vir cedo); わすれないように いいました (disse para não esquecer). Quem recebe a ordem vem com に.',
+  },
   'you-da': {
     regra: 'ようです é parece, por sinais que você mesmo nota: ねつが あるようです (parece que estou com febre). Depois de verbo e de adjetivo い, entra direto; depois de palavra de coisa, entra の (かぜのようです); depois de adjetivo な, entra な (しずかなようです). Na conversa, o mesmo sentido vem com みたい, mais solto.',
   },
@@ -501,6 +505,10 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   },
   rashii: {
     regra: 'らしい é o parece de quem ouviu de outros e não tem certeza: あの びょういんは いいらしいです (dizem que aquele hospital é bom).',
+  },
+  'tara-ii': {
+    pt: 'o que eu faço?',
+    regra: 'Para pedir conselho: a forma たら (ou a forma ば) mais いいですか. どうしたら いいですか (o que eu faço?); どこで かえば いいですか (onde eu compro?). Quem responde costuma usar 〜たら いいですよ ou 〜ほうが いいです.',
   },
 
   /* Unidade 12 */

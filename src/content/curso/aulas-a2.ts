@@ -82,6 +82,7 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Na conversa, {なければなりません} encolhe para {なきゃ}: tenho de ir, {いかなきゃ}. Outro jeito é {ないと}: {いかないと}. As duas param no meio, e quem ouve completa.', tela: '行かなきゃ · 行かないと', ex: 'nakya' },
     { fala: 'Nas placas e nos gritos de alerta aparece a forma de ordem, bem seca: {止まれ|とまれ}, pare. Em {起きる|おきる}, o {る} vira {ろ}: {起きろ|おきろ}, levanta. Os dois irregulares: {する} vira {しろ}, e {くる} vira {こい}. E o verbo de dicionário com {な} no fim é proibição: não faça. No dia a dia, ninguém fala assim com os outros.', tela: '止まる → 止まれ · 起きる → 起きろ · する → しろ · 来る → こい · すう → すうな', ex: 'meirei' },
     { fala: 'A palavra {はず} é o que deveria ser, pela lógica: pelo que você sabe, deve ser assim. Se não acontece, a pessoa estranha.', tela: 'もう来るはずです · 休みのはずです', ex: 'hazu' },
+    { fala: 'Para contar o que alguém mandou ou pediu: a forma do dicionário, mais {ように}, mais {言う|いう} ou {たのむ}. O gerente disse para eu vir cedo.', tela: '早く来るように言いました。', ex: 'you-ni-iu' },
   ],
 
   'a2-11': [
@@ -90,6 +91,7 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'O final {ようです} é parece, por sinais que a própria pessoa nota: o corpo quente, a dor. Na conversa, o mesmo sentido vem com {みたい}, mais solto.', tela: 'ねつがあるようです · おれたみたいです', ex: 'you-da' },
     { fala: 'Depois da forma simples, {そうです} quer dizer dizem que, ouvi que. Não confunda com o parece da unidade dois, que gruda no adjetivo sem a ponta {い}.', tela: '入院したそうです (dizem que) · おいしそうです (parece)', ex: 'sou-ouvi' },
     { fala: 'E {らしい} é o parece de quem ouviu de outros e não tem certeza: dizem por aí que aquele hospital é bom.', tela: 'いいらしいです', ex: 'rashii' },
+    { fala: 'E para pedir conselho, a forma {たら} ou a forma {ば}, mais {いいですか}: o que eu faço? Onde eu compro?', tela: 'どうしたらいいですか。', ex: 'tara-ii' },
   ],
   'a2-12': [
     { fala: 'Unidade doze: na cozinha. Para seguir uma receita, é preciso dizer como se faz, o que começa, o que termina e o que vai junto.' },

@@ -166,9 +166,9 @@ const LEITURAS_A1: Readonly<Record<string, LeituraLinhas>> = {
   'a1-14': {
     titulo: 'Trabalho e casa',
     frases: [
-      { pecas: ['わたし', 'は', '会社', 'で', 'はたらいています<はたらく'], pt: 'Eu trabalho numa empresa.' },
+      { pecas: ['わたし', 'は', 'みせ', 'で', 'アルバイト', 'を', 'しています'], pt: 'Eu trabalho meio período numa loja.' },
       { pecas: ['駅', 'の', 'ちかく', 'に', 'すんでいます'], pt: 'Moro perto da estação.' },
-      { pecas: ['やまだ', 'さん', 'は', 'みせ', 'で', 'アルバイト', 'を', 'しています'], pt: 'A Yamada trabalha meio período numa loja.' },
+      { pecas: ['やまだ', 'さん', 'は', 'レストラン', 'で', 'アルバイト', 'を', 'しています'], pt: 'A Yamada trabalha meio período num restaurante.' },
       { pecas: ['たなか', '先生', 'は', 'けっこんしています'], pt: 'O professor Tanaka é casado.' },
       { pecas: ['わたし', 'は', '学校', 'で', '日本語', 'を', 'ならっています<ならう'], pt: 'Eu estou aprendendo japonês na escola.' },
       { pecas: ['しゅくだい', 'が', 'たくさん', 'あります'], pt: 'Tenho muita lição de casa.' },

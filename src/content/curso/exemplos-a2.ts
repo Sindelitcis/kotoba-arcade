@@ -109,7 +109,7 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['日本語', 'が', '少し', '話せます=はなせます<話す'], pt: 'Consigo falar um pouco de japonês.' },
     { pecas: ['ここ', 'で', '写真', 'は', 'とれません<とる'], pt: 'Aqui não dá para tirar foto.' },
     { pecas: ['かんじ', 'が', '読めます=よめます<読む'], pt: 'Consigo ler kanji.' },
-    { pecas: ['あした', 'は', '来られません=こられません<来る'], pt: 'Amanhã não posso vir.' },
+    { pecas: ['明日', 'は', '来られません=こられません<来る'], pt: 'Amanhã não posso vir.' },
     { pecas: ['およげます<およぐ', 'か'], pt: 'Você sabe nadar?' },
   ],
   'koto-ga-dekiru': [
@@ -128,8 +128,8 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
   ],
   'ka-dou-ka': [
     { pecas: ['はんこ', 'が', 'ひつよう', 'かどうか', '分かりません=わかりません<分かる'], pt: 'Não sei se precisa de carimbo.' },
-    { pecas: ['あした', 'やくしょ', 'が', '開く=あく<あく', 'かどうか', 'しらべます<しらべる'], pt: 'Vou ver se a repartição abre amanhã.' },
-    { pecas: ['あした', '来る', 'かどうか', '分かりません=わかりません<分かる'], pt: 'Não sei se venho amanhã.' },
+    { pecas: ['明日', 'やくしょ', 'が', '開く=あく<あく', 'かどうか', 'しらべます<しらべる'], pt: 'Vou ver se a repartição abre amanhã.' },
+    { pecas: ['明日', '来る', 'かどうか', '分かりません=わかりません<分かる'], pt: 'Não sei se venho amanhã.' },
     { pecas: ['この', 'しょるい', 'で', 'いい', 'かどうか', '聞いて=きいて<聞く', 'ください'], pt: 'Pergunte se este documento serve.' },
   ],
   'pergunta-dentro': [
@@ -182,7 +182,7 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['レジ', 'に', '人', 'が', '多い', 'ので', '、', 'あとで', '買います=かいます<買う'], pt: 'Como o caixa está cheio, compro depois.' },
     { pecas: ['この', 'サイズ', 'は', 'ゆるい', 'ので', '、', 'とりかえたい<とりかえる', 'です'], pt: 'Este tamanho está folgado, então queria trocar por outro.' },
     { pecas: ['げんきん', 'が', 'たりない<たりる', 'ので', '、', 'カード', 'で', 'はらいます<はらう'], pt: 'Como o dinheiro vivo não dá, pago com cartão.' },
-    { pecas: ['あした', 'は', 'セール', 'が', 'ある<あります', 'ので', '、', '買い物', 'に', '行きます=いきます<行く'], pt: 'Amanhã tem liquidação, então vou fazer compras.' },
+    { pecas: ['明日', 'は', 'セール', 'が', 'ある<あります', 'ので', '、', '買い物', 'に', '行きます=いきます<行く'], pt: 'Amanhã tem liquidação, então vou fazer compras.' },
   ],
   'dake-shika': [
     { pecas: ['この', '店', 'は', 'げんきん', 'しか', '使えません=つかえません<使う'], pt: 'Esta loja só aceita dinheiro vivo.' },
@@ -203,13 +203,13 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
   'koto-ni-suru': [
     { pecas: ['コンビニ', 'で', '働く', 'こと', 'に', 'しました<する'], pt: 'Decidi trabalhar numa konbini.' },
     { pecas: ['毎日', '日本語', 'を', 'べんきょうする', 'こと', 'に', 'しています'], pt: 'Tenho como regra estudar japonês todo dia.' },
-    { pecas: ['あした', 'から', 'たばこ', 'を', 'やめる', 'こと', 'に', 'しました<する'], pt: 'Decidi parar de fumar a partir de amanhã.' },
+    { pecas: ['明日', 'から', 'たばこ', 'を', 'やめる', 'こと', 'に', 'しました<する'], pt: 'Decidi parar de fumar a partir de amanhã.' },
     { pecas: ['ひるごはん', 'は', '食堂', 'で', '食べる', 'こと', 'に', 'しています'], pt: 'Tenho o costume de almoçar no refeitório.' },
     { pecas: ['もう', 'おさけ', 'は', '飲まない=のまない<飲む', 'こと', 'に', 'しました<する'], pt: 'Decidi não beber mais.' },
   ],
   'koto-ni-naru': [
     { pecas: ['来月', 'から', '工場', 'で', '働く', 'こと', 'に', 'なりました'], pt: 'Ficou decidido que vou trabalhar na fábrica a partir do mês que vem.' },
-    { pecas: ['あした', '店長', 'と', '会う', 'こと', 'に', 'なりました'], pt: 'Ficou combinado que vou me encontrar com o gerente amanhã.' },
+    { pecas: ['明日', '店長', 'と', '会う', 'こと', 'に', 'なりました'], pt: 'Ficou combinado que vou me encontrar com o gerente amanhã.' },
     { pecas: ['来週', '、', 'めんせつ', 'に', '行く', 'こと', 'に', 'なりました'], pt: 'Ficou marcado que vou a uma entrevista semana que vem.' },
     { pecas: ['しんや', 'の', 'シフト', 'に', '入る', 'こと', 'に', 'なりました'], pt: 'Fui escalado para o turno da madrugada.' },
     { pecas: ['来月', 'から', 'じきゅう', 'が', '上がる', 'こと', 'に', 'なりました'], pt: 'Ficou decidido que meu pagamento por hora sobe no mês que vem.' },
@@ -235,13 +235,13 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['先生', 'は', 'もう', 'お読みに=およみに<読む', 'なりました'], pt: 'O professor já leu.' },
     { pecas: ['先生', 'は', '何=なん', 'と', 'おっしゃいました<おっしゃる', 'か'], pt: 'O que o professor disse?' },
     { pecas: ['この', '本', 'を', 'ごらんになりました<ごらんになる', 'か'], pt: 'O senhor viu este livro?' },
-    { pecas: ['社長', 'は', 'あした', 'いらっしゃいます<いらっしゃる'], pt: 'O presidente vem amanhã.', nota: 'Entre colegas da empresa. Para alguém de fora, o presidente é da casa: 社長は あした まいります.' },
+    { pecas: ['社長', 'は', '明日', 'いらっしゃいます<いらっしゃる'], pt: 'O presidente vem amanhã.', nota: 'Entre colegas da empresa. Para alguém de fora, o presidente é da casa: 社長は あした まいります.' },
   ],
   kenjougo: [
     { pecas: ['私', 'は', 'ラファエル', 'と', 'もうします<もうす'], pt: 'Eu me chamo Rafael.' },
-    { pecas: ['あした', 'また', 'まいります<まいる'], pt: 'Volto amanhã de novo.' },
+    { pecas: ['明日', 'また', 'まいります<まいる'], pt: 'Volto amanhã de novo.' },
     { pecas: ['にもつ', 'を', 'お持ちします=おもちします<持つ'], pt: 'Eu levo a bagagem para o senhor.' },
-    { pecas: ['あした', '三時=さんじ<三', 'に', 'うかがいます<うかがう'], pt: 'Amanhã vou aí às três.' },
+    { pecas: ['明日', '三時=さんじ<三', 'に', 'うかがいます<うかがう'], pt: 'Amanhã vou aí às três.' },
     { pecas: ['私', 'が', 'いたします<いたす'], pt: 'Eu faço.' },
     { pecas: ['写真', 'を', 'はいけんしました<はいけんする'], pt: 'Vi as fotos.', nota: 'はいけんする é o "ver" humilde: as fotos são de quem está acima.' },
   ],
@@ -278,7 +278,7 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
 
   /* Unidade 10 */
   nakereba: [
-    { pecas: ['あした', 'は', '早く=はやく<早い', '起きなければ=おきなければ<起きる', 'なりません<なる'], pt: 'Amanhã tenho de acordar cedo.' },
+    { pecas: ['明日', 'は', '早く=はやく<早い', '起きなければ=おきなければ<起きる', 'なりません<なる'], pt: 'Amanhã tenho de acordar cedo.' },
     { pecas: ['せいふく', 'を', '着なければ=きなければ<着る', 'なりません<なる'], pt: 'É obrigatório vestir o uniforme.' },
     { pecas: ['きそく', 'は', 'まもらなければ<まもる', 'なりません<なる'], pt: 'É preciso cumprir as regras.' },
     { pecas: ['ここ', 'で', 'は', 'マスク', 'を', 'しなければ<する', 'なりません<なる'], pt: 'Aqui é obrigatório usar máscara.' },
@@ -287,7 +287,7 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
   nakutemo: [
     { pecas: ['土曜日', 'は', '来なくても=こなくても<来る', 'いい', 'です'], pt: 'No sábado não precisa vir.' },
     { pecas: ['レシート', 'は', 'なくても<あります', 'いい', 'です'], pt: 'Não precisa da nota fiscal.' },
-    { pecas: ['あした', 'は', '会社', 'に', '行かなくても=いかなくても<行く', 'いい', 'です'], pt: 'Amanhã não precisa ir à empresa.' },
+    { pecas: ['明日', 'は', '会社', 'に', '行かなくても=いかなくても<行く', 'いい', 'です'], pt: 'Amanhã não precisa ir à empresa.' },
     { pecas: ['日本語', 'で', '書かなくても=かかなくても<書く', 'いい', 'です'], pt: 'Não precisa escrever em japonês.' },
     { pecas: ['ぜんぶ', '食べなくても=たべなくても<食べる', 'いい', 'です', 'よ'], pt: 'Não precisa comer tudo, viu?' },
   ],
@@ -308,17 +308,24 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
   /* Unidade 11 */
   kamoshirenai: [
     { pecas: ['これ', 'は', 'かぜ', 'かもしれません'], pt: 'Isto pode ser resfriado.' },
-    { pecas: ['あした', 'は', '雨', 'が', 'ふる', 'かもしれません'], pt: 'Talvez chova amanhã.' },
+    { pecas: ['明日', 'は', '雨', 'が', 'ふる', 'かもしれません'], pt: 'Talvez chova amanhã.' },
     { pecas: ['インフルエンザ', 'かもしれません'], pt: 'Pode ser gripe.' },
     { pecas: ['たなか', 'さん', 'は', '来ない=こない<来る', 'かもしれません'], pt: 'Talvez o Tanaka não venha.' },
     { pecas: ['ほね', 'が', 'おれている<おれる', 'かもしれません'], pt: 'Talvez o osso esteja quebrado.' },
   ],
   hazu: [
     { pecas: ['たなか', 'さん', 'は', 'もう', '来る', 'はず', 'です'], pt: 'O Tanaka já deve estar chegando.' },
-    { pecas: ['あした', 'は', '休み', 'の', 'はず', 'です'], pt: 'Amanhã deve ser folga.' },
+    { pecas: ['明日', 'は', '休み', 'の', 'はず', 'です'], pt: 'Amanhã deve ser folga.' },
     { pecas: ['店長', 'は', 'その', 'こと', 'を', '知っている=しっている<知る', 'はず', 'です'], pt: 'O gerente deve saber disso.' },
     { pecas: ['かぎ', 'は', 'かばん', 'の', '中', 'に', 'ある<あります', 'はず', 'です'], pt: 'A chave deve estar dentro da bolsa.' },
     { pecas: ['この', '店', 'は', '今日', '休み', 'じゃない', 'はず', 'です'], pt: 'Esta loja não deve estar fechada hoje.' },
+  ],
+  'you-ni-iu': [
+    { pecas: ['店長', 'は', 'わたし', 'に', '早く=はやく<早い', '来る', 'ように', '言いました=いいました<言う'], pt: 'O gerente me disse para vir cedo.' },
+    { pecas: ['先生', 'は', '学生', 'に', 'しゅくだい', 'を', 'わすれない<わすれる', 'ように', '言いました=いいました<言う'], pt: 'O professor disse aos alunos para não esquecerem a lição.' },
+    { pecas: ['母', 'は', 'いつも', 'やさい', 'を', '食べる', 'ように', '言います=いいます<言う'], pt: 'Minha mãe sempre diz para eu comer verdura.' },
+    { pecas: ['友だち', 'に', '写真', 'を', 'とる', 'ように', 'たのみました<たのむ'], pt: 'Pedi a um amigo que tirasse a foto.' },
+    { pecas: ['店長', 'に', 'シフト', 'を', '見せる', 'ように', 'たのみました<たのむ'], pt: 'Pedi ao gerente que me mostrasse a escala.' },
   ],
   'you-da': [
     { pecas: ['ねつ', 'が', 'ある<あります', 'ようです'], pt: 'Parece que estou com febre.' },
@@ -329,7 +336,7 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
   ],
   'sou-ouvi': [
     { pecas: ['たなか', 'さん', 'は', '入院した=にゅういんした<入院する', 'そうです'], pt: 'Dizem que o Tanaka foi internado.' },
-    { pecas: ['あした', 'は', 'ゆき', 'が', 'ふる', 'そうです'], pt: 'Dizem que amanhã vai nevar.' },
+    { pecas: ['明日', 'は', 'ゆき', 'が', 'ふる', 'そうです'], pt: 'Dizem que amanhã vai nevar.' },
     { pecas: ['先生', 'は', 'かぜ', 'だ', 'そうです'], pt: 'Dizem que o professor está resfriado.' },
     { pecas: ['あの', '病院', 'は', '日曜日', 'も', '開いている=あいている<あく', 'そうです'], pt: 'Dizem que aquele hospital abre também no domingo.' },
   ],
@@ -338,6 +345,13 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['先生', 'は', '今日', '休み', 'らしい', 'です'], pt: 'Parece que o professor está de folga hoje.' },
     { pecas: ['あの', '人', 'は', '医者', 'らしい', 'です'], pt: 'Parece que aquela pessoa é médica.' },
     { pecas: ['今日', 'は', 'なつ', 'らしい', '天気', 'です'], pt: 'Hoje está um tempo típico de verão.' },
+  ],
+  'tara-ii': [
+    { pecas: ['どう', 'したら<する', 'いい', 'です', 'か'], pt: 'O que eu faço?' },
+    { pecas: ['どこ', 'で', '薬', 'を', '買ったら=かったら<買う', 'いい', 'です', 'か'], pt: 'Onde eu compro o remédio?' },
+    { pecas: ['何時', 'に', '行けば=いけば<行く', 'いい', 'です', 'か'], pt: 'A que horas eu devo ir?' },
+    { pecas: ['だれ', 'に', '聞いたら=きいたら<聞く', 'いい', 'です', 'か'], pt: 'A quem eu devo perguntar?' },
+    { pecas: ['この', '紙', 'に', '何', 'を', '書けば=かけば<書く', 'いい', 'です', 'か'], pt: 'O que eu devo escrever neste papel?' },
   ],
 
   /* Unidade 12 */
@@ -477,7 +491,7 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['四時', 'までに', '駅', 'に', '着きたい=つきたい<着く', 'です'], pt: 'Quero chegar à estação até as quatro.' },
     { pecas: ['金曜日', 'までに', 'しゅくだい', 'を', '出して=だして<出す', 'ください'], pt: 'Entregue a lição até sexta.' },
     { pecas: ['五時=ごじ<五', 'までに', '帰ります=かえります<帰る'], pt: 'Volto até as cinco.' },
-    { pecas: ['あした', 'までに', 'れんらくして<れんらくする', 'ください'], pt: 'Entre em contato até amanhã.' },
+    { pecas: ['明日', 'までに', 'れんらくして<れんらくする', 'ください'], pt: 'Entre em contato até amanhã.' },
     { pecas: ['何時', 'までに', '行けば=いけば<行く', 'いい', 'です', 'か'], pt: 'Até que horas eu tenho de ir?' },
   ],
 
@@ -512,14 +526,14 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
 
   /* Unidade 18 */
   inyou: [
-    { pecas: ['たなか', 'さん', 'は', 'あした', '来る', 'と', '言いました=いいました<言う'], pt: 'O Tanaka disse que vem amanhã.' },
+    { pecas: ['たなか', 'さん', 'は', '明日', '来る', 'と', '言いました=いいました<言う'], pt: 'O Tanaka disse que vem amanhã.' },
     { pecas: ['ニュース', 'で', '、', '雨', 'が', 'ふる', 'と', '言っていました=いっていました<言う'], pt: 'No noticiário, disseram que vai chover.' },
     { pecas: ['先生', 'は', 'しゅくだい', 'は', 'ない<あります', 'と', '言いました=いいました<言う'], pt: 'O professor disse que não tem lição.' },
     { pecas: ['友だち', 'は', '日本', 'が', '好き', 'だ', 'と', '言っていました=いっていました<言う'], pt: 'Meu amigo disse que gosta do Japão.' },
-    { pecas: ['てんきよほう', 'で', 'あした', 'は', 'はれる', 'と', '言っていました=いっていました<言う'], pt: 'A previsão do tempo disse que amanhã vai fazer sol.' },
+    { pecas: ['てんきよほう', 'で', '明日', 'は', 'はれる', 'と', '言っていました=いっていました<言う'], pt: 'A previsão do tempo disse que amanhã vai fazer sol.' },
   ],
   tte: [
-    { pecas: ['あした', 'は', '休み', 'だ', 'って'], pt: 'Disseram que amanhã é folga.' },
+    { pecas: ['明日', 'は', '休み', 'だ', 'って'], pt: 'Disseram que amanhã é folga.' },
     { pecas: ['ラファエル', 'って', '人', '、', '知ってる=しってる<知る'], fim: '？', pt: 'Você conhece um tal de Rafael?' },
     { pecas: ['たなか', 'さん', '、', '今日', '来ない=こない<来る', 'って'], pt: 'O Tanaka disse que não vem hoje.' },
     { pecas: ['この', '店', '、', 'おいしい', 'って'], pt: 'Dizem que este restaurante é gostoso.' },
@@ -562,7 +576,7 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['あんな', 'こと', 'を', '言わなければ=いわなければ<言う', 'よかった<いい'], pt: 'Não devia ter dito aquilo.' },
   ],
   kana: [
-    { pecas: ['あした', 'は', '雨', 'かな'], pt: 'Será que chove amanhã?' },
+    { pecas: ['明日', 'は', '雨', 'かな'], pt: 'Será que chove amanhã?' },
     { pecas: ['この', '店', '、', 'まだ', '開いている=あいている<空く', 'かな'], pt: 'Será que esta loja ainda está aberta?' },
     { pecas: ['たなか', 'さん', 'は', '来る', 'かな'], pt: 'Será que o Tanaka vem?' },
     { pecas: ['これ', '、', '何=なん', 'かな'], pt: 'O que será isto?' },
@@ -599,12 +613,12 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
   ],
   nakya: [
     { pecas: ['もう', '行かなきゃ=いかなきゃ<行く'], pt: 'Já tenho de ir.' },
-    { pecas: ['あした', 'は', '早く=はやく<早い', '起きなきゃ=おきなきゃ<起きる'], pt: 'Amanhã tenho de acordar cedo.' },
+    { pecas: ['明日', 'は', '早く=はやく<早い', '起きなきゃ=おきなきゃ<起きる'], pt: 'Amanhã tenho de acordar cedo.' },
     { pecas: ['薬', 'を', '飲まないと=のまないと<飲む'], pt: 'Tenho de tomar o remédio.' },
     { pecas: ['五時=ごじ<五', 'まで', 'に', '帰らないと=かえらないと<帰る'], pt: 'Tenho de voltar até as cinco.' },
   ],
   'koto-ga-aru': [
-    { pecas: ['ときどき', '漢字', 'を', 'まちがえる', 'こと', 'が', 'あります'], pt: 'Às vezes erro o kanji.' },
+    { pecas: ['時々', '漢字', 'を', 'まちがえる', 'こと', 'が', 'あります'], pt: 'Às vezes erro o kanji.' },
     { pecas: ['先生', 'の', '日本語', 'が', '分からない=わからない<分かる', 'こと', 'が', 'あります'], pt: 'Às vezes não entendo o japonês do professor.' },
     { pecas: ['電車', 'が', 'おくれる', 'こと', 'が', 'あります'], pt: 'Às vezes o trem atrasa.' },
     { pecas: ['日曜日', 'も', '働く', 'こと', 'が', 'あります'], pt: 'Às vezes trabalho também no domingo.' },

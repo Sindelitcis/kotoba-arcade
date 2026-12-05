@@ -10,7 +10,8 @@ import { describe, expect, it } from 'vitest';
 import { grafiasDe } from '../src/curso/grafias';
 import { vocabularioAte } from '../src/curso/exemplos';
 import { corpus } from './corpus-do-curso';
-import { EM_KANA, ESPECIAIS_DO_DIA, grafiaEnsinada, KAN } from './leituras-alinhar';
+import { UNIDADES, palavrasDa } from '../src/content/curso';
+import { cartoes, EM_KANA, ESPECIAIS_DO_DIA, grafiaEnsinada, KAN } from './leituras-alinhar';
 
 /**
  * Peças que ficam em kana mesmo com o kanji ensinado, cada uma com o motivo:
@@ -35,7 +36,7 @@ describe('a palavra que o aluno já lê em kanji não volta para o kana', () => 
         if (AUXILIAR.has(palavra) && /[てで]$/u.test(f.e.pecas[i - 1]?.t ?? '')) return;
         const gs = (p.base ? grafiasDe(p.t, p.base) : grafiasDe(p.t)).filter(
           (g) =>
-            /^[一-鿿々]+[ぁ-ゖ]*$/u.test(g) &&
+            /^[おご]?[一-鿿々][一-鿿々ぁ-ゖ]*$/u.test(g) &&
             grafiaEnsinada(g, p.kana, f.u.ordem) &&
             // 今日 e 今年 se leem pela palavra, não kanji por kanji: valem depois que entram no vocabulário.
             (!ESPECIAIS_DO_DIA.has(g) || v.has(g)),
@@ -44,5 +45,53 @@ describe('a palavra que o aluno já lê em kanji não volta para o kana', () => 
       });
     }
     expect(voltas).toEqual([]);
+  });
+});
+
+/**
+ * Palavras em kana cuja grafia com kanji o curso não cobra, cada uma com o motivo. A grafia do JMdict
+ * usa um kanji que o curso ensina, mas a palavra se escreve com outro, ou em kana:
+ */
+const SEM_KANJI: Readonly<Record<string, string>> = {
+  たいへん: '大変: 変 não é ensinado (大へん não é grafia)',
+  ありがとう: 'escrita em kana',
+  え: '絵: o kanji não é ensinado (画 é "pintura" em 映画, outra palavra)',
+  つける: 'ligar a luz é 点ける/付ける, não 着ける',
+  ちゃわん: '茶碗: 碗 não é ensinado',
+  ほかに: '他に: 他 não é ensinado (外に é outro sentido)',
+  ひあたり: '日当たり: 当 não é ensinado',
+  まにあう: '間に合う: 合 não é ensinado',
+  のぼる: 'subir montanha é 登る, kanji que o curso não ensina',
+  とりにく: 'o comum é 鶏肉, kanji que o curso não ensina',
+  だい: 'o contador aparece em kanji dentro de 一台 (a2-16)',
+  おはようございます: 'cumprimento, escrito em kana',
+  おかえりなさい: 'cumprimento, escrito em kana',
+  うち: '"casa, a minha casa" em kana é o comum (家 se lê いえ no curso)',
+  さま: '様: o kanji não é ensinado (方 é outra palavra)',
+};
+
+// Quarta rodada (05/12/2026, pilar 1): o teste anterior só cobrava a palavra cujas leituras já tinham
+// cartão, e nenhum cartão novo entrou. 時々, 動物園, 水道, 大体, 昼間, 楽しむ, 真ん中 e outras ficaram
+// em kana o curso inteiro sem falhar nada. Aqui basta o curso ensinar os kanji (em qualquer leitura):
+// a palavra tem de aparecer em kanji até o fim do curso, com o cartão de cada leitura dela.
+describe('toda palavra cujos kanji o curso ensina aparece em kanji', () => {
+  it('a palavra em kana aparece em kanji até o fim do curso, com cartão de cada leitura', () => {
+    const fim = Math.max(...UNIDADES.map((u) => u.ordem));
+    const vistas = new Set<string>();
+    for (const f of corpus()) for (const p of f.e.pecas) vistas.add(p.t);
+    for (const u of UNIDADES) for (const p of palavrasDa(u)) vistas.add(p.jp);
+    const vocab = vocabularioAte(fim);
+    const kanjiDoCurso = new Set(cartoes.map((c) => c.k));
+    const faltam: string[] = [];
+    for (const u of UNIDADES)
+      for (const p of palavrasDa(u)) {
+        if (KAN.test(p.jp) || !/^[ぁ-ゖー]+$/u.test(p.jp) || EM_KANA.has(p.jp) || p.jp in SEM_KANJI) continue;
+        const gs = grafiasDe(p.jp).filter((g) => /^[おご]?[一-鿿々][一-鿿々ぁ-ゖ]*$/u.test(g) && [...g].every((c) => !KAN.test(c) || c === '々' || kanjiDoCurso.has(c)));
+        if (!gs.length) continue;
+        // Leitura especial (今日, 明日): vale a palavra no vocabulário, com a nota que explica.
+        const lida = (g: string) => (vocab.has(g) && vocab.get(g)!.kana === p.kana && !!vocab.get(g)!.nota) || grafiaEnsinada(g, p.kana, fim);
+        if (!gs.some((g) => vistas.has(g) && lida(g))) faltam.push(`${u.id} ${p.jp}: ${gs.join(', ')}`);
+      }
+    expect(faltam).toEqual([]);
   });
 });

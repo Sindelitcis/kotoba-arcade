@@ -91,8 +91,8 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
     frases: [
       { pecas: ['ラファエル', 'は', '早く=はやく<早い', '起きました=おきました<起きる'], pt: 'O Rafael acordou cedo.' },
       { pecas: ['店', 'で', 'みなさん', 'に', 'あいさつしました<あいさつする'], pt: 'Na loja, cumprimentou todo mundo.' },
-      { pecas: ['せんぱい', 'が', '仕事', 'を', 'おしえて<おしえる', 'くれました<くれる'], pt: 'Um veterano ensinou o serviço a ele.' },
-      { pecas: ['ラファエル', 'は', 'おさら', 'を', 'おとして<おとす', 'しまいました<しまう'], pt: 'O Rafael deixou um prato cair.' },
+      { pecas: ['せんぱい', 'が', '仕事', 'を', 'おしえて<おしえる', 'くれました<くれる'], pt: 'A senpai ensinou o serviço a ele.' },
+      { pecas: ['ラファエル', 'は', 'パン', 'を', 'おとして<おとす', 'しまいました<しまう'], pt: 'O Rafael deixou o pão cair.' },
       { pecas: ['でも', '、', 'みんな', 'やさしかった<やさしい', 'です'], pt: 'Mas todos foram gentis.' },
     ],
   },
@@ -165,7 +165,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['家', 'から', '店', 'まで', 'は', '近い', 'です'], pt: 'Da casa até a loja é perto.' },
       { pecas: ['行く', 'とき', '、', '公園', 'の', '中', 'を', '通ります=とおります<通る'], pt: 'No caminho, ele passa por dentro do parque.' },
       { pecas: ['きのう', 'は', '雨', 'が', 'ふらない<ふる', 'うちに', '、', '帰りました=かえりました<帰る'], pt: 'Ontem, voltou para casa antes que chovesse.' },
-      { pecas: ['あした', 'は', '九時', 'までに', '店', 'に', '着かなければ=つかなければ<着く', 'なりません<なる'], pt: 'Amanhã, tem de chegar à loja até as nove.' },
+      { pecas: ['明日', 'は', '九時', 'までに', '店', 'に', '着かなければ=つかなければ<着く', 'なりません<なる'], pt: 'Amanhã, tem de chegar à loja até as nove.' },
     ],
   },
   'a2-17': {

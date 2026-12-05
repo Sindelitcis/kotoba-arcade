@@ -4,7 +4,8 @@ import { palavrasDa, UNIDADES } from '../src/content/curso';
 import { cartaoDaPalavra, cartaoDoKanji } from '../src/curso/cartoes';
 import { kanjiAte } from '../src/curso/exemplos';
 
-const KANJI = /[一-鿿々]/gu;
+// 々 só repete o kanji de antes (時々): não é kanji a ensinar.
+const KANJI = /[一-鿿]/gu;
 
 /** Os kanji do texto que ainda não foram ensinados até a unidade de ordem `ordem`. */
 function naoEnsinados(texto: string, ordem: number): string[] {

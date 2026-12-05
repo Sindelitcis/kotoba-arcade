@@ -286,6 +286,7 @@ export const A1: readonly UnidadeEscrita[] = [
       { k: '安', leitura: 'やす', em: '安い', extra: true },
     ],
     palavras: [
+      'いらっしゃいませ|いらっしゃいませ|seja bem-vindo (quem atende diz)|O funcionário diz quando o cliente entra; o cliente não responde.',
       'これ|これ|isto (perto de mim)',
       'それ|それ|isso (perto de você)',
       'あれ|あれ|aquilo (longe dos dois)',
@@ -1079,6 +1080,7 @@ export const A1: readonly UnidadeEscrita[] = [
         muda: 'Em 出口 (unidade 7), 出 era で, de 出る (でる), "sair". Em 出す, 出 se lê だ: "pôr para fora, entregar": ゴミを出す, jogar o lixo.',
       },
       { k: '入', leitura: 'い', em: '入れる', muda: 'Em 入る, entrar, 入 é はい; em 入口, いり. Em 入れる, pôr dentro, lê-se い: o mesmo kanji, com a terminação em kana mostrando qual verbo é.' },
+      { k: '時', leitura: 'とき', em: '時々', muda: 'Em 何時, 時 é じ, a hora. Em 時々, "às vezes", lê-se とき. A marquinha depois do 時 repete o kanji: 時々 é 時時 escrito curto.' },
     ],
     palavras: [
       '入る|はいる|entrar',
@@ -1121,6 +1123,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'とけい|とけい|relógio',
       'でんき|でんき|luz; eletricidade',
       '入れる|いれる|pôr dentro|Na unidade 13, em kana; agora com o kanji.',
+      '時々|ときどき|às vezes|Na unidade 6, em kana; agora com o kanji. A marquinha depois do 時 só repete o kanji.',
     ],
     notas: [
       {

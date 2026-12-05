@@ -350,6 +350,8 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
       'めんきょ|めんきょ|carteira, licença',
       'けいさつ|けいさつ|polícia',
       'こうつう|こうつう|trânsito, transporte',
+      '明日|あした|amanhã|Na unidade 3, em kana; agora com o kanji. Leitura especial: a palavra inteira se lê あした.',
+      '明後日|あさって|depois de amanhã|Na unidade 3, em kana; agora com o kanji. Leitura especial: a palavra inteira se lê あさって.',
     ],
     notas: [
       {
@@ -389,7 +391,7 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
       '別|べつ|outro, separado',
       '手|て|mão',
       '手紙|てがみ|carta',
-      '切手|きって|selo',
+      '切手|きって|selo|Leitura especial: 切 e 手 juntos se leem きって.',
       '使う|つかう|usar|É o つかう do A1, agora com o kanji.',
       'こうざ|こうざ|conta (no banco)',
       'つうちょう|つうちょう|caderneta do banco',
@@ -434,6 +436,7 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
       'アフリカ|アフリカ|África',
       'インターネット|インターネット|internet',
       '上手|じょうず|bom em (alguma coisa)|Na unidade 16, em kana; agora com o kanji. Leitura especial: じょうず; o 手 aqui soa ず.',
+      '下手|へた|ruim em (alguma coisa)|Na unidade 16, em kana; agora com o kanji. Leitura especial: へた, o contrário de 上手.',
     ],
     notas: [
       {

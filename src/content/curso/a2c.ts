@@ -10,7 +10,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
     numero: 11,
     titulo: 'Médico e farmácia',
     consigo: 'dizer o que sinto, o que parece e o que ouvi dizer',
-    gramatica: ['kamoshirenai', 'you-da', 'sou-ouvi', 'rashii'],
+    gramatica: ['kamoshirenai', 'you-da', 'sou-ouvi', 'rashii', 'tara-ii'],
     kanji: [
       { k: '医', leitura: 'い', em: '医者' },
       { k: '者', leitura: 'しゃ', em: '医者' },
@@ -26,6 +26,8 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       { k: '死', leitura: 'し', em: '死ぬ' },
       { k: '運', leitura: 'うん', em: '運動', muda: 'Em 運ぶ (unidade 3), 運 era はこ, de carregar. Em 運動, exercício, vem a leitura chinesa うん.' },
       { k: '動', leitura: 'どう', em: '運動', muda: 'Em 動く, com く em kana, 動 é うご. Em 運動, junto de outro kanji, é a chinesa どう.' },
+      { k: '多', leitura: 'た', em: '多分', muda: 'Em 多い, 多 é おお. Em 多分, "talvez", lê-se た.' },
+      { k: '足', leitura: 'た', em: '足りる', muda: 'Em 足, o pé, lê-se あし. Em 足りる (bastar) e 足す (somar), lê-se た.' },
     ],
     palavras: [
       '医者|いしゃ|médico|É o いしゃ do A1, agora com os kanji: 医 é curar, 者 é a pessoa.',
@@ -76,6 +78,9 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       '気持ち|きもち|sensação; o que se sente',
       '運動|うんどう|exercício físico',
       '自動車|じどうしゃ|automóvel|Na unidade 7, em kana; agora com o kanji: 自 de 自分, 動 de 運動 e 車.',
+      '多分|たぶん|talvez, provavelmente|Na unidade 19, em kana; agora com o kanji.',
+      '足りる|たりる|bastar, ser suficiente|Na unidade 6 do A2, em kana; agora com o kanji.',
+      '足す|たす|somar, acrescentar|Na unidade 5 do A2, em kana; agora com o kanji.',
     ],
     notas: [
       {
@@ -220,6 +225,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       { k: '海', leitura: 'うみ', em: '海' },
       { k: '走', leitura: 'はし', em: '走る' },
       { k: '歩', leitura: 'ある', em: '歩く' },
+      { k: '品', leitura: 'ひん', em: '食料品', muda: 'Em 品物, 品 é しな. Em 食料品, os alimentos, lê-se ひん.' },
     ],
     palavras: [
       '楽しい|たのしい|divertido, gostoso de fazer|É o たのしい do A1, agora com o kanji.',
@@ -276,6 +282,9 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       'そんな|そんな|um desses, desse tipo',
       'あんな|あんな|um daqueles, daquele tipo',
       'そう|そう|assim; é isso|そうですか: ah, é? そうですね: pois é.',
+      '楽しむ|たのしむ|aproveitar, curtir|Na unidade 1 do A2, em kana; agora com o kanji.',
+      '食料品|しょくりょうひん|alimentos (seção de mercado)|Na unidade 6 do A2, em kana; agora com o kanji.',
+      'お会計|おかいけい|a conta (no restaurante)|Na unidade 5, em kana; agora com o kanji.',
     ],
     notas: [
       {

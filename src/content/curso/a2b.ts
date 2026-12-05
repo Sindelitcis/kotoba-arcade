@@ -209,6 +209,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       { k: '問', leitura: 'もん', em: '質問' },
       { k: '答', leitura: 'こた', em: '答える' },
       { k: '知', leitura: 'し', em: '知る' },
+      { k: '上', leitura: 'うわ', em: '上着', muda: 'Em 上 (unidade 8), うえ; em 上がる, あ; em 以上, じょう. Em 上着, a roupa que vai por cima, lê-se うわ.' },
     ],
     palavras: [
       '私|わたし|eu|É o わたし do A1, agora com o kanji. Na fala bem formal, como numa entrevista, o mesmo 私 se lê わたくし.',
@@ -261,6 +262,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'れきし|れきし|história',
       'けんきゅうしつ|けんきゅうしつ|sala do professor, laboratório',
       '知らせる|しらせる|avisar, informar|Na unidade 5 do A2, em kana; agora com o kanji.',
+      '上着|うわぎ|casaco, blusa de cima|Na unidade 11, em kana; agora com o kanji. O 着 de 着る (き) aqui soa ぎ.',
     ],
     notas: [
       {
@@ -298,6 +300,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       { k: '早', leitura: 'はや', em: '早い' },
       { k: '起', leitura: 'お', em: '起きる' },
       { k: '帰', leitura: 'かえ', em: '帰る' },
+      { k: '真', leitura: 'ま', em: '真ん中', muda: 'Em 写真, 真 é しん. Em 真ん中, bem no meio, lê-se ま.' },
     ],
     palavras: [
       '始める|はじめる|começar (alguma coisa)',
@@ -353,6 +356,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'させる|させる|fazer (alguém) fazer; deixar fazer',
       '特急|とっきゅう|trem expresso|Na unidade 1 do A2, em kana; agora com o kanji.',
       '帰り|かえり|volta, caminho de volta|Na unidade 1 do A2, em kana; agora com o kanji.',
+      '真ん中|まんなか|meio, centro|Na unidade 2 do A2, em kana; agora com o kanji.',
     ],
     notas: [
       {
@@ -369,7 +373,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
     numero: 10,
     titulo: 'Regras do trabalho',
     consigo: 'entender o que é obrigatório, o que não precisa e o que é proibido',
-    gramatica: ['nakereba', 'nakya', 'meirei', 'hazu'],
+    gramatica: ['nakereba', 'nakya', 'meirei', 'hazu', 'you-ni-iu'],
     kanji: [
       { k: '注', leitura: 'ちゅう', em: '注意' },
       { k: '意', leitura: 'い', em: '注意' },
@@ -397,8 +401,10 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       },
       { k: '安', leitura: 'あん', em: '安心', muda: 'Em 安い, com kana no fim, é やす. Em 安心, junto de 心, é a chinesa あん: coração tranquilo.' },
       { k: '火', leitura: 'ひ', em: '火', muda: 'Em 火曜日, junto de outros kanji, 火 é か. Sozinho, fogo, é a leitura japonesa ひ.' },
+      { k: '屋', leitura: 'おく', em: '屋上', muda: 'Em 本屋, 屋 é や, a loja. Em 屋上, o terraço em cima do prédio, lê-se おく.' },
     ],
     palavras: [
+      'お先にしつれいします|おさきにしつれいします|com licença, já vou (saindo antes dos colegas)|Quem sai do trabalho antes dos outros diz isso; quem fica responde おつかれさまです.',
       '注意|ちゅうい|atenção, cuidado',
       '注意する|ちゅういする|tomar cuidado; chamar a atenção de alguém',
       '悪い|わるい|ruim, mau|É o わるい do A1, agora com o kanji.',
@@ -443,6 +449,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'かまう|かまう|importar-se|Quase sempre no negativo: かまいません, não tem problema.',
       '火事|かじ|incêndio',
       '火|ひ|fogo',
+      '屋上|おくじょう|terraço do prédio|Na unidade 2 do A2, em kana; agora com o kanji.',
     ],
     notas: [
       {

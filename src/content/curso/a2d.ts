@@ -255,6 +255,8 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       { k: '口', leitura: 'こう', em: '人口', muda: 'Sozinho, 口 é くち; em 出口, ぐち. Em 人口, junto de 人, é a leitura chinesa こう: as bocas de um lugar, a população.' },
       { k: '行', leitura: 'おこな', em: '行う', muda: 'Em 行く, 行 é い. Em 行う, outra palavra japonesa com o mesmo kanji, lê-se おこな: realizar, mais da escrita.' },
       { k: '西', leitura: 'せい', em: '西洋', muda: 'Sozinho, 西 é にし, oeste. Em 西洋, junto de 洋, é a leitura chinesa せい: o Ocidente.' },
+      { k: '物', leitura: 'ぶつ', em: '動物', muda: 'Sozinho, 物 é もの. Junto de outro kanji, como em 動物 e 見物, lê-se ぶつ.' },
+      { k: '間', leitura: 'ま', em: '昼間', muda: 'Em 時間, 間 é かん; sozinho, あいだ. Em 昼間, o tempo de dia, lê-se ま.' },
     ],
     palavras: [
       '世界|せかい|mundo',
@@ -305,6 +307,12 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       '行う|おこなう|realizar (na escrita)',
       '研究室|けんきゅうしつ|sala de pesquisa, laboratório|Na unidade 8 do A2, em kana; agora com o kanji.',
       '世話|せわ|cuidado, ajuda|Na unidade 9 do A2, em kana; agora com o kanji.',
+      '今朝|けさ|hoje de manhã|Na unidade 3, em kana; agora com o kanji. Leitura especial: a palavra inteira se lê けさ.',
+      '動物|どうぶつ|animal|Na unidade 19, em kana; agora com o kanji.',
+      '動物園|どうぶつえん|zoológico|Na unidade 13 do A2, em kana; agora com o kanji.',
+      '見物|けんぶつ|passeio para conhecer um lugar|Na unidade 1 do A2, em kana; agora com o kanji.',
+      '昼間|ひるま|durante o dia|Na unidade 7 do A2, em kana; agora com o kanji.',
+      '映画館|えいがかん|cinema|Na unidade 12, em kana; agora com o kanji.',
     ],
     notas: [
       {
@@ -335,6 +343,11 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
         muda: 'No A1, 東 era ひがし, o leste (東口). Em 東京, a "capital do leste", vem a leitura chinesa とう.',
       },
       { k: '生', leitura: 'い', em: '生きる', muda: 'Em 先生, 生 é せい; em 生まれる, う. No verbo 生きる, viver, com きる em kana, lê-se い.' },
+      { k: '使', leitura: 'し', em: '大使館', muda: 'Em 使う, 使 é つか. Em 大使館, a embaixada, lê-se し.' },
+      { k: '海', leitura: 'かい', em: '海外', muda: 'Sozinho, 海 é うみ. Em 海外, "fora do país", lê-se かい.' },
+      { k: '道', leitura: 'どう', em: '水道', muda: 'Sozinho, 道 é みち. Em 水道, a água encanada, lê-se どう.' },
+      { k: '体', leitura: 'たい', em: '大体', muda: 'Sozinho, 体 é からだ. Em 大体, "mais ou menos", lê-se たい.' },
+      { k: '別', leitura: 'わか', em: '別れる', muda: 'Em 別, "outro, separado", lê-se べつ. Em 別れる, despedir-se, lê-se わか.' },
     ],
     palavras: [
       '去年|きょねん|ano passado|É o きょねん do A1, agora com os kanji.',
@@ -348,7 +361,7 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       '見送る|みおくる|despedir-se (de quem parte), acompanhar até a saída',
       'いなか|いなか|interior, cidade pequena',
       'ふるさと|ふるさと|terra natal',
-      'わかれる|わかれる|separar-se, despedir-se',
+      '別れる|わかれる|separar-se, despedir-se',
       'なつかしい|なつかしい|que dá saudade (de algo do passado)',
       'こうかい|こうかい|arrependimento',
       'こうかいする|こうかいする|arrepender-se',
@@ -384,6 +397,10 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       '一度|いちど|uma vez',
       'おいわい|おいわい|comemoração; presente de parabéns',
       'しょうたい|しょうたい|convite',
+      '大使館|たいしかん|embaixada|Na unidade 13, em kana; agora com o kanji. 大 aqui é たい, como em 大切.',
+      '海外|かいがい|exterior (fora do país)|Na unidade 1 do A2, em kana; agora com o kanji.',
+      '水道|すいどう|água encanada|Na unidade 2 do A2, em kana; agora com o kanji.',
+      '大体|だいたい|mais ou menos, quase tudo|Na unidade 14 do A2, em kana; agora com o kanji.',
     ],
     notas: [
       {
