@@ -82,6 +82,8 @@ export function comContador(t: string): string[] {
  */
 const OUTRAS_FORMAS: Readonly<Record<string, readonly string[]>> = {
   はたち: ['にじゅっさい', 'にじっさい', '二十さい', '20さい', '20歳', '二十歳'],
+  // バイト é como quase todo mundo diz アルバイト.
+  あるばいと: ['バイト'],
 };
 
 /**

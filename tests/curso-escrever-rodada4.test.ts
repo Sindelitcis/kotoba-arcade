@@ -218,7 +218,7 @@ describe('cada regra vale em todos os exemplos do curso', () => {
         if (fraseCasual(e)) {
           n++;
           if (!aceita) erros.push(`casual ${e.jp}: sem ${p.t}`);
-        } else if (aceita && p.t !== 'は') erros.push(`polida ${e.jp}: sem ${p.t}`);
+        } else if (aceita && p.t !== 'は' && !(p.t === 'を' && /^(し|す|さ)/u.test(e.pecas[i + 1]?.t ?? ''))) erros.push(`polida ${e.jp}: sem ${p.t}`);
       });
     expect(n).toBeGreaterThan(10);
     expect(erros).toEqual([]);
@@ -256,6 +256,42 @@ describe('cada regra vale em todos os exemplos do curso', () => {
     }
     expect(n).toBeGreaterThan(50);
     expect(erros).toEqual([]);
+  });
+});
+
+describe('outras respostas certas que o aluno daria', () => {
+  const certas: [string, string][] = [
+    ['コンビニでアルバイトをしています', 'コンビニでアルバイトしています'],
+    ['コンビニでアルバイトをしています', 'コンビニでバイトをしています'],
+    ['うちにかえったら、へんじをします', '家に帰ったら返事します'],
+    ['あしたは雨でしょう', '明日は雨が降るでしょう'],
+    ['あしたは雨でしょう', 'あしたは雨がふるでしょう'],
+    ['質問はございますか', 'ご質問はございますか'],
+    ['ひまなときは、本を読みます', '暇な時は本を読みます'],
+    ['ここでたばこをすうな', 'ここでタバコを吸うな'],
+  ];
+  for (const [modelo, digitado] of certas) it(`${digitado} vale para ${modelo}`, () => expect(conferirFrase(digitado, ex(modelo))).not.toBeNull());
+
+  it('o を antes do する pode sair em todo exemplo com nome de ação (べんきょうをします = べんきょうします)', () => {
+    const erros: string[] = [];
+    let n = 0;
+    for (const e of TODAS)
+      e.pecas.forEach((p, i) => {
+        const prox = e.pecas[i + 1];
+        const antes = e.pecas[i - 1];
+        if (p.t !== 'を' || !prox || !antes || antes.base !== undefined || ['何', 'なに', 'わたし'].includes(antes.t)) return;
+        if (!(prox.base === 'する' || /^(します|しまし|しません|して|した|しない|する)/u.test(prox.t))) return;
+        n++;
+        if (!conferirFrase(comPeca(e, i, ''), e)) erros.push(e.jp);
+      });
+    expect(n).toBeGreaterThan(10);
+    expect(erros).toEqual([]);
+  });
+
+  it('e o que muda o sentido continua errado', () => {
+    expect(conferirFrase('コンビニでアルバイトをしました', ex('コンビニでアルバイトをしています'))).toBeNull();
+    expect(conferirFrase('明日は雪が降るでしょう', ex('あしたは雨でしょう'))).toBeNull();
+    expect(conferirFrase('ご質問はありません', ex('質問はございますか'))).toBeNull();
   });
 });
 

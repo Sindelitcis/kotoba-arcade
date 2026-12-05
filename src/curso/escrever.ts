@@ -123,6 +123,9 @@ function outroContador(t: string): string[] {
  */
 const SEM_O = new Set(['水', 'みず', '金', 'かね', 'さけ', '酒', 'さら', '皿', 'はし', '箸', 'ふろ', '風呂', 'べんとう', '弁当']);
 
+/** A peça é o する (します, しています, した...). */
+const deSuru = (q: Peca | undefined) => !!q && (baseDe(q) === 'する' || /^(します|しまし|しません|して|した|しない|する|しよう|しなが)/u.test(q.t));
+
 /** A frase é do potencial (話せます, とれません): o objeto vai com が, は ou を. */
 const POTENCIAL = new Set(['kanoukei']);
 
@@ -161,6 +164,8 @@ function vagasDe(ps: readonly Peca[], e: Exemplo): Escrita[][] {
     if (p.t === 'は' && antes && (antes.t === 'に' || antes.t === 'で')) vaga.push({ t: '' });
     // No potencial, o objeto com は também vai com が ou を (しゃしんがとれません).
     if (p.t === 'は' && antes && POTENCIAL.has(e.ponto) && !QUEM.has(antes.t) && !PERGUNTA.has(antes.t) && !TEMPO_SEM_PARTICULA.has(antes.t) && !deTempo(antes)) vaga.push(...escritasDa({ t: 'が', kana: 'が' }), ...PARTICULA_WO);
+    // Nome de ação com する: o を pode sair (アルバイトをしています = アルバイトしています).
+    if (p.t === 'を' && antes && antes.base === undefined && !PERGUNTA.has(antes.t) && !QUEM.has(antes.t) && deSuru(resto[0])) vaga.push({ t: '' });
     // Na conversa de amigo, は, を e が depois de nome caem (テレビ見ない？).
     if (casual && (p.t === 'は' || p.t === 'を' || p.t === 'が') && antes && antes.base === undefined && antes.t !== '、') vaga.push({ t: '' });
     return vaga;
@@ -175,6 +180,10 @@ function vagasDe(ps: readonly Peca[], e: Exemplo): Escrita[][] {
  */
 const OUTRAS_RESPOSTAS: Readonly<Record<string, readonly (readonly string[])[]>> = {
   'いいえ、まだありません。': [['いいえ', 'まだ', 'した<する', 'こと', 'が', 'ありません<あります']],
+  // "Amanhã provavelmente vai chover": 雨がふるでしょう diz o mesmo que 雨でしょう.
+  'あしたは雨でしょう。': [['あした', 'は', '雨', 'が', '降る=ふる', 'でしょう']],
+  // Com o cliente, a pergunta dele leva o ご de respeito: ご質問はございますか.
+  '質問はございますか。': [['ご質問=ごしつもん', 'は', 'ございます', 'か']],
 };
 
 /** Os moldes que valem para a frase: cada ordem certa, com e sem わたしは (ou あなたは). */

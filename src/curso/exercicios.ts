@@ -294,6 +294,8 @@ export function escritasDa(p: { t: string; kana: string; base?: string }): Escri
   // com o número em algarismos (九時 → 9時). A gramática em kana fica só em kana: は não vira 葉.
   const outras = GRAMATICA_EM_KANA.has(p.t) ? [] : [...grafiasDe(p.t, p.base), comAlgarismos(p.t) ?? '', ...comContador(p.t)];
   for (const t of [normalizar(p.t), normalizar(p.kana), ...outras.map(normalizar)]) if (t && !out.some((x) => x.t === t)) out.push({ t });
+  // とき é gramática em kana no curso, mas o teclado japonês põe 時 (ひまな時は).
+  if (p.t === 'とき') out.push({ t: '時' });
   const som = SOM_DA_PARTICULA[p.t];
   if (som) out.push({ t: som, falada: p.t });
   return out;
