@@ -834,7 +834,34 @@ progressão e nas dúvidas (`tests/curso-cinco-pilares.test.ts`):
   おかいけいを おねがいします), com as palavras do restaurante na a1-05 (partes versão 15, com
   retrato da 14). A escuta da a2-08 é um telefonema para o hotel da entrevista: もしもし,
   〜と もうしますが, ぶちょうは いらっしゃいますか, a recepcionista com おります e まいります, e
-  しつれいします para desligar.
+  しつれいします para desligar. Desde a terceira rodada, o contexto diz que o hotel é outra vaga que o
+  Rafael tentou; a vaga dele é a konbini (a2-07 a a2-09).
+
+### Terceira rodada (04/12/2026)
+
+- **Escuta da prova:** as erradas são frases parecidas com a certa (palavras em comum, tamanho
+  parecido; `escolherErradas` em `prova.ts`), duas da própria unidade. Uma palavra só resolvia 90% das
+  escutas da prova de unidade e 99% das do simulado; hoje, 43% e 55%
+  (`tests/curso-escuta-atalhos.test.ts`).
+- **Escrever:** `grafias.json` tem a chave pela peça e pela base dela (おきます de おきる só aceita
+  起きます), sem as grafias de outro sentido (`GRAFIAS_DE_OUTRA`: 夫 para つま, 始めて para "pela
+  primeira vez"). Aceita 日本へ (日本 não é palavra de tempo), 1個 e 一個, 田中 e os outros sobrenomes,
+  から com 出る e もらう, を com verbo negativo de objeto, advérbio em outro lugar (もう, まだ...) e
+  にじゅっさい para はたち (só no Escrever; no ditado, não). O aviso de frase casual conta かな e って, e
+  なさい não é "de amigo" (`tests/curso-escrever-rodada3.test.ts`).
+- **História nas leituras:** o Rafael já mora no Japão (a1-17, a2-01), a redação da a2-15 é da Ana,
+  colega de turma, a Yamada é colega de turma (sem 会社員 nem casamento), o bilhete da a2-09 é da
+  senpai da konbini. O teste da história percorre também leitura, leitura aplicada e simulado
+  (`tests/curso-contexto.test.ts`).
+- **Palavras em kanji:** palavra vista em kana cujo nível ensina os kanji e as leituras aparece em
+  kanji até o fim do nível (今日 na a1-17, 今年 na a1-18, 特急, 帰り, 料金, 旅館...), com as exceções
+  explicadas no teste (`tests/curso-leituras-alinhadas.test.ts`). Partes versão 16, com retrato da 15.
+- **Consulta de gramática:** sinônimos em português (obrigação, proibição, experiência, transitivo,
+  relativa, comparação, parece...), kanji lido em kana (と思います), ない igual a ません e busca pelo
+  começo da palavra (`tests/professor-consulta-busca.test.tsx`).
+- **Previsão de fim do nível:** o save conta as partes novas por dia (`ritmo`, últimos 28 dias) e o
+  mapa mostra quando o nível acaba no ritmo das últimas duas semanas e com uma parte a mais por dia
+  (`ritmo.ts`, `tests/curso-ritmo.test.ts`).
 
 ## Contexto de uso
 

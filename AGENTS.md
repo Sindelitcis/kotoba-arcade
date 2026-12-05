@@ -102,11 +102,13 @@ Estado em 03/12/2026: as seis fases estão feitas; o curso tem o A1 (N5) e o A2 
     dado como suprido e saiu das rodadas seguintes. Já entrou a retenção do save de quem estava
     adiantado (Memória, abaixo) e a regra de は/が com palavra de pergunta (ela não leva は, mas o
     assunto antes dela leva: あの人は だれですか; `tests/curso-wa-ga-pergunta.test.ts` e uma sonda da
-    professora). Falta, nesta ordem: a escuta da prova com
-    erradas parecidas e do mesmo tamanho, o Escrever (kanji de outra palavra aceito pelo
-    `grafias.json`, 日本 lido como tempo em `deTempo`, respostas certas recusadas), a história e os
-    papéis coerentes também nas leituras, e depois 今日 e as palavras sem kanji, a busca da Consulta,
-    as checagens das sondas e a previsão de fim do nível.
+    professora). Depois entraram: a escuta da prova com erradas parecidas com a certa; o Escrever
+    com as grafias pela base da peça e as respostas certas que recusava; a história e os papéis
+    coerentes também nas leituras (a vaga do Rafael é a konbini, a Yamada é colega de turma); as
+    palavras vistas em kana voltam em kanji até o fim do nível (今日, 今年...; partes versão 16, com
+    retrato da 15); a busca da Consulta com sinônimos e kanji; as checagens das sondas com os erros
+    desta rodada; e a previsão de fim do nível no mapa (`curso/ritmo.ts`). Ver docs/curso.md,
+    "Terceira rodada". A terceira rodada está toda feita.
   - **Provas:** corte de 80% e mínimo por seção (simulado: 60% por parte e os mínimos do JLPT);
     erradas da própria unidade; seção de produção (ditado, escrever, montar com peças sobrando),
     que só passa com a frase montada certa;
