@@ -218,7 +218,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
     falas: [
       { quem: 'Rafael', pecas: ['もしもし'], pt: 'Alô.' },
       { quem: 'Tanaka', pecas: ['もしもし', '、', 'たなか', 'です'], pt: 'Alô, é o Tanaka.' },
-      { quem: 'Tanaka', pecas: ['あした', '、', '九時', 'に', '駅', 'に', '来て=きて<来る', 'ください'], pt: 'Amanhã, venha à estação às nove, por favor.', nota: '〜てください é um pedido direto. Cabe quando a pessoa já espera fazer aquilo: o professor dando instrução à turma, ou o aluno pedindo, na aula, que repita ou fale devagar (com すみません antes). Para pedir um favor que a pessoa não tem obrigação de fazer, como emprestar algo, a um amigo ou a quem está acima, soa como ordem: no A2 vêm 〜てくれませんか e 〜てもらえますか.' },
+      { quem: 'Tanaka', pecas: ['あした', '、', '九時', 'に', '駅', 'に', '来て=きて<来る', 'ください'], pt: 'Amanhã, venha à estação às nove, por favor.', nota: '〜てください é um pedido direto. Cabe quando a pessoa já espera fazer aquilo: o professor dando instrução à turma, ou o aluno pedindo, na aula, que repita ou fale devagar (com すみません antes). Para pedir um favor que a pessoa não tem obrigação de fazer, como emprestar algo, a quem está acima ou a quem você não conhece, soa como ordem: no A2 vêm 〜てくれませんか e 〜てもらえますか. A um amigo, soa formal demais: entre amigos, basta a forma て sozinha (かして).' },
       { quem: 'Rafael', pecas: ['すみません', '、', 'もう一度', '言って=いって<言う', 'ください'], pt: 'Desculpe, diga mais uma vez, por favor.' },
       { quem: 'Rafael', pecas: ['ゆっくり', '話して=はなして<話す', 'ください'], pt: 'Fale devagar, por favor.' },
       { quem: 'Tanaka', pecas: ['あした', '、', '九時', 'に', '駅', 'に', '来て=きて<来る', 'ください', 'ね'], pt: 'Amanhã, às nove, na estação, certo?' },

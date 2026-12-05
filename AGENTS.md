@@ -93,6 +93,9 @@ trabalho", "Auditorias".
 - **Escrever** (`src/curso/escrever.ts`): aceita as variações certas.
   - Kanji do teclado pelo `grafias.json`, por peça e base (`npm run grafias`).
   - Algarismos, に/へ e を/が com たい.
+  - Romaji em Hepburn ou do teclado japonês (konnichiwa, kinen, kinnyoubi): vale qualquer leitura
+    possível que bata com a certa (`lerRomaji` em `core/kana.ts`), no ditado, no Escrever, na revisão
+    e na prova (`tests/curso-romaji-n.test.ts`).
   - Recusa o kanji de outro sentido (`GRAFIAS_DE_OUTRA`, `HOMOFONOS`, `semGrafiaDeOutroSentido`).
   - Katakana digitado em hiragana vale, com aviso.
   - Avisa quando a frase está no casual e o pedido era polido.
@@ -127,6 +130,9 @@ trabalho", "Auditorias".
 - **Contexto de uso** (docs/curso.md, "Contexto de uso"; `tests/curso-contexto.test.ts`).
   - **Registro:** a `nota` da fala diz quem fala e o registro. Atendente fala como atendente, sem
     あなた na conversa e com reações curtas.
+  - **Pedido:** てください é para instrução, atendimento e o pedido do papel da pessoa; o favor vai
+    com くれませんか/もらえますか, e com amigo só a forma て. A regra e as notas dizem o mesmo
+    (`tests/curso-te-kudasai.test.ts`).
   - **Papéis fixos:**
     - Tanaka é o professor;
     - Yamada é colega de turma e fala casual no A2;

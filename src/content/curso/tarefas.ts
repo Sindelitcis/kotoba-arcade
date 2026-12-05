@@ -27,7 +27,7 @@ export const TAREFAS: Readonly<Record<string, readonly string[]>> = {
   'a1-10': ['Descreva cinco coisas da sua casa com um adjetivo cada.', 'Escreva uma frase sobre algo que foi bom e outra sobre algo que não foi.'],
   'a1-11': ['Imagine uma loja de roupa e faça o diálogo inteiro: perguntar se tem, a cor e escolher.', 'Diga três coisas que você quer comprar, com ほしいです.'],
   'a1-12': ['Escreva um convite para um amigo ver um filme, com o dia e a hora.', 'Responda ao convite de duas formas: aceitando e recusando com educação.'],
-  'a1-13': ['Escreva três pedidos com 〜てください que você usaria numa aula.', 'Peça para alguém falar mais devagar e repetir, em voz alta, até sair sem pensar.'],
+  'a1-13': ['Escreva três instruções com 〜てください que o professor dá à turma numa aula.', 'Peça para alguém falar mais devagar e repetir, em voz alta, até sair sem pensar.'],
   'a1-14': ['Diga onde você mora e o que está fazendo agora, com 〜ています.', 'Descreva o trabalho ou o estudo de duas pessoas que você conhece.'],
   'a1-15': ['Pense em três regras da sua casa ou do seu trabalho e escreva com 〜てはいけません.', 'Peça permissão para três coisas com 〜てもいいですか.'],
   'a1-16': ['Reescreva a sua rotina da unidade 6 na fala casual, como para um amigo.', 'Escreva uma mensagem curta para um amigo usando よ e ね.'],

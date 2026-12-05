@@ -233,7 +233,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   },
   'te-kudasai': {
     pt: 'faça, por favor',
-    regra: 'A forma て mais ください é um pedido educado: はなして ください (fale, por favor), いって ください (diga, por favor).',
+    regra: 'A forma て mais ください é um pedido educado e direto: はなして ください (fale, por favor), いって ください (diga, por favor). Cabe na instrução (o professor à turma, o chefe no serviço, um aviso), no atendimento (o cliente pedindo o que a loja ou o balcão oferece, o funcionário orientando o cliente) e no pedido que faz parte do papel da pessoa (o aluno pedindo ao professor que repita). Não cabe no favor, o que a pessoa não tem obrigação de fazer, como emprestar algo: a quem está acima ou a quem você não conhece, soa como ordem, e o pedido vai com 〜てくれませんか ou 〜てもらえますか (no A2). A um amigo, soa formal e distante: entre amigos, basta a forma て sozinha (かして, empresta?), que vem na unidade 16.',
   },
 
   /* Unidade 14 */

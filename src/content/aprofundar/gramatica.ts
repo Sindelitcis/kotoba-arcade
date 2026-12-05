@@ -75,7 +75,7 @@ export const USO_DO_PONTO: Readonly<Record<string, UsoGramatica>> = {
   },
   te: {
     registro: 'て ください é um pedido educado, mas ainda é uma instrução.',
-    noJapao: 'Atendente fala assim com cliente: お待ちください. Com chefe, professor ou cliente, peça com mais jeito: 〜ていただけますか ou 〜てくださいませんか.',
+    noJapao: 'Atendente fala assim com cliente: お待ちください. Para um favor (o que a pessoa não tem obrigação de fazer), com chefe, professor ou cliente, peça com mais jeito: 〜ていただけますか ou 〜てくださいませんか. A um amigo, basta a forma て sozinha: かして.',
   },
   teiru: {
     registro: 'Polido com ています; com amigos, vira てる (食べてる).',
