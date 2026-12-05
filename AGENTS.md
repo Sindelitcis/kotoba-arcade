@@ -34,8 +34,8 @@ trabalho", "Auditorias".
 - **Currículo** em `src/content/curso/`: as unidades, os kanji e as leituras, a gramática (com regra
   própria em `regras.ts`) e as notas, conferidas contra a fonte e checadas por `tests/curso.test.ts`.
   - O A1 cobre 655 das 697 palavras da lista de N5 e todos os kanji do N5.
-  - O A2 cobre 637 das 668 palavras da lista de N4, todos os kanji e os 76 pontos de gramática dele,
-    mais 6 de conversa (82 no `n4.ts`).
+  - O A2 cobre 637 das 668 palavras da lista de N4, todos os kanji e os 78 pontos de gramática dele,
+    mais 6 de conversa (84 no `n4.ts`).
   - Cada unidade tem `numero` (no nível) e `ordem` (no curso). O que depende do que já foi ensinado
     usa `ordem`.
   - Cada unidade tem no máximo 5 pontos de gramática.
@@ -47,7 +47,7 @@ trabalho", "Auditorias".
     montar frases, palavras em uso, contraste; no fim, completar, ditado, leitura com shadowing,
     notas, diálogo, Escrever (português para japonês digitado, e escrita livre que pode ser pulada)
     e mini-teste.
-  - As partes estão na versão 16. Uma mudança nelas pede versão nova, com retrato da anterior em
+  - As partes estão na versão 17. Uma mudança nelas pede versão nova, com retrato da anterior em
     `src/curso/retratos/` e migração conferida contra ele.
   - O Módulo 0 (onze lições, inclusive "Sons que o brasileiro troca") fica no alto do mapa e não
     tranca o A1.

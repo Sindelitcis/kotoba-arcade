@@ -322,7 +322,7 @@ e しっています), palavras que já estão com お (お水) e palavras antig
 
 Feito na fase 6, no mesmo formato do A1. As unidades estão em `a2a.ts` a `a2d.ts` (cinco por
 arquivo), e o resto em arquivos irmãos dos do A1: `exemplos-a2.ts`, `aulas-a2.ts`,
-`leituras-a2.ts`, as tarefas em `tarefas.ts` e a gramática do N4 em `n4.ts` (82 pontos, cada um
+`leituras-a2.ts`, as tarefas em `tarefas.ts` e a gramática do N4 em `n4.ts` (84 pontos, cada um
 em exatamente uma unidade). São 951 palavras novas e 161 kanji, que fecham a lista do N4 (o que
 faltava dela já tinha entrado no A1 como extra). Os extras do A2 são 港, 働, 菜 e 園, além de 分
 ensinado de novo com outra leitura. Kanji fora das fichas do Aprofundar (que vão até o N3) traz o
@@ -862,6 +862,22 @@ progressão e nas dúvidas (`tests/curso-cinco-pilares.test.ts`):
 - **Previsão de fim do nível:** o save conta as partes novas por dia (`ritmo`, últimos 28 dias) e o
   mapa mostra quando o nível acaba no ritmo das últimas duas semanas e com uma parte a mais por dia
   (`ritmo.ts`, `tests/curso-ritmo.test.ts`).
+
+### Quarta rodada (05/12/2026), conteúdo
+
+- **Kanji sem volta:** palavra que o aluno já lê em kanji não volta para o kana em nenhuma parte do
+  curso (今日 voltava 29 vezes em kana; `tests/curso-kanji-sem-volta.test.ts`, sobre o corpus inteiro
+  de `tests/corpus-do-curso.ts`). E toda palavra cujos kanji o curso ensina aparece em kanji até o fim,
+  com o cartão de cada leitura: 時 とき (時々, a1-15), 上 うわ (上着), 真 ま (真ん中), 屋 おく (屋上),
+  多 た e 足 た (多分, 足りる, 足す), 品 ひん (食料品), 物 ぶつ e 間 ま (動物, 動物園, 見物, 昼間),
+  使 し, 海 かい, 道 どう, 体 たい e 別 わか (大使館, 海外, 水道, 大体, 別れる), e as de leitura especial
+  明日, 明後日 (a2-04), 下手 (a2-05) e 今朝 (a2-18). Partes versão 17, com retrato da 16.
+- **Pontos do N4:** `you-ni-iu` (〜ように言う/たのむ, a2-10) e `tara-ii` (〜たらいいですか, a2-11).
+- **Contexto:** cumprimentos em cena (おはようございます, こんにちは, ただいま, お先にしつれいします),
+  pedido com jeito em cena (〜てもらえますか no telefonema da a2-07 e na rua da a2-16, 〜てくれる？
+  com a Yamada), nota nas frases de uso de favor com てください, telefonemas da a2-07 e da a2-08
+  refeitos (もしもし, すずきぶちょう, 戻ります), bilhete da senpai da konbini sem reunião, a fábrica dita
+  outro trabalho (`tests/curso-contexto-rodada4.test.ts`).
 
 ## Contexto de uso
 
