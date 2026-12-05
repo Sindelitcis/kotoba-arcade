@@ -34,8 +34,8 @@ trabalho", "Auditorias".
 - **Currículo** em `src/content/curso/`: as unidades, os kanji e as leituras, a gramática (com regra
   própria em `regras.ts`) e as notas, conferidas contra a fonte e checadas por `tests/curso.test.ts`.
   - O A1 cobre 655 das 697 palavras da lista de N5 e todos os kanji do N5.
-  - O A2 cobre 637 das 668 palavras da lista de N4, todos os kanji e os 78 pontos de gramática dele,
-    mais 6 de conversa (84 no `n4.ts`).
+  - O A2 cobre 637 das 668 palavras da lista de N4, todos os kanji e os 79 pontos de gramática dele,
+    mais 6 de conversa (85 no `n4.ts`).
   - Cada unidade tem `numero` (no nível) e `ordem` (no curso). O que depende do que já foi ensinado
     usa `ordem`.
   - Cada unidade tem no máximo 5 pontos de gramática.
