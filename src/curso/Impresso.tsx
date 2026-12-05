@@ -27,10 +27,10 @@ import { palavraAte, significadoDoKanji } from './cartoes';
 import { imagemDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
 import { outrasLeituras, palavraDoCurso, paraMontarDo, partesDoPonto } from './motor';
-import { deForma, deFrase, deItem, deProducao, NOME_SECAO, NOTA_MINIMA, numerosDasPecas, pecasDoMontar, provaDoCodigo, type Prova, type Questao } from './prova';
+import { deForma, deFrase, deItem, deOuvir, deProducao, NOME_SECAO, NOTA_MINIMA, numerosDasPecas, pecasDoMontar, provaDoCodigo, type Prova, type Questao } from './prova';
 import { FORMAS } from './formas';
 import { falaDaPalavra } from './cartoes';
-import { FraseDaQuestao, OpcaoDeFrase } from './QuestaoFrase';
+import { falasDaQuestao, FraseDaQuestao, OpcaoDeFrase } from './QuestaoFrase';
 import { app, cursoSave } from '../core/app';
 import { codigoAberto, ensureTentativas } from './tentativas';
 import { KANA_IMAGENS } from '../content/kana';
@@ -155,7 +155,13 @@ function EnunciadoImpresso({ q }: { q: Questao }) {
   if (deFrase(q))
     return (
       <>
-        {q.tipo === 'escuta' ? 'Ouça a frase desta questão pelo código no alto da folha. O que ela quer dizer?' : q.enunciado}
+        {q.tipo === 'escuta'
+          ? 'Ouça a frase desta questão pelo código no alto da folha. O que ela quer dizer?'
+          : q.tipo === 'conversa'
+            ? `Ouça a conversa desta questão pelo código no alto da folha. ${q.enunciado}`
+            : q.tipo === 'imediata'
+              ? 'Ouça a fala desta questão pelo código no alto da folha. Qual é a resposta certa?'
+              : q.enunciado}
         <FraseDaQuestao q={q} />
       </>
     );
@@ -184,7 +190,7 @@ function OpcaoTexto({ q, o }: { q: Questao; o: string }) {
 
 function ProvaImpressa({ prova }: { prova: Prova }) {
   const u = prova.unidade;
-  const temEscuta = prova.questoes.some((q) => q.tipo === 'escuta' || q.tipo === 'ditado');
+  const temEscuta = prova.questoes.some((q) => deOuvir(q) || q.tipo === 'ditado');
   return (
     <main class="im" data-testid="im-prova">
       <Barra titulo={`Prova da ${nomeDaUnidade(u)}`} />
@@ -628,7 +634,7 @@ function Apostila({ unidade: u }: { unidade: Unidade }) {
 
 /** A página que o QR da prova impressa abre: um botão por questão de escuta. */
 function AudioDaEscuta({ prova }: { prova: Prova }) {
-  const escuta = prova.questoes.filter((q) => q.tipo === 'escuta' || q.tipo === 'ditado');
+  const escuta = prova.questoes.filter((q) => deOuvir(q) || q.tipo === 'ditado');
   return (
     <main class="im im-audio" data-testid="im-audio-escuta">
       <h1>Escuta · {prova.codigo}</h1>
@@ -637,7 +643,7 @@ function AudioDaEscuta({ prova }: { prova: Prova }) {
         {escuta.map((q) => (
           <li key={q.n}>
             <button class="primary" onClick={() => {
-                if (deFrase(q)) void tocarSequencia([falaDoExemplo(q.frase)]);
+                if (deOuvir(q)) void tocarSequencia(falasDaQuestao(q));
                 else if (deProducao(q) && q.alvo) void tocarSequencia([{ tipo: 'jp', fala: falaDaPalavra(q.alvo) }]);
               }} data-testid="im-ouvir">
               Questão {q.n}

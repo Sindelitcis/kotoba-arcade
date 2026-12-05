@@ -100,7 +100,7 @@ export function erroDaQuestao(q: Questao, dada: string | undefined, unidade: str
     const ordem = q.tipo === 'montar' && !!dada && !q.aceitas.includes(dada) && mesmasPecas(dada, certa);
     return { item, exercicio: 'prova', enunciado: `${ordem ? 'Tipo de erro: ORDEM (as peças certas, na ordem errada). ' : ''}${q.enunciado} ${base}`.trim(), dada: marcou, certa, unidade };
   }
-  const frase = q.tipo === 'completar' && q.antes && q.depois ? `${juntar(q.antes)}＿${juntar(q.depois)}${q.frase.jp.slice(-1)}` : q.tipo === 'escuta' ? `(só no áudio) ${q.frase.jp}` : q.frase.jp;
+  const frase = q.tipo === 'completar' && q.antes && q.depois ? `${juntar(q.antes)}＿${juntar(q.depois)}${q.frase.jp.slice(-1)}` : q.tipo === 'escuta' || q.tipo === 'imediata' ? `(só no áudio) ${q.frase.jp}` : q.tipo === 'conversa' ? `(conversa só no áudio) ${(q.falas ?? []).map((f) => f.jp).join(' ')}` : q.frase.jp;
   return { item: itemDoPonto(q.frase.ponto), exercicio: 'prova', enunciado: `${q.enunciado} ${frase}`, dada: marcou, certa: q.certa, unidade };
 }
 
@@ -124,6 +124,7 @@ export function unidadeDoItem(item: string): Unidade | undefined {
   const tipo = item.slice(0, i);
   const resto = item.slice(i + 1);
   // O texto da leitura da unidade (g:leitura:a1-04), na seção de leitura da prova.
+  if (tipo === 'g' && resto.startsWith('escuta:')) return UNIDADES.find((u) => u.id === resto.slice('escuta:'.length));
   if (tipo === 'g' && resto.startsWith('leitura:')) return UNIDADES.find((u) => u.id === resto.slice('leitura:'.length));
   if (tipo === 'g') return UNIDADES.find((u) => u.gramatica.includes(resto));
   if (tipo === 'k') {

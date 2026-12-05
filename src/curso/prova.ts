@@ -22,11 +22,12 @@ import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
 import { foiApresentado } from '../core/ensino';
 import { hashString, seededRng, shuffle, type Rng } from '../core/rng';
 import { retrievability, type CardState } from '../core/srs';
-import { exemplosDaUnidade, exemplosDoPonto, leituraDa, unidadeDoPonto, type Exemplo, type Leitura, type Peca } from './exemplos';
+import { exemplosDaUnidade, exemplosDoPonto, leituraDa, unidadeDoPonto, type Exemplo, type FalaDoDialogoMontada, type Leitura, type Peca } from './exemplos';
 import { cabeAli, classeDaPeca, confereKana, gramaticaAte, grupoDe, lacunaDo, pecasDoPonto, pontoDaPeca, type Lacuna } from './exercicios';
 import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { compreensaoDo, type PerguntaDeCompreensao } from './compreensao';
 import { escutaDoSimulado, escutaDoSimuladoAte, textosDoSimulado, textosDoSimuladoAte } from './leituras-do-simulado';
+import { escutaDa, type Escuta, type ImediataMontada } from './partes-novas';
 import { variantesDaFrase, type Variante } from './variantes';
 import { algumSentidoEm, explicacaoDoErro, itemDoKanji, itensAte, parecenca, pistasDoUso, sentidosDe, temSentido, type ItemPratica } from './motor';
 
@@ -63,6 +64,9 @@ export const FORMAS_NA_PROVA = 2;
  * unidade não tinha leitura, e quem lia mal passava.
  */
 export const LEITURA_DA_UNIDADE = 3;
+/** Na escuta do simulado: perguntas sobre conversa (課題理解, ポイント理解) e de resposta imediata (即時応答). */
+export const CONVERSAS_DO_SIMULADO = 3;
+export const IMEDIATAS_DO_SIMULADO = 3;
 export const SIMULADO = { vocabulario: 16, gramatica: 12, leitura: 8, escuta: 10, producao: 4 } as const;
 /** Nas unidades 5, 10 e 15 de cada nível, a prova ganha uma revisão de tudo o que o nível já ensinou. */
 export const UNIDADES_COM_ACUMULADO: readonly number[] = [5, 10, 15];
@@ -106,7 +110,10 @@ export interface QuestaoDeItem extends QuestaoBase {
  * - escuta: a frase só no áudio; as opções são o sentido, em português.
  */
 export interface QuestaoDeFrase extends QuestaoBase {
-  tipo: 'completar' | 'texto' | 'compreensao' | 'escuta';
+  tipo: 'completar' | 'texto' | 'compreensao' | 'escuta' | 'conversa' | 'imediata';
+  /** Na conversa: as falas que tocam (a `frase` é a que responde) e a situação, em português. */
+  falas?: FalaDoDialogoMontada[];
+  contexto?: string;
   frase: Exemplo;
   antes?: Peca[];
   depois?: Peca[];
@@ -147,7 +154,11 @@ export interface QuestaoDeProducao extends QuestaoBase {
 export type Questao = QuestaoDeItem | QuestaoDeFrase | QuestaoDeForma | QuestaoDeProducao;
 
 export const deItem = (q: Questao): q is QuestaoDeItem => 'item' in q;
-export const deFrase = (q: Questao): q is QuestaoDeFrase => q.tipo === 'completar' || q.tipo === 'texto' || q.tipo === 'compreensao' || q.tipo === 'escuta';
+export const deFrase = (q: Questao): q is QuestaoDeFrase => q.tipo === 'completar' || q.tipo === 'texto' || q.tipo === 'compreensao' || q.tipo === 'escuta' || q.tipo === 'conversa' || q.tipo === 'imediata';
+/** Questão que só se ouve (a frase, a conversa ou a fala da resposta imediata). */
+export const deOuvir = (q: Questao): q is QuestaoDeFrase => q.tipo === 'escuta' || q.tipo === 'conversa' || q.tipo === 'imediata';
+/** O que toca na questão de ouvir: a frase, a fala ou as falas da conversa. */
+export const audioDaQuestao = (q: Questao): readonly Exemplo[] => (deOuvir(q) ? (q.tipo === 'conversa' && q.falas ? q.falas : [q.frase]) : []);
 export const deForma = (q: Questao): q is QuestaoDeForma => q.tipo === 'forma';
 export const deProducao = (q: Questao): q is QuestaoDeProducao => q.tipo === 'ditado' || q.tipo === 'escrever' || q.tipo === 'montar';
 /** A resposta é digitada (ditado e escrever). */
@@ -218,7 +229,7 @@ function kanjiNaoVistos(plano: PlanoDaProva): ReadonlySet<string> {
  * das seções que reprovaram). Com 12, na ordem da prova, só voltava o vocabulário.
  */
 export const VOLTAR_NO_MAXIMO = 30;
-const FORMATOS = ['significado', 'palavra', 'leitura', 'completar', 'forma', 'montar', 'escuta', 'ditado', 'escrever', 'texto', 'compreensao'] as const;
+const FORMATOS = ['significado', 'palavra', 'leitura', 'completar', 'forma', 'montar', 'escuta', 'ditado', 'escrever', 'texto', 'compreensao', 'conversa', 'imediata'] as const;
 const BASE = LETRAS.length;
 const DIGITOS_DO_INDICE = 3;
 
@@ -236,7 +247,16 @@ function universoDo(u: Unidade) {
 }
 
 /** As frases dos textos de leitura até a unidade (no fim da lista, para os códigos antigos valerem). */
-const frasesDeLeituraAte = (u: Unidade): Exemplo[] => [...UNIDADES.filter((y) => y.ordem <= u.ordem).flatMap((y) => leituraDa(y)?.frases ?? []), ...textosDoSimuladoAte(u).flatMap((x) => x.t.frases), ...escutaDoSimuladoAte(u)];
+const frasesDeLeituraAte = (u: Unidade): Exemplo[] => [
+  ...UNIDADES.filter((y) => y.ordem <= u.ordem).flatMap((y) => leituraDa(y)?.frases ?? []),
+  ...textosDoSimuladoAte(u).flatMap((x) => x.t.frases),
+  ...escutaDoSimuladoAte(u),
+  // A conversa e a resposta imediata do simulado (pela frase que responde), no fim: os códigos antigos valem.
+  ...UNIDADES.filter((y) => y.ordem <= u.ordem).flatMap((y) => {
+    const e = escutaDa(y);
+    return e ? [...(e.tarefa ? [e.tarefa.falas[e.tarefa.pergunta.fala]!] : []), ...e.imediatas.map((i) => i.fala)] : [];
+  }),
+];
 
 const anterioresDo = (u: Unidade): readonly ItemPratica[] => (u.revisao ? itensAte(u.ordem - 1, u.nivel) : itensAte(u.ordem - 1));
 
@@ -1228,8 +1248,12 @@ function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[
   const leitura: QuestaoDeFrase[] = [];
   // O texto de que errou alguma coisa da última vez vem primeiro, com a pergunta que errou.
   const errouNo = (t: Leitura) => t.frases.some((f) => voltar.has(`f:${f.jp}`));
-  const embaralhados = shuffle(rng, textos);
-  for (const { t, perguntas } of [...embaralhados.filter((x) => errouNo(x.t)), ...embaralhados.filter((x) => !errouNo(x.t))]) {
+  // O texto mais longo do nível entra sempre (quarta rodada da auditoria: ficava de fora em 6% das
+  // provas); depois, o de que errou alguma coisa e o resto.
+  const tamanhoDe = (t: Leitura) => semPontuacao(t.frases.map((f) => f.jp).join('')).length;
+  const longo = [...textos].sort((a, b) => tamanhoDe(b.t) - tamanhoDe(a.t))[0];
+  const embaralhados = shuffle(rng, textos).filter((x) => x !== longo);
+  for (const { t, perguntas } of [...(longo ? [longo] : []), ...embaralhados.filter((x) => errouNo(x.t)), ...embaralhados.filter((x) => !errouNo(x.t))]) {
     if (leitura.length >= SIMULADO.leitura) break;
     if (perguntas.length >= 2) {
       const errou = (p: PerguntaDeCompreensao) => voltar.has(`f:${t.frases[p.apoio]?.jp}`);
@@ -1254,9 +1278,77 @@ function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[
   // só completam. A que errou da última vez vem antes de tudo.
   const novas = shuffle(rng, escutaDoSimulado(u).filter(naoEstaEscrita(escritas)));
   const ouvir = [...novas, ...shuffle(rng, frases.filter(naoEstaEscrita(escritas)))];
-  const escuta = questoesDeEscuta([...ouvir.filter((e) => voltar.has(`f:${e.jp}`)), ...ouvir.filter((e) => !voltar.has(`f:${e.jp}`))], [], [...novas, ...frases], usadas, SIMULADO.escuta, rng, false);
-  const producao = questoesDeProducao(anteriores, anteriores, frases, conhecidas, ['ditado', 'escrever', 'montar', 'escrever'], rng, usadas, voltar, escuta.map((q) => q.frase.jp));
+  // Conversa e resposta imediata, das escutas das unidades (do nível e, no A2, também do A1), como
+  // no JLPT: a escuta era só de frases soltas (quarta rodada da auditoria, pilar 1).
+  const deOuvirNoNivel = conversasEImediatas(u, rng, voltar);
+  const frasesSoltas = questoesDeEscuta([...ouvir.filter((e) => voltar.has(`f:${e.jp}`)), ...ouvir.filter((e) => !voltar.has(`f:${e.jp}`))], [], [...novas, ...frases], usadas, SIMULADO.escuta - deOuvirNoNivel.length, rng, false);
+  const escuta = [...frasesSoltas, ...deOuvirNoNivel];
+  const producao = questoesDeProducao(anteriores, anteriores, frases, conhecidas, ['ditado', 'escrever', 'montar', 'escrever'], rng, usadas, voltar, frasesSoltas.map((q) => q.frase.jp));
   return numerar([...vocab, ...gramatica, ...lidas, ...escuta, ...producao]);
+}
+
+/**
+ * As perguntas de conversa (a pergunta da escuta de tarefa de uma unidade, com as falas para tocar) e
+ * de resposta imediata (ouve a fala e escolhe a resposta, em japonês) do simulado `u`. A que errou
+ * da última vez vem primeiro.
+ */
+function conversasEImediatas(u: Unidade, rng: Rng, voltar: ReadonlyMap<string, string>): QuestaoDeFrase[] {
+  const antes = UNIDADES.filter((x) => x.ordem < u.ordem && !x.revisao);
+  const doNivel = antes.filter((x) => x.nivel === u.nivel);
+  const escutas = (us: readonly Unidade[]) => us.flatMap((x) => escutaDa(x) ?? []);
+  const primeiro = <T,>(xs: readonly T[], jp: (x: T) => string) => [...xs.filter((x) => voltar.has(`f:${jp(x)}`)), ...xs.filter((x) => !voltar.has(`f:${jp(x)}`))];
+  const tarefas = primeiro(
+    shuffle(rng, escutas(doNivel).flatMap((e) => (e.tarefa ? [e.tarefa] : []))),
+    (t) => t.falas[t.pergunta.fala]?.jp ?? '',
+  ).slice(0, CONVERSAS_DO_SIMULADO);
+  const conversas = tarefas.map((t) => questaoDeConversa(t, rng));
+  // No A2, uma das imediatas vem do A1 (um quarto do simulado do A2 é do A1).
+  const imediatasDe = (us: readonly Unidade[]) => shuffle(rng, escutas(us).flatMap((e) => e.imediatas));
+  const doA1 = u.nivel === 'A2' ? imediatasDe(antes.filter((x) => x.nivel !== u.nivel)).slice(0, 1) : [];
+  const imediatas = primeiro([...imediatasDe(doNivel), ...doA1], (i) => i.fala.jp)
+    .slice(0, IMEDIATAS_DO_SIMULADO - doA1.length)
+    .concat(doA1)
+    .map((i) => questaoDeImediata(i, rng));
+  return [...conversas, ...imediatas];
+}
+
+function questaoDeConversa(t: NonNullable<Escuta['tarefa']>, rng: Rng): QuestaoDeFrase {
+  return {
+    n: 0,
+    secao: 'escuta',
+    tipo: 'conversa',
+    enunciado: t.pergunta.pt,
+    contexto: t.contexto,
+    falas: t.falas,
+    frase: t.falas[t.pergunta.fala] ?? t.falas[0]!,
+    opcoes: shuffle(rng, [t.pergunta.certa, ...t.pergunta.erradas]),
+    certa: t.pergunta.certa,
+  };
+}
+
+function questaoDeImediata(i: ImediataMontada, rng: Rng): QuestaoDeFrase {
+  return {
+    n: 0,
+    secao: 'escuta',
+    tipo: 'imediata',
+    enunciado: 'Ouça a fala. Qual é a resposta certa?',
+    frase: i.fala,
+    opcoes: shuffle(rng, i.respostas.map((x) => x.jp)),
+    leituras: Object.fromEntries(i.respostas.map((x) => [x.jp, x.kana])),
+    certa: i.respostas[0]!.jp,
+  };
+}
+
+/** A conversa ou a resposta imediata de novo, na prática do que errou (pela frase que responde). */
+function praticaDaEscuta(u: Unidade, jp: string, rng: Rng): QuestaoDeFrase | null {
+  for (const x of UNIDADES.filter((y) => y.ordem <= u.ordem)) {
+    const e = escutaDa(x);
+    if (!e) continue;
+    if (e.tarefa && e.tarefa.falas[e.tarefa.pergunta.fala]?.jp === jp) return questaoDeConversa(e.tarefa, rng);
+    const i = e.imediatas.find((y) => y.fala.jp === jp);
+    if (i) return questaoDeImediata(i, rng);
+  }
+  return null;
 }
 
 function questaoDeCompreensao(t: Leitura, p: PerguntaDeCompreensao, rng: Rng, sem: readonly string[]): QuestaoDeFrase {
@@ -1497,7 +1589,7 @@ export function praticaDosErros(u: Unidade, chaves: readonly string[], rng: Rng)
         continue;
       }
       // Frase de um texto da leitura (a pergunta de compreensão ou o "qual destas o texto diz").
-      const q = praticaDaLeitura(u, jp, rng);
+      const q = praticaDaLeitura(u, jp, rng) ?? praticaDaEscuta(u, jp, rng);
       if (q) out.push(cortar(q, rng));
     }
   }

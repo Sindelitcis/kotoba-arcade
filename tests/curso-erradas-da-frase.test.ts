@@ -121,7 +121,8 @@ describe('a escuta da prova pede a frase inteira', () => {
   });
   it('simulado: uma palavra só resolve no máximo 25% (eram 50%), e a certa não é a mais longa mais que o acaso', () => {
     const m = medir(deEscuta(UNIDADES.filter((u) => u.revisao)));
-    expect(m.n).toBeGreaterThan(80);
+    // Desde que a escuta do simulado ganhou conversa e resposta imediata, são 4 frases soltas por prova.
+    expect(m.n).toBeGreaterThan(30);
     expect(m.porUma).toBeLessThanOrEqual(0.25);
     expect(m.comFlexao).toBeLessThanOrEqual(0.3);
     expect(m.longa).toBeLessThan(0.32);

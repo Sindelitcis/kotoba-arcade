@@ -60,6 +60,7 @@ import {
   provaDoCodigo,
   questoesDaChecagem,
   questoesDeNivelamento,
+  deOuvir,
   SECOES,
   SIMULADO,
   UNIDADES_DO_NIVELAMENTO,
@@ -68,7 +69,7 @@ import {
   type Resultado,
   type Secao,
 } from './prova';
-import { FraseDaQuestao, OpcaoDeFrase } from './QuestaoFrase';
+import { falasDaQuestao, FraseDaQuestao, OpcaoDeFrase } from './QuestaoFrase';
 import { tocarSequencia } from '../core/sequencia';
 import { falaDoExemplo, montarLinha } from './exemplos';
 import { falaDaPalavra } from './cartoes';
@@ -254,10 +255,10 @@ function teclaDaResposta(q: Questao, tecla: string, ev: KeyboardEvent, onRespost
 
 function ouvirQuestao(q: Questao | undefined): void {
   if (!q) return;
-  if (deFrase(q) && q.tipo === 'escuta') void tocarSequencia([falaDoExemplo(q.frase)]);
+  if (deOuvir(q)) void tocarSequencia(falasDaQuestao(q));
   if (deProducao(q) && q.tipo === 'ditado' && q.alvo) void tocarSequencia([{ tipo: 'jp', fala: falaDaPalavra(q.alvo) }]);
 }
-const temAudio = (q: Questao | undefined) => !!q && ((deFrase(q) && q.tipo === 'escuta') || q.tipo === 'ditado');
+const temAudio = (q: Questao | undefined) => !!q && (deOuvir(q) || q.tipo === 'ditado');
 
 /* ───────── Prova ───────── */
 
@@ -731,7 +732,7 @@ function PraticaDosErros({ unidade, chaves, onFim, onSair }: { unidade: Unidade;
     if (deItem(q) && foiApresentado(cards, q.item.carta)) avaliar(cards, q.item.carta, notaDaPratica(certa, undefined, q.opcoes.length), Date.now());
     commit();
     if (!certa) setFila((f) => [...f, { ...q, opcoes: [...q.opcoes].reverse() }]);
-    if (deFrase(q)) void tocarSequencia([falaDoExemplo(q.frase)]);
+    if (deFrase(q)) void tocarSequencia(q.tipo === 'conversa' ? falasDaQuestao(q) : [falaDoExemplo(q.frase)]);
   };
   const seguir = () => {
     if (escolha === undefined) return;

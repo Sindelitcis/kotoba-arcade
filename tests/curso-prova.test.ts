@@ -81,8 +81,10 @@ describe('montagem da prova', () => {
         p.questoes.forEach((q, i) => {
           expect(q.n).toBe(i + 1);
           if (!deEscolher(q)) return;
-          expect(q.opcoes).toHaveLength(OPCOES_PROVA);
-          expect(new Set(q.opcoes).size).toBe(OPCOES_PROVA);
+          // A conversa e a resposta imediata do simulado têm 3 (as da escuta das unidades; o 即時応答 do JLPT também).
+          const n = q.tipo === 'conversa' || q.tipo === 'imediata' ? 3 : OPCOES_PROVA;
+          expect(q.opcoes).toHaveLength(n);
+          expect(new Set(q.opcoes).size).toBe(n);
           expect(q.opcoes.filter((o) => o === q.certa)).toHaveLength(1);
         });
       }
@@ -162,7 +164,8 @@ describe('montagem da prova', () => {
     const doNivel = new Set([...UNIDADES.filter((x) => x.ordem < u.ordem).flatMap(exemplosDaUnidade), ...escutaDoSimulado(u)].map((e) => e.jp));
     for (const s of SEMENTES) {
       const frases = montarProva(u, s).questoes.filter((q) => !deItem(q));
-      for (const q of frases.filter(deFrase)) if (q.tipo !== 'texto' && q.tipo !== 'compreensao') expect(doNivel.has(q.frase.jp), q.frase.jp).toBe(true);
+      // A conversa e a resposta imediata vêm das escutas das unidades (curso-simulado-formatos.test.ts).
+      for (const q of frases.filter(deFrase)) if (q.tipo !== 'texto' && q.tipo !== 'compreensao' && q.tipo !== 'conversa' && q.tipo !== 'imediata') expect(doNivel.has(q.frase.jp), q.frase.jp).toBe(true);
       const gram = new Set(frases.filter(deFrase).filter((q) => q.secao === 'gramatica').map((q) => q.frase.jp));
       for (const q of frases.filter(deFrase).filter((x) => x.secao === 'escuta')) expect(gram.has(q.frase.jp)).toBe(false);
     }
@@ -178,7 +181,7 @@ describe('montagem da prova', () => {
       const estudadas = new Set(UNIDADES.flatMap(exemplosDaUnidade).map((e) => e.jp));
       for (const jp of novas) expect(estudadas.has(jp), jp).toBe(false);
       for (const s of SEMENTES) {
-        const escuta = montarProva(u, s).questoes.filter((q) => q.secao === 'escuta' && deFrase(q));
+        const escuta = montarProva(u, s).questoes.filter((q) => q.secao === 'escuta' && q.tipo === 'escuta');
         expect(escuta.filter((q) => deFrase(q) && novas.has(q.frase.jp)).length, `${u.id} ${s}`).toBeGreaterThanOrEqual(escuta.length - 2);
       }
       const tamanhos = textosDoSimulado(u).map((x) => x.t.frases.map((f) => f.jp).join('').length);

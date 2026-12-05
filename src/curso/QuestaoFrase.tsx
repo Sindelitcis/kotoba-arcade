@@ -4,7 +4,14 @@
  * nada escrito (a frase só aparece no gabarito).
  */
 import { Furigana } from '../core/Furigana';
-import type { QuestaoDeFrase } from './prova';
+import type { Trecho } from '../core/sequencia';
+import { falaDoExemplo } from './exemplos';
+import { audioDaQuestao, type Questao, type QuestaoDeFrase } from './prova';
+
+/** O que toca na questão de ouvir: a conversa fala por fala, com uma pausa entre elas. */
+export function falasDaQuestao(q: Questao): Trecho[] {
+  return audioDaQuestao(q).flatMap((e, k): Trecho[] => (k > 0 ? [{ tipo: 'pausa', vezes: 0.5 }, falaDoExemplo(e)] : [falaDoExemplo(e)]));
+}
 
 export function FraseDaQuestao({ q }: { q: QuestaoDeFrase }) {
   if (q.tipo === 'completar')
@@ -22,6 +29,13 @@ export function FraseDaQuestao({ q }: { q: QuestaoDeFrase }) {
         </p>
         {!q.semTraducao && <p class="muted">“{q.frase.pt}”</p>}
       </>
+    );
+  // Na conversa, só a situação em português (as falas tocam e não aparecem).
+  if (q.tipo === 'conversa' && q.contexto)
+    return (
+      <p class="muted" data-testid="pv-contexto">
+        {q.contexto}
+      </p>
     );
   if ((q.tipo === 'texto' || q.tipo === 'compreensao') && q.texto)
     return (
@@ -41,7 +55,7 @@ export function FraseDaQuestao({ q }: { q: QuestaoDeFrase }) {
 
 /** Uma alternativa: peça em japonês (com furigana) no completar, português nas outras. */
 export function OpcaoDeFrase({ q, o }: { q: QuestaoDeFrase; o: string }) {
-  if (q.tipo === 'completar')
+  if (q.tipo === 'completar' || q.tipo === 'imediata')
     return (
       <span lang="ja">
         <Furigana texto={o} leitura={q.leituras?.[o]} />
