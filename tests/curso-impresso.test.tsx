@@ -5,6 +5,7 @@ import { enderecoDe, Impresso, pedidoDoEndereco, type Pedido } from '../src/curs
 import { chaveDoErro, deItem, deProducao, montarProva, NOME_SECAO, numerosDasPecas, planoDaProva } from '../src/curso/prova';
 import { app } from '../src/core/app';
 import { ensureCursoSave, registrarProva } from '../src/curso/motor';
+import { ditadoDa } from '../src/curso/exercicios';
 
 const abrir = (p: Pedido) => render(<Impresso pedido={p} />, document.body);
 
@@ -140,7 +141,7 @@ describe('material impresso', () => {
 
   it('a página do áudio do ditado tem um botão por frase e só mostra o texto quando pedido', () => {
     abrir({ tipo: 'ditado', unidade: 'a1-04' });
-    expect(document.querySelectorAll('[data-testid=im-ouvir]').length).toBe(3);
+    expect(document.querySelectorAll('[data-testid=im-ouvir]').length).toBe(ditadoDa(UNIDADES.find((u) => u.id === 'a1-04')!).length);
     expect(document.querySelector('[data-testid=im-audio-ditado]')!.textContent).not.toContain('これはパンです');
   });
 

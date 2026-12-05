@@ -2,7 +2,7 @@
  * A parte "Escrever", no fim da unidade (antes do mini-teste), a única do caminho em que a pessoa
  * vai do português para o japonês digitando:
  *
- * - traduzir: 2 palavras e 2 frases curtas da unidade, digitadas em romaji (vira kana) ou com o
+ * - traduzir: 4 palavras e 8 frases curtas da unidade (as de antes completam), digitadas em romaji (vira kana) ou com o
  *   teclado japonês. A correção aceita as variações certas (ordem livre dos pedaços, は no lugar de
  *   が ou を onde cabe, sem わたしは, sem o は depois de きょう) e recusa as erradas;
  * - sua vez: uma tarefa de uso da unidade em escrita livre, curta e pulável. Sem IA: a pessoa
@@ -13,16 +13,16 @@
  */
 import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
 import { MODELOS, TAREFAS } from '../content/curso/tarefas';
-import type { Unidade } from '../content/curso';
+import { palavrasDa, UNIDADES, type Unidade } from '../content/curso';
 import { shuffle, type Rng } from '../core/rng';
 import { casar, ditadoDa, escritasDa, katakanaEmHiragana, normalizar, type Conferencia, type Escrita, type Molde } from './exercicios';
 import { outrasFormas, semGrafiaDeOutroSentido } from './grafias';
 import { exemplosDaUnidade, lerPeca, montarLinha, type Exemplo, type Peca } from './exemplos';
-import { itensAte, type ItemPratica } from './motor';
+import { itemDaPalavra, itemDoKanji, itensAte, PERGUNTAS_DO_MINITESTE, type ItemPratica } from './motor';
 import { boaParaProduzir, ordensAceitas, TEMPO_SEM_PARTICULA } from './prova';
 
-export const PALAVRAS_PARA_ESCREVER = 2;
-export const FRASES_PARA_ESCREVER = 2;
+export const PALAVRAS_PARA_ESCREVER = 4;
+export const FRASES_PARA_ESCREVER = 8;
 
 export type ItemDeEscrever = { tipo: 'palavra'; item: ItemPratica } | { tipo: 'frase'; exemplo: Exemplo };
 
@@ -33,19 +33,27 @@ const negativa = (p: Peca) => /(ません|ない)(でした)?$/u.test(p.t) || /(
 
 /**
  * As frases da parte: as mais curtas da unidade depois das do ditado (essas a pessoa acabou de
- * ouvir e escrever), de 3 a 6 peças (8 se faltar), de pontos diferentes.
+ * ouvir e escrever), de 3 a 6 peças (8 se faltar), primeiro uma de cada ponto. A unidade com poucos
+ * exemplos completa com as das unidades de antes, da mais recente para trás (já ensinadas).
  */
 export function frasesParaEscrever(u: Unidade, max = FRASES_PARA_ESCREVER): Exemplo[] {
   const ditado = new Set(ditadoDa(u).map((e) => e.jp));
   const pecas = (e: Exemplo) => e.pecas.filter((p) => p.t !== '、').length;
-  const fora = exemplosDaUnidade(u)
-    .filter((e) => !ditado.has(e.jp) && pecas(e) >= 3)
-    .sort((a, b) => a.kana.length - b.kana.length || a.jp.localeCompare(b.jp));
+  const candidatas = (x: Unidade) =>
+    exemplosDaUnidade(x)
+      .filter((e) => !ditado.has(e.jp) && pecas(e) >= 3)
+      .sort((a, b) => a.kana.length - b.kana.length || a.jp.localeCompare(b.jp));
+  const fora = candidatas(u);
   const out: Exemplo[] = [];
+  const cabe = (e: Exemplo) => out.length < max && !out.some((x) => x.jp === e.jp);
   // Até 6 peças, uma de cada ponto; faltando, até 8 (a unidade com frases longas).
-  for (const teto of [6, 8])
-    for (const e of fora) if (out.length < max && pecas(e) <= teto && !out.includes(e) && !out.some((x) => x.ponto === e.ponto)) out.push(e);
-  for (const e of fora) if (out.length < max && pecas(e) <= 8 && !out.includes(e)) out.push(e);
+  for (const teto of [6, 8]) for (const e of fora) if (cabe(e) && pecas(e) <= teto && !out.some((x) => x.ponto === e.ponto)) out.push(e);
+  for (const e of fora) if (cabe(e) && pecas(e) <= 8) out.push(e);
+  const antes = UNIDADES.filter((x) => !x.revisao && x.ordem < u.ordem).sort((a, b) => b.ordem - a.ordem);
+  for (const x of antes) {
+    if (out.length >= max) break;
+    for (const e of candidatas(x)) if (cabe(e) && pecas(e) <= 6) out.push(e);
+  }
   return out;
 }
 
@@ -57,6 +65,22 @@ export function palavrasParaEscrever(u: Unidade, rng: Rng, max = PALAVRAS_PARA_E
     rng,
     ate.filter((i) => !antes.has(i.id) && boaParaProduzir(i, ate)),
   ).slice(0, max);
+}
+
+/** No mini-teste, quantas palavras voltam digitadas (as outras são de escolher). */
+export const DIGITADAS_DO_MINITESTE = 4;
+
+/**
+ * O mini-teste: 8 itens da unidade, dos quais até 4 palavras boas de produzir voltam digitadas
+ * (metade ouvindo, metade vendo o sentido), como na revisão das maduras. Auditoria de 05/12/2026
+ * (pilar 4, B2): o mini-teste era todo de escolher.
+ */
+export function minitesteDa(u: Unidade, rng: Rng): { escolher: ItemPratica[]; digitar: { item: ItemPratica; modo: 'ditado' | 'escrever' }[] } {
+  const ate = itensAte(u.ordem);
+  const todas = shuffle(rng, [...palavrasDa(u).map(itemDaPalavra), ...u.kanji.map(itemDoKanji)]);
+  const digitar = todas.filter((i) => boaParaProduzir(i, ate)).slice(0, DIGITADAS_DO_MINITESTE);
+  const escolher = todas.filter((i) => !digitar.includes(i)).slice(0, PERGUNTAS_DO_MINITESTE - digitar.length);
+  return { escolher, digitar: digitar.map((item, n) => ({ item, modo: n % 2 === 0 ? 'escrever' : 'ditado' })) };
 }
 
 /** Os itens da parte, palavras primeiro (mais fáceis), depois as frases. */

@@ -22,9 +22,9 @@ import { avisoDasFaladas, certasDa, completarDa, conferirDitado, type Lacuna } f
 import { app, commit } from '../core/app';
 import { avaliarPonto, cartaDoPonto } from './motor';
 import { FORMAS, NOME_DO_TIPO, perguntasDeForma, type PerguntaDeForma } from './formas';
-import { exemplosDoPonto, falaDoExemplo, falaEscrita, pecasParaMontar, trechosDoQuadro, type Exemplo, type Leitura } from './exemplos';
+import { exemplosDoPonto, falaDoExemplo, falaEscrita, trechosDoQuadro, type Exemplo, type Leitura } from './exemplos';
 import { useTeclado } from './teclado';
-import { juntarPecas, ordensAceitas } from './prova';
+import { juntarPecas, ordensAceitas, pecasDoMontar, SOBRAS_NA_PRATICA } from './prova';
 import { DICA_DO_MONTAR, erroDaForma, erroDoCompletar, erroDoDitado, erroDoMontar } from '../professor/erros';
 import { registrarErro } from '../core/ensino';
 import { PorQueErrei } from '../professor/PorQueErrei';
@@ -112,13 +112,15 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
   const [fila, setFila] = useState<readonly Exemplo[]>(exemplos);
   const [i, setI] = useState(0);
   const e = fila[i];
-  const pecas = useMemo(() => (e ? pecasParaMontar(e, Math.random) : []), [e, i]);
+  const pecas = useMemo(() => (e ? pecasDoMontar(e, Math.random) : []), [e, i]);
+  /** Quantas peças a frase tem (as outras sobram). */
+  const daFrase = pecas.filter((p) => p.n >= 0).length;
   const [postas, setPostas] = useState<number[]>([]);
-  const [conferida, setConferida] = useState<null | { certa: boolean }>(null);
+  const [conferida, setConferida] = useState<null | { certa: boolean; sobra?: string }>(null);
   const [ultimoErro, setUltimoErro] = useState<ReturnType<typeof erroDoMontar> | null>(null);
   const [acertos, setAcertos] = useState(0);
   const [voltou] = useState(() => new Set<number>());
-  const cheia = postas.length === pecas.length && pecas.length > 0;
+  const cheia = postas.length === daFrase && daFrase > 0;
   const deVolta = i >= exemplos.length;
 
   const ouvir = () => {
@@ -138,14 +140,15 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
     if (!e || !cheia || conferida) return;
     const montada = postas.map((k) => pecas[k]!);
     const certa = ordensAceitas(e).includes(juntarPecas(montada.map((p) => p.t)));
-    setConferida({ certa });
+    const sobra = montada.find((p) => p.n < 0)?.t;
+    setConferida(sobra ? { certa, sobra } : { certa });
     if (certa && !deVolta) setAcertos((a) => a + 1);
     if (!certa) {
       // A primeira peça fora do lugar vai para a professora (o resto costuma ser o mesmo engano).
       const vaga = montada.findIndex((p, j) => p.n !== j);
       const dada = montada[vaga]!;
       const devia = pecas.find((p) => p.n === vaga)!;
-      const erro = erroDoMontar(e, montada.slice(0, vaga).map((p) => p.t).join(''), dada.t, devia.t, { daPeca: dada.n, vaga, total: pecas.length });
+      const erro = erroDoMontar(e, montada.slice(0, vaga).map((p) => p.t).join(''), dada.t, devia.t, { daPeca: dada.n, vaga, total: daFrase });
       setUltimoErro(erro);
       registrarErro(cartaDoPonto(e.ponto), erro, Date.now());
       // Volta uma vez no fim, para montar de novo depois de ver a certa.
@@ -199,7 +202,7 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
           Montar frases · {Math.min(i + 1, exemplos.length)} de {exemplos.length}
           {deVolta ? ' · de novo' : ''}
         </span>
-        <p class="lc-enunciado">Monte em japonês e confira no fim:</p>
+        <p class="lc-enunciado">Monte em japonês e confira no fim. {pecas.length - daFrase === SOBRAS_NA_PRATICA ? 'Duas peças sobram.' : pecas.length > daFrase ? 'Uma peça sobra.' : ''}</p>
         <p class="lc-linha cs-montar-pt">“{e.pt}”</p>
         <div class={`cs-montada${conferida && !conferida.certa ? ' errada' : ''}`} lang="ja" data-testid="cs-montada">
           {conferida?.certa ? (
@@ -241,7 +244,7 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
         )}
         {conferida && !conferida.certa && (
           <div class="lc-retorno" role="status" data-testid="cs-retorno">
-            <p>Não é essa a ordem. {DICA_DO_MONTAR}</p>
+            <p>{conferida.sobra ? <>A peça <span lang="ja">{conferida.sobra}</span> sobrava: ela não entra nesta frase.</> : <>Não é essa a ordem. {DICA_DO_MONTAR}</>}</p>
             <p class="cs-montada-certa" lang="ja" data-testid="cs-montar-certa">
               <Furigana texto={e.jp} leitura={e.kana} />
             </p>

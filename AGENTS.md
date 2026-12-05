@@ -47,6 +47,9 @@ trabalho", "Auditorias".
     montar frases, palavras em uso, contraste; no fim, completar, ditado, leitura com shadowing,
     notas, diálogo, Escrever (português para japonês digitado, e escrita livre que pode ser pulada)
     e mini-teste.
+  - **Produção:** Escrever com 4 palavras e 8 frases, ditado de até 6 frases, montar com 2 peças
+    sobrando (`pecasDoMontar`) e mini-teste com até 4 palavras digitadas: mais de 20% do caminho
+    (`tests/curso-producao.test.ts`).
   - As partes estão na versão 17. Uma mudança nelas pede versão nova, com retrato da anterior em
     `src/curso/retratos/` e migração conferida contra ele.
   - O Módulo 0 (onze lições, inclusive "Sons que o brasileiro troca") fica no alto do mapa e não

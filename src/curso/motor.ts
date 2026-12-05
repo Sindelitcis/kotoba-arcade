@@ -10,7 +10,7 @@
  *   aula        a aula falada dos pontos que entram agora
  *   gramatica   os cartões desses pontos
  *   formas      transformar a forma (ます, て...), quando o ponto tem tabela
- *   frases      montar frases com os outros exemplos desses pontos (até 3 na parte)
+ *   frases      montar frases com os outros exemplos desses pontos (até 6 na parte, com 2 peças sobrando)
  *   uso         palavras em uso: frases com as palavras que acabaram de entrar, logo depois do lote
  *   notas       notas culturais já conferidas contra a fonte (as outras ficam de fora)
  *   contraste   a mesma frase com duas partículas para escolher (に × で, は × が), com o porquê
@@ -244,7 +244,7 @@ export interface TamanhoDasPartes {
   /** Frases de uso que não existiam na versão refeita (a migração não as conta como feitas). */
   semUso?: ReadonlySet<string>;
 }
-export const TAMANHO_DAS_PARTES: TamanhoDasPartes = { pontos: 2, uso: 8, montar: 3 };
+export const TAMANHO_DAS_PARTES: TamanhoDasPartes = { pontos: 2, uso: 8, montar: 6 };
 /** O tamanho das partes até a versão 7, para a migração refazer a ordem antiga. */
 export const TAMANHO_ATE_V7: TamanhoDasPartes = { pontos: Infinity, uso: Infinity, montar: Infinity, usoNoFim: true };
 /** Os exemplos de montar do ponto: os seguintes ao do cartão, no máximo `max`. */

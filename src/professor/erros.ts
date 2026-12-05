@@ -58,7 +58,9 @@ export interface PosicaoNoMontar {
  * tinha ido "no lugar da palavra que faltava".
  */
 export function erroDoMontar(e: Exemplo, postas: string, dada: string, certa: string, pos?: PosicaoNoMontar): ErroParaExplicar {
-  const onde = pos
+  const onde = pos && pos.daPeca < 0
+    ? `Tipo de erro: PALAVRA. Escolheu ${dada} como peça nº ${pos.vaga + 1}, mas ${dada} era uma das peças que sobram: não entra nesta frase. `
+    : pos
     ? `Tipo de erro: ORDEM. Escolheu ${dada} como peça nº ${pos.vaga + 1}; ela é a peça nº ${pos.daPeca + 1} de ${pos.total}${pos.daPeca + 1 === pos.total ? ' (vai no fim)' : ''}. `
     : 'Tipo de erro: ORDEM. ';
   return {

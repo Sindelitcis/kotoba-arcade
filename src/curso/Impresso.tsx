@@ -19,7 +19,7 @@ import { AULAS_DO_CURSO } from '../content/curso/aulas';
 import { MODELOS, TAREFAS } from '../content/curso/tarefas';
 import { Furigana, Misto } from '../core/Furigana';
 import { hashString, seededRng } from '../core/rng';
-import { exemplosDoPonto, falaDoExemplo, falaEscrita, leituraDa, montarLinha, pecasParaMontar } from './exemplos';
+import { exemplosDoPonto, falaDoExemplo, falaEscrita, leituraDa, montarLinha } from './exemplos';
 import { ditadoDa, lacunasDa } from './exercicios';
 import { tocarSequencia } from '../core/sequencia';
 import { carregarTracos, tracos } from '../games/pecas/Tracos';
@@ -27,7 +27,7 @@ import { palavraAte, significadoDoKanji } from './cartoes';
 import { imagemDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
 import { outrasLeituras, palavraDoCurso, paraMontarDo, partesDoPonto } from './motor';
-import { deForma, deFrase, deItem, deProducao, NOME_SECAO, NOTA_MINIMA, numerosDasPecas, provaDoCodigo, type Prova, type Questao } from './prova';
+import { deForma, deFrase, deItem, deProducao, NOME_SECAO, NOTA_MINIMA, numerosDasPecas, pecasDoMontar, provaDoCodigo, type Prova, type Questao } from './prova';
 import { FORMAS } from './formas';
 import { falaDaPalavra } from './cartoes';
 import { FraseDaQuestao, OpcaoDeFrase } from './QuestaoFrase';
@@ -339,7 +339,7 @@ function Apostila({ unidade: u }: { unidade: Unidade }) {
   const aula = AULAS_DO_CURSO[u.id] ?? [];
   const tarefas = TAREFAS[u.id] ?? [];
   const rng = seededRng(hashString(u.id));
-  const montar = u.gramatica.flatMap((g) => paraMontarDo(g)).map((e) => ({ e, pecas: pecasParaMontar(e, rng) }));
+  const montar = u.gramatica.flatMap((g) => paraMontarDo(g, 3)).map((e) => ({ e, pecas: pecasDoMontar(e, rng) }));
   const lacunas = u.revisao ? [] : lacunasDa(u, rng);
   const ditado = u.revisao ? [] : ditadoDa(u);
   const leitura = leituraDa(u);
@@ -457,7 +457,7 @@ function Apostila({ unidade: u }: { unidade: Unidade }) {
       {montar.length > 0 && (
         <section class="im-exercicios" data-testid="im-exercicios">
           <h2>Exercício: monte a frase</h2>
-          <p class="im-instrucao">Escreva a frase em japonês com as peças, na ordem certa. As respostas estão no fim.</p>
+          <p class="im-instrucao">Escreva a frase em japonês com as peças, na ordem certa. Em cada frase sobram peças. As respostas estão no fim.</p>
           <ol class="im-lista">
             {montar.map(({ e, pecas }) => (
               <li key={e.jp} class="im-questao">

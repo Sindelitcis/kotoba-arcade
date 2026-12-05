@@ -22,7 +22,7 @@ import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
 import { foiApresentado } from '../core/ensino';
 import { hashString, seededRng, shuffle, type Rng } from '../core/rng';
 import { retrievability, type CardState } from '../core/srs';
-import { exemplosDaUnidade, exemplosDoPonto, leituraDa, type Exemplo, type Leitura, type Peca } from './exemplos';
+import { exemplosDaUnidade, exemplosDoPonto, leituraDa, unidadeDoPonto, type Exemplo, type Leitura, type Peca } from './exemplos';
 import { cabeAli, classeDaPeca, confereKana, gramaticaAte, grupoDe, lacunaDo, pecasDoPonto, pontoDaPeca, type Lacuna } from './exercicios';
 import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { compreensaoDo, type PerguntaDeCompreensao } from './compreensao';
@@ -922,8 +922,7 @@ function questaoDeMontar(e: Exemplo, conhecidas: ReadonlySet<string>, rng: Rng):
   const pecas = e.pecas.filter((p) => p.t !== '、').map((p) => ({ t: p.t, kana: p.kana }));
   if (pecas.length < 3 || pecas.length > 7) return null;
   // As duas que sobram: peças de gramática já vistas, que não estão na frase e não trocam com nenhuma dela.
-  const trocam = new Set(pecas.flatMap((p) => grupoDe(p.t)));
-  const sobra = shuffle(rng, [...conhecidas].filter((x) => !trocam.has(x) && !e.tambem?.includes(x) && !pecas.some((p) => p.t === x))).slice(0, 2);
+  const sobra = sobrasDoMontar(e, conhecidas, rng, 2);
   if (sobra.length < 2) return null;
   const leituras = leiturasDasOpcoes(sobra, frasesDoCurso());
   const banco = shuffle(rng, [...pecas, ...sobra.map((t) => ({ t, kana: leituras[t] ?? t }))]);
@@ -1652,3 +1651,58 @@ export function passouNaChecagem(questoes: readonly Questao[], respostas: readon
 
 /** As unidades que entram no nivelamento: as de conteúdo, em ordem. */
 export const UNIDADES_DO_NIVELAMENTO: readonly Unidade[] = UNIDADES.filter((u) => !u.revisao);
+
+/** A gramática que a pessoa já viu quando chega ao montar do ponto: a de antes da unidade e a dos pontos dela até ele. */
+function vistasAteOPonto(ponto: string): ReadonlySet<string> {
+  const u = unidadeDoPonto(ponto);
+  if (!u) return new Set();
+  const ate = u.gramatica.slice(0, u.gramatica.indexOf(ponto) + 1);
+  const s = new Set(gramaticaAte(u.ordem - 1));
+  for (const e of exemplosDaUnidade(u)) if (ate.includes(e.ponto)) for (const p of e.pecas) if (GRAMATICA_EM_KANA.has(p.t) && p.t !== '、') s.add(p.t);
+  return s;
+}
+
+/**
+ * As peças que sobram no montar: gramática já vista que não está na frase e não troca com nenhuma
+ * peça dela (`grupoDe`, `tambem`). Sem sobra, a última peça ia sozinha para o último lugar.
+ */
+function sobrasDoMontar(e: Exemplo, conhecidas: ReadonlySet<string>, rng: Rng, n: number): string[] {
+  const pecas = e.pecas.filter((p) => p.t !== '、');
+  const trocam = new Set(pecas.flatMap((p) => grupoDe(p.t)));
+  return shuffle(rng, [...conhecidas].filter((x) => !trocam.has(x) && !e.tambem?.includes(x) && !pecas.some((p) => p.t === x))).slice(0, n);
+}
+
+/** As palavras (não gramática) dos cartões dos pontos da unidade até o da frase que não estão nela nem soam como uma dela. */
+export function palavrasDosCartoes(e: Exemplo): string[] {
+  const u = unidadeDoPonto(e.ponto);
+  if (!u) return [];
+  const ate = u.gramatica.slice(0, u.gramatica.indexOf(e.ponto) + 1);
+  const kanas = new Set(e.pecas.map((p) => p.kana));
+  const out = new Set<string>();
+  for (const g of ate)
+    for (const p of exemplosDoPonto(g)[0]?.pecas ?? [])
+      if (!GRAMATICA_EM_KANA.has(p.t) && p.t !== '、' && !kanas.has(p.kana) && !e.pecas.some((q) => q.t === p.t)) out.add(p.t);
+  return [...out];
+}
+
+/** Quantas peças sobram no montar da prática. */
+export const SOBRAS_NA_PRATICA = 2;
+
+/**
+ * As peças do montar da prática: as da frase (com o número delas, `n`) e as que sobram (`n` = -1),
+ * embaralhadas, nunca com as da frase já na ordem certa. Auditoria de 05/12/2026 (pilar 4, B2).
+ */
+export function pecasDoMontar(e: Exemplo, rng: Rng): { t: string; kana: string; n: number }[] {
+  const daFrase = e.pecas.filter((p) => p.t !== '、').map((p, n) => ({ t: p.t, kana: p.kana, n }));
+  const sobra = sobrasDoMontar(e, vistasAteOPonto(e.ponto), rng, SOBRAS_NA_PRATICA);
+  // Na primeira unidade quase toda gramática troca com a da frase: completa com palavra dos cartões
+  // já vistos (o português diz qual entra).
+  if (sobra.length < SOBRAS_NA_PRATICA) sobra.push(...shuffle(rng, palavrasDosCartoes(e)).slice(0, SOBRAS_NA_PRATICA - sobra.length));
+  const leituras = leiturasDasOpcoes(sobra, frasesDoCurso());
+  const todas = [...daFrase, ...sobra.map((t) => ({ t, kana: leituras[t] ?? t, n: -1 }))];
+  for (let tent = 0; tent < 20; tent++) {
+    const s = shuffle(rng, todas);
+    if (daFrase.length < 2 || s.filter((p) => p.n >= 0).some((p, i) => p.n !== i)) return s;
+  }
+  return [...todas].reverse();
+}

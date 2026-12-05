@@ -135,8 +135,8 @@ próxima parte; a tecla U mostra o mapa das unidades.
   leitura graduada com shadowing, as notas culturais, o diálogo da situação (`content/curso/dialogos.ts`, um em
   toda unidade com conteúdo novo, feito só com o que já foi ensinado, conferido em `tests/curso-leituras.test.ts`:
   primeiro a conversa inteira sem tradução e uma pergunta de compreensão, depois o shadowing fala por fala, com a
-  tradução), a parte Escrever e, no fim, o mini-teste (8 perguntas da unidade, com quatro alternativas, como na
-  prova). A unidade de revisão tem só o objetivo e uma prática com o que já foi visto. O progresso
+  tradução), a parte Escrever e, no fim, o mini-teste (8 perguntas da unidade: até 4 palavras digitadas, metade
+  ouvindo e metade vendo o sentido, e o resto com quatro alternativas, como na prova; `minitesteDa`). A unidade de revisão tem só o objetivo e uma prática com o que já foi visto. O progresso
   conta as partes feitas; quando a ordem delas muda, `VERSAO_DAS_PARTES` sobe e quem estava no meio
   de uma unidade volta para a primeira parte que não é de palavras: pode rever, nunca pular. Na
   versão 7 as palavras que o primeiro ponto de gramática usa vêm primeiro (na unidade 1, a primeira
@@ -185,8 +185,10 @@ próxima parte; a tecla U mostra o mapa das unidades.
   - As frases delas entram na lista de vozes e de furigana (`frasesDasPartesNovas`).
   - **Escrever** (`escrever.ts`, desde 03/12/2026, sem subir a versão: entra logo antes do
     mini-teste, então nenhuma contagem `feitos` passa por cima dela): do português para o japonês
-    digitando, 2 palavras da unidade e 2 frases curtas dela (3 a 6 peças, de pontos diferentes, fora
-    as do ditado). A frase vale em qualquer ordem certa dos pedaços (`ordensAceitas`), sem わたしは,
+    digitando, 4 palavras da unidade e 8 frases curtas (3 a 6 peças, primeiro de pontos diferentes,
+    fora as do ditado; a unidade com poucos exemplos completa com as das unidades de antes). Na
+    quarta rodada da auditoria (05/12/2026, B2) eram 2 e 2, e a produção era 10% do caminho; agora
+    passa de 20% (`tests/curso-producao.test.ts`). A frase vale em qualquer ordem certa dos pedaços (`ordensAceitas`), sem わたしは,
     com は no lugar de が antes de すき/わかる/できる e de を no negativo, sem o は depois de palavra de
     tempo; partícula trocada (に × で), fim faltando ou outra forma continuam erradas. Também valem
     (segunda rodada da auditoria, 04/12/2026, `tests/curso-escrever-variantes.test.ts`): に por へ e
@@ -260,7 +262,9 @@ Feito na fase 4, em `src/content/curso/`:
   (かえる como たべる), o て de outro final (のいて), outra forma do mesmo ponto. Errou, aparece a
   forma certa, o grupo e a regra, e a pergunta volta uma vez no fim. A lista de verbos e adjetivos
   das tabelas é conferida à mão, com o grupo escrito.
-- **Montar frases**: o sentido em português e as peças embaralhadas. Toda peça entra onde a pessoa
+- **Montar frases**: o sentido em português e as peças embaralhadas, com duas que sobram
+  (`pecasDoMontar`: gramática já vista que não troca com nenhuma peça da frase; na primeira unidade,
+  palavra de cartão já visto). Até 6 frases por parte. Toda peça entra onde a pessoa
   puser (Backspace ou clicar na última tira) e a frase só é conferida no fim, com o Enter; vale
   qualquer ordem certa (`ordensAceitas`). Certa, toca; errada, mostra a certa, toca e volta uma vez
   no fim. Antes a peça fora de ordem não entrava e a frase sempre terminava certa (auditoria dos 5
@@ -268,7 +272,7 @@ Feito na fase 4, em `src/content/curso/`:
 - **Completar e ditado** (`src/curso/exercicios.ts`): no completar, a frase vem com uma peça de
   gramática apagada e quatro opções, todas já apresentadas. Peças que se trocam sem a frase ficar
   errada (は, が, も e を; に e へ; と e や; os fins de frase) nunca são opção errada uma da outra, e a
-  tradução desfaz o resto. No ditado, a frase só toca; a pessoa digita em romaji (vira kana na
+  tradução desfaz o resto. No ditado (até 6 frases, as mais curtas da unidade), a frase só toca; a pessoa digita em romaji (vira kana na
   hora) ou usa o teclado japonês. Cada peça vale com kanji ou em kana (学生 ou がくせい), como o teclado
   deixar; a partícula escrita como se fala (わ, え, お) vale, com o aviso de como se escreve. O mesmo
   vale para a palavra digitada na prova (`confereKana`). Katakana digitado em hiragana vale (o romaji

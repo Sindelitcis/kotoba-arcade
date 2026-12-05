@@ -14,13 +14,13 @@ const todas = conteudo.flatMap(exemplosDaUnidade);
 const acha = (f: (e: Exemplo) => boolean) => todas.find(f)!;
 
 describe('Escrever, no fim da unidade', () => {
-  it('toda unidade de conteúdo tem a parte, logo antes do mini-teste, com 2 palavras e 2 frases', () => {
+  it('toda unidade de conteúdo tem a parte, logo antes do mini-teste, com palavras e pelo menos 5 frases', () => {
     for (const u of conteudo) {
       const tipos = blocosDa(u).map((b) => b.tipo);
       expect(tipos.indexOf('escrever'), u.id).toBe(tipos.length - 2);
       expect(tipos.at(-1)).toBe('miniteste');
       const its = escreverDa(u, seededRng(1));
-      expect(its.filter((x) => x.tipo === 'frase').length, u.id).toBe(2);
+      expect(its.filter((x) => x.tipo === 'frase').length, u.id).toBeGreaterThanOrEqual(5);
       expect(its.filter((x) => x.tipo === 'palavra').length, u.id).toBeGreaterThanOrEqual(1);
     }
     for (const u of UNIDADES.filter((x) => x.revisao)) expect(blocosDa(u).some((b) => b.tipo === 'escrever')).toBe(false);

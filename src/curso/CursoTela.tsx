@@ -37,7 +37,7 @@ import { ganhoDaParte, type Ganho } from './ganho';
 import { cartaoDaPalavra, cartaoDaPalavraComKanji, cartaoDoKanji, cartaoDoPonto, falaDaPalavra } from './cartoes';
 import { imagemDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
-import { aquecimentoDa, avaliarPonto, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, estadoDasPartes, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, pausaDepois, proximaLicao, leiturasVistas, duracaoDaUnidade, registrarBloco, resumoDaParte, soOVisto, revendoParte, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
+import { aquecimentoDa, avaliarPonto, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, estadoDasPartes, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, pausaDepois, proximaLicao, leiturasVistas, duracaoDaUnidade, registrarBloco, resumoDaParte, soOVisto, revendoParte, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
 import { previsaoDoNivel, textoDaPrevisao } from './ritmo';
 import { abrirImpresso } from './Impresso';
 import { lerCodigo, OPCOES_PROVA } from './prova';
@@ -57,6 +57,7 @@ import { ModuloZeroTela, TesteDoModulo, TreinoKana } from './ModuloZero';
 import { abaInicial, ateOndeFoi, freio, gramaticaDaRevisao, kanaDaRevisao, type EscritaDaRevisao, podeNivelar, proximoPasso, revisaoDeHoje, revisouHaPouco, type AbaDoMapa } from './hoje';
 import { AulaView, CompletarView, DitadoView, FormasView, LeituraView, MontarView } from './BlocosAula';
 import { contador } from './contador';
+import { minitesteDa } from './escrever';
 import { Pratica } from './pratica';
 import { AplicadaView, BlocoNovo } from './PartesNovas';
 import type { LeituraAplicada } from './partes-novas';
@@ -1163,10 +1164,23 @@ function cartaoDoItem(i: ItemPratica, bloco: Bloco | null, unidade: Unidade) {
 }
 
 /** Mini-teste: o que a unidade ensinou, com quatro alternativas, como vai ser na prova. */
+/** O mini-teste: primeiro as de escolher, depois as palavras digitadas (`minitesteDa`). */
 function Miniteste({ unidade, onFim }: { unidade: Unidade; onFim: (acertos?: number) => void }) {
-  const itens = useMemo(() => itensDoMiniteste(unidade, Math.random), [unidade]);
-  if (itens.length === 0) return <Vazio texto="Esta unidade não tem palavras para o mini-teste." onFim={onFim} />;
-  return <PraticaView itens={itens} conhecidos={soOVisto(itensAte(unidade.ordem), leiturasVistas(cursoSave()))} cartaoDe={(i) => cartaoDoItem(i, null, unidade)} onFim={onFim} opcoes={OPCOES_PROVA} rotulo="Mini-teste" />;
+  const { escolher, digitar } = useMemo(() => minitesteDa(unidade, Math.random), [unidade]);
+  const [escolhidas, setEscolhidas] = useState<number | null>(escolher.length === 0 ? 0 : null);
+  if (escolher.length + digitar.length === 0) return <Vazio texto="Esta unidade não tem palavras para o mini-teste." onFim={onFim} />;
+  if (escolhidas === null)
+    return (
+      <PraticaView
+        itens={escolher}
+        conhecidos={soOVisto(itensAte(unidade.ordem), leiturasVistas(cursoSave()))}
+        cartaoDe={(i) => cartaoDoItem(i, null, unidade)}
+        onFim={(a) => (digitar.length > 0 ? setEscolhidas(a) : onFim(a))}
+        opcoes={OPCOES_PROVA}
+        rotulo="Mini-teste"
+      />
+    );
+  return <EscreverDaRevisao itens={digitar} rotulo="Mini-teste · escrever" onFim={(a) => onFim(escolhidas + a)} />;
 }
 
 function Revisao({ unidade, onFim }: { unidade: Unidade; onFim: (acertos?: number) => void }) {
@@ -1430,8 +1444,9 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
  * português, a pessoa escreve em kana. Lembrar sozinho, não só reconhecer entre 4. A primeira
  * resposta dá a nota (digitado vale "bom", ou "fácil" se veio rápido); errou, a palavra aparece.
  */
-function EscreverDaRevisao({ itens, onFim }: { itens: readonly EscritaDaRevisao[]; onFim: () => void }) {
+function EscreverDaRevisao({ itens, onFim, rotulo = 'Revisão · escrever' }: { itens: readonly EscritaDaRevisao[]; onFim: (acertos: number) => void; rotulo?: string }) {
   const [i, setI] = useState(0);
+  const acertos = useRef(0);
   const [texto, setTexto] = useState('');
   const [conferido, setConferido] = useState<boolean | null>(null);
   const inicio = useRef(Date.now());
@@ -1453,8 +1468,10 @@ function EscreverDaRevisao({ itens, onFim }: { itens: readonly EscritaDaRevisao[
     const enunciado = atual.modo === 'ditado' ? 'Ouça a palavra e escreva em kana.' : `Escreva em japonês, em kana: “${atual.item.certa}”.`;
     avaliar(app.data.cards, atual.item.carta, notaDaPratica(ok, Date.now() - inicio.current, 'digitado'), Date.now(), ok ? undefined : { exercicio: 'ditado', enunciado, dada: kana, certa: atual.item.kana });
     commit();
-    if (ok) acertou(1);
-    else errou();
+    if (ok) {
+      acertou(1);
+      acertos.current++;
+    } else errou();
     void tocarSequencia([{ tipo: 'jp', fala: falaDaPalavra(atual.item) }]);
   };
   const seguir = () => {
@@ -1463,7 +1480,7 @@ function EscreverDaRevisao({ itens, onFim }: { itens: readonly EscritaDaRevisao[
       setI(i + 1);
       setTexto('');
       setConferido(null);
-    } else onFim();
+    } else onFim(acertos.current);
   };
   useTeclado((tecla, ev) => {
     if (tecla === 'Enter') {
@@ -1480,7 +1497,7 @@ function EscreverDaRevisao({ itens, onFim }: { itens: readonly EscritaDaRevisao[
   return (
     <div class="koma lc-quadro" data-testid="cs-revisao-escrever" data-modo={atual.modo}>
       <div class="lc-conteudo">
-        <span class="gr-tag">Revisão · escrever · {contador(i, itens.length, itens.length)}</span>
+        <span class="gr-tag">{rotulo} · {contador(i, itens.length, itens.length)}</span>
         <p class="lc-enunciado">{atual.modo === 'ditado' ? 'Ouça a palavra e escreva em kana.' : <>Escreva em japonês, em kana: “{atual.item.certa}”.</>}</p>
         <input
           ref={campo}

@@ -119,11 +119,11 @@ describe('completar', () => {
 });
 
 describe('ditado', () => {
-  it('as frases do ditado são as mais curtas da unidade, três no máximo', () => {
+  it('as frases do ditado são as mais curtas da unidade, seis no máximo', () => {
     for (const u of conteudo) {
       const d = ditadoDa(u);
       expect(d.length, u.id).toBeGreaterThanOrEqual(2);
-      expect(d.length).toBeLessThanOrEqual(3);
+      expect(d.length).toBeLessThanOrEqual(6);
       const resto = exemplosDaUnidade(u).filter((e) => !d.some((x) => x.jp === e.jp));
       for (const e of resto) expect(e.kana.length).toBeGreaterThanOrEqual(Math.max(...d.map((x) => x.kana.length)));
     }

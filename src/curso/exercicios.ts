@@ -244,7 +244,7 @@ export function completarDa(u: Unidade, rng: Rng, max = 6): Lacuna[] {
 }
 
 /** As frases do ditado: as mais curtas da unidade (ditado longo cansa e não ensina mais). */
-export function ditadoDa(u: Unidade, max = 3): Exemplo[] {
+export function ditadoDa(u: Unidade, max = 6): Exemplo[] {
   return [...exemplosDaUnidade(u)].sort((a, b) => a.kana.length - b.kana.length || a.jp.localeCompare(b.jp)).slice(0, max);
 }
 
