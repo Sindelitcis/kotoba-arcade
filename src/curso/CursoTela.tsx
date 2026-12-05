@@ -38,6 +38,7 @@ import { cartaoDaPalavra, cartaoDaPalavraComKanji, cartaoDoKanji, cartaoDoPonto,
 import { imagemDoCurso } from './figura';
 import { figuraUrl, temFigura } from '../core/figuras';
 import { aquecimentoDa, avaliarPonto, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, concluiuBlocos, estadoDasPartes, explicacaoDoErro, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, liberada, NOME_BLOCO, perguntasDeUso, ondeContinuar, pausaDepois, proximaLicao, leiturasVistas, duracaoDaUnidade, registrarBloco, resumoDaParte, soOVisto, revendoParte, unidadePorId, venceu, type Bloco, type ItemPratica } from './motor';
+import { previsaoDoNivel, textoDaPrevisao } from './ritmo';
 import { abrirImpresso } from './Impresso';
 import { lerCodigo, OPCOES_PROVA } from './prova';
 import { falaDoExemplo, type Dialogo, type Exemplo, type Leitura } from './exemplos';
@@ -301,6 +302,7 @@ function Mapa() {
   const comecou = !podeNivelar(save);
   const nada = !comecou && (save.modulo0 ?? 0) === 0;
   const aba = abaEscolhida.value ?? abaInicial(save);
+  const previsao = previsaoDoNivel(save, Date.now());
   const ir = () => {
     if (passo) continuarCurso();
   };
@@ -336,6 +338,11 @@ function Mapa() {
         <div>
           <h1>Curso · do kana ao {NIVEIS[NIVEIS.length - 1]!.nivel}</h1>
           <small class="muted">Uma unidade depois da outra. O que já foi feito dá para rever quando quiser.</small>
+          {previsao ? (
+            <small class="muted cs-previsao" data-testid="cs-previsao">
+              {textoDaPrevisao(previsao)}
+            </small>
+          ) : null}
         </div>
       </header>
 

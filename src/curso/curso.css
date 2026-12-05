@@ -115,3 +115,9 @@
 /* Ouvir sem ler: as falas escondidas numa faixa só, não numa coluna de balões vazios. */
 .cs-falas.cs-falas-ocultas { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .cs-falas.cs-falas-ocultas li { display: inline-flex; align-items: baseline; gap: 4px; }
+
+/* A previsão de fim do nível, embaixo do subtítulo do mapa (ritmo.ts). */
+.cs-previsao {
+  display: block;
+  margin-top: 0.25rem;
+}

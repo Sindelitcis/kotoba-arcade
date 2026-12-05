@@ -677,6 +677,11 @@ export interface CursoSave {
   freioLiberou?: { dia: string; unidade: string; bloco: number };
   /** Unidades puladas (nivelamento ou prova direta) sem acertar o kanji: os kanji delas não foram vistos. */
   semKanji?: string[];
+  /**
+   * Quantas partes novas foram feitas em cada dia (AAAA-MM-DD), nos últimos `DIAS_DO_RITMO` dias: a
+   * previsão de fim do nível (`ritmo.ts`) sai daqui.
+   */
+  ritmo?: Record<string, number>;
   /** A ordem das partes com que `feitos` foi contado (VERSAO_DAS_PARTES). */
   partes?: number;
   /** A ordem dos lotes com que `modulo0` foi contado (VERSAO_DO_MODULO0). */
@@ -889,9 +894,30 @@ export function ensureCursoSave(games: Record<string, unknown>): CursoSave {
   const freioDias = raw?.freio === true && Array.isArray(raw.freioDias) ? [...new Set(raw.freioDias.filter(dia))].slice(-7) : [];
   const lib = raw?.freioLiberou;
   const freioLiberou = raw?.freio === true && lib && dia(lib.dia) && unidadePorId(lib.unidade) && Number.isInteger(lib.bloco) && lib.bloco >= 0 ? { dia: lib.dia, unidade: lib.unidade, bloco: lib.bloco } : undefined;
-  const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), ...(teste ? { testeKana: teste } : {}), ...(raw?.pulouKana === true ? { pulouKana: true as const } : {}), ...(raw?.viuTeste === true ? { viuTeste: true as const } : {}), ...(revisouEm ? { revisouEm } : {}), ...(nivelouEm ? { nivelouEm } : {}), ...(semKanji.length > 0 ? { semKanji } : {}), ...(raw?.freio === true ? { freio: true as const } : {}), ...(freioDias.length > 0 ? { freioDias } : {}), ...(freioLiberou ? { freioLiberou } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
+  const ritmo: Record<string, number> = {};
+  if (raw?.ritmo && typeof raw.ritmo === 'object')
+    for (const [k, v] of Object.entries(raw.ritmo).filter(([k]) => dia(k)).sort(([a], [b]) => a.localeCompare(b)).slice(-DIAS_DO_RITMO))
+      if (typeof v === 'number' && Number.isFinite(v) && v > 0) ritmo[k] = Math.floor(v);
+  const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), ...(teste ? { testeKana: teste } : {}), ...(raw?.pulouKana === true ? { pulouKana: true as const } : {}), ...(raw?.viuTeste === true ? { viuTeste: true as const } : {}), ...(revisouEm ? { revisouEm } : {}), ...(nivelouEm ? { nivelouEm } : {}), ...(semKanji.length > 0 ? { semKanji } : {}), ...(raw?.freio === true ? { freio: true as const } : {}), ...(freioDias.length > 0 ? { freioDias } : {}), ...(freioLiberou ? { freioLiberou } : {}), ...(Object.keys(ritmo).length ? { ritmo } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
   games.curso = save;
   return save;
+}
+
+/** Quantos dias o ritmo guarda: a previsão olha as últimas duas semanas, com folga. */
+export const DIAS_DO_RITMO = 28;
+
+/** O dia local de `ms`, como AAAA-MM-DD. */
+const diaLocal = (ms: number): string => {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+/** Mais uma parte nova feita hoje, para a previsão de fim do nível. */
+export function contarNoRitmo(save: CursoSave, agora: number): void {
+  const r = { ...(save.ritmo ?? {}) };
+  const d = diaLocal(agora);
+  r[d] = (r[d] ?? 0) + 1;
+  save.ritmo = Object.fromEntries(Object.entries(r).sort(([a], [b]) => a.localeCompare(b)).slice(-DIAS_DO_RITMO));
 }
 
 /** O ponto de liberação: a unidade conta como vencida quando a prova dela foi aprovada (80%). */
@@ -954,9 +980,11 @@ export function proximaLicao(save: CursoSave): Lugar | null {
  * Registra o bloco feito. No último, a unidade fica concluída. Devolve `true` quando a unidade
  * acabou de ser concluída agora.
  */
-export function registrarBloco(save: CursoSave, u: Unidade, bloco: number): boolean {
+export function registrarBloco(save: CursoSave, u: Unidade, bloco: number, agora = Date.now()): boolean {
   const total = blocosDa(u).length;
-  save.feitos[u.id] = Math.max(save.feitos[u.id] ?? 0, Math.min(total, bloco + 1));
+  const antes = save.feitos[u.id] ?? 0;
+  save.feitos[u.id] = Math.max(antes, Math.min(total, bloco + 1));
+  if (save.feitos[u.id]! > antes) contarNoRitmo(save, agora);
   if (bloco + 1 < total) return false;
   save.concluidas[u.id] = (save.concluidas[u.id] ?? 0) + 1;
   return true;
