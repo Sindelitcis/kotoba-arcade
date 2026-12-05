@@ -8,8 +8,8 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
   'a2-01': {
     titulo: 'Os planos do Rafael',
     frases: [
-      { pecas: ['ラファエル', 'は', '来年', '、', '日本', 'へ', '行く', 'つもり', 'です'], pt: 'O Rafael pretende ir ao Japão no ano que vem.' },
-      { pecas: ['ワーキングホリデー', 'の', 'ビザ', 'を', 'とろう<とる', 'と', '思っています=おもっています<思う'], pt: 'Está pensando em tirar o visto de working holiday.' },
+      { pecas: ['ラファエル', 'は', 'なつ休み', 'に', 'しま', 'へ', '行く', 'つもり', 'です'], pt: 'Nas férias de verão, o Rafael pretende ir para uma ilha.' },
+      { pecas: ['しま', 'で', '山', 'に', 'のぼろう<のぼる', 'と', '思っています=おもっています<思う'], pt: 'Está pensando em subir uma montanha na ilha.' },
       { pecas: ['ひこうき', 'は', '八月=はちがつ<八', 'に', '出発する', 'よてい', 'です'], pt: 'O avião está marcado para partir em agosto.' },
       { pecas: ['日本', 'で', 'たくさん', 'の', 'ところ', 'を', 'けんぶつしたい<けんぶつする', 'です'], pt: 'Ele quer conhecer muitos lugares no Japão.' },
       { pecas: ['それ', 'が', 'ラファエル', 'の', 'ゆめ', 'です'], pt: 'Esse é o sonho do Rafael.' },
@@ -66,10 +66,10 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
     ],
   },
   'a2-07': {
-    titulo: 'Uma vaga na padaria',
+    titulo: 'Uma vaga na konbini',
     frases: [
       { pecas: ['ラファエル', 'は', 'アルバイト', 'を', 'さがしています<さがす'], pt: 'O Rafael está procurando um bico.' },
-      { pecas: ['駅前', 'の', 'パン屋', 'で', 'ぼしゅう', 'が', 'ありました<あります'], pt: 'A padaria em frente à estação tinha uma vaga.' },
+      { pecas: ['駅前', 'の', 'コンビニ', 'で', 'ぼしゅう', 'が', 'ありました<あります'], pt: 'A konbini em frente à estação tinha uma vaga.' },
       { pecas: ['じきゅう', 'も', '高い', 'し', '、', '家', 'から', '近い', 'です'], pt: 'O pagamento por hora é bom, e fica perto de casa.' },
       { pecas: ['ラファエル', 'は', 'おうぼする', 'こと', 'に', 'しました<する'], pt: 'O Rafael decidiu se candidatar.' },
       { pecas: ['めんせつ', 'の', 'ため', 'に', 'りれきしょ', 'を', '書きました=かきました<書く'], pt: 'Escreveu o currículo para a entrevista.' },

@@ -42,10 +42,10 @@ export const LEITURAS_DO_SIMULADO: Readonly<Record<string, readonly TextoDoSimul
       titulo: 'Recado da Yamada',
       frases: [
         { pecas: ['ラファエル', 'さん', 'へ'], pt: 'Para o Rafael.' },
-        { pecas: ['あした', 'は', '十時=じゅうじ<十', 'に', '駅', 'の', '東口', 'で', '会いましょう=あいましょう<会う'], pt: 'Amanhã, vamos nos encontrar às dez na saída leste da estação.' },
+        { pecas: ['あした', 'は', '十時=じゅうじ<十', 'に', '駅', 'の', '東口', 'で', '会わない=あわない<会う'], fim: '？', pt: 'Amanhã, que tal a gente se encontrar às dez na saída leste da estação?' },
         { pecas: ['えいが', 'は', '十一時=じゅういちじ<十', 'から', '一時', 'まで', 'です'], pt: 'O filme é das onze à uma.' },
-        { pecas: ['一時', 'ごろ', 'いっしょに', 'ひるごはん', 'を', '食べましょう=たべましょう<食べる'], pt: 'Por volta da uma, vamos almoçar juntos.' },
-        { pecas: ['えいがかん', 'の', 'となり', 'に', 'おいしい', 'みせ', 'が', 'あります'], pt: 'Do lado do cinema tem uma loja gostosa.' },
+        { pecas: ['一時', 'ごろ', 'いっしょに', 'ひるごはん', 'を', '食べない=たべない<食べる'], fim: '？', pt: 'Por volta da uma, que tal almoçar juntos?' },
+        { pecas: ['えいがかん', 'の', 'となり', 'の', 'みせ', 'が', 'おいしい', 'よ'], pt: 'O restaurante do lado do cinema é gostoso.' },
         { pecas: ['やまだ', 'より'], pt: 'Da Yamada.' },
       ],
       perguntas: [

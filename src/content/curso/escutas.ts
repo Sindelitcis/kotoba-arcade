@@ -134,11 +134,11 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
       },
       {
         quem: 'Amiga',
-        fala: { pecas: ['その', 'かさ', '、', 'だれ', 'に', 'もらいました<もらう', 'か'], fim: '？', pt: 'De quem você ganhou esse guarda-chuva?' },
+        fala: { pecas: ['その', 'かさ', '、', 'だれ', 'に', 'もらった<もらう', 'の'], fim: '？', pt: 'De quem você ganhou esse guarda-chuva?' },
         respostas: [
-          { pecas: ['母', 'が', 'くれました<くれる'], pt: 'Minha mãe me deu.' },
-          { pecas: ['母', 'に', 'あげました<あげる'], pt: 'Dei para minha mãe.' },
-          { pecas: ['かさ', 'を', '貸しました=かしました<貸す'], pt: 'Emprestei o guarda-chuva.' },
+          { pecas: ['母', 'が', 'くれた<くれる'], pt: 'Minha mãe me deu.' },
+          { pecas: ['母', 'に', 'あげた<あげる'], pt: 'Dei para minha mãe.' },
+          { pecas: ['かさ', 'を', '貸した=かした<貸す'], pt: 'Emprestei o guarda-chuva.' },
         ],
         porque: 'A pergunta é de quem você ganhou: quem deu para mim vem com くれる.',
       },
@@ -259,7 +259,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
   },
   'a2-07': {
     tarefa: {
-      contexto: 'O Rafael liga para uma loja que procura funcionário.',
+      contexto: 'O Rafael liga para a konbini em frente à estação, que procura funcionário.',
       falas: [
         { quem: 'Rafael', pecas: ['すみません', '、', 'アルバイト', 'の', 'ぼしゅう', 'を', '見ました=みました<見る'], pt: 'Com licença, vi o anúncio da vaga.' },
         { quem: 'Gerente', pecas: ['シフト', 'は', 'しんや', 'です', 'が', '、', 'だいじょうぶ', 'です', 'か'], fim: '？', pt: 'O turno é de madrugada, tudo bem?' },
@@ -296,7 +296,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
   },
   'a2-08': {
     tarefa: {
-      contexto: 'O Rafael telefona para o hotel onde vai fazer a entrevista. A recepcionista atende.',
+      contexto: 'O Rafael também tentou uma vaga num hotel e telefona para lá antes da entrevista. A recepcionista atende.',
       falas: [
         { quem: 'Recepcionista', pecas: ['はい', '、', 'ホテル', 'みどり', 'で', 'ございます'], pt: 'Hotel Midori, pois não.' },
         { quem: 'Rafael', pecas: ['もしもし', '、', 'ラファエル', 'と', 'もうします<もうす', 'が'], pt: 'Alô, aqui é o Rafael.', nota: 'と申しますが: o が no fim deixa a frase aberta, como quem pede licença para continuar. É o jeito de se apresentar no telefone.' },
@@ -750,7 +750,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Yamada', pecas: ['日本人', 'です', 'か'], fim: '？', pt: 'Você é japonês?' },
         { quem: 'Rapaz', pecas: ['いいえ', '、', '日本人', 'じゃありません'], pt: 'Não, não sou japonês.' },
         { quem: 'Rapaz', pecas: ['ブラジル人', 'の', 'りゅうがくせい', 'です'], pt: 'Sou estudante de intercâmbio, brasileiro.' },
-        { quem: 'Yamada', pecas: ['わたし', 'は', '会社員', 'です'], pt: 'Eu sou funcionária de empresa.' },
+        { quem: 'Yamada', pecas: ['わたし', 'は', '日本人', 'です'], pt: 'Eu sou japonesa.' },
       ],
       pergunta: { pt: 'Quem é o rapaz?', certa: 'Um estudante de intercâmbio brasileiro.', erradas: ['Um japonês que trabalha numa empresa.', 'Um professor de inglês.'], fala: 4 },
     },

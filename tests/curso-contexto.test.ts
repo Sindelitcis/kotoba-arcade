@@ -178,7 +178,8 @@ describe('leitura do mundo real', () => {
 // despedida de quem vai para o Brasil), e a nota da a1-13 era desmentida na fala seguinte.
 describe('amigos no casual também nas escutas, e a história sem contradição', () => {
   const depoisDoCasual = UNIDADES.filter((x) => x.ordem >= u('a1-16').ordem);
-  const POLIDO = /です|ます|ください|でしょう/;
+  // ました, ません e ましょう também são polidos (a "Amiga" da a2-03 passava com だれにもらいましたか).
+  const POLIDO = /です|ます|ました|ません|ましょう|ください|でしょう/;
 
   it('nas escutas de tarefa, Rafael e Yamada só falam no casual depois da a1-16', () => {
     let conversas = 0;
@@ -220,5 +221,50 @@ describe('amigos no casual também nas escutas, e a história sem contradição'
     const nota = dialogo('a1-13').find((f) => f.nota)!.nota!;
     expect(nota).toMatch(/repita|devagar/);
     expect(nota).toMatch(/favor/);
+  });
+});
+
+// Terceira rodada da auditoria (04/12/2026, pilar 2): o conserto da história parou no diálogo e na escuta.
+// As leituras ainda diziam que o Rafael nunca foi ao Japão (a1-17) e que vai no ano que vem (a2-01),
+// davam a ele um irmão e um cachorro (a2-15), a Yamada era funcionária de empresa e casada, e o bilhete
+// do trabalho vinha assinado por ela.
+describe('a história também nas leituras', () => {
+  const depoisDoJapao = UNIDADES.filter((x) => x.ordem > u('a1-07').ordem);
+  const textos = (x: Unidade) => [
+    ...(leituraDa(x)?.frases ?? []).map((f) => ({ onde: `leitura ${x.id}`, jp: f.jp, autor: '' })),
+    ...(leituraAplicadaDa(x)?.frases ?? []).map((f) => ({ onde: `aplicada ${x.id}`, jp: f.jp, autor: leituraAplicadaDa(x)!.tipo })),
+    ...textosDoSimulado(x).flatMap((t) => t.t.frases.map((f) => ({ onde: `simulado ${x.id} ${t.t.titulo}`, jp: f.jp, autor: t.t.titulo }))),
+  ];
+
+  it('o Rafael mora no Japão: nenhuma leitura depois da a1-07 diz que ele ainda vai ou nunca foi', () => {
+    for (const x of depoisDoJapao)
+      for (const t of textos(x)) expect(t.jp, `${t.onde}: ${t.jp}`).not.toMatch(/日本[にへ](行った|行く|行きたい|旅行)|日本へ旅行/);
+  });
+
+  it('a família do Rafael é pai, mãe e irmã: irmão e cachorro só em texto de outra pessoa, dito na tela', () => {
+    let outro = 0;
+    for (const x of UNIDADES)
+      for (const t of textos(x)) {
+        if (!/兄|犬/.test(t.jp) || !/家族|家に|わたし/.test(t.jp)) continue;
+        expect(t.autor, `${t.onde}: ${t.jp}`).toMatch(/da (?!Yamada)[A-Z][a-z]+/);
+        outro++;
+      }
+    expect(outro).toBeGreaterThan(0);
+  });
+
+  it('a Yamada é colega de turma: nem funcionária de empresa, nem casada, nem assina bilhete do trabalho', () => {
+    for (const x of UNIDADES) {
+      const falas = [...(dialogoDa(x)?.falas ?? []), ...frasesDaEscuta(x)].filter((f) => 'quem' in f && (f as { quem: string }).quem === 'Yamada');
+      for (const f of falas) expect(f.jp, `${x.id}: ${f.jp}`).not.toMatch(/会社員|けっこん/);
+      for (const t of textos(x)) if (/やまだ/.test(t.jp)) expect(t.jp, `${t.onde}: ${t.jp}`).not.toMatch(/会社員|けっこん/);
+    }
+    expect(leituraAplicadaDa(u('a2-09'))!.frases.at(-1)!.jp).not.toMatch(/やまだ/);
+  });
+
+  it('a vaga da a2-07 é a konbini da leitura, do diálogo e da escuta; o hotel da a2-08 é dito outra vaga', () => {
+    expect(leituraDa(u('a2-07'))!.frases.map((f) => f.jp).join('')).toContain('コンビニ');
+    expect(escuta('a2-07').tarefa!.contexto).toMatch(/konbini/);
+    expect(escuta('a2-08').tarefa!.contexto).toMatch(/também tentou/);
+    expect(leituraAplicadaDa(u('a2-08'))!.tipo).toMatch(/outra vaga/);
   });
 });

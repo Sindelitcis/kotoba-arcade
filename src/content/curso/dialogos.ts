@@ -316,7 +316,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
     contexto: 'A Yamada, amiga do Rafael, pergunta o que ele vai fazer nas férias. Os dois falam no casual.',
     falas: [
       { quem: 'Yamada', pecas: ['ラファエル', '、', 'なつ休み', 'は', '何', 'を', 'する'], fim: '？', pt: 'Rafael, o que você vai fazer nas férias?' },
-      { quem: 'Rafael', pecas: ['しま', 'へ', '旅行しよう=りょこうしよう<旅行する', 'と', '思って=おもって<思う'], pt: 'Tô pensando em viajar para uma ilha.', nota: 'Na conversa, a frase pode parar na forma て e deixar o resto no ar: 思っています vira 思って.' },
+      { quem: 'Rafael', pecas: ['しま', 'へ', '旅行しよう=りょこうしよう<旅行する', 'と', '思って=おもって<思う'], pt: 'Tô pensando em viajar para uma ilha.', nota: 'Na conversa, a frase pode parar na forma て e deixar o resto no ar: 思ってる vira 思って.' },
       { quem: 'Yamada', pecas: ['いい', 'ね'], pt: 'Que legal!' },
       { quem: 'Yamada', pecas: ['ひこうき', 'は', 'もう', 'よやくした<よやくする'], fim: '？', pt: 'Já reservou o avião?' },
       { quem: 'Rafael', pecas: ['うん', '、', '八月=はちがつ<八', '三日', 'に', '出発する', 'よてい'], pt: 'Já. A partida tá marcada pra 3 de agosto.' },
