@@ -66,7 +66,9 @@ trabalho", "Auditorias".
     unidade seguinte.
     - Gramática por ponto: montar quando não há lacuna nem forma.
     - Seção de produção (ditado, escrever, montar com peças sobrando), que só passa com a frase certa.
-    - A escuta nunca usa frase escrita na mesma prova, e as erradas são parecidas com a certa.
+    - A escuta nunca usa frase escrita na mesma prova. As erradas da escuta e do "o que o texto diz"
+      são a certa mudada em quadrado (negada, com outra palavra, com as duas), e a certa não é a opção
+      mais parecida com as outras (`tests/curso-escuta-centro.test.ts`).
     - Seção de leitura: o texto da unidade com 3 perguntas (2 de compreensão e "o que o texto diz",
       com erradas feitas das frases dele), mínimo de 2/3 e nenhuma outra questão tirada do texto
       (`tests/curso-prova-leitura.test.ts`).
@@ -91,7 +93,8 @@ trabalho", "Auditorias".
   - As estratégias de chute ficam barradas por `tests/curso-re-revisao-provas.test.ts` e
     `tests/curso-escuta-atalhos.test.ts`.
 - **Escrever** (`src/curso/escrever.ts`): aceita as variações certas.
-  - Kanji do teclado pelo `grafias.json`, por peça e base (`npm run grafias`).
+  - Kanji do teclado pelo `grafias.json`, por peça e base (`npm run grafias`), e a gramática em kana
+    com kanji (方, 所, 間, 事).
   - Algarismos, に/へ e を/が com たい.
   - Romaji em Hepburn ou do teclado japonês (konnichiwa, kinen, kinnyoubi): vale qualquer leitura
     possível que bata com a certa (`lerRomaji` em `core/kana.ts`), no ditado, no Escrever, na revisão
