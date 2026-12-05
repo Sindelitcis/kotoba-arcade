@@ -211,7 +211,7 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['来月', 'から', '工場', 'で', '働く', 'こと', 'に', 'なりました'], pt: 'Ficou decidido que vou trabalhar na fábrica a partir do mês que vem.' },
     { pecas: ['明日', '店長', 'と', '会う', 'こと', 'に', 'なりました'], pt: 'Ficou combinado que vou me encontrar com o gerente amanhã.' },
     { pecas: ['来週', '、', 'めんせつ', 'に', '行く', 'こと', 'に', 'なりました'], pt: 'Ficou marcado que vou a uma entrevista semana que vem.' },
-    { pecas: ['しんや', 'の', 'シフト', 'に', '入る', 'こと', 'に', 'なりました'], pt: 'Fui escalado para o turno da madrugada.' },
+    { pecas: ['あさ', 'の', 'シフト', 'に', '入る', 'こと', 'に', 'なりました'], pt: 'Fui escalado para o turno da manhã.' },
     { pecas: ['来月', 'から', 'じきゅう', 'が', '上がる', 'こと', 'に', 'なりました'], pt: 'Ficou decidido que meu pagamento por hora sobe no mês que vem.' },
   ],
   'tame-ni': [

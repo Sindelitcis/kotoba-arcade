@@ -263,8 +263,8 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
       falas: [
         { quem: 'Rafael', pecas: ['もしもし', '、', 'ラファエル', 'です'], pt: 'Alô, aqui é o Rafael.', nota: 'No telefone, もしもし e o nome logo no começo: quem atende ainda não sabe quem é.' },
         { quem: 'Rafael', pecas: ['アルバイト', 'の', 'ぼしゅう', 'を', '見て=みて<見る', '、', '電話', 'しました<する'], pt: 'Vi o anúncio da vaga e liguei.' },
-        { quem: 'Gerente', pecas: ['シフト', 'は', 'しんや', 'です', 'が', '、', 'だいじょうぶ', 'です', 'か'], fim: '？', pt: 'O turno é de madrugada, tudo bem?' },
-        { quem: 'Rafael', pecas: ['はい', '、', 'ひるま', 'は', '日本語', 'を', 'べんきょうして<べんきょうする', 'います'], pt: 'Tudo, de dia eu estudo japonês.' },
+        { quem: 'Gerente', pecas: ['シフト', 'は', 'あさ', 'です', 'が', '、', 'だいじょうぶ', 'です', 'か'], fim: '？', pt: 'O turno é de manhã, tudo bem?' },
+        { quem: 'Rafael', pecas: ['はい', '、', '午後', 'は', '日本語', 'を', 'べんきょうして<べんきょうする', 'います'], pt: 'Tudo, à tarde eu estudo japonês.' },
         { quem: 'Gerente', pecas: ['明日', 'の', '三時=さんじ<三', 'に', 'めんせつ', 'に', '来て=きて<来る', 'もらえます<もらう', 'か'], fim: '？', pt: 'Pode vir para a entrevista amanhã às três?' },
         { quem: 'Rafael', pecas: ['はい', '、', 'だいじょうぶ', 'です'], pt: 'Sim, posso.' },
         { quem: 'Gerente', pecas: ['りれきしょ', 'を', 'わすれない<わすれる', 'ように', '持ってきて=もってきて<持ってくる', 'ください'], pt: 'Não esqueça de trazer o currículo.' },

@@ -251,7 +251,7 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
       { pecas: ['明日', 'は', 'パン', 'が', '八時=はちじ<八', 'に', 'とどきます<とどく'], pt: 'Amanhã o pão chega mais cedo, às oito.' },
       { pecas: ['いつも', 'より', '早く=はやく<早い', '来て=きて<来る', 'ください'], pt: 'Venha mais cedo que o normal.' },
       { pecas: ['ねぼう', 'しない<する', 'ように', '、', '早く=はやく<早い', 'ねて<ねる', 'ね'], pt: 'Para não perder a hora, dorme cedo, tá?' },
-      { pecas: ['店', 'の', 'かぎ', 'は', 'わたし', 'が', '持って=もって<持つ', 'います'], pt: 'A chave da loja está comigo.' },
+      { pecas: ['じむしょ', 'の', 'かぎ', 'は', 'わたし', 'が', '持って=もって<持つ', 'います'], pt: 'A chave do escritório está comigo.' },
       { pecas: ['パン', 'が', '来る', 'まえに', '、', 'たな', 'の', 'そうじ', 'を', 'して<する', 'おいて<おく', 'ください'], pt: 'Antes de o pão chegar, deixe a prateleira limpa.' },
       { pecas: ['今日', 'の', 'ミス', 'は', 'だいじょうぶ', 'です', 'よ'], pt: 'O erro de hoje não foi nada.' },
       { pecas: ['わたし', 'も', 'よく', 'しっぱいしました<しっぱいする'], pt: 'Eu também errei muito.' },
