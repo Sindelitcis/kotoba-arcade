@@ -288,14 +288,19 @@ export type Molde = readonly (readonly Escrita[])[];
 const SOM_DA_PARTICULA: Readonly<Record<string, string>> = { は: 'わ', へ: 'え', を: 'お' };
 
 /** Os jeitos de escrever a peça: com kanji ou em kana (o teclado japonês converte, o romaji não). */
+/** A gramática que o curso escreve em kana e o kanji da mesma palavra. */
+const KANJI_DA_GRAMATICA: Readonly<Record<string, string>> = { とき: '時', ところ: '所', ほう: '方', こと: '事', あいだ: '間', ほど: '程', はず: '筈', ため: '為' };
+
 export function escritasDa(p: { t: string; kana: string; base?: string }): Escrita[] {
   const out: Escrita[] = [];
   // Com kanji, em kana, com outra grafia que o teclado japonês põe (だいがく → 大学, `grafias.ts`) e
   // com o número em algarismos (九時 → 9時). A gramática em kana fica só em kana: は não vira 葉.
   const outras = GRAMATICA_EM_KANA.has(p.t) ? [] : [...grafiasDe(p.t, p.base), comAlgarismos(p.t) ?? '', ...comContador(p.t)];
   for (const t of [normalizar(p.t), normalizar(p.kana), ...outras.map(normalizar)]) if (t && !out.some((x) => x.t === t)) out.push({ t });
-  // とき é gramática em kana no curso, mas o teclado japonês põe 時 (ひまな時は).
-  if (p.t === 'とき') out.push({ t: '時' });
+  // A gramática em kana que o teclado japonês põe em kanji (ひまな時は, 飲んだ方がいい, 夏休みの間に,
+  // 帰った所です): é a mesma palavra, e a frase certa dava errado (quinta rodada da auditoria).
+  const kanji = KANJI_DA_GRAMATICA[p.t];
+  if (kanji) out.push({ t: kanji });
   const som = SOM_DA_PARTICULA[p.t];
   if (som) out.push({ t: som, falada: p.t });
   return out;
