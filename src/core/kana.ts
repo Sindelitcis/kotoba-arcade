@@ -127,6 +127,12 @@ export function romajiToHiragana(input: string, imeNn = false): string {
         continue;
       }
     }
+    // Hepburn tradicional: m antes de b, p e m é ん (shimbun, tempura, sampo).
+    if (c === 'm' && (next === 'b' || next === 'p' || next === 'm')) {
+      out += 'ん';
+      i++;
+      continue;
+    }
     // consoante dobrada vira っ (kitte, gakkou, shucchou, matcha)
     if (next !== undefined && /[a-z]/.test(c) && !VOWELS.includes(c) && c !== 'n' && (c === next || (c === 't' && next === 'c'))) {
       out += 'っ';

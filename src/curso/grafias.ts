@@ -84,4 +84,17 @@ const OUTRAS_FORMAS: Readonly<Record<string, readonly string[]>> = {
   はたち: ['にじゅっさい', 'にじっさい', '二十さい', '20さい', '20歳', '二十歳'],
 };
 
+/**
+ * Grafias que o JMdict junta na mesma leitura mas são de outro sentido na frase do curso (quarta rodada
+ * da auditoria, 05/12/2026): あく do curso é "abrir" (開く), e 空く é "ficar vago"; とる de foto é 撮る, e
+ * 取る é pegar (o visto, ビザをとる); 録る é gravar. Tira da vaga da peça os jeitos com o kanji errado.
+ */
+export function semGrafiaDeOutroSentido<T extends { t: string }>(vaga: T[], p: { t: string; base?: string }, pecas: readonly { t: string }[]): T[] {
+  const lema = p.base ?? p.t;
+  let fora: RegExp | undefined;
+  if (lema === 'あく' || lema === '開く') fora = /^[空明]/u;
+  if (lema === 'とる' || lema === '撮る' || lema === '取る') fora = pecas.some((q) => /写真|しゃしん/u.test(q.t)) ? /^[取録]/u : /^[撮録]/u;
+  return fora ? vaga.filter((x) => !fora!.test(x.t)) : vaga;
+}
+
 export const outrasFormas = (t: string): readonly string[] => OUTRAS_FORMAS[kataToHira(t)] ?? [];

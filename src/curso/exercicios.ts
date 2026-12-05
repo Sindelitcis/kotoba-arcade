@@ -10,7 +10,7 @@
 import { GRAMATICA, UNIDADES, type Unidade } from '../content/curso';
 import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
 import { kataToHira } from '../core/kana';
-import { comAlgarismos, comContador, grafiasDe } from './grafias';
+import { comAlgarismos, comContador, grafiasDe, semGrafiaDeOutroSentido } from './grafias';
 import { shuffle, type Rng } from '../core/rng';
 import { exemplosDaUnidade, type Exemplo, type Peca } from './exemplos';
 
@@ -300,11 +300,25 @@ export function escritasDa(p: { t: string; kana: string; base?: string }): Escri
 }
 
 /** O molde de uma frase: uma vaga por peça, na ordem dela. */
-export const moldeDe = (pecas: readonly { t: string; kana: string; base?: string }[]): Escrita[][] => pecas.filter((p) => normalizar(p.t) !== '').map(escritasDa);
+export const moldeDe = (pecas: readonly { t: string; kana: string; base?: string }[]): Escrita[][] => pecas.filter((p) => normalizar(p.t) !== '').map((p) => semGrafiaDeOutroSentido(escritasDa(p), p, pecas));
 
 export interface Conferencia {
   /** As partículas escritas como se falam (は escrita わ), para o aviso. */
   faladas: string[];
+  /** As palavras em katakana que vieram em hiragana (こーひー por コーヒー): valem, com aviso. */
+  katakana?: string[];
+}
+
+/**
+ * As palavras em katakana da frase que a pessoa escreveu de outro jeito (em hiragana: o romaji só dá
+ * hiragana). Valem, mas a tela avisa como se escrevem (quarta rodada da auditoria, 05/12/2026).
+ */
+export function katakanaEmHiragana(digitado: string, pecas: readonly { t: string }[]): string[] {
+  const d = digitado.replace(/[\s　]/gu, '');
+  const modelo = pecas.map((p) => p.t).join('');
+  const vezes = (em: string, t: string) => em.split(t).length - 1;
+  // Pela contagem: em ざいりゅうカードというカード, a segunda カード em hiragana também avisa.
+  return [...new Set(pecas.map((p) => p.t).filter((t) => /^[ァ-ヺー・]+$/u.test(t) && vezes(d, t) < vezes(modelo, t)))];
 }
 
 /**
@@ -339,7 +353,10 @@ export function casar(digitado: string, molde: Molde): Conferencia | null {
  * japonês que a tela sugere, dava errado.
  */
 export function conferirDitado(digitado: string, e: Exemplo): Conferencia | null {
-  return casar(digitado, moldeDe(e.pecas));
+  const c = casar(digitado, moldeDe(e.pecas));
+  if (!c) return null;
+  const k = katakanaEmHiragana(digitado, e.pecas);
+  return k.length > 0 ? { ...c, katakana: k } : c;
 }
 
 export const confereDitado = (digitado: string, e: Exemplo): boolean => conferirDitado(digitado, e) !== null;
@@ -352,7 +369,11 @@ export function confereKana(digitado: string, kana: string, jp?: string): boolea
 
 /** O aviso de quando a partícula foi escrita como se fala: vale, mas a escrita é outra. */
 export function avisoDasFaladas(c: Conferencia | null): string {
-  if (!c || c.faladas.length === 0) return '';
+  if (!c) return '';
+  let out = '';
   const ps = [...new Set(c.faladas)];
-  return ` Só um detalhe: a partícula se escreve ${ps.map((p) => `${p} (soa ${SOM_DA_PARTICULA[p]})`).join(' e ')}.`;
+  if (ps.length > 0) out += ` Só um detalhe: a partícula se escreve ${ps.map((p) => `${p} (soa ${SOM_DA_PARTICULA[p]})`).join(' e ')}.`;
+  const k = c.katakana ?? [];
+  if (k.length > 0) out += ` ${k.join(' e ')} se ${k.length > 1 ? 'escrevem' : 'escreve'} em katakana.`;
+  return out;
 }

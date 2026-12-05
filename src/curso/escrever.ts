@@ -15,9 +15,9 @@ import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
 import { MODELOS, TAREFAS } from '../content/curso/tarefas';
 import type { Unidade } from '../content/curso';
 import { shuffle, type Rng } from '../core/rng';
-import { casar, ditadoDa, escritasDa, normalizar, type Conferencia, type Escrita, type Molde } from './exercicios';
-import { outrasFormas } from './grafias';
-import { exemplosDaUnidade, montarLinha, type Exemplo, type Peca } from './exemplos';
+import { casar, ditadoDa, escritasDa, katakanaEmHiragana, normalizar, type Conferencia, type Escrita, type Molde } from './exercicios';
+import { outrasFormas, semGrafiaDeOutroSentido } from './grafias';
+import { exemplosDaUnidade, lerPeca, montarLinha, type Exemplo, type Peca } from './exemplos';
 import { itensAte, type ItemPratica } from './motor';
 import { boaParaProduzir, ordensAceitas, TEMPO_SEM_PARTICULA } from './prova';
 
@@ -106,15 +106,36 @@ const baseDe = (q: Peca | undefined) => q?.base ?? q?.t ?? '';
  */
 const SOBRENOMES: Readonly<Record<string, string>> = { たなか: '田中', やまだ: '山田', すずき: '鈴木', きむら: '木村' };
 
+/** Contador de coisas: 一こ (一個) e ひとつ (一つ) servem os dois para "um pão", de 1 a 9. */
+const UM_A_NOVE = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
+const COM_TSU = ['ひとつ', 'ふたつ', 'みっつ', 'よっつ', 'いつつ', 'むっつ', 'ななつ', 'やっつ', 'ここのつ'];
+function outroContador(t: string): string[] {
+  const k = UM_A_NOVE.findIndex((d) => t === `${d}こ` || t === `${d}個`);
+  if (k >= 0) return [COM_TSU[k]!, `${UM_A_NOVE[k]}つ`, `${k + 1}つ`];
+  const j = COM_TSU.indexOf(t) >= 0 ? COM_TSU.indexOf(t) : UM_A_NOVE.findIndex((d) => t === `${d}つ`);
+  if (j >= 0) return [`${UM_A_NOVE[j]}こ`, `${UM_A_NOVE[j]}個`, `${j + 1}こ`, `${j + 1}個`];
+  return [];
+}
+
+/**
+ * O お de cortesia que pode sair sem mudar a palavra: お水 e 水, おさけ e さけ. Só destas: おにぎり,
+ * おかし, おみやげ sem o お são outra coisa ou não existem.
+ */
+const SEM_O = new Set(['水', 'みず', '金', 'かね', 'さけ', '酒', 'さら', '皿', 'はし', '箸', 'ふろ', '風呂', 'べんとう', '弁当']);
+
+/** A frase é do potencial (話せます, とれません): o objeto vai com が, は ou を. */
+const POTENCIAL = new Set(['kanoukei']);
+
 /**
  * As vagas de uma ordem, com as variações que continuam certas: は no lugar de が antes de すき,
  * わかる, できる...; は no lugar de を com o verbo negativo (肉は食べません); o は depois de palavra
  * de tempo pode sair (きょう学校に行きます). Nada mais troca: に por で, outro verbo, outra forma
  * continuam errados.
  */
-function vagasDe(ps: readonly Peca[]): Escrita[][] {
+function vagasDe(ps: readonly Peca[], e: Exemplo): Escrita[][] {
+  const casual = fraseCasual(e);
   return ps.map((p, i) => {
-    const vaga = escritasDa(p);
+    const vaga = semGrafiaDeOutroSentido(escritasDa(p), p, e.pecas);
     const antes = ps[i - 1];
     const resto = ps.slice(i + 1);
     const nome = SOBRENOMES[p.t];
@@ -132,20 +153,49 @@ function vagasDe(ps: readonly Peca[]): Escrita[][] {
     if (p.t === 'に' && antes && !deTempo(antes) && deIrEVir(resto[0])) vaga.push(...PARTICULA_E);
     // Com 〜たい, o objeto pode levar を (おにぎりを食べたい é o mais comum hoje).
     if (p.t === 'が' && antes && resto.some(deTai)) vaga.push(...PARTICULA_WO);
+    // ひとつ ou 一こ, um ou outro (パンをひとつください).
+    for (const t of outroContador(p.t)) vaga.push({ t: normalizar(t) });
+    // 水をください sem o お de cortesia (quarta rodada da auditoria).
+    if (p.t.startsWith('お') && SEM_O.has(p.t.slice(1))) vaga.push(...escritasDa({ t: p.t.slice(1), kana: p.kana.slice(1) }));
+    // へやにだれもいません: o は depois de に e で é de contraste e pode sair.
+    if (p.t === 'は' && antes && (antes.t === 'に' || antes.t === 'で')) vaga.push({ t: '' });
+    // No potencial, o objeto com は também vai com が ou を (しゃしんがとれません).
+    if (p.t === 'は' && antes && POTENCIAL.has(e.ponto) && !QUEM.has(antes.t) && !PERGUNTA.has(antes.t) && !TEMPO_SEM_PARTICULA.has(antes.t) && !deTempo(antes)) vaga.push(...escritasDa({ t: 'が', kana: 'が' }), ...PARTICULA_WO);
+    // Na conversa de amigo, は, を e が depois de nome caem (テレビ見ない？).
+    if (casual && (p.t === 'は' || p.t === 'を' || p.t === 'が') && antes && antes.base === undefined && antes.t !== '、') vaga.push({ t: '' });
     return vaga;
   });
 }
 
 
+/**
+ * Respostas certas que não saem do modelo por regra: a forma longa que o português pede ("Não, ainda
+ * nunca fiz isso." aceita いいえ、まだしたことがありません além do curto いいえ、まだありません). Peças no
+ * formato dos exemplos ('jp', 'jp=kana', 'jp<base').
+ */
+const OUTRAS_RESPOSTAS: Readonly<Record<string, readonly (readonly string[])[]>> = {
+  'いいえ、まだありません。': [['いいえ', 'まだ', 'した<する', 'こと', 'が', 'ありません<あります']],
+};
+
 /** Os moldes que valem para a frase: cada ordem certa, com e sem わたしは (ou あなたは). */
 export function moldesDaFrase(e: Exemplo): Molde[] {
   const out: Molde[] = [];
+  for (const outra of OUTRAS_RESPOSTAS[e.jp] ?? [])
+    out.push(
+      vagasDe(
+        outra.map((s) => {
+          const { t, r, base } = lerPeca(s);
+          return { t, kana: r ?? t, ...(base ? { base } : {}) };
+        }),
+        e,
+      ),
+    );
   for (const ordem of ordensAceitas(e)) {
     const ps = pecasNaOrdem(e, ordem);
-    out.push(vagasDe(ps));
+    out.push(vagasDe(ps, e));
     // わたしは e あなたは podem sair (o japonês deixa de fora quem fala e com quem), se sobra uma frase.
     const k = ps.findIndex((p, i) => QUEM.has(p.t) && ps[i + 1]?.t === 'は');
-    if (k >= 0 && ps.length > 3) out.push(vagasDe([...ps.slice(0, k), ...ps.slice(k + 2)]));
+    if (k >= 0 && ps.length > 3) out.push(vagasDe([...ps.slice(0, k), ...ps.slice(k + 2)], e));
   }
   return out;
 }
@@ -154,7 +204,9 @@ export function moldesDaFrase(e: Exemplo): Molde[] {
 export function conferirFrase(digitado: string, e: Exemplo): Conferencia | null {
   for (const m of moldesDaFrase(e)) {
     const c = casar(digitado, m);
-    if (c) return c;
+    if (!c) continue;
+    const k = katakanaEmHiragana(digitado, e.pecas);
+    return k.length > 0 ? { ...c, katakana: k } : c;
   }
   return null;
 }
