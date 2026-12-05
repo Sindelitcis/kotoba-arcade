@@ -173,6 +173,8 @@ function vagasDe(ps: readonly Peca[], e: Exemplo): Escrita[][] {
     if (p.t === 'を' && SAIR.has(baseDe(resto[0]))) vaga.push(...PARTICULA_KARA);
     if (p.t === 'は' && antes && !QUEM.has(antes.t) && !PERGUNTA.has(antes.t) && !TEMPO_SEM_PARTICULA.has(antes.t) && resto.length >= 1 && negativa(resto[0]!) && COM_OBJETO.has(baseDe(resto[0]))) vaga.push(...PARTICULA_WO);
     if (p.t === 'が' && antes && !PERGUNTA.has(antes.t) && resto.some((q) => GOSTO_E_SABER.has(q.t) || GOSTO_E_SABER.has(q.base ?? ''))) vaga.push(...PARTICULA_WA);
+    // O nome de qualidade feito com さ (広さ, さむさ) com um adjetivo no fim: 家の広さは大切です diz o mesmo.
+    if (p.t === 'が' && antes && /さ$/u.test(antes.t) && /い$/u.test(antes.base ?? '') && resto.length <= 2 && (resto.length < 2 || resto[1]!.t === 'です')) vaga.push(...PARTICULA_WA);
     if (p.t === 'を' && resto.some(negativa)) vaga.push(...PARTICULA_WA);
     if (p.t === 'は' && antes && TEMPO_SEM_PARTICULA.has(antes.t)) vaga.push({ t: '' });
     // Destino de ir e vir: へ ou に (だいがくにいきます vale para だいがくへ行きます, e o contrário).

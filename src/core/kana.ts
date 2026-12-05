@@ -32,7 +32,7 @@ const ROWS: [string, string][] = [
 /** Grafias alternativas que o jogador pode digitar (kunrei e teclado). */
 const ALIASES: [string, string][] = [
   ['si', 'し'], ['ti', 'ち'], ['tu', 'つ'], ['hu', 'ふ'], ['zi', 'じ'], ['o', 'を'],
-  ['di', 'ぢ'], ['du', 'づ'],
+  ['di', 'ぢ'], ['du', 'づ'], ['dzu', 'づ'],
   ['sya', 'しゃ'], ['syu', 'しゅ'], ['syo', 'しょ'],
   ['tya', 'ちゃ'], ['tyu', 'ちゅ'], ['tyo', 'ちょ'],
   ['zya', 'じゃ'], ['zyu', 'じゅ'], ['zyo', 'じょ'],
