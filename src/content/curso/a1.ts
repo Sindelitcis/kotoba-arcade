@@ -229,7 +229,7 @@ export const A1: readonly UnidadeEscrita[] = [
       '何曜日|なんようび|que dia da semana',
       'まいにち|まいにち|todo dia',
       'いちねん|いちねん|um ano',
-      'きょう|きょう|hoje|Tem kanji, com uma leitura especial que se aprende inteira; ele vem mais adiante.',
+      'きょう|きょう|hoje|Tem kanji, com uma leitura especial que se aprende inteira; ele vem na unidade 17.',
       'あした|あした|amanhã',
       'きのう|きのう|ontem',
       'から|から|de, desde',
@@ -1270,6 +1270,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'こうさてん|こうさてん|cruzamento',
       'わたる|わたる|atravessar',
       'ちず|ちず|mapa',
+      '今日|きょう|hoje|Na unidade 3, em kana; agora com o kanji. Leitura especial: a palavra inteira se lê きょう.',
     ],
     notas: [
       {
@@ -1324,6 +1325,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'なぜ|なぜ|por quê (mais formal)',
       'どう|どう|como; que tal',
       '電気|でんき|luz; eletricidade|Na unidade 15, em kana; agora com o kanji.',
+      '今年|ことし|este ano|Na unidade 17, em kana; agora com o kanji. Leitura especial, como 今日.',
     ],
     notas: [
       {

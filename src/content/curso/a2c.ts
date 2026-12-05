@@ -176,6 +176,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       'すると|すると|aí, então',
       '用意|ようい|preparação, deixar pronto',
       '回す|まわす|girar',
+      '料金|りょうきん|tarifa, preço de um serviço|Na unidade 5 do A2, em kana; agora com o kanji.',
     ],
     notas: [
       {

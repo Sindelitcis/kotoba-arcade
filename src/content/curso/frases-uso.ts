@@ -478,6 +478,7 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['毎週', '日曜日', 'に', 'こうえん', 'へ', '行きます=いきます<行く'], pt: 'Todo domingo vou ao parque.' },
     { pecas: ['来年', 'だいがく', 'に', '入ります=はいります<入る'], pt: 'Ano que vem entro na universidade.' },
     { pecas: ['いいえ', '、', 'まだまだ', 'です'], pt: 'Que nada, ainda falta muito.' },
+    { pecas: ['今日=きょう', 'は', 'いそがしい', 'です'], pt: 'Hoje estou ocupado.' },
   ],
   'a1-18': [
     { pecas: ['母', 'は', '元気', 'です'], pt: 'Minha mãe está bem de saúde.' },
@@ -500,6 +501,7 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['どうして', '休みました=やすみました<休む', 'か'], fim: '？', pt: 'Por que você faltou?' },
     { pecas: ['なぜ', 'です', 'か'], fim: '？', pt: 'Por quê?' },
     { pecas: ['電気', 'を', 'けして<けす', 'ください'], pt: 'Apague a luz, por favor.' },
+    { pecas: ['今年=ことし', 'は', 'いそがしい', 'です'], pt: 'Este ano estou ocupado.' },
   ],
   'a1-19': [
     { pecas: ['あした', 'は', 'はれ', 'でしょう'], pt: 'Amanhã deve fazer céu limpo.' },

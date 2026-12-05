@@ -260,6 +260,7 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'じゅうどう|じゅうどう|judô',
       'れきし|れきし|história',
       'けんきゅうしつ|けんきゅうしつ|sala do professor, laboratório',
+      '知らせる|しらせる|avisar, informar|Na unidade 5 do A2, em kana; agora com o kanji.',
     ],
     notas: [
       {
@@ -350,6 +351,8 @@ export const A2_6_10: readonly UnidadeEscrita[] = [
       'こうぎ|こうぎ|aula (na faculdade)',
       'そつぎょう|そつぎょう|formatura',
       'させる|させる|fazer (alguém) fazer; deixar fazer',
+      '特急|とっきゅう|trem expresso|Na unidade 1 do A2, em kana; agora com o kanji.',
+      '帰り|かえり|volta, caminho de volta|Na unidade 1 do A2, em kana; agora com o kanji.',
     ],
     notas: [
       {

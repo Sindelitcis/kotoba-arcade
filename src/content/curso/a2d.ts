@@ -96,6 +96,8 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       '空く|すく|esvaziar (o trem, a rua)',
       '見つける|みつける|encontrar, achar',
       '見つかる|みつかる|ser encontrado, aparecer',
+      '旅館|りょかん|ryokan, pousada japonesa|Na unidade 1 do A2, em kana; agora com o kanji.',
+      '地理|ちり|geografia|Na unidade 9 do A2, em kana; agora com o kanji.',
     ],
     notas: [
       {
@@ -174,14 +176,14 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       'つゆ|つゆ|estação das chuvas',
       'まつり|まつり|festival, festa popular',
       'ゆかた|ゆかた|quimono leve de verão',
-      'はなび|はなび|fogos de artifício',
+      '花火|はなび|fogos de artifício|花 (はな) e 火 (ひ, que vira び junto de outra palavra).',
       'きせつ|きせつ|estação do ano',
       'むしあつい|むしあつい|abafado',
       'ひえる|ひえる|esfriar, ficar gelado',
       'かわく|かわく|secar',
       'ぬれる|ぬれる|molhar-se',
       'たいよう|たいよう|sol',
-      'つき|つき|lua',
+      '月|つき|lua|É o 月 de 一月 (がつ), com a leitura japonesa: つき.',
       'ほし|ほし|estrela',
       'ちる|ちる|cair (pétalas, folhas)',
       'てんきよほう|てんきよほう|previsão do tempo',
@@ -211,6 +213,7 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       'つる|つる|pescar',
       'すいえい|すいえい|natação',
       '毎朝|まいあさ|toda manhã|Na unidade 3, em kana; agora com o kanji.',
+      '昼休み|ひるやすみ|intervalo do almoço|Na unidade 9 do A2, em kana; agora com o kanji.',
     ],
     notas: [
       {
@@ -300,6 +303,8 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       'めずらしい|めずらしい|raro, incomum',
       'こわい|こわい|assustador; com medo',
       '行う|おこなう|realizar (na escrita)',
+      '研究室|けんきゅうしつ|sala de pesquisa, laboratório|Na unidade 8 do A2, em kana; agora com o kanji.',
+      '世話|せわ|cuidado, ajuda|Na unidade 9 do A2, em kana; agora com o kanji.',
     ],
     notas: [
       {
@@ -347,7 +352,7 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       'なつかしい|なつかしい|que dá saudade (de algo do passado)',
       'こうかい|こうかい|arrependimento',
       'こうかいする|こうかいする|arrepender-se',
-      'しかたがない|しかたがない|não tem jeito',
+      '仕方がない|しかたがない|não tem jeito',
       'けっして|けっして|jamais (com o verbo no negativo)',
       'もどる|もどる|voltar (ao lugar de antes)',
       'のこる|のこる|ficar, sobrar',
