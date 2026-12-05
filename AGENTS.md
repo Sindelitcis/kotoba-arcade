@@ -89,13 +89,16 @@ trabalho", "Auditorias".
     aprendizagem, a dica vale bom.
   - **Revisão de hoje:**
     - uma vez a cada 3 h, com teto dinâmico e no máximo 20 cartas novas vencendo por dia;
-    - um quinto da rodada vai para o que venceu há mais tempo (`comAtrasados`);
-    - a revisão de gramática cobra o próprio ponto (`gramaticaDaRevisao`);
+    - um quinto da rodada vai para o que venceu há mais tempo (`comAtrasados`), e o que venceu há
+      mais de 10 dias (`ATRASO_URGENTE`) passa na frente de tudo, faz a revisão voltar logo e segura
+      qualquer parte nova na regra da trava;
+    - a revisão de gramática cobra o próprio ponto (`gramaticaDaRevisao`), de 3 a 8 por rodada, com
+      a mesma fatia de atrasados;
     - a palavra madura (21+ dias) volta digitada (até 4 por rodada);
     - no A2, um quarto vem do A1.
   - **Freio** (`hoje.ts`): com fila grande, segura parte nova de palavras e kanji.
-    - Trava: com mais de 150 vencidos sem kana (`FREIO_TRAVA`), nenhuma parte nova de palavras, e a
-      revisão volta depois de cada parte (`PAUSA_COM_FILA`).
+    - Trava: com mais de 150 vencidos sem kana (`FREIO_TRAVA`), uma parte nova de palavras a cada 3
+      dias de estudo (`TRAVA_DIAS`), e a revisão volta depois de cada parte (`PAUSA_COM_FILA`).
     - Na volta de 3+ dias, a primeira rodada é curta.
   - **Kana:** rodada de 6 a 24. A lição do Módulo 0 espera com mais de 30 kana vencidos, e o kana não
     conta no freio.
@@ -105,7 +108,9 @@ trabalho", "Auditorias".
     - o ponto que vem assim vence uma hora depois do cartão.
   - **Leituras:** uma carta por par kanji e leitura (`leituras-por-par.ts`).
   - **Testes de simulação:** `tests/curso-semanas*.test.ts` simulam o curso inteiro com
-    `tests/aluno-simulado.ts`, inclusive com memória 6% pior que a do FSRS (perfil TDAH).
+    `tests/aluno-simulado.ts`, inclusive com memória 6% pior que a do FSRS (perfil TDAH, dois
+    calendários). Olham todos os dias (`conferirRetencao`): nada de tipo nenhum passa de 30 dias
+    vencido, e nunca mais de 7 dias de estudo seguidos sem parte nova.
   - **Previsão:** o mapa diz quando o nível acaba no ritmo das últimas duas semanas (`curso/ritmo.ts`).
 - **Contexto de uso** (docs/curso.md, "Contexto de uso"; `tests/curso-contexto.test.ts`).
   - **Registro:** a `nota` da fala diz quem fala e o registro. Atendente fala como atendente, sem

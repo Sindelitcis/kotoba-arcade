@@ -5,11 +5,12 @@
  * chute entre as opções), então a simulação mede o fluxo (fila, freio, até onde chega), não a
  * memória real de uma pessoa. Base da auditoria de retenção de 03/12/2026.
  */
+import { expect } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { apresentar, avaliar, notaDaPratica } from '../src/core/ensino';
 import { seededRng, shuffle, type Rng } from '../src/core/rng';
 import { retrievability, State, type CardState } from '../src/core/srs';
-import { ateOndeFoi, freio, gramaticaDaRevisao, kanaDaRevisao, proximoPasso, revisaoDeHoje, revisouHaPouco, type RevisaoDeHoje } from '../src/curso/hoje';
+import { ateOndeFoi, freio, pontoVenceuParaRevisao, venceuParaRevisao, gramaticaDaRevisao, kanaDaRevisao, proximoPasso, revisaoDeHoje, revisouHaPouco, type RevisaoDeHoje } from '../src/curso/hoje';
 import { kanaDoLote, LOTES_DO_MODULO, perguntasDoLote, perguntasDosKana } from '../src/curso/modulo0';
 import { aquecimentoDa, avaliarPonto, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, ensureCursoSave, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, leiturasVistas, proximaLicao, registrarBloco, registrarProva, soOVisto, type CursoSave, type ItemPratica } from '../src/curso/motor';
 import { Pratica } from '../src/curso/pratica';
@@ -28,6 +29,16 @@ export interface DiaSimulado {
   freioDasPalavras: boolean;
   /** Partes novas de palavras ou kanji feitas no dia. */
   partesDePalavras: number;
+  /** Partes novas de qualquer tipo feitas no dia (lições de kana também), mais as provas aprovadas: o curso andou. */
+  partesNovas: number;
+  /**
+   * No começo do dia, o que venceu há mais tempo e ainda não voltou, entre tudo o que a revisão
+   * pode cobrar (kana, palavras, kanji, leituras e pontos de gramática): dias de atraso e a carta.
+   */
+  piorAtraso: number;
+  cartaMaisAtrasada: string;
+  /** Quantas cartas, no começo do dia, venceram há mais de 30 dias. */
+  maisDe30: number;
   /** Ordem da unidade mais adiantada já começada. */
   ate: number;
   modulo0: number;
@@ -126,8 +137,9 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
     t = T0 + dia * DIA;
     minutos = 0;
     const vencidos = revisaoDeHoje(save, cards, t).vencidos;
+    const atraso = atrasoDoDia(save, cards, t);
     if (perfil.falta?.(dia)) {
-      dias.push({ dia, estudou: false, vencidos, perguntasDeRevisao: 0, freio: !!save.freio, freioDasPalavras: !!save.freio, partesDePalavras: 0, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
+      dias.push({ dia, estudou: false, vencidos, perguntasDeRevisao: 0, freio: !!save.freio, freioDasPalavras: !!save.freio, partesDePalavras: 0, partesNovas: 0, ...atraso, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
       continue;
     }
     const orcamentoDoDia = perfil.minutosDoDia?.(dia, rng) ?? orcamento;
@@ -135,6 +147,7 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
     let freou = false;
     let provas = 0;
     let partesDePalavras = 0;
+    let partesNovas = 0;
     for (let passos = 0; minutos < orcamentoDoDia && passos < 60; passos++) {
       const passo = proximoPasso(save, cards, now());
       if (!passo) break;
@@ -151,6 +164,7 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
         apresentar(cards, kanaDoLote(LOTES_DO_MODULO[pos]!).map((k) => k.carta), now());
         for (const q of perguntasDoLote(pos, rng)) avaliar(cards, q.kana.carta, notaDaPratica(acerta(q.kana.carta, q.opcoes.length), undefined, q.opcoes.length), now());
         save.modulo0 = pos + 1;
+        partesNovas++;
         minutos += 3;
         continue;
       }
@@ -183,6 +197,7 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
           total++;
         }
         const nota = total ? ok / total : 1;
+        if (nota >= 0.8) partesNovas++;
         registrarProva(save, u.id, nota, nota >= 0.8, now());
         minutos += 15;
         continue;
@@ -218,14 +233,71 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
           praticar(itensDaRevisao(u, cards, rng), conhecidos(), cards, now, acerta, rng);
           break;
       }
+      if (bloco >= (save.feitos[u.id] ?? 0)) partesNovas++;
       registrarBloco(save, u, bloco);
       minutos += 5;
     }
-    dias.push({ dia, estudou: true, vencidos, perguntasDeRevisao, freio: freou || !!save.freio, freioDasPalavras: !!save.freio, partesDePalavras, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
+    dias.push({ dia, estudou: true, vencidos, perguntasDeRevisao, freio: freou || !!save.freio, freioDasPalavras: !!save.freio, partesDePalavras, partesNovas, ...atraso, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
     if (!proximaLicao(save)) break;
   }
   return { dias, save, cards };
 }
+
+/**
+ * O atraso de tudo o que a revisão pode cobrar: os kana da revisão, as palavras, os kanji e as
+ * leituras das unidades começadas e todos os pontos de gramática delas (inclusive o ponto que a
+ * revisão não soubesse cobrar: ele ficaria para sempre sem voltar).
+ */
+export function atrasoDoDia(save: CursoSave, cards: Record<string, CardState>, now: number): Pick<DiaSimulado, 'piorAtraso' | 'cartaMaisAtrasada' | 'maisDe30'> {
+  const ate = ateOndeFoi(save);
+  let piorAtraso = 0;
+  let cartaMaisAtrasada = '';
+  let maisDe30 = 0;
+  const olhar = (k: string, venceu: (c: CardState | undefined, now: number) => boolean) => {
+    const c = cards[k];
+    if (!c || !venceu(c, now)) return;
+    const d = (now - c.due) / DIA;
+    if (d > 30) maisDe30++;
+    if (d > piorAtraso) {
+      piorAtraso = d;
+      cartaMaisAtrasada = k;
+    }
+  };
+  for (const k of kanaDaRevisao(save, cards)) olhar(k.carta, venceuParaRevisao);
+  if (ate > 0) {
+    for (const i of itensAte(ate)) olhar(i.carta, venceuParaRevisao);
+    for (const u of UNIDADES) if (u.ordem <= ate) for (const g of u.gramatica) olhar(cartaDoPonto(g), pontoVenceuParaRevisao);
+  }
+  return { piorAtraso, cartaMaisAtrasada, maisDe30 };
+}
+
+/** A maior sequência de dias de estudo sem nenhuma parte nova (antes de chegar à última unidade). */
+export function maiorSequenciaSemNovidade(sim: Simulacao, ultima: number): number {
+  let seq = 0;
+  let pior = 0;
+  for (const d of sim.dias) {
+    if (!d.estudou || d.ate >= ultima) continue;
+    seq = d.partesNovas > 0 ? 0 : seq + 1;
+    pior = Math.max(pior, seq);
+  }
+  return pior;
+}
+
+/**
+ * O critério de retenção da auditoria (item d), olhando todos os dias da simulação: chega ao fim,
+ * nenhuma carta de tipo nenhum fica mais de 30 dias vencida sem voltar, e nunca passa de uma semana
+ * de dias de estudo seguidos sem parte nova.
+ */
+export function conferirRetencao(sim: Simulacao): void {
+  expect(sim.dias.at(-1)!.ate).toBe(ULTIMA_ORDEM);
+  const pior = sim.dias.reduce((a, b) => (b.piorAtraso > a.piorAtraso ? b : a));
+  expect(pior.piorAtraso, `${pior.cartaMaisAtrasada} no dia ${pior.dia}`).toBeLessThanOrEqual(30);
+  expect(sim.dias.filter((d) => d.maisDe30 > 0).map((d) => d.dia)).toEqual([]);
+  // Nada de semanas sem conteúdo novo: no máximo uma semana de dias de estudo seguidos sem parte nova.
+  expect(maiorSequenciaSemNovidade(sim, ULTIMA_ORDEM)).toBeLessThanOrEqual(7);
+}
+
+const ULTIMA_ORDEM = Math.max(...UNIDADES.map((u) => u.ordem));
 
 /** A unidade (id) de uma ordem do curso. */
 export const unidadeDaOrdem = (ordem: number) => UNIDADES.find((u) => u.ordem === ordem);

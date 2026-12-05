@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { apresentar, avaliar, notaDaPratica } from '../src/core/ensino';
 import { romajiToHiragana } from '../src/core/kana';
 import { newCard, State, type CardState } from '../src/core/srs';
-import { abaInicial, freio, FREIO_LIGA, FREIO_TRAVA, KANA_ESPERA, KANA_NO_MAXIMO, kanaDeHoje, FREIO_SOLTA, ITENS_DE_HOJE, ITENS_NO_MAXIMO, ESCRITAS_DE_HOJE, KANA_DE_HOJE, MADURA_DIAS, gramaticaDaRevisao, gramaticaDoPonto, PARTE_DO_NIVEL_ANTERIOR, PAUSA_DA_REVISAO, PONTOS_DE_HOJE, proximoPasso, revisaoDeHoje, tetoDeHoje, venceuParaRevisao } from '../src/curso/hoje';
+import { abaInicial, freio, FREIO_LIGA, FREIO_TRAVA, KANA_ESPERA, KANA_NO_MAXIMO, kanaDeHoje, FREIO_SOLTA, ITENS_DE_HOJE, ITENS_NO_MAXIMO, ESCRITAS_DE_HOJE, KANA_DE_HOJE, MADURA_DIAS, gramaticaDaRevisao, gramaticaDoPonto, PARTE_DO_NIVEL_ANTERIOR, PAUSA_DA_REVISAO, PONTOS_DE_HOJE, PONTOS_NO_MAXIMO, pontosDeHoje, proximoPasso, revisaoDeHoje, tetoDeHoje, venceuParaRevisao } from '../src/curso/hoje';
 import { avaliarPonto, blocosDa, cartaDoPonto, registrarProva } from '../src/curso/motor';
 import { UNIDADES } from '../src/content/curso';
 import { kanaFeitos, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana } from '../src/curso/modulo0';
@@ -23,6 +23,16 @@ function vistas(chaves: readonly string[]): Record<string, CardState> {
   return cards;
 }
 
+/**
+ * Todas venceram dois dias antes de `quando`: a fila é grande, mas nada venceu há semanas (com algo vencido
+ * há mais de `ATRASO_URGENTE`, a revisão volta logo e a parte nova espera; isso tem teste próprio em
+ * `curso-fila.test.ts`).
+ */
+function venceramOntem(cards: Record<string, CardState>, quando: number): Record<string, CardState> {
+  for (const c of Object.values(cards)) c.due = quando - 2 * DIA;
+  return cards;
+}
+
 describe('a revisão de hoje vem uma vez por sessão', () => {
   // O aluno do zero, terceira rodada: com 9 kana ainda vencidos, o "Seguir o curso" do fim da
   // revisão abria outra rodada (parecia não fazer nada), e a volta de uns dias eram 35 rodadas.
@@ -30,8 +40,8 @@ describe('a revisão de hoje vem uma vez por sessão', () => {
     const save = ensureCursoSave({});
     save.modulo0 = LOTES_DO_MODULO.length;
     save.viuTeste = true;
-    const cards = vistas(kanaFeitos(save.modulo0).map((k) => k.carta));
     const depois = T0 + 30 * DIA;
+    const cards = venceramOntem(vistas(kanaFeitos(save.modulo0).map((k) => k.carta)), depois);
     expect(proximoPasso(save, cards, depois)?.tipo).toBe('revisao');
     save.revisouEm = depois;
     expect(proximoPasso(save, cards, depois + 1000)?.tipo).toBe('unidade');
@@ -146,7 +156,7 @@ describe('o que o Continuar abre hoje', () => {
     expect(proximoPasso(save, cards, depois)?.tipo).toBe('revisao');
     const rev = revisaoDeHoje(save, cards, depois);
     expect(rev.pontos.length).toBeGreaterThan(0);
-    expect(rev.pontos.length).toBeLessThanOrEqual(PONTOS_DE_HOJE);
+    expect(rev.pontos.length).toBeLessThanOrEqual(pontosDeHoje(rev.pontos.length + rev.faltam));
     for (const p of rev.pontos) expect(pontos).toContain(p);
     const gramatica = gramaticaDaRevisao(rev.pontos, seededRng(2));
     expect(gramatica.map((g) => g.ponto)).toEqual(rev.pontos);
@@ -204,7 +214,8 @@ describe('o que o Continuar abre hoje', () => {
     expect(naRodada).toBeGreaterThanOrEqual(Math.ceil(rev.itens.length * PARTE_DO_NIVEL_ANTERIOR));
     expect(naRodada).toBeLessThan(rev.itens.length);
     expect(rev.pontos.some((p) => pontosA1.includes(p))).toBe(true);
-    expect(rev.pontos.length).toBe(PONTOS_DE_HOJE);
+    expect(rev.pontos.length).toBeGreaterThanOrEqual(PONTOS_DE_HOJE);
+    expect(rev.pontos.length).toBeLessThanOrEqual(PONTOS_NO_MAXIMO);
   });
 
   // Auditoria de retenção, 03/12/2026: a revisão era só de reconhecer entre alternativas.
@@ -320,8 +331,8 @@ describe('o tamanho da revisão acompanha a fila', () => {
     save.feitos[u.id] = bloco;
     const itens = itensAte(u.ordem - 1).map((i) => i.carta);
     expect(itens.length).toBeGreaterThan(FREIO_LIGA);
-    const cards = vistas(itens);
     const depois = T0 + 60 * DIA;
+    const cards = venceramOntem(vistas(itens), depois);
     // O resto do que as partes feitas apresentam (pontos, espelho do kanji), ainda sem vencer: sem
     // isso, o Continuar traria essas partes antes (`pendentes.ts`).
     apresentar(cards, UNIDADES.filter((y) => y.ordem < u.ordem).flatMap((y) => blocosDa(y).flatMap(cartasQueApresenta)), depois);
@@ -372,8 +383,8 @@ describe('o tamanho da revisão acompanha a fila', () => {
     }
     save.feitos[u.id] = partes[0]!;
     // Uma fila grande, mas abaixo da trava (com mais que isso, nada passa: `curso-fila.test.ts`).
-    const cards = vistas(itensAte(u.ordem - 1).map((i) => i.carta).slice(0, FREIO_TRAVA - 20));
     const dia = (n: number) => T0 + (60 + n) * DIA + 15 * 3600_000;
+    const cards = venceramOntem(vistas(itensAte(u.ordem - 1).map((i) => i.carta).slice(0, FREIO_TRAVA - 20)), dia(1));
     const lugar = (bloco: number) => ({ unidade: u, bloco });
     // Dias 1 e 2: mesmo depois da revisão do dia, a palavra nova espera.
     for (const n of [1, 2]) {

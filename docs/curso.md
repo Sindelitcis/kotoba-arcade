@@ -469,7 +469,7 @@ Tudo sai dos mesmos dados da lição, então o papel nunca fica diferente do sit
 ## Reforço depois da prova
 
 - **Revisão diária (FSRS):** o "dever de casa" que aparece na tela inicial: kana, palavras e kanji
-  e três pontos de gramática, cada um cobrado pelo próprio ponto (`gramaticaDaRevisao`, em
+  e de 3 a 8 pontos de gramática (um terço dos vencidos, `pontosDeHoje`), cada um cobrado pelo próprio ponto (`gramaticaDaRevisao`, em
   `hoje.ts`): a forma dele quando tem tabela (て, ない, passiva), a lacuna da peça dele (は, より,
   ので), ou a frase dele para montar (いちばん, 〜てから). Antes a lacuna apagava qualquer peça, e
   acertar o を da frase marcava 〜てください como lembrado. Até 4 palavras maduras da rodada (carta
@@ -491,13 +491,23 @@ Tudo sai dos mesmos dados da lição, então o papel nunca fica diferente do sit
   Antes, a volta de duas semanas deixava semanas sem nada novo. `tests/curso-semanas.test.ts` simula
   a volta.
 - **Trava da fila:** com mais de 150 vencidos sem o kana (`FREIO_TRAVA`), a parte nova de palavras
-  não passa nem depois dos 2 dias, e a revisão volta 10 minutos depois da rodada anterior, não 3
-  horas (`PAUSA_COM_FILA`): uma rodada, uma parte, outra rodada. Um quinto de cada rodada vai para o
-  que venceu há mais tempo (`comAtrasados`), senão a palavra firme que venceu com a chance ainda alta
-  nunca chegava à vez. Antes, no fim do A2, a fila passava de 700 com 15 minutos por dia e de 1200 no
-  perfil TDAH, e centenas de palavras ficavam meses sem voltar. `tests/curso-semanas-a2.test.ts` e
-  `tests/curso-semanas-tdah.test.ts` simulam o curso inteiro com memória 6% pior que a do FSRS (uns
-  3 a 4 minutos cada) e pedem que nada fique um mês sem voltar.
+  passa só a cada 3 dias de estudo segurados (`TRAVA_DIAS`), sempre depois da revisão do dia, e a
+  revisão volta 10 minutos depois da rodada anterior, não 3 horas (`PAUSA_COM_FILA`): uma rodada, uma
+  parte, outra rodada. Antes, a trava não deixava passar nada, e o perfil TDAH ficava de 12 a 53 dias
+  de estudo seguidos só revisando (quarta rodada da auditoria). Como as partes vêm em ordem, o que vem
+  depois da parte de palavras também espera, e a tela diz isso.
+- **O que venceu há mais tempo:** um quinto de cada rodada (palavras, kanji e também os pontos de
+  gramática) vai para o que venceu há mais tempo (`comAtrasados`), e o que venceu há mais de 10
+  dias (`ATRASO_URGENTE`) passa na frente de tudo, até a rodada inteira, venha de onde vier na fila.
+  Com algo assim na fila, a revisão volta 10 minutos depois da anterior mesmo com a fila pequena, o
+  kana leva só o mínimo da rodada, e qualquer parte nova (não só a de palavras) segue a regra da
+  trava: uma a cada 3 dias de estudo. A tela da revisão explica isso (`cs-revisao-urgentes`). Antes, no fim do A2, a fila passava de 700 com 15 minutos por dia e de 1200 no perfil TDAH,
+  e centenas de palavras ficavam meses sem voltar; depois, com a gramática em 3 por rodada, こそあど
+  ficou 62 dias sem voltar. `tests/curso-semanas-a2.test.ts`, `tests/curso-semanas-tdah.test.ts` e
+  `tests/curso-semanas-tdah2.test.ts` simulam o curso inteiro com memória 6% pior que a do FSRS (uns
+  5 minutos cada) e olham todos os dias (`conferirRetencao` em `tests/aluno-simulado.ts`): nenhuma
+  carta de tipo nenhum (kana, palavra, kanji, leitura, ponto) passa de 30 dias vencida sem voltar, e
+  nunca há mais de 7 dias de estudo seguidos sem parte nova.
 - **Aquecimento da unidade:** as palavras de menor chance de lembrar agora, de qualquer unidade
   anterior (`aquecimentoDa`). Antes era só a unidade anterior.
 - **Leitura de kanji por par:** cada par kanji e leitura tem a própria carta (`k:人:ひと#reading`).

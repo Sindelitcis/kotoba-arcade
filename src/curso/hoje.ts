@@ -45,7 +45,14 @@ export const KANA_ESPERA = 30;
 /** Palavras e kanji por rodada: de 10 a 30, a metade do que venceu (`tetoDeHoje`). */
 export const ITENS_DE_HOJE = 10;
 export const ITENS_NO_MAXIMO = 30;
+/**
+ * Pontos de gramática por rodada: de 3 a 8, um terço do que venceu (`pontosDeHoje`). Com o teto fixo
+ * em 3, os pontos vencidos esperavam semanas na fila: こそあど ficou 62 dias sem voltar no perfil TDAH
+ * (auditoria de retenção, quarta rodada, 05/12/2026).
+ */
 export const PONTOS_DE_HOJE = 3;
+export const PONTOS_NO_MAXIMO = 8;
+export const pontosDeHoje = (vencidos: number): number => Math.min(PONTOS_NO_MAXIMO, Math.max(PONTOS_DE_HOJE, Math.ceil(vencidos / 3)));
 
 /**
  * Quantas palavras e kanji a rodada de hoje leva: metade do que venceu, entre 10 e 30. Com o teto
@@ -76,6 +83,13 @@ export const FREIO_DIAS = 2;
  * ficavam meses sem voltar (auditoria de retenção, segunda rodada, 03/12/2026).
  */
 export const FREIO_TRAVA = 150;
+/**
+ * Acima da trava, depois de tantos dias de estudo seguidos com a parte de palavras segurada, uma
+ * passa (depois da revisão do dia). Sem isso, o perfil TDAH ficava de 12 a 53 dias de estudo
+ * seguidos só revisando (auditoria de retenção, quarta rodada, 05/12/2026): semanas sem nada novo
+ * é o caminho para largar o curso. Quem segura a fila é a revisão por idade (`ATRASO_URGENTE`).
+ */
+export const TRAVA_DIAS = 3;
 
 export interface RevisaoDeHoje {
   kana: KanaItem[];
@@ -90,6 +104,10 @@ export interface RevisaoDeHoje {
   vencidosKana: number;
   /** O que venceu e fica para a próxima rodada. */
   faltam: number;
+  /** Quantos itens e pontos venceram há mais de `ATRASO_URGENTE`: com algum, a revisão volta logo (`PAUSA_COM_FILA`). */
+  urgentes: number;
+  /** Os kana vencidos há mais de `ATRASO_URGENTE`: também fazem a revisão voltar logo, mas não freiam as palavras. */
+  urgentesKana: number;
   /** A rodada curta da volta depois de dias sem revisar (`DIAS_DA_VOLTA`). */
   volta?: true;
   /** A rodada veio porque o freio está ligado: há palavras novas esperando a fila baixar. */
@@ -194,20 +212,31 @@ export function comNivelAnterior<T>(xs: readonly T[], n: number, deAntes: (x: T)
  * segunda rodada, 03/12/2026).
  */
 export const PARTE_DOS_ATRASADOS = 0.2;
+/**
+ * O que venceu há mais que isto passa na frente de tudo na rodada, do mais antigo para o mais novo,
+ * até a rodada inteira. Só a parte de 20% não bastava com a fila grande: depois dos sumiços do perfil
+ * TDAH, de 75 a 150 cartas passavam de um mês sem voltar (auditoria de retenção, quarta rodada).
+ * Com algo assim na fila, a revisão volta logo (`PAUSA_COM_FILA`) e toda parte nova segue a regra da
+ * trava (`freio`): sem isso, os dias de estudo depois de um sumiço iam para partes novas.
+ */
+export const ATRASO_URGENTE = 10 * 24 * 3_600_000;
 
 /**
  * `xs` reordenado para os primeiros `n` (a rodada) levarem a parte garantida dos que venceram há
  * mais tempo, no lugar dos menos esquecidos. Eles vão para a frente, para `comNivelAnterior` não os
  * tirar; os que saem da rodada voltam para a fila logo depois dela.
  */
-export function comAtrasados<T>(xs: readonly T[], n: number, venceuEm: (x: T) => number): T[] {
-  const fora = xs.slice(n);
-  const entram = [...fora].sort((a, b) => venceuEm(a) - venceuEm(b)).slice(0, Math.floor(n * PARTE_DOS_ATRASADOS));
-  if (entram.length === 0) return [...xs];
-  const ficam = xs.slice(0, n - entram.length);
-  const saem = xs.slice(n - entram.length, n);
-  const novos = new Set(entram);
-  return [...entram, ...ficam, ...saem, ...fora.filter((x) => !novos.has(x))];
+export function comAtrasados<T>(xs: readonly T[], n: number, venceuEm: (x: T) => number, urgenteAntes = -Infinity): T[] {
+  const porIdade = (a: T, b: T) => venceuEm(a) - venceuEm(b);
+  // Os urgentes (venceram antes de `urgenteAntes`, agora menos `ATRASO_URGENTE`) vêm de toda a fila,
+  // inclusive dos que já estavam na rodada: senão o mais antigo, se fosse também o mais esquecido,
+  // perdia o lugar para os de fora.
+  const urgentes = xs.filter((x) => venceuEm(x) < urgenteAntes).sort(porIdade);
+  const garantidos = xs.slice(n).sort(porIdade).slice(0, Math.floor(n * PARTE_DOS_ATRASADOS));
+  const frente = [...new Set([...urgentes, ...garantidos])].slice(0, n);
+  if (frente.length === 0) return [...xs];
+  const naFrente = new Set(frente);
+  return [...frente, ...xs.filter((x) => !naFrente.has(x))];
 }
 
 /** O que é de nível anterior ao da unidade mais adiantada (vazio no A1). */
@@ -241,16 +270,24 @@ export function revisaoDeHoje(save: CursoSave, cards: Cards, now: number): Revis
   const pontos = ate > 0 ? vencidos(pontosAte(ate), cartaDoPonto, cards, now, pontoVenceuParaRevisao) : [];
   const antes = deNivelAnterior(ate);
   const n = volta ? ITENS_DE_HOJE : tetoDeHoje(itens.length);
-  const daRodada = comNivelAnterior(comAtrasados(itens, n, (i) => cards[i.carta]!.due), n, (i) => antes.itens.has(i.carta));
+  const urgente = now - ATRASO_URGENTE;
+  const daRodada = comNivelAnterior(comAtrasados(itens, n, (i) => cards[i.carta]!.due, urgente), n, (i) => antes.itens.has(i.carta));
+  const np = volta ? PONTOS_DE_HOJE : pontosDeHoje(pontos.length);
+  const urgentes = itens.filter((i) => cards[i.carta]!.due < urgente).length + pontos.filter((p) => cards[cartaDoPonto(p)]!.due < urgente).length;
+  // Com palavra ou ponto vencido há semanas, o kana (firme a essa altura) leva só o mínimo da rodada,
+  // a não ser que ele mesmo esteja atrasado: o tempo vai para o que está para passar de um mês.
+  const urgentesKana = kana.filter((k) => cards[k.carta]!.due < urgente).length;
+  const kanaUrgente = urgentesKana > 0;
+  const nk = volta || (urgentes > 0 && !kanaUrgente) ? KANA_DE_HOJE : kanaDeHoje(kana.length);
   const escrever = escritasDe(daRodada, cards, ate);
   const rodada = {
-    kana: kana.slice(0, volta ? KANA_DE_HOJE : kanaDeHoje(kana.length)),
+    kana: kanaUrgente ? comAtrasados(kana, nk, (k) => cards[k.carta]!.due, urgente).slice(0, nk) : kana.slice(0, nk),
     itens: daRodada.filter((i) => !escrever.some((e) => e.item === i)),
     escrever,
-    pontos: comNivelAnterior(pontos, PONTOS_DE_HOJE, (p) => antes.pontos.has(p)),
+    pontos: comNivelAnterior(comAtrasados(pontos, np, (p) => cards[cartaDoPonto(p)]!.due, urgente), np, (p) => antes.pontos.has(p)),
   };
   const total = kana.length + itens.length + pontos.length;
-  return { ...rodada, vencidos: total, vencidosKana: kana.length, faltam: total - tamanhoDaRodada(rodada), ...(volta ? { volta: true as const } : {}) };
+  return { ...rodada, vencidos: total, vencidosKana: kana.length, faltam: total - tamanhoDaRodada(rodada), urgentes, urgentesKana, ...(volta ? { volta: true as const } : {}) };
 }
 
 /** Quantas perguntas a rodada tem. */
@@ -324,8 +361,9 @@ export function proximoPasso(save: CursoSave, cards: Cards, now: number): Passo 
   // cortava a lição no meio. Depois de dias, a revisão vem antes e a lição retoma com um lembrete.
   if (licao && licaoPelaMetade(licao, save.modulo0 ?? 0) && estudadaHaPouco(licao, cards, now)) return { tipo: 'kana', licao };
   const revisao = revisaoDeHoje(save, cards, now);
-  // Com a fila acima da trava, a revisão volta depois de uma parte, não depois de horas.
-  const pausa = revisouHaPouco(save, now, revisao.vencidos - revisao.vencidosKana > FREIO_TRAVA ? PAUSA_COM_FILA : PAUSA_DA_REVISAO);
+  // Com a fila acima da trava, ou com algo vencido há mais de 10 dias, a revisão volta depois
+  // de uma parte, não depois de horas: senão, na volta de um sumiço, a rodada curta era a única do dia.
+  const pausa = revisouHaPouco(save, now, revisao.vencidos - revisao.vencidosKana > FREIO_TRAVA || revisao.urgentes + revisao.urgentesKana > 0 ? PAUSA_COM_FILA : PAUSA_DA_REVISAO);
   if (!pausa && tamanhoDaRodada(revisao) >= MINIMO_DA_REVISAO) return { tipo: 'revisao', revisao };
   if (licao && revisao.vencidosKana > KANA_ESPERA) return { tipo: 'revisao', revisao: { ...revisao, freio: true } };
   if (licao) return { tipo: 'kana', licao };
@@ -361,7 +399,10 @@ export function freio(save: CursoSave, cards: Cards, now: number, lugar: Lugar, 
     delete save.freioLiberou;
   }
   const nova = lugar.bloco >= (save.feitos[lugar.unidade.id] ?? 0);
-  if (!save.freio || !nova || fila === 0 || !FREIA.has(blocosDa(lugar.unidade)[lugar.bloco]?.tipo ?? '')) return null;
+  // Com algo vencido há mais de `ATRASO_URGENTE`, qualquer parte nova espera (na regra da trava):
+  // o tempo do dia vai primeiro para o que está para passar de um mês sem voltar.
+  const urgente = revisao.urgentes > 0;
+  if (!nova || (!urgente && (!save.freio || fila === 0 || !FREIA.has(blocosDa(lugar.unidade)[lugar.bloco]?.tipo ?? '')))) return null;
   // A volta depois de dias parado: o freio segura no máximo `FREIO_DIAS` dias de estudo. Depois,
   // feita a revisão do dia, uma parte nova por dia passa, e a fila baixa com as rodadas de cada dia.
   const hoje = diaDe(now);
@@ -369,11 +410,17 @@ export function freio(save: CursoSave, cards: Cards, now: number, lugar: Lugar, 
   if (liberou?.dia === hoje && liberou.unidade === lugar.unidade.id && liberou.bloco === lugar.bloco) return null;
   const outrosDias = (save.freioDias ?? []).filter((d) => d !== hoje);
   const revisouHoje = save.revisouEm !== undefined && diaDe(save.revisouEm) === hoje;
-  if (fila <= FREIO_TRAVA && outrosDias.length >= FREIO_DIAS && revisouHoje && liberou?.dia !== hoje) {
+  // Acima da trava, uma parte depois de `TRAVA_DIAS` dias de estudo segurados desde a última que passou.
+  const segurados = outrosDias.filter((d) => d > (liberou?.dia ?? '')).length;
+  // Com algo vencido há mais de 10 dias, vale a regra da trava mesmo com a fila menor: a
+  // palavra nova espera a revisão alcançar o que está para passar de um mês.
+  const travada = fila > FREIO_TRAVA || revisao.urgentes > 0;
+  const passa = travada ? segurados >= TRAVA_DIAS : outrosDias.length >= FREIO_DIAS;
+  if (passa && revisouHoje && liberou?.dia !== hoje) {
     save.freioLiberou = { dia: hoje, unidade: lugar.unidade.id, bloco: lugar.bloco };
     return null;
   }
-  save.freioDias = [...outrosDias.slice(-FREIO_DIAS), hoje];
+  save.freioDias = [...outrosDias.slice(-Math.max(FREIO_DIAS, TRAVA_DIAS)), hoje];
   return { ...revisao, freio: true };
 }
 

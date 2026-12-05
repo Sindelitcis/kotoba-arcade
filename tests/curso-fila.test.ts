@@ -9,9 +9,10 @@ import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { apresentar, avaliar } from '../src/core/ensino';
 import type { CardState } from '../src/core/srs';
-import { comAtrasados, freio, FREIO_DIAS, FREIO_TRAVA, PARTE_DOS_ATRASADOS, PAUSA_COM_FILA, PAUSA_DA_REVISAO, proximoPasso, revisaoDeHoje } from '../src/curso/hoje';
+import { ATRASO_URGENTE, comAtrasados, freio, kanaDaRevisao, FREIO_DIAS, FREIO_TRAVA, PARTE_DOS_ATRASADOS, PAUSA_COM_FILA, PAUSA_DA_REVISAO, proximoPasso, revisaoDeHoje, TRAVA_DIAS } from '../src/curso/hoje';
 import { LOTES_DO_MODULO } from '../src/curso/modulo0';
-import { blocosDa, ensureCursoSave, itensAte, registrarProva } from '../src/curso/motor';
+import { blocosDa, cartaDoPonto, ensureCursoSave, itensAte, registrarProva } from '../src/curso/motor';
+import { atrasoDoDia } from './aluno-simulado';
 
 const DIA = 86_400_000;
 const T0 = Date.UTC(2026, 10, 1);
@@ -39,14 +40,32 @@ function cenario() {
 }
 
 describe('a trava da fila', () => {
-  it('acima da trava, a parte nova de palavras não passa nem depois dos dias de freio', () => {
+  // Auditoria de retenção, quarta rodada (05/12/2026): com a trava, o perfil TDAH ficava de 12 a 53
+  // dias de estudo seguidos sem nada novo. Acima dela, uma parte passa a cada `TRAVA_DIAS` dias segurados.
+  it('acima da trava, a parte nova de palavras espera, mas uma passa a cada poucos dias de estudo', () => {
     const { u, bloco, save, itens } = cenario();
     const cards = vistas(itens.slice(0, FREIO_TRAVA + 30));
     const dia = (n: number) => T0 + (60 + n) * DIA + 15 * 3600_000;
-    for (let n = 1; n <= FREIO_DIAS + 5; n++) {
+    for (let n = 1; n <= TRAVA_DIAS; n++) {
       save.revisouEm = dia(n) - 1000;
       expect(freio(save, cards, dia(n), { unidade: u, bloco }), `dia ${n}`).not.toBeNull();
     }
+    // No dia seguinte, antes da revisão do dia, ainda espera; depois dela, a parte passa, uma só.
+    const m = TRAVA_DIAS + 1;
+    save.revisouEm = dia(m - 1);
+    expect(freio(save, cards, dia(m), { unidade: u, bloco })).not.toBeNull();
+    save.revisouEm = dia(m) - 1000;
+    expect(freio(save, cards, dia(m), { unidade: u, bloco })).toBeNull();
+    // A seguinte espera de novo os dias da trava.
+    const proxima = blocosDa(u).findIndex((b, i) => i > bloco && (b.tipo === 'palavras' || b.tipo === 'kanji'));
+    expect(proxima).toBeGreaterThan(bloco);
+    const seguinte = { unidade: u, bloco: proxima };
+    save.feitos[u.id] = proxima;
+    for (let n = m + 1; n <= m + TRAVA_DIAS; n++) {
+      save.revisouEm = dia(n) - 1000;
+      expect(freio(save, cards, dia(n), seguinte), `dia ${n}`).not.toBeNull();
+    }
+    save.feitos[u.id] = bloco;
     // A fila baixou para perto da trava: a regra de uma parte por dia volta a valer.
     for (const c of itens.slice(0, 40)) cards[c]!.due = dia(30);
     const n = FREIO_DIAS + 6;
@@ -68,7 +87,7 @@ describe('a trava da fila', () => {
     expect(proximoPasso(save, vistas(itens.slice(0, FREIO_TRAVA + 30)), agora)?.tipo).toBe('unidade');
     // Abaixo da trava, a pausa é a de sempre.
     save.revisouEm = agora - PAUSA_COM_FILA - 1000;
-    expect(proximoPasso(save, vistas(itens.slice(0, 40)), agora)?.tipo).toBe('unidade');
+    expect(proximoPasso(save, vistas(itens.slice(0, 40), agora - 5 * DIA), agora)?.tipo).toBe('unidade');
     expect(PAUSA_COM_FILA).toBeLessThan(PAUSA_DA_REVISAO);
   });
 });
@@ -97,5 +116,59 @@ describe('a rodada leva os que venceram há mais tempo', () => {
     cards[firme] = { ...cards[firme]!, stability: 2000, due: agora - 200 * DIA, last_review: agora - 250 * DIA };
     const r = revisaoDeHoje(save, cards, agora);
     expect([...r.itens, ...r.escrever.map((e) => e.item)].some((i) => i.carta === firme)).toBe(true);
+  });
+
+  // Auditoria de retenção, quarta rodada (05/12/2026): a parte dos 20% não bastava com a fila grande,
+  // e a gramática nem tinha essa parte (teto fixo de 3, こそあど 62 dias sem voltar).
+  it('o que venceu há mais de 10 dias passa na frente de tudo, até a rodada inteira', () => {
+    const xs = Array.from({ length: 100 }, (_, i) => i);
+    // Os 50 de número alto venceram há mais de 10 dias (venceuEm negativo, antes de -50).
+    const out = comAtrasados(xs, 30, (x) => -x, -50);
+    expect(out.slice(0, 30)).toEqual(Array.from({ length: 30 }, (_, i) => 99 - i));
+    expect(new Set(out).size).toBe(100);
+  });
+
+  it('o ponto de gramática firme, vencido há semanas, entra na rodada mesmo com muitos pontos mais esquecidos', () => {
+    const { u, save } = cenario();
+    const agora = T0 + 400 * DIA;
+    const pontos = UNIDADES.filter((x) => x.ordem < u.ordem).flatMap((x) => x.gramatica);
+    expect(pontos.length).toBeGreaterThan(30);
+    const firme = cartaDoPonto(pontos[0]!);
+    const fracos = vistas(pontos.slice(1).map(cartaDoPonto), agora - 3 * DIA);
+    const cards: Record<string, CardState> = { ...fracos, ...vistas([firme], T0) };
+    cards[firme] = { ...cards[firme]!, stability: 2000, due: agora - 20 * DIA, last_review: agora - 300 * DIA };
+    const r = revisaoDeHoje(save, cards, agora);
+    expect(r.pontos).toContain(pontos[0]);
+    expect(r.urgentes).toBe(1);
+  });
+
+  it('com algo vencido há mais de 10 dias, a revisão volta depois de uma parte, mesmo com a fila pequena', () => {
+    const { u, save, itens } = cenario();
+    const gram = blocosDa(u).findIndex((b, i) => i > 0 && b.tipo === 'gramatica');
+    save.feitos[u.id] = gram;
+    const agora = T0 + 60 * DIA;
+    const cards = vistas(itens.slice(0, 20), agora - 5 * DIA);
+    save.revisouEm = agora - PAUSA_COM_FILA - 1000;
+    expect(proximoPasso(save, cards, agora)?.tipo).toBe('unidade');
+    for (const c of itens.slice(0, 5)) cards[c] = { ...cards[c]!, due: agora - ATRASO_URGENTE - DIA };
+    expect(proximoPasso(save, cards, agora)?.tipo).toBe('revisao');
+  });
+});
+
+describe('a medida de atraso da simulação vê todo tipo de carta', () => {
+  it('kana, palavra, kanji, leitura e ponto de gramática vencidos há 40 dias aparecem', () => {
+    const { u, save, itens } = cenario();
+    const agora = T0 + 400 * DIA;
+    const ponto = cartaDoPonto(UNIDADES.find((x) => x.ordem < u.ordem && x.gramatica.length)!.gramatica[0]!);
+    const leitura = itens.find((k) => /^k:.+:.+#reading$/.test(k))!;
+    const palavra = itens.find((k) => k.startsWith('w:'))!;
+    const kana = kanaDaRevisao(save, {})[0]!.carta;
+    const cards = vistas([kana, palavra, leitura, ponto], T0);
+    for (const k of [kana, palavra, leitura, ponto]) {
+      cards[k] = { ...cards[k]!, due: agora - 40 * DIA };
+      const a = atrasoDoDia(save, { [k]: cards[k]! }, agora);
+      expect(a.cartaMaisAtrasada, k).toBe(k);
+      expect(a.maisDe30).toBe(1);
+    }
   });
 });

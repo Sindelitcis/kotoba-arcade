@@ -5,29 +5,20 @@
  *
  * Auditoria de retenção, segunda rodada (03/12/2026): a fila chegava a 1236 vencidos e 945 cartas
  * ficavam mais de 30 dias sem voltar (かた, 450 dias), porque depois de 2 dias de freio uma parte
- * nova por dia passava fosse qual fosse a fila. Leva uns 4 minutos.
+ * nova por dia passava fosse qual fosse a fila.
+ *
+ * Quarta rodada (05/12/2026): o teste só olhava o último dia. No meio do curso, depois dos sumiços,
+ * de 75 a 150 cartas passavam de 30 dias sem voltar (こそあど, 62 dias), e a trava deixava de 12 a 53
+ * dias de estudo seguidos sem nada novo. Agora todo dia conta, e todo tipo de carta que a revisão
+ * cobra (kana, palavra, kanji, leitura e ponto de gramática; `atrasoDoDia`). Leva uns 5 minutos.
  */
 import { describe, expect, it } from 'vitest';
-import { UNIDADES } from '../src/content/curso';
-import { atrasadas, calendarioTdah, simularAluno } from './aluno-simulado';
-
-const ULTIMA = Math.max(...UNIDADES.map((u) => u.ordem));
+import { calendarioTdah, conferirRetencao, simularAluno } from './aluno-simulado';
 
 describe('TDAH até o fim do A2', () => {
-  it('chega ao fim, a fila volta depois das pausas e nada fica um mês sem voltar', () => {
+  it('chega ao fim, nada fica um mês sem voltar em dia nenhum e o curso nunca para semanas', () => {
     const sim = simularAluno({ dias: 2500, semente: 11, memoria: 0.94, ...calendarioTdah(42) });
-    const fim = sim.dias.at(-1)!;
-    expect(fim.ate).toBe(ULTIMA);
+    conferirRetencao(sim);
     expect(Math.max(...sim.dias.map((d) => d.vencidos))).toBeLessThan(600);
-    expect(atrasadas(sim, 30)).toEqual([]);
-    // Palavra nova não some: nenhum trecho de 30 dias de estudo sem parte nova de palavras.
-    const estudou = sim.dias.filter((d) => d.estudou && d.ate < ULTIMA - 1);
-    let semNova = 0;
-    let pior = 0;
-    for (const d of estudou) {
-      semNova = d.partesDePalavras > 0 ? 0 : semNova + 1;
-      pior = Math.max(pior, semNova);
-    }
-    expect(pior).toBeLessThan(30);
   }, 900_000);
 });

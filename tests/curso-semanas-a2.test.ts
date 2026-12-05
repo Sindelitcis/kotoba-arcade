@@ -9,12 +9,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
-import { atrasadas, simularAluno } from './aluno-simulado';
+import { atrasadas, conferirRetencao, simularAluno } from './aluno-simulado';
 
 const ULTIMA = Math.max(...UNIDADES.map((u) => u.ordem));
 
 describe('15 minutos por dia, todo dia, até o fim do A2', () => {
-  it('chega ao fim, a fila fica no controle e nada fica um mês sem voltar', () => {
+  it('chega ao fim, a fila fica no controle e nada fica um mês sem voltar em dia nenhum', () => {
     const sim = simularAluno({ dias: 1500, semente: 8, memoria: 0.94, minutos: 15 });
     const fim = sim.dias.at(-1)!;
     expect(fim.ate).toBe(ULTIMA);
@@ -22,5 +22,8 @@ describe('15 minutos por dia, todo dia, até o fim do A2', () => {
     expect(fim.dia).toBeLessThan(950);
     expect(Math.max(...sim.dias.map((d) => d.vencidos))).toBeLessThan(300);
     expect(atrasadas(sim, 30)).toEqual([]);
+    // Quarta rodada (05/12/2026): todo dia conta, não só o último, e todo tipo de carta (a gramática
+    // chegava a 21 dias de atraso); e nada de semanas sem parte nova.
+    conferirRetencao(sim);
   }, 900_000);
 });
