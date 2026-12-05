@@ -108,6 +108,9 @@ trabalho", "Auditorias".
 - **Memória** (FSRS).
   - **Nota pelo formato:** 2 ou 3 opções conta como difícil, em todo lugar. Nos passos de
     aprendizagem, a dica vale bom.
+  - **Erradas da revisão:** do mesmo tipo, já ensinadas, de tamanho parecido com a certa e mais
+    curtas ou mais longas por sorteio; nenhuma posição pelo tamanho passa do acaso + 10 pontos
+    (`tests/curso-revisao-tamanho.test.ts`).
   - **Revisão de hoje:**
     - uma vez a cada 3 h, com teto dinâmico e no máximo 20 cartas novas vencendo por dia;
     - um quinto da rodada vai para o que venceu há mais tempo (`comAtrasados`), e o que venceu há

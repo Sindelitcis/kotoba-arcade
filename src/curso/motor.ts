@@ -1337,8 +1337,12 @@ export function montarPergunta(
   const confundidas = new Set(historico.confundidas ?? []);
   const usadas = new Set(historico.usadas ?? []);
   const medir = medirParecenca(item);
+  // O tamanho perto do da certa, e mais curta ou mais longa por sorteio: marcar a palavra mais curta
+  // acertava 63% da revisão de duas opções do português para o japonês (acaso 50%).
+  const tamanho = (o: ItemPratica) => [...opcaoDe(o)].length;
+  const daCerta = tamanho(item);
   const vistos = new Set<string>();
-  const candidatos: { o: ItemPratica; peso: number }[] = [];
+  const candidatos: { o: ItemPratica; peso: number; t: number }[] = [];
   for (const o of [...doBloco, ...conhecidos]) {
     if (vistos.has(o.id)) continue;
     vistos.add(o.id);
@@ -1346,11 +1350,12 @@ export function montarPergunta(
     // Leitura de kanji: a errada nunca é de outro kanji da mesma palavra. Em 会社員, かい contra
     // いん e しゃ se resolvia por eliminação, olhando a leitura da palavra inteira.
     if (item.tipo === 'kanji' && o.jp === item.jp) continue;
-    let peso = medir(o) + rng() * 2;
+    const t = tamanho(o);
+    let peso = medir(o) + rng() * 2 - Math.min(2, 0.5 * Math.abs(t - daCerta));
     if (noBloco.has(o.id)) peso += 1.5;
     if (confundidas.has(o.id)) peso += 10;
     if (usadas.has(o.id)) peso -= 2;
-    candidatos.push({ o, peso });
+    candidatos.push({ o, peso, t });
   }
   const sentidos = new Set(item.tipo === 'palavra' ? sentidosDe(item.certa) : []);
   const erradas: string[] = [];
@@ -1361,15 +1366,34 @@ export function montarPergunta(
   // Tira sempre o de maior peso (são poucas as erradas: mais barato que ordenar tudo).
   // Leitura de kanji com duas opções era cara ou coroa: no mínimo três.
   const total = item.tipo === 'kanji' ? Math.max(3, n) : n;
+  // Quantas erradas ficam mais curtas que a certa é sorteado: nem a mais curta, nem a do meio, nem a
+  // mais longa se destacam.
+  const curtas = Math.floor(rng() * total);
+  let jaCurtas = 0;
+  const ajuste = ({ o, t }: { o: ItemPratica; t: number }) => {
+    // A que a pessoa já confundiu volta de qualquer tamanho.
+    if (t === daCerta || confundidas.has(o.id)) return 0;
+    const faltaCurta = jaCurtas < curtas;
+    const faltaLonga = erradas.length - jaCurtas < total - 1 - curtas;
+    return (t < daCerta ? faltaCurta : faltaLonga) ? 1.5 : -1.5;
+  };
   while (erradas.length < total - 1 && candidatos.length > 0) {
     let m = 0;
-    for (let i = 1; i < candidatos.length; i++) if (candidatos[i]!.peso > candidatos[m]!.peso) m = i;
+    let melhor = candidatos[0]!.peso + ajuste(candidatos[0]!);
+    for (let i = 1; i < candidatos.length; i++) {
+      const v = candidatos[i]!.peso + ajuste(candidatos[i]!);
+      if (v > melhor) {
+        melhor = v;
+        m = i;
+      }
+    }
     const { o } = candidatos[m]!;
     candidatos[m] = candidatos[candidatos.length - 1]!;
     candidatos.pop();
     if (erradas.includes(opcaoDe(o)) || opcaoDe(o) === opcaoDe(item)) continue;
     if (item.tipo === 'palavra' && algumSentidoEm(o.certa, sentidos)) continue;
     if (!foiVisto(o.carta)) continue;
+    if (tamanho(o) < daCerta) jaCurtas++;
     erradas.push(opcaoDe(o));
     origem[opcaoDe(o)] = o;
     if (item.tipo === 'palavra') for (const s of sentidosDe(o.certa)) sentidos.add(s);
