@@ -51,7 +51,7 @@ export const LEITURAS_DO_SIMULADO: Readonly<Record<string, readonly TextoDoSimul
       perguntas: [
         { pergunta: 'Onde os dois vão se encontrar?', certa: 'Na saída leste da estação', erradas: ['Na saída oeste da estação', 'Na frente do cinema', 'Na casa da Yamada'], apoio: 1 },
         { pergunta: 'A que horas o filme termina?', certa: 'À uma', erradas: ['Às dez', 'Às onze', 'Às três'], apoio: 2 },
-        { pergunta: 'Onde fica a loja?', certa: 'Do lado do cinema', erradas: ['Dentro da estação', 'Perto do parque', 'Na frente da escola'], apoio: 4 },
+        { pergunta: 'Onde fica o restaurante?', certa: 'Do lado do cinema', erradas: ['Dentro da estação', 'Perto do parque', 'Na frente da escola'], apoio: 4 },
       ],
     },
     {
@@ -245,7 +245,7 @@ export const LEITURAS_DO_SIMULADO: Readonly<Record<string, readonly TextoDoSimul
       ],
       perguntas: [
         { pergunta: 'Quanto tempo levou o trem?', certa: 'Três horas', erradas: ['Uma hora', 'Duas horas', 'Cinco horas'], apoio: 1 },
-        { pergunta: 'Onde eles dormiram?', certa: 'Num ryokan', erradas: ['Num hotel', 'Na casa de um amigo', 'No trem'], apoio: 5 },
+        { pergunta: 'Onde eles passaram a noite de sábado?', certa: 'Num ryokan', erradas: ['Num hotel', 'Na casa de um amigo', 'No trem'], apoio: 5 },
         { pergunta: 'Por que quase não saíram no domingo?', certa: 'Estava chovendo', erradas: ['Estavam cansados', 'Fazia muito calor', 'O trem atrasou'], apoio: 6 },
         { pergunta: 'Por que o amigo pediu carne?', certa: 'Porque não gosta de peixe', erradas: ['Porque o peixe acabou', 'Porque a carne era mais barata', 'Porque o ryokan só tinha carne'], apoio: 12 },
         { pergunta: 'O que fizeram no domingo à tarde?', certa: 'Compraram lembranças para a família', erradas: ['Foram ao parque de novo', 'Entraram no ofurô', 'Viram as cerejeiras'], apoio: 17 },
