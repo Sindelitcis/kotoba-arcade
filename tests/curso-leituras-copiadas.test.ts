@@ -13,6 +13,7 @@ import { blocosDa, cartaDaLeitura, ensureCursoSave, registrarBloco, registrarPro
 import { desfazerLeiturasCopiadas, LEITURAS_DEPOIS_DO_PAR, migrarLeiturasPorPar } from '../src/curso/leituras-por-par';
 import { cartasQueApresenta, partePendente } from '../src/curso/pendentes';
 import { marcarComoSabida } from '../src/curso/sabida';
+import RETRATO from '../src/curso/retratos/leituras-antes-da-v13.json';
 
 const ANTES = Date.parse('2026-11-30T12:00:00-03:00');
 const AGORA = Date.parse('2026-12-05T12:00:00-03:00');
@@ -33,7 +34,22 @@ function tudoSabido(quando: number): { save: CursoSave; cards: Record<string, Ca
 describe('leituras que entraram depois das cartas por par', () => {
   it('a lista só tem pares que existem no curso', () => {
     for (const par of Object.keys(LEITURAS_DEPOIS_DO_PAR)) expect(PARES.has(par), par).toBe(true);
-    expect(Object.keys(LEITURAS_DEPOIS_DO_PAR)).toHaveLength(36);
+  });
+
+  // Auditoria de retenção, quarta rodada (05/12/2026): a lista fixava 36 pares e deixou de fora
+  // 運 = うん, que passou da unidade de 運転 (a2-16) para a de 運動 (a2-13), mais cedo. Agora ela é
+  // conferida contra o retrato das leituras que existiam antes da versão 13, com a unidade de cada
+  // uma (`retratos/leituras-antes-da-v13.json`): todo par de hoje que não estava lá, ou que agora
+  // entra numa unidade anterior, é leitura nova para quem já tinha passado dela e tem de estar na lista.
+  it('todo par que não existia antes da versão 13, ou que veio para mais cedo, está na lista das leituras novas', () => {
+    const ordem = (id: string) => UNIDADES.find((u) => u.id === id)!.ordem;
+    const agora = new Map<string, number>();
+    for (const u of [...UNIDADES].sort((a, b) => b.ordem - a.ordem)) for (const k of u.kanji) agora.set(cartaDaLeitura(k), u.ordem);
+    const antes = new Map(Object.entries(RETRATO as Record<string, string>).map(([p, u]) => [`k:${p}#reading`, ordem(u)]));
+    expect(antes.size).toBeGreaterThan(300);
+    const novas = [...agora].filter(([p, o]) => !antes.has(p) || o < antes.get(p)!).map(([p]) => p);
+    expect(novas.filter((p) => !(p in LEITURAS_DEPOIS_DO_PAR))).toEqual([]);
+    expect(Object.keys(LEITURAS_DEPOIS_DO_PAR).sort()).toEqual(novas.sort());
   });
 
   it('carta de leitura nova com notícia de antes de ela existir sai, e a parte pendente ensina a leitura', () => {
