@@ -13,7 +13,7 @@ import type { Unidade } from '../content/curso';
 import { app, commit } from '../core/app';
 import { avaliar, foiApresentado, notaDaPratica, registrarErro } from '../core/ensino';
 import { Furigana, Misto } from '../core/Furigana';
-import { romajiToHiragana } from '../core/kana';
+import { lerRomaji } from '../core/kana';
 import { CorrecaoDaEscritaLivre, TresFrases } from '../professor/PorQueErrei';
 import { procurarNuvem } from '../games/conversa/cliente';
 import { Icone } from '../core/Icone';
@@ -423,7 +423,7 @@ export function EscritaLivre({ unidade, livre, onFim }: { unidade: Unidade; livr
     );
     return () => void (vivo = false);
   }, []);
-  const linhas = texto.split('\n').map((l) => romajiToHiragana(l, true));
+  const linhas = texto.split('\n').map((l) => lerRomaji(l));
   const escrito = linhas.filter((l) => l.trim()).join('\n');
   const comp = comparou || mandou ? comparaComModelo(linhas.join(''), livre.modelo) : null;
   const podeSeguir = comparou || (mandou && fuku !== 'esperando');
@@ -520,7 +520,7 @@ function EscreverView({ unidade, onFim }: { unidade: Unidade; onFim: Fim }) {
     campo.current?.focus();
   }, [i, fase]);
 
-  const kana = romajiToHiragana(texto, true);
+  const kana = lerRomaji(texto);
   const conferir = () => {
     if (!it || conferido !== null || !texto.trim()) return;
     const agora = Date.now();
@@ -528,10 +528,12 @@ function EscreverView({ unidade, onFim }: { unidade: Unidade; onFim: Fim }) {
     let ok: boolean;
     let aviso = '';
     if (it.tipo === 'palavra') {
+      const kana = lerRomaji(texto, (k) => confereKana(k, it.item.kana, it.item.jp));
       ok = confereKana(kana, it.item.kana, it.item.jp);
       if (!deNovo && foiApresentado(cards, it.item.carta))
         avaliar(cards, it.item.carta, notaDaPratica(ok, agora - inicio.current, 'digitado'), agora, ok ? undefined : { exercicio: 'pratica', enunciado: `Escrever em japonês: “${it.item.certa}”`, dada: kana, certa: it.item.kana, unidade: unidade.id });
     } else {
+      const kana = lerRomaji(texto, (k) => conferirFrase(k, it.exemplo) !== null);
       const c = conferirFrase(kana, it.exemplo);
       ok = c !== null;
       aviso = avisoDasFaladas(c);

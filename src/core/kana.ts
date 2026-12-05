@@ -157,6 +157,104 @@ export function romajiToHiragana(input: string, imeNn = false): string {
   return out;
 }
 
+/** O kana de uma sílaba, do jeito de costume (o n antes de vogal, zu, ji, ti, di, tu, du e wo têm outros). */
+function silaba(s: string, i: number): [string, number] {
+  const c = s[i] as string;
+  const next = s[i + 1];
+  if (c === 'm' && (next === 'b' || next === 'p' || next === 'm')) return ['ん', 1];
+  if (next !== undefined && /[a-z]/.test(c) && !VOWELS.includes(c) && c !== 'n' && (c === next || (c === 't' && next === 'c'))) return ['っ', 1];
+  for (const len of [3, 2, 1]) {
+    const kana = i + len <= s.length ? TO_KANA.get(s.slice(i, i + len)) : undefined;
+    if (kana) return [kana, len];
+  }
+  return [c, 1];
+}
+
+/**
+ * As escolhas de um trecho sem espaço: cada uma é [kana, quanto anda, é o jeito de costume?]. O n
+ * antes de vogal ou de y é な行 (Hepburn: kinen pode ser きねん) ou ん (きんえん, kin'en sem apóstrofo);
+ * o "nn" antes de vogal é ん mais な行 (Hepburn: sannin) ou um ん só (teclado japonês: kinnyoubi).
+ */
+function escolhas(s: string, i: number): [string, number, boolean][] {
+  const c = s[i] as string;
+  const next = s[i + 1];
+  if (c === "'") return [['', 1, true]];
+  if (c === 'n') {
+    const vem = (x: string | undefined) => x !== undefined && (VOWELS.includes(x) || x === 'y');
+    if (next === 'n') return vem(s[i + 2]) ? [['ん', 1, true], ['ん', 2, false]] : [['ん', 2, true]];
+    if (vem(next)) {
+      const [k, len] = silaba(s, i);
+      return [[k, len, true], ['ん', 1, false]];
+    }
+    return [['ん', 1, true]];
+  }
+  const [k, len] = silaba(s, i);
+  // ti, di, tu, du e wo: ち, ぢ, つ, づ e を, ou os sons de palavra estrangeira (パーティー, ウォーター).
+  const dois = s.slice(i, i + 2);
+  if (len === 2 && SO_LEITURA.has(dois)) {
+    const estrangeira = ESTRANGEIRAS.find(([r]) => r === dois)?.[1];
+    if (estrangeira) return [[k, 2, true], [estrangeira, 2, false]];
+  }
+  // No Hepburn, づ é zu e ぢ é ji (つづく, かたづける, こづつみ).
+  if (len === 2 && dois === 'zu') return [[k, 2, true], ['づ', 2, false]];
+  if (len === 2 && dois === 'ji') return [[k, 2, true], ['ぢ', 2, false]];
+  // E o は do fim de こんにちは e こんばんは se escreve wa (konnichiwa).
+  if (len === 2 && dois === 'wa' && i + 2 === s.length) return [[k, 2, true], ['は', 2, false]];
+  return [[k, len, true]];
+}
+
+/** As leituras de um trecho com exatamente `desvios` escolhas fora do costume. */
+function leiturasDoTrecho(s: string, desvios: number, limite: number, memo: Map<string, string[]>, i = 0): string[] {
+  if (i >= s.length) return desvios === 0 ? [''] : [];
+  const chave = `${i}:${desvios}`;
+  const ja = memo.get(chave);
+  if (ja) return ja;
+  const out: string[] = [];
+  for (const [k, len, costume] of escolhas(s, i)) {
+    const resto = desvios - (costume ? 0 : 1);
+    if (resto < 0) continue;
+    for (const r of leiturasDoTrecho(s, resto, limite, memo, i + len)) {
+      if (out.length >= limite) break;
+      out.push(k + r);
+    }
+  }
+  memo.set(chave, out);
+  return out;
+}
+
+/**
+ * Todos os kana que o romaji digitado pode ser, o de costume primeiro e depois os com menos escolhas
+ * fora dele. Quem digita em Hepburn escreve "konnichiwa", "minna" e "kinen" (きんえん); quem usa o
+ * jeito do teclado japonês, "kinnyoubi" e "minnna". O espaço separa as palavras ("san no" é さんの).
+ * Antes havia uma leitura só, e "konnichiwa" virava こんいちわ (auditoria dos 5 pilares, rodada 5).
+ */
+export function leiturasDoRomaji(input: string, limite = 512): string[] {
+  const trechos = toHalfWidth(input).toLowerCase().replace(/-/g, 'ー').split(/[\s.]+/).filter(Boolean);
+  const porTrecho = trechos.map((t) => {
+    const out: string[] = [];
+    for (let d = 0; out.length < limite && d <= t.length; d++)
+      for (const r of leiturasDoTrecho(t, d, limite, new Map())) if (out.length < limite && !out.includes(r)) out.push(r);
+    return out;
+  });
+  // O de costume de cada trecho primeiro; os outros, trecho a trecho.
+  let out = [''];
+  for (const ls of porTrecho) {
+    const prox: string[] = [];
+    for (const l of ls) for (const o of out) if (prox.length < limite) prox.push(o + l);
+    out = prox;
+  }
+  return [...new Set(out)];
+}
+
+/**
+ * O romaji digitado em kana. Com `vale`, a primeira leitura possível que a conferência aceita (kinen
+ * é きんえん se a resposta é きんえん); sem nenhuma, a de costume, que é a que a tela mostra.
+ */
+export function lerRomaji(input: string, vale?: (kana: string) => boolean): string {
+  const ls = leiturasDoRomaji(input);
+  return (vale ? ls.find(vale) : undefined) ?? ls[0] ?? '';
+}
+
 /** きんようび → kin'youbi (Hepburn). Aceita katakana. */
 export function kanaToRomaji(input: string): string {
   const s = kataToHira(input);

@@ -24,7 +24,7 @@ import { Apresentacao } from '../core/Apresentacao';
 import { calar, sfx } from '../core/audio';
 import { acertou, errou } from '../core/cor';
 import { apresentar, avaliar, itemDe, notaDaPratica } from '../core/ensino';
-import { romajiToHiragana } from '../core/kana';
+import { lerRomaji } from '../core/kana';
 import { confereKana } from './exercicios';
 import { Furigana, Misto } from '../core/Furigana';
 import { Icone } from '../core/Icone';
@@ -1460,13 +1460,14 @@ function EscreverDaRevisao({ itens, onFim, rotulo = 'Revisão · escrever' }: { 
     campo.current?.focus();
     if (atual?.modo === 'ditado') ouvir();
   }, [i]);
-  const kana = romajiToHiragana(texto, true);
+  const kana = lerRomaji(texto);
   const conferir = () => {
     if (!atual || conferido !== null || !texto.trim()) return;
-    const ok = confereKana(kana, atual.item.kana);
+    const dada = lerRomaji(texto, (k) => confereKana(k, atual.item.kana));
+    const ok = confereKana(dada, atual.item.kana);
     setConferido(ok);
     const enunciado = atual.modo === 'ditado' ? 'Ouça a palavra e escreva em kana.' : `Escreva em japonês, em kana: “${atual.item.certa}”.`;
-    avaliar(app.data.cards, atual.item.carta, notaDaPratica(ok, Date.now() - inicio.current, 'digitado'), Date.now(), ok ? undefined : { exercicio: 'ditado', enunciado, dada: kana, certa: atual.item.kana });
+    avaliar(app.data.cards, atual.item.carta, notaDaPratica(ok, Date.now() - inicio.current, 'digitado'), Date.now(), ok ? undefined : { exercicio: 'ditado', enunciado, dada, certa: atual.item.kana });
     commit();
     if (ok) {
       acertou(1);

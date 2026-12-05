@@ -17,7 +17,7 @@ import { app, commit, cursoAberto, cursoSave } from '../core/app';
 import { Apresentacao } from '../core/Apresentacao';
 import { avaliar, foiApresentado, notaDaPratica } from '../core/ensino';
 import { Furigana, Misto } from '../core/Furigana';
-import { romajiToHiragana } from '../core/kana';
+import { lerRomaji } from '../core/kana';
 import { MODELOS, TAREFAS } from '../content/curso/tarefas';
 import { REGRAS } from '../content/curso/regras';
 import { seededRng } from '../core/rng';
@@ -165,7 +165,7 @@ function Resposta({ q, valor, onResposta, testid, mostrarCerta, onEnter }: { q: 
     campo.current?.focus();
   }, [q]);
   if (digitada(q)) {
-    const kana = romajiToHiragana(texto, true);
+    const kana = lerRomaji(texto);
     return (
       <>
         <input
@@ -175,7 +175,8 @@ function Resposta({ q, valor, onResposta, testid, mostrarCerta, onEnter }: { q: 
           onInput={(ev) => {
             const t = (ev.target as HTMLInputElement).value;
             setTexto(t);
-            const k = romajiToHiragana(t, true).trim();
+            // Do romaji, a leitura que a correção aceita, se houver (kinen pode ser きんえん).
+            const k = lerRomaji(t, (x) => acertou(q, x)).trim();
             onResposta(k ? k : undefined);
           }}
           onKeyDown={(ev) => {

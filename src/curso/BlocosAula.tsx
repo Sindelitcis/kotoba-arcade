@@ -16,7 +16,7 @@ import { REGRAS } from '../content/curso/regras';
 import { Furigana, Misto } from '../core/Furigana';
 import { Icone } from '../core/Icone';
 import { useSemLegenda } from '../core/LegendaVoz';
-import { romajiToHiragana } from '../core/kana';
+import { lerRomaji } from '../core/kana';
 import { tocarSequencia } from '../core/sequencia';
 import { avisoDasFaladas, certasDa, completarDa, conferirDitado, type Lacuna } from './exercicios';
 import { app, commit } from '../core/app';
@@ -490,17 +490,19 @@ export function DitadoView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
     campo.current?.focus();
   }, [i]);
 
-  const kana = romajiToHiragana(texto, true);
+  const kana = lerRomaji(texto);
   const conferir = () => {
     if (!e || conferido !== null || !texto.trim()) return;
-    const c = conferirDitado(kana, e);
+    // Do romaji, a leitura que confere (kinen pode ser きんえん): o Hepburn e o teclado japonês valem.
+    const dada = lerRomaji(texto, (k) => conferirDitado(k, e) !== null);
+    const c = conferirDitado(dada, e);
     const ok = c !== null;
     setConferido(ok);
     setAviso(avisoDasFaladas(c));
     // Só a primeira tentativa conta na nota; a segunda é para fixar.
     if (ok && !deNovo) setAcertos((a) => a + 1);
     if (!ok && !deNovo) setFila((f) => [...f, f[i]!]);
-    if (!ok && !deNovo) registrarErro(cartaDoPonto(e.ponto), erroDoDitado(e, kana), Date.now());
+    if (!ok && !deNovo) registrarErro(cartaDoPonto(e.ponto), erroDoDitado(e, dada), Date.now());
   };
   const seguir = () => {
     if (conferido === null) return conferir();
