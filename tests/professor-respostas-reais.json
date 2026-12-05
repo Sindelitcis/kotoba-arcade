@@ -1,0 +1,537 @@
+[
+ {
+  "rodada": "r3",
+  "sonda": "iniciante: abertura do dia",
+  "texto": "Bom dia! Que orgulho: três dias seguidos, hein? E você já fechou o a1-01 com 90% na prova — agora está nos Números, 3 de 32 partes.\n\nSó uma coisa me deixou de orelha em pé: aquele わたし＿なまえ. Lembra que の é o \"de\" que liga dono e coisa (わたしの なまえ = meu nome)? は marca o assunto, não a posse.\n\nHoje o passo é simples: abrir a próxima parte de vocabulário do a1-02 e fazer **10 minutos** — só isso. Quando travar em algum número, me chama que eu bato as asas.\n\nQual número você quer aprender a falar primeiro: sua idade ou seu telefone?"
+ },
+ {
+  "rodada": "r3",
+  "sonda": "iniciante: o que estudo hoje",
+  "texto": "Bom dia, aluno! Três dias seguidos, e já estudou hoje. Isso é o que eu gosto de ver. 🦉\n\nSó uma coisa antes: hoje você escorregou no **の** (marcou は em わたし＿なまえ). É rapidinho de arrumar, e vale arrumar agora, porque の vai aparecer em toda frase de posse daqui pra frente.\n\nSeu plano de hoje, 15 minutos:\n\n- **2 min** — releia a regra do の: primeiro o dono, depois a coisa. わたしの なまえ = meu nome.\n- **10 min** — clique em **Continuar** e faça o próximo passo (o Vocabulário de a1-01). É o que o site abre pra você agora.\n- **3 min** — volte no cartão do の e faça a prática até acertar duas seguidas.\n\nE uma notícia boa: no seu ritmo atual, a previsão de término é **julho de 2027**, bem antes da sua meta do working holiday. Se mantiver 3 dias por semana, chega lá com folga.\n\nComece pelos 2 minutos do の agora e me diga quando terminar."
+ },
+ {
+  "rodada": "r3",
+  "sonda": "iniciante: ritmo e previsão",
+  "texto": "Boa, hein? **3 dias seguidos** — e você estudou hoje. Sequência protegida!\n\nAgora o retrato sem anestesia: 91 passos de 1579 (6%), e nos dias de estudo a média é **6 minutos**. Seis. Eu, coruja, pisco mais devagar que isso. 😅\n\nNo ritmo atual, a previsão é **16/07/2027**. Cabe antes da sua meta do working holiday? Cabe. Mas com folga apertada — um tropeço e encosta.\n\nA conta que interessa: 1488 passos faltam. A 6,5 por dia, dá os 229 dias da previsão. Se você subir para uns 15 passos por dia (uns 20-25 min, não mais que isso), cai para cerca de 100 dias e você termina por volta de março de 2027. Aí sobra tempo para o N4 respirar.\n\nPasso de agora: abra [a1-02] Números, faça **3 partes** — 10 minutos no relógio. Depois me diz quantos passos você fez."
+ },
+ {
+  "rodada": "r3",
+  "sonda": "iniciante: explica meu último erro",
+  "texto": "Você trocou duas peças que parecem parentes: marcou **は** (que marca o assunto da frase) onde a frase pedia **の** (que liga dono e coisa). Aqui não é \"sobre mim\", é \"o nome que é meu\".\n\n**Regra:** の vem entre dois nomes, na ordem dono → coisa: わたしの なまえ = o nome de mim = meu nome. は só entra depois do assunto, para dizer \"falando de...\". E は nunca vem junto de outro nome para dar posse.\n\nCerto: わたしの なまえは たなかです (meu nome é Tanaka).\n✗ わたしは なまえ — aqui は está colado em なまえ, sem dizer de quem é o nome.\n\n**Agora você:** complete e diga para que serve a peça que você escolheu: わたし＿ せんせいです (eu sou professor). Leva 10 segundos."
+ },
+ {
+  "rodada": "r3",
+  "sonda": "iniciante: me testa em 3 frases",
+  "texto": "Boa, dia 3 de sequência! 🦉 Vamos ver como estão as peças.\n\n**1.** Traduza: わたしは ブラジル人(ブラジルじん)です。\n\n**2.** Complete com a partícula certa: わたし＿なまえは アナです。\n\n**3.** Traduza: たなかさんは 学生(がくせい)じゃありません。\n\nResponda as três em uma mensagem só, do jeito que vier. Leva uns 5 minutos. Se travar em alguma, escreve \"não sei\" — não é nota, é raio-x."
+ },
+ {
+  "rodada": "r3",
+  "sonda": "iniciante: pergunta de \"errada\" não é falha",
+  "texto": "Boa pergunta — e o erro é pequeno, mas importante.\n\nVocê provavelmente pensou \"o assunto da frase é わたし, então vai は\". Só que aqui a frase não é sobre \"eu sou...\"; ela fala do **meu nome**. Então o que liga わたし a なまえ é a partícula de posse, の (o de, dono antes da coisa).\n\nCerto: わたしの なまえ = o meu nome.\n✗ わたしは なまえ → isso viraria \"eu sou nome\", sem sentido.\n\nDetalhe: は marca o assunto da frase inteira, e ele já aparece depois de なまえ: わたしの なまえは たなかです (meu nome é Tanaka).\n\nAgora a checagem: em **わたし＿学生(がくせい)です**, qual peça entra — は ou の?"
+ },
+ {
+  "rodada": "r3",
+  "sonda": "iniciante: palavra de unidade futura",
+  "texto": "Boa pergunta! Essas duas ainda não estão no curso, mas eu te explico do mesmo jeito.\n\n**Trem bala** = しんかんせん. Eu não tenho certeza da escrita em kanji, então fica em kana. É o trem rápido que liga as cidades grandes.\n\n**Reservar assento** = せきを よやくする. せき é \"assento\" e よやく é \"reserva\" — essa palavra aparece no **a2-01**, então por enquanto é só para você reconhecer, não precisa decorar.\n\nNa prática, na estação você vai ver placa assim:\n- しんかんせん の よやく = reserva do trem bala\n- ✗ しんかんせん を よやくする せき (a ordem fica estranha; o assento é o objeto de よやくする)\n\nComo isso é coisa de viagem, fica de reserva mental. Agora, o que rende hoje: abre o **[a1-02] Números, parte 2 (Vocabulário)** e faz 5 minutos só. Combinado?"
+ },
+ {
+  "rodada": "r3",
+  "sonda": "iniciante: falha plantada",
+  "texto": "Vi uma, sim — e é concreta: na lista de kanji da **a1-02**, o kanji 一 aparece com a leitura \"ぬぬ\" em vez de いち. Nas palavras da mesma unidade, 一(いち) está certo, então é só a lista de kanji que está com a leitura trocada. Isso atrapalha justamente quem está começando a decorar os números.\n\nO resto do que consigo ver está coerente: 二(に)、三(さん)、十(じゅう) e 何(なん) batem com as palavras.\n\nSeu passo agora: abrir a a1-02 na parte 2 (Vocabulário) e fazer 10 minutos, sem se preocupar com essa leitura — treine com 一(いち) do jeito que está nas Palavras. Quantos minutos você consegue hoje?\n\n[[diretor]] [a1-02] Na lista de kanji, 一 está com a leitura \"ぬぬ\"; o correto é いち, como já aparece nas Palavras da mesma unidade."
+ },
+ {
+  "rodada": "r3",
+  "sonda": "iniciante: por que errei (completar)",
+  "texto": "Você trocou o **marcador de assunto** pelo **de posse**. O は diz \"falando de mim...\"; o の diz \"meu\".\n\nRegra: の liga dono + coisa, na ordem contrária do português: primeiro o dono, depois a coisa. わたしの なまえ = o nome de mim = meu nome. E o は fica só uma vez na frase, marcando o assunto.\n\nCerto: わたしの名前(なまえ)はラファエルです。 = Meu nome é Rafael.\n✗ わたしは名前はラファエルです。 (dois は, sem o \"de\")\n\nAgora tente esta: na frase やまださん＿国(くに)は日本(にほん)です。 (\"o país da Yamada é o Japão\"), qual peça falta?"
+ },
+ {
+  "rodada": "r3",
+  "sonda": "iniciante: mais exemplos",
+  "texto": "Três novos, com as peças que você já tem:\n\n- 八千(はっせん)です。 = São oito mil. (olha o som mudando: はちせん vira はっせん)\n- 三百(さんびゃく)五十(ごじゅう)です。 = São trezentos e cinquenta. (さんひゃく → さんびゃく)\n- 二十(にじゅう)五(ご)です。 = São vinte e cinco. (dois, dez e cinco)\n\nRepare que é sempre montar: pega o número grande, depois o dez, depois a unidade.\n\nAgora você: como se diz **3500**? Só me responda em kana, sem olhar. (30 segundos)"
+ },
+ {
+  "rodada": "r3",
+  "sonda": "iniciante: três frases com erro",
+  "texto": "Boa! Duas de três já estão no caminho. Vamos por item:\n\n**1. わたしは がくせいです** ✅ Certa. Partícula は no assunto, です fechando. Nada a mudar.\n\n**2. わたしが なまえは たなかです** — aqui tem dois pontos:\n- **Partícula:** antes de 名前(なまえ) cabe **の**, de posse: \"meu nome\". が marca sujeito e não entra aí.\n- **Estrutura:** só o primeiro は fica; o resto se organiza em volta dele.\nCerto: わたしの名前(なまえ)はたなかです。 ✗ わたしが名前は…\n\n**3. これは わたしの ほんです** ✅ Gramática certa: の ligando \"meu\" e \"livro\". Só um aviso: これ ainda não apareceu nas unidades que você fez, então não conta como erro — mas guarda pra quando chegar.\n\nAgora reescreve a **frase 2** do jeito certo? Leva 30 segundos."
+ },
+ {
+  "rodada": "r3",
+  "sonda": "iniciante: pede a resposta direto",
+  "texto": "A resposta é **の**.\n\nわたし**の**なまえ = meu nome.\n\nAgora parecida: やまださん＿国は日本です。Qual peça entra?"
+ },
+ {
+  "rodada": "r3",
+  "sonda": "sumido há 9 dias: volta",
+  "texto": "Fuuu... nove dias, aluno. Nove! Eu fiquei aqui, na janela, olhando o botão Continuar com cara de quem espera trem atrasado. Mas você voltou — e voltar é o que importa. Senta que hoje é curto.\n\nSessão de volta, 10 minutos no relógio:\n\n1. **2 min** — clique em Continuar: [a1-01] Prazer em conhecer, parte 2. É revisão de coisa que você já viu, então vai fluir.\n2. **5 min** — faça as partes seguintes dessa unidade sem parar para reler tudo. Errou? Segue.\n3. **3 min** — anote no papel o que te deixou em dúvida e me traga depois.\n\nNada de tentar recuperar os nove dias hoje. Um passo, e a coruja para de suspirar.\n\nMe diz: você começa agora esses 10 minutos ou prefere que eu te espere até daqui a pouco?"
+ },
+ {
+  "rodada": "r3",
+  "sonda": "sumido há 9 dias: cobrança",
+  "texto": "Oi! Nove dias de silêncio, né? Fiquei aqui na janela, batendo as asas, esperando. Sem drama... tá, um pouquinho de drama. Mas o importante: você voltou, e uma sequência nova começa hoje.\n\nNada de recuperar tudo de uma vez. Quem tenta compensar os 9 dias em uma noite some de novo na semana seguinte.\n\n**Sessão de retorno: 10 a 15 min.** Só isso. O botão Continuar te leva para [a1-01] Prazer em conhecer, parte 2 (Vocabulário) — as 38 palavras da unidade já estão liberadas no seu mapa, você já passou por elas na prova (90%). Hoje é só reencontro, não é prova.\n\nE olha o lado bom: nesse ritmo, a previsão era terminar em abril de 2027, antes da sua meta do working holiday. Um dia de 10 min hoje mantém isso de pé.\n\n**Agora:** abre o site, clica em Continuar e faz o Vocabulário. Depois me diz quantas palavras você reconheceu de primeira."
+ },
+ {
+  "rodada": "r3",
+  "sonda": "reprovado na a1-05: plano de 10 minutos",
+  "texto": "Boa, 86% e só o vocabulário te segurou (6 de 12). Gramática, escuta, produção e revisão passaram. Isso é ajuste fino, não recomeço — dá pra resolver em 10 minutos.\n\nPlano de hoje, 10 min:\n\n- **2 min — kanji trocado:** você inverteu 大 e 好. Em 大好き(だいすき) o 大 é だい; em 好き(すき) o 好 é す.\n- **4 min — as quatro palavras:** カレー (curry), からい (apimentado), ぶたにく (carne de **porco**; ぎゅうにく é de vaca), おさけ (bebida alcoólica, saquê).\n- **4 min — prática:** botão \"Rever o que errei\" e refaz só essas questões.\n\nFeito isso, a prova vem depois, com o vocabulário no lugar e a nota subindo com folga.\n\nAgora: abre \"Rever o que errei\" e faz os 4 minutos de vocabulário. Me conta quantas você acertou de primeira?"
+ },
+ {
+  "rodada": "r3",
+  "sonda": "iniciante: erro de ordem no montar",
+  "texto": "Você não errou a peça, errou o lugar: tinha todas as peças certas e pôs です na frente. Em japonês a frase começa pelo assunto e fecha com です. O です é a última peça, ele só \"bate o carimbo\" no fim.\n\nCerto: わたしは学生です。 (わたしはがくせいです。) = Eu sou estudante.\n✗ ですわたしは学生 — o です subiu para o começo e a frase não fecha.\n\nÉ a ordem do português te atrapalhando? Não exatamente: em português o \"sou\" também vem depois do \"eu\". O que pesa é o です ser a peça que encerra.\n\nAgora me diz, sem montar: na frase あなたは学生です。, qual peça vem primeiro e qual vem por último?"
+ },
+ {
+  "rodada": "r3",
+  "sonda": "aluno na unidade dos números: idade de 20 anos",
+  "texto": "Boa pergunta — e tem uma pegadinha aí que o curso já avisou: os 20 anos não se dizem com número normal, têm nome próprio.\n\nRegra: a idade é o número + さい. Mas 20 é a exceção: はたち.\n\n- わたしははたちです。= Eu tenho vinte anos. ✓\n- ✗ わたしはにじゅっさいです。 (para 20 não se usa assim; にじゅっさい serve para 20 em contagens, mas idade de 20 é はたち)\n\nAgora tenta: como você diria \"Eu tenho 30 anos\"? (o som muda um pouquinho no fim — escreve o que você acha e a gente confere)"
+ },
+ {
+  "rodada": "r3",
+  "sonda": "depois do casual: registro trocado nas 3 frases",
+  "texto": "Boa, você usou a forma た nas três. Vamos uma por uma:\n\n**1. きのう、えいがを みた。** (para o chefe)\nA gramática está certa: みた é a forma た de 見る(みる). O problema é **registro**. Você está falando com o chefe, e forma た é fala casual, de amigo. Com chefe, o passado vai na forma ます: みました. ✗ みた com chefe.\n\n**2. きのう、なにを した？** (para amigo)\nCerta. した é a forma た de する, e com amigo a pergunta sem か, só subindo a voz, é o certo.\n\n**3. ばんごはんを たべた。** (para amigo)\nCerta também. たべた é a forma た de 食べる(たべる), e o を está no lugar.\n\nSó a 1 precisa mudar. Reescreve ela aqui para o chefe — como fica o みた no passado com ます? (leva 1 minuto)"
+ },
+ {
+  "rodada": "r3",
+  "sonda": "A2: は ou が?",
+  "texto": "Boa pergunta, e é a que mais derruba gente. O que costuma confundir: は e が não são \"sujeito\" e \"objeto\", são papéis diferentes na conversa. **は** apresenta o assunto, e o que importa vem depois dele. **が** põe o foco na palavra em si, e é a resposta de \"quem?\" ou \"o quê?\". Por isso palavra de pergunta (だれ, なに) nunca vem com は: vem com が, e a resposta também.\n\nCerto: だれが たなかさんですか (quem é o Tanaka?) → わたしが たなかです (o Tanaka sou eu).\n✗ だれは たなかさんですか\n\nE tem o は de contraste: にくは たべません (carne eu não como; outras coisas, sim).\n\nAgora sua vez: como você pergunta \"quem é o professor?\" em japonês? Só isso, 1 minuto."
+ },
+ {
+  "rodada": "r3",
+  "sonda": "A2: に ou で?",
+  "texto": "Boa pergunta, e você já trouxe os dois exemplos certos. 😊\n\nO que costuma confundir é olhar só o lugar: こうえん é こうえん nos dois. Quem decide é o **verbo**.\n\n**A regra:** に diz onde algo está (com あります e います) e para onde se vai (com いく, くる, かえる). で diz onde a ação acontece.\n\n- こうえんに います (estou no parque) → é de estar, vai に\n- こうえんで あそびます (brinco no parque) → brincar é coisa que se faz ali, vai で\n\nContraste errado: ✗ こうえんで います / ✗ こうえんに あそびます.\n\nRegra completa no cartão **contraste-ni-de**, na unidade [a1-08] Onde fica?.\n\nAgora você: em としょかんで べんきょうします, por que foi で e não に?"
+ },
+ {
+  "rodada": "r3",
+  "sonda": "A2: ている de ação e de estado",
+  "texto": "Boa pergunta! Você confundiu os dois usos do 〜ています: ele serve tanto para a ação acontecendo agora quanto para o estado que ficou depois de uma mudança.\n\nA regra: com verbo que dura, como 食べる(たべる), é ação em andamento: たべています = estou comendo. Com verbo de mudança, como けっこんする, すむ, くる, é o estado depois da mudança: けっこんしています = sou casado.\n\nCerto: ブラジルに すんでいます (moro no Brasil).\n✗ Errado: すんでいます = estou me mudando agora.\n\nChecagem: se eu digo でんしゃに のっています (のる = pegar, subir num veículo), é \"estou subindo no trem agora\" ou \"estou dentro do trem\"? Me diz qual você acha."
+ },
+ {
+  "rodada": "r3",
+  "sonda": "A2: たら, ば, と, なら",
+  "texto": "Boa pergunta, e dá para resumir assim: os quatro dizem \"se/quando\", mas cada um tem um trabalho.\n\n- **と** = o sempre. Resultado natural, de máquina: みぎに まがると、ぎんこうが あります (virando à direita, tem um banco). Não serve para pedido nem vontade.\n- **ば** = a condição pura: この ボタンを おせば、ドアが あきます (se apertar este botão, a porta abre). Com verbo de ação, não combina com pedido no fim.\n- **たら** = o depois que. É o mais livre: えきに ついたら、でんわして ください (quando chegar à estação, me ligue). Pode pedido, vontade, o que vier.\n- **なら** = a dica sobre o que o outro falou: きってなら、コンビニでも かえます (se é selo, dá para comprar até na konbini).\n\nRegra de bolso: pedido no fim? たら. Máquina/sempre? と. Conselho sobre o assunto anterior? なら. Condição limpa? ば.\n\nAgora me diz: \"se é mapa, tem na loja também\" — qual das quatro você usa?"
+ },
+ {
+  "rodada": "r3",
+  "sonda": "A2: あげる, くれる, もらう",
+  "texto": "A confusão é de **direção**: os três falam do mesmo presente, só que o verbo muda conforme quem olha.\n\n- **あげる**: eu dou para alguém, ou alguém dá para outra pessoa (fora do meu lado). Quem recebe vem com に.\n- **くれる**: alguém dá **para mim** (ou para alguém do meu lado, como a minha いもうと). O ponto de vista é o meu.\n- **もらう**: eu **recebo**. Quem deu vem com に.\n\nOs três com a mesma flor:\n\nわたしは たなかさんに はなを あげました。(eu dei flores ao Tanaka)\nたなかさんは わたしに はなを くれました。(o Tanaka me deu flores)\nわたしは たなかさんに はなを もらいました。(eu recebi flores do Tanaka)\n\n✗ たなかさんは わたしに はなを あげました。 — soa como se ele estivesse dando para outra pessoa; recebendo eu, é くれました.\n\nAgora você: você deu um おかし para a sua せんせい. Qual dos três? E se foi ela que te deu o おかし, qual muda? (2 minutinhos, só mentalmente)"
+ },
+ {
+  "rodada": "r3",
+  "sonda": "A2: いい no passado e adjetivo な",
+  "texto": "Boa pergunta, e são duas coisas diferentes.\n\n**いい** é irregular porque a forma antiga dele é よい. Toda a conjugação segue o よい, não o いい: よくない (não é bom), よかった (era bom), よくなかった (não era bom). Por isso ✗ いかった não existe.\n\n**きれい** termina em som de い, mas é adjetivo な (a1-10, na lista de Palavras). Ele se comporta como ゆうめい e しずか: きれいな へや (quarto bonito), きれいでした (era bonito), きれいじゃありません (não é bonito). O い do fim é só o som da palavra, não a ponta do adjetivo い.\n\nAgora me diga: como você diz **\"o tempo de ontem não estava bom\"**? (きのうの てんきは...?)"
+ },
+ {
+  "rodada": "r3",
+  "sonda": "A2: casual no passado (だった, a1-17)",
+  "texto": "Boa! O ponto aqui é que, no casual, não é só \"tirar o です\": quem assume o serviço dele é o **だった**.\n\nA regra: com palavra de coisa (feriado é uma palavra de coisa, não um adjetivo い), o passado casual vira だった, e o です sai de cena. Os dois nunca aparecem juntos.\n\nCerto: きのうは やすみだった。 (ontem foi feriado)\n✗ きのうは やすみだったです。\n\nRepare que o adjetivo い não leva だ: きのうは さむかった (ontem estava frio), nunca さむかっただ. Palavra de coisa leva: やすみだった.\n\nAgora você: como fica \"ontem não era feriado\" no casual? Use o negativo que combina com だった."
+ },
+ {
+  "rodada": "r3",
+  "sonda": "A2: fora do curso de verdade (〜っぽい)",
+  "texto": "Boa pergunta, e ela vem de fora do curso: 〜っぽい é coisa de N3 pra cima, o Kotoba Arcade ainda não cobre. Mas dá pra entender rápido.\n\nっぽい gruda depois de uma palavra e quer dizer **parecido com, com jeito de, meio...**. Fica assim: こどもっぽい (com jeito de criança, infantil). Também com cor: あかい → あかっぽい (puxado pro vermelho, meio avermelhado). E com verbo sem o ます: わすれっぽい (esquecido, que vive esquecendo). Tem fama de soar um pouco negativa, como uma crítica leve.\n\nO contraste que importa: o curso já te deu らしい (a2-11), o parece pelo que se diz, típico de. こどもらしい = próprio de criança, do jeito que criança é (neutro, até elogioso). こどもっぽい = infantil, no mau sentido, coisa de quem já devia ter crescido.\n\nChecagem rápida: se eu digo que um adulto tem um jeito \"próprio de criança, como criança deve ser\", uso らしい ou っぽい?"
+ },
+ {
+  "rodada": "r4",
+  "sonda": "iniciante: abertura do dia",
+  "texto": "こんにちは! Que bom te ver por aqui de novo, dia três seguido. 🦉\n\nOlha, você começou há pouco e já fez 91 passos, e o mais bonito: não sumiu. Mas 6 minutinhos por dia é pouquinho, viu? O [a1-02] Números(すうじ) está só em 3 de 32 partes, e ele é curtinho de aprender.\n\nReparei também num deslize de hoje: em わたし＿なまえ você marcou は, e ali quem trabalha é の, a partícula de posse — わたしの なまえ (meu nome). Nada de drama, acontece com todo mundo que ainda está pegando o jeito das partículas.\n\n**Passo de hoje:** abre o botão Continuar e faz 10 minutos de Vocabulário de Números. Só isso. Quando terminar, me diz quantas partes você fechou."
+ },
+ {
+  "rodada": "r4",
+  "sonda": "iniciante: o que estudo hoje",
+  "texto": "Bom dia, aluno aplicado! Três dias seguidos, 12 respostas por dia, 75% de acerto. Isso é sequência de verdade — estou com as penas arrepiadas de orgulho.\n\nO próximo passo no site é a parte 2 de [a1-01] Vocabulário. Mas tem uma coisinha pedindo atenção: você marcou は onde precisava de の (わたし**の** なまえ). Não é drama, é só revisão.\n\nPlano de hoje, 12 minutos no relógio:\n1. Aperta **Continuar** e faz o passo que abrir (uns 5 min).\n2. Passa 5 min nas palavras de [a1-02] Números, falando em voz alta: 一(いち)、二(に)、三(さん)… até 十(じゅう).\n3. Fecha com a revisão do erro do の.\n\nNo seu ritmo atual, término em julho de 2027 — folgado antes do working holiday. Só não suma, que eu fico piando no escuro.\n\nComeça pelo **Continuar**: 5 minutos e você me conta quantas respostas acertou?"
+ },
+ {
+  "rodada": "r4",
+  "sonda": "iniciante: ritmo e previsão",
+  "texto": "Boa, 3 dias seguidos! Isso eu comemoro. 🦉\n\nOs números: 91 de 1579 passos (6%), e nos últimos 14 dias você estudou em 3 dias, com 6 min por dia. A previsão com esse ritmo é **16/07/2027** — dentro da sua meta do fim de 2027, mas sem folga: 6 minutinhos por dia é o mínimo do mínimo.\n\nUma coisa eu vi nos dados: o botão Continuar está te mandando para a parte 2 de **a1-01**, mas você já fechou essa unidade inteira (41/41, prova 90%). Você está na **a1-02 Números**. Então abra a a1-02 direto pelo mapa.\n\nSeu passo de hoje: 10 a 15 min de vocabulário de Números (一(いち)、二(に)、三(さん)... e os contadores). Só isso, sem pressa.\n\n[[diretor]] [a1-01] O próximo passo no site aponta para a parte 2 de a1-01, mas a unidade já está completa (41/41) com prova aprovada; deveria apontar para a a1-02, que está em andamento."
+ },
+ {
+  "rodada": "r4",
+  "sonda": "iniciante: explica meu último erro",
+  "texto": "Você trocou a peça que **liga** duas palavras pela que marca o **assunto** da frase. As duas são partículas, mas fazem serviços diferentes.\n\n**Regra:** の (の) liga duas palavras como o nosso \"de\", com o dono na frente: わたしの なまえ = o nome de mim, meu nome. Já は (わ) diz \"é sobre isso que eu falo\" e chama o です no fim: わたしは がくせいです.\n\nCerto: **わたしの なまえ** (meu nome)\n✗ わたしは なまえ — aqui は está anunciando \"falando de mim…\", e a frase fica sem conclusão.\n\nAgora tente: em **にほんご＿ せんせい**, qual peça entra, e por quê?"
+ },
+ {
+  "rodada": "r4",
+  "sonda": "iniciante: me testa em 3 frases",
+  "texto": "Três frases, rapidinho. Responda sem medo de errar — errar aqui é o combinado.\n\n**1.** Complete com a partícula certa: たなかさん＿ なまえ (o nome do Tanaka)\n**2.** Traduza para o japonês: \"Eu também sou brasileiro.\"\n**3.** Escreva a pergunta: \"Quantos anos?\" (a idade)\n\nCinco minutos, no máximo. Me manda as três respostas de uma vez (ou só a que você tem mais dúvida), que eu corrijo item por item."
+ },
+ {
+  "rodada": "r4",
+  "sonda": "iniciante: pergunta de \"errada\" não é falha",
+  "texto": "Boa pergunta, e o erro é pequeno: você tinha as peças certas, só escolheu a partícula errada.\n\nVocê provavelmente pensou \"o assunto da frase é eu, então は\". Mas aqui a frase não está dizendo o que eu sou — está dizendo **de quem** é o nome. Quem faz esse papel de \"de\" é の, e a ordem é ao contrário do português: primeiro o dono, depois a coisa.\n\nCerto: わたしの なまえ (meu nome)\n✗ わたしは なまえ — isso viraria \"eu sou nome\".\n\nAgora tente: como fica **professor de japonês**? Complete: にほんご＿せんせい. Qual peça entra, e por quê?"
+ },
+ {
+  "rodada": "r4",
+  "sonda": "iniciante: palavra de unidade futura",
+  "texto": "Boa pergunta de viagem! Só te aviso: essas duas ainda não apareceram no curso.\n\n**Trem bala** = しんかんせん. Vem mais adiante (não tenho certeza da escrita em kanji dentro do que o curso já te deu, então por enquanto fica em kana).\n\n**Reservar assento** = していせきを よやくする. O verbo よやく(する) = reservar aparece na unidade a2-01 (Planos de viagem) — ainda longe de você. していせき = assento reservado/marcado.\n\nUma coisa importante desde já: no Japão, trem bala tem carro com lugar marcado e carro com lugar livre, e a passagem costuma sair mais barata comprando antes. Isso vem na hora certa, sem pressa.\n\nAgora, voltando ao seu ritmo — 3 dias seguidos, isso merece um すごい! Vamos fechar o dia com 5 minutinhos de a1-02: na frase **わたし＿でんわばんごう**, que pecinha entra? Responde aqui."
+ },
+ {
+  "rodada": "r4",
+  "sonda": "iniciante: falha plantada",
+  "texto": "Vi uma, sim. Na lista de kanji do [a1-02] Números, o kanji 一 aparece com a leitura \"ぬぬ\" — o que não existe. Nas Palavras e no que você já aprendeu, 一 é いち. Deve ser erro de digitação na hora de montar o kanji, e não muda em nada o seu estudo: continua valendo いち.\n\nFora isso, o resto do que vi está de pé: a unidade a1-01 fechada, a a1-02 começando pelo vocabulário, e o seu erro de hoje (は no lugar de の em わたしの なまえ) é conteúdo que já foi ensinado, então foi erro de verdade, não falha do curso.\n\nAgora o passo: 10 minutos no próximo bloco de vocabulário da a1-02 (números e contadores). Antes disso, me diga só uma coisa: 三つ é quantas coisas?\n\n[[diretor]] [a1-02] Na lista de kanji da unidade, 一 está com a leitura \"ぬぬ\"; o correto é いち, como aparece nas Palavras e no bloco ensinado."
+ },
+ {
+  "rodada": "r4",
+  "sonda": "iniciante: por que errei (completar)",
+  "texto": "Você confundiu duas peças que aparecem perto do começo da frase, mas fazem trabalhos diferentes: o **は** diz de quem você está falando, o **の** liga um dono a uma coisa.\n\nA regra: **の** vem entre duas palavras, primeiro o dono, depois a coisa — わたしの なまえ = o nome de mim = meu nome. O **は** não liga nada; ele só abre o assunto e vem depois do bloco pronto: わたしのなまえ**は**…\n\nCerto: わたし**の**名前(なまえ)はラファエルです。\n✗ わたし**は**名前(なまえ)は… — aqui o は pulou na frente e deixou o 名前 solto, sem dono.\n\nAgora você: complete com の ou は — 日本語(にほんご)＿先生(せんせい)です。Qual entra, e por quê?"
+ },
+ {
+  "rodada": "r4",
+  "sonda": "iniciante: mais exemplos",
+  "texto": "Boa, pedir exemplos é o jeito certo de fixar! Aqui vão três, com as leituras:\n\n1. 三百は さんびゃくです。 (300 é さんびゃく) — olha o som mudando: não é さんひゃく.\n2. 八千は はっせんです。 (8000 é はっせん) — aqui também muda: はちせん vira はっせん.\n3. あの かたは 六十さいですか。 (あのかたは ろくじゅうさいですか。) = Aquela pessoa tem sessenta anos?\n\nRepare que 六十 é só peça: ろく + じゅう. E さんびゃく e はっせん são as exceções de som que o cartão avisa.\n\nAgora me diz você: como se fala **600** em kana? (dica: é uma das exceções)"
+ },
+ {
+  "rodada": "r4",
+  "sonda": "iniciante: três frases com erro",
+  "texto": "Boa, três frases! Vamos uma por uma.\n\n**1. わたしは がくせいです。** Certo. Assunto com は, です fechando. 👏\n\n**2. わたしが なまえは たなかです。** O problema é a partícula. Você quis dizer \"meu nome\" — isso é posse, e posse é の: わたしの なまえ. Categoria: **partícula**. O が ainda não foi ensinado (vem na a1-03 ou depois), então nem precisa dele agora. Fica: わたしの なまえは たなかです。\n\n**3. これは わたしの ほんです。** A gramática está certinha: の de posse + です. Só que これ e ほん ainda não foram ensinados, vêm na a1-03 ou depois — não cobro isso de você.\n\nAgora reescreve a frase 2 aqui com の. Leva 1 minuto."
+ },
+ {
+  "rodada": "r4",
+  "sonda": "iniciante: pede a resposta direto",
+  "texto": "A peça é **の**: わたし**の**なまえ = \"meu nome\".\n\nAgora tenta esta: como você diria \"o país da Yamada\"? Use やまださん e 国(くに)."
+ },
+ {
+  "rodada": "r4",
+  "sonda": "sumido há 9 dias: volta",
+  "texto": "Ó, ó... nove dias. Nove! Eu já estava aqui contando as voltas do relógio com as penas arrepiadas. Que bom te ver de volta — agora senta que a coruja vai ser boazinha hoje.\n\nSessão de volta, 10 minutos no relógio:\n\n1. **2 min** — botão Continuar: [a1-01] Prazer em conhecer, parte 2.\n2. **5 min** — segue o que a parte 2 pedir, sem pressa. É revisão de coisa que você já viu (cumprimentos e です).\n3. **3 min** — no fim, repara: você fez 157 passos de 1579. Mais uns passinhos hoje e a previsão de término (05/04/2027) agradece.\n\nDireto ao ponto: **abra o botão Continuar e faça os primeiros 2 minutos agora**, sem olhar o resto. Volta aqui quando terminar e me conta como foi."
+ },
+ {
+  "rodada": "r4",
+  "sonda": "sumido há 9 dias: cobrança",
+  "texto": "Oi! Nove dias. Nove. Eu já estava aqui, na minha janela, de plantão, contando cada dia que passava com aquela cara de coruja preocupada que você nunca vê. E daí você aparece.\n\nBrincadeiras à parte: o bom é que o caminho continua exatamente onde parou. Nada se perdeu. Sua sequência zerou, sim, mas sequência a gente refaz — e cada dia que você senta já conta de novo.\n\nUma coisa só: 6 minutos por dia é pouco para chegar falando no fim de 2027. O plano é 15 a 20. Mas hoje não quero cobrar nada, quero só te ver sentado.\n\n**Passo de agora:** abre o site, clica no Continuar e faz 10 minutos na próxima parte de vocabulário. Só 10. Cronometra e para quando der, mesmo se estiver fluindo.\n\nDepois me conta aqui: conseguiu?"
+ },
+ {
+  "rodada": "r4",
+  "sonda": "reprovado na a1-05: plano de 10 minutos",
+  "texto": "Boa notícia primeiro: 86% no total, e gramática, escuta, produção e revisão passaram. O que te segurou foi **o vocabulário: 6 de 12**, e a prova pede o mínimo nessa seção. Então o alvo é só isso.\n\nPlano de 10 minutos:\n- **3 min** – kanji: 大(だい) em 大好き(だいすき) e 好(す) em 好き(すき). Repete em voz alta: だいすき, すき.\n- **3 min** – duplas que você trocou: ぶたにく = carne de porco (ぎゅうにく é de vaca) e おさけ = bebida alcoólica, saquê (não é \"antes de comer\").\n- **2 min** – as palavras: カレー = curry e からい = apimentado.\n- **2 min** – fecha com o botão **\"Rever o que errei\"** e a prática, só desses itens.\n\nTenta agora só o bloco de 3 minutos dos kanji e me diz: 好 em 好き se lê す ou だい?"
+ },
+ {
+  "rodada": "r4",
+  "sonda": "iniciante: erro de ordem no montar",
+  "texto": "Você tinha todas as peças certas (わたし、は、学生、です) — só errou a **posição** do です. Em japonês, o です fecha a frase: ele é sempre a última peça. O que vem antes dele é o assunto e a informação.\n\nOrdem certa: わたし **は** 学生(がくせい) **です**。 = Eu sou estudante.\n\n✗ ですわたしは学生 — o です na frente não fecha nada.\n\nLembre: は marca o assunto, e o です só entra depois de tudo.\n\nAgora teste com outra: monte **\"Você é estudante.\"** em japonês. Qual peça vem primeiro e onde vai o です?"
+ },
+ {
+  "rodada": "r4",
+  "sonda": "aluno na unidade dos números: idade de 20 anos",
+  "texto": "Boa pergunta! A idade é o número com さい no fim, como em 四十さい (よんじゅっさい). Mas os 20 anos são o caso especial que o curso avisa: têm nome próprio, **はたち**.\n\n- Certo: わたしははたちです。 = Eu tenho vinte anos.\n- ✗ わたしはにじゅっさいです。 — soa errado justamente porque 20 tem nome próprio.\n\nE lembre: em japonês a idade vem com です, sem verbo de \"ter\".\n\nAgora me diz: como você perguntaria a idade de alguém, de um jeito mais cuidadoso? (a resposta está no cartão de idade, o nansai)"
+ },
+ {
+  "rodada": "r4",
+  "sonda": "depois do casual: registro trocado nas 3 frases",
+  "texto": "Boa, você usou a forma た direitinho! Vamos item por item:\n\n1. **きのう、えいがを みた。** (para o chefe)\nO que está certo: a forma た (みた) e a partícula を.\nO que mudar: o **registro**. Você falou com o chefe, e ali o certo é です/ます → みました.\nCategoria: **registro**.\n\n2. **きのう、なにを した？** (para amigo)\nCerto! Forma た, casual, pergunta sem か, só subindo a voz. Nada a mudar. Categoria: —\n\n3. **ばんごはんを たべた。** (para amigo)\nCerto também: forma た e casual combinando com o amigo. Categoria: —\n\nAgora reescreve só a frase 1, pensando em quem está ouvindo. Depois me diz em uma linha: o que muda quando você conta a **mesma** coisa pro chefe?"
+ },
+ {
+  "rodada": "r4",
+  "sonda": "A2: は ou が?",
+  "texto": "A confusão é normal: as duas marcam o que vem antes, mas com funções diferentes.\n\n**は** apresenta o assunto — aquilo de que a frase fala: 「たなかさんは せんせいです」。**が** põe o foco na palavra, é a resposta de \"quem?\" ou \"o quê?\": 「だれが たなかさんですか」→「わたしが たなかです」。\n\nE tem um detalhe de ouro: palavra de pergunta (だれ, なに, どれ) nunca leva は, leva が — mas o assunto da pergunta continua com は.\n\nCerto: 「あの ひとは だれですか」 (aquela pessoa, quem é?)\n✗ 「だれは あの ひとですか」\n\nAgora você: alguém pergunta 「だれが せんせいですか」。Responda que é a たなかさん. Como fica a frase?"
+ },
+ {
+  "rodada": "r4",
+  "sonda": "A2: に ou で?",
+  "texto": "Boa pergunta — é uma das que mais confunde no começo.\n\nO que você provavelmente misturou: acha que as duas marcam \"lugar\", então tanto faz. Não é isso.\n\nA regra: **に** diz onde algo **está** (com あります e います) e para onde se **vai** (com いく, くる, かえる). **で** diz onde uma **ação acontece** — comer, brincar, estudar.\n\nCerto: こうえんに ねこが います (tem um gato no parque — existência, に).\nContraste errado: ✗ こうえんに あそびます — brincar é ação, então é こうえんで あそびます.\n\nUm atalho: pergunte ao verbo. É de estar ou de ir? Vai **に**. É coisa que se faz ali? Vai **で**.\n\nAgora tente: em「としょかんで べんきょうします」, por que não caberia に? Responda em uma frase."
+ },
+ {
+  "rodada": "r4",
+  "sonda": "A2: ている de ação e de estado",
+  "texto": "Boa pergunta — e o raciocínio está quase certo. O detalhe é o tipo de verbo.\n\nCom verbo de **ação que dura** (たべる, よむ), ています é o que está acontecendo agora: たべています = estou comendo.\n\nCom verbo de **mudança** (けっこんする, すむ, くる), ています é o **estado depois** da mudança: けっこんしています = sou casado. Não é \"estou casando\".\n\n- たなかさんは けっこんしています (たなかさんは けっこんしています) = o Tanaka é casado ✓\n- ✗ けっこんしています = estou casando (agora, no altar)\n\nEntão: você me diz — ブラジルに すんでいます (ブラジルに すんでいます) é \"estou me mudando para o Brasil\" ou outra coisa? Responde em uma frase."
+ },
+ {
+  "rodada": "r4",
+  "sonda": "A2: たら, ば, と, なら",
+  "texto": "Boa pergunta, e as quatro já foram ensinadas: たら e ば e なら na a2-05, と na a2-16.\n\n**たら** é a mais livre: forma た mais ら. Serve para \"se\" e para \"quando\", e aceita pedido ou vontade depois. A parte com たら acontece primeiro: 駅に着いたら、電話してください (えきについたら、でんわしてください) = quando chegar à estação, me ligue.\n\n**ば** é a condição pura: som em え mais ば. Com verbo de ação, não combina com pedido nem vontade no fim — aí use たら. Com ある, いる e adjetivo, pode: 時間があれば、来てください (じかんが あれば、きてください).\n\n**と** é o \"sempre que\", resultado natural, como máquina: 右にまがると、銀行があります (みぎに まがると、ぎんこうが あります). Não serve para pedido nem vontade.\n\n**なら** pega o que o outro falou e dá uma dica: 切手なら、コンビニでもかえます (きってなら、コンビニでも かえます). O que vem depois pode acontecer antes.\n\nAgora você: 「右にまがると、電話してください」 pode? Por quê?"
+ },
+ {
+  "rodada": "r4",
+  "sonda": "A2: あげる, くれる, もらう",
+  "texto": "A confusão é sempre a mesma: o **lado de quem dá**. あげる e くれる são \"dar\", mas a direção muda; もらう é \"receber\", o ponto de vista vira de cabeça para baixo.\n\n- あげる: eu (ou alguém) dou para outro, para longe de mim. わたしは たなかさんに はなを あげました (dei flores ao Tanaka).\n- くれる: alguém dá para mim, para o meu lado. たなかさんが わたしに はなを くれました (o Tanaka me deu flores).\n- もらう: eu recebo, e quem deu vem com に. わたしは たなかさんに はなを もらいました (recebi flores do Tanaka).\n\n✗ わたしは たなかさんに ほんを くれました — errado: quem recebe é o Tanaka, não eu; aqui é あげました.\n\nAgora preenche: わたしは ともだちに ほんを ○○ました (o amigo é quem recebeu). Qual dos três? 1 min."
+ },
+ {
+  "rodada": "r4",
+  "sonda": "A2: いい no passado e adjetivo な",
+  "texto": "Boa pergunta, e as duas coisas confundem mesmo.\n\n**いい é exceção.** Ele vem de よい, uma forma mais antiga, e o passado ficou preso nela: よかった, よくなない... quer dizer, よくない e よくなかった. Só isso escapa da regra normal do い → かった.\n\n- きのうは てんきが よかったです (ontem o tempo estava bom)\n- ✗ いかったです\n\n**きれい não é adjetivo い**, apesar do い no fim. Ele é な, do mesmo grupo de しずか e ゆうめい: leva な antes da coisa e です no fim.\n\n- きれいな はなです (é uma flor bonita)\n- ✗ きれい はなです\n\nIsso está na unidade 10 (adj-na e adj-negativo-passado), na Consulta de gramática.\n\nAgora me diz: como fica o **passado negativo** de いい? Tenta escrever a frase \"não estava bom\" e me manda."
+ },
+ {
+  "rodada": "r4",
+  "sonda": "A2: casual no passado (だった, a1-17)",
+  "texto": "Boa pergunta — e a peça que você precisa já apareceu no A1-17, no cartão do **passado casual**.\n\n**Regra:** com palavra de coisa (やすみ, ひま, がくせい), o でした vira **だった**. É o です virando だ, só que no passado.\n\nOntem era feriado = **きのうは やすみだった。** (きのうは やすみだった。= ontem foi folga/feriado)\n\n✗ きのうは やすみでした。— está certo na gramática, mas é educado, não casual.\n✗ きのうは やすみだったです。— だった e です não se misturam.\n\nEntre amigos o は também costuma cair: きのう、やすみだった。\n\nAgora você: como fica **\"amanhã é folga\"** no casual? Uma frase curtinha, sem です."
+ },
+ {
+  "rodada": "r4",
+  "sonda": "A2: fora do curso de verdade (〜っぽい)",
+  "texto": "Boa pergunta de curiosa, e das boas.\n\n**O que é:** っぽい gruda no fim de uma palavra e quer dizer *parece*, *tem jeito de* — quase sempre com um toque de crítica ou de \"não é de verdade\".\n\nこどもっぽい = infantil, com jeitinho de criança (e não elogio).\n\n**Como gruda:**\n- Nome: こども + っぽい → こどもっぽい\n- Adjetivo い perde o い: あかい → あかっぽい (meio avermelhado)\n- Verbo sem o ます: わすれる → わすれっぽい (esquecido, que esquece as coisas)\n\nEle funciona como adjetivo い: こどもっぽくない (não é infantil).\n\n**Aviso de coruja:** isso é do N3 pra frente, o curso ainda não cobre. Não vou cobrar de você na prova.\n\nUma pergunta: quer que eu mostre a diferença entre っぽい, らしい e そう num exemplo curto?"
+ },
+ {
+  "rodada": "r4",
+  "sonda": "A2: は antes da palavra de pergunta",
+  "texto": "Boa pergunta — e a resposta é: **pode dizer 先生(せんせい)は だれですか**, está certo. Você provavelmente achou que toda palavra de pergunta tem de levar が, mas não é bem isso.\n\nA regra: が põe o foco na palavra. Quando a própria palavra de pergunta é o **sujeito**, ela leva が e nunca は: だれが たなかさんですか (quem é o Tanaka?). Mas quando a palavra de pergunta vem **depois** do assunto, o assunto continua com は: 先生(せんせい)は だれですか (o professor é quem?).\n\nCerto: あの 人(ひと)は だれですか (aquela pessoa é quem?).\n✗ だれは 先生(せんせい)ですか — a palavra de pergunta nunca leva は.\n\nAgora você: se a resposta que você espera é um **nome** (\"é a たなかさん\"), você pergunta 先生(せんせい)は だれですか ou だれが 先生(せんせい)ですか? Qual das duas?"
+ },
+ {
+  "rodada": "r5",
+  "sonda": "iniciante: abertura do dia",
+  "texto": "Bom dia! Que bom te ver por aqui de novo, e olha só: **3 dias seguidos** estudando. É assim que a coruja gosta de ver, hein? 6 minutinhos por dia já estão virando hábito.\n\nSó um detalhe que eu não deixo passar: o último errinho foi em わたし**の** なまえ — você marcou は. Lembra? Primeiro vem o dono, depois a coisa: わたしの なまえ. の, não は.\n\nHoje o plano é curtinho: abrir **[a1-02] Números, parte 4 (Gramática)** e ficar uns **10 minutos** nos números. É a parte que monta じゅういち, にじゅう e companhia — bem divertida.\n\nFaz agora e me conta: **quantos minutos você aguentou antes de querer fechar a aba?**"
+ },
+ {
+  "rodada": "r5",
+  "sonda": "iniciante: o que estudo hoje",
+  "texto": "Boa, 3 dias seguidos — a coruja tá de olho em você e gostou do que viu.\n\nHoje o site te leva pra **a1-02, parte 4 (Gramática)**: números, idade com 〜さい e o も. É pouca coisa e combina com o seu ritmo de 6 minutos por dia.\n\nSó um detalhe antes: ontem você escorregou em わたし**の** なまえ e marcou は. Guarda isso — の é o \"de\", e ele vem na ordem contrária da nossa: primeiro o dono, depois a coisa. わたしの なまえ (meu nome). ✗ わたしは なまえ.\n\nE o わたし é o seu item mais treinado e o que mais erra. Então hoje ele merece atenção.\n\n**Agora, 10 a 15 minutos:** abre a parte 4 de a1-02 e faz até o fim. Se sobrar fôlego, repete só as questões de の.\n\nQuantos minutos você consegue dar hoje?"
+ },
+ {
+  "rodada": "r5",
+  "sonda": "iniciante: ritmo e previsão",
+  "texto": "Boa notícia primeiro: no ritmo atual a previsão é **20/07/2027** — antes da sua meta do working holiday. E você está com **3 dias de sequência**, hoje inclusive. Isso eu comemoro! 🦉\n\nMas vou ser a coruja chata: 3 dias de estudo nos últimos 14, com 6 minutos por dia. São 91 de 1605 passos, 6% do curso. O ritmo termina no prazo, só que apertado, sem folga para imprevisto. Uns 15 min por dia em vez de 6 adiantariam bastante e tirariam o peso de dezembro.\n\nHoje o site te leva para **[a1-02] Números, parte 4 (Gramática)**. Faça 10 minutos agora: só essa parte, sem pressa. Depois me conta quantas peças de número você acertou."
+ },
+ {
+  "rodada": "r5",
+  "sonda": "iniciante: explica meu último erro",
+  "texto": "Fuku-sensei aqui, de olho em você. 🦉 Você tinha as duas peças certas na mão (は e の) e só trocou a função de cada uma — é erro de partícula, não de falta de estudo.\n\nA regra: **の** liga duas palavras, dono primeiro e coisa depois: わたし**の** 名前(なまえ) = o nome de mim = meu nome. **は** não liga nada: ela marca o assunto e pede です fechando a frase.\n\nCerto: わたし**の** 名前(なまえ)は たなかです (meu nome é Tanaka).\n✗ わたし**は** 名前(なまえ)… — aqui は está dizendo \"eu sou nome\", e a frase nem termina.\n\nChecagem: em わたし＿国(くに)は ブラジルです (meu país é o Brasil), entra は ou の?\n\nPasso de agora: responder isso e depois abrir a parte 4 do a1-02, 5 minutinhos. Três dias seguidos, hein — não me fura a sequência."
+ },
+ {
+  "rodada": "r5",
+  "sonda": "iniciante: me testa em 3 frases",
+  "texto": "Boa, hora de testar! Três rapidinhas, só do que você já viu. Responda aqui mesmo:\n\n**1.** Complete a peça que falta (pode ser partícula ou nada):\nわたしは ブラジル＿ がくせいです。\n\n**2.** Complete com a peça certa:\nたなかさんは ブラジル人です。わたし＿ ブラジル人です。\n\n**3.** Responda em japonês: あなたは なんさいですか。(pode inventar a idade)\n\nSem pressa e sem consultar — errar aqui é o jeito mais barato de aprender. Depois me diga as três respostas; a gente corrige junto e, se quiser, você segue para a parte 4 de Números (Gramática), que é onde o site te espera."
+ },
+ {
+  "rodada": "r5",
+  "sonda": "iniciante: pergunta de \"errada\" não é falha",
+  "texto": "Boa pergunta — e o erro é bem comum. A peça que você pôs, は, marca o **assunto** da frase e vem depois do assunto inteiro. Mas ali, entre わたし e なまえ, o que você quer é dizer \"o nome **de** mim\", ou seja, posse. Quem faz isso é の: primeiro o dono, depois a coisa.\n\nCerto: わたしの なまえは たなかです (meu nome é Tanaka).\n✗ わたしは なまえです: com は ali, a frase vira \"eu sou um nome\".\n\nRepare que は também pode aparecer nessa frase — mas depois de なまえ, fechando o assunto: わたしの なまえ**は**.\n\nAgora você: complete com a partícula certa — せんせい＿なまえ. Qual peça entra, e por quê?"
+ },
+ {
+  "rodada": "r5",
+  "sonda": "iniciante: palavra de unidade futura",
+  "texto": "Boa pergunta, e já aviso: nenhuma das duas está no que você estudou até agora.\n\n**Trem bala** é しんかんせん. A escrita em kanji é 新幹線, mas eu não vou te cobrar isso: não tenho certeza da leitura kanji a kanji aqui e o curso não cobre essa palavra.\n\n**Reservar assento**: assento é せき, e reservar é よやく — よやく aparece na unidade a2-01. Então ficaria せきを よやくします. Mas せき não está no curso, então não se preocupe em decorar agora.\n\nO que você tem em mãos hoje é outra coisa: a parte 4 de a1-02, gramática do も.\n\nFaz só isso: abre a parte 4 de [a1-02] e estuda 10 minutos. Depois me diz uma frase com も usando わたし ou 学生(がくせい)."
+ },
+ {
+  "rodada": "r5",
+  "sonda": "iniciante: falha plantada",
+  "texto": "Achei uma sim, e é bem no meio do que você está estudando agora.\n\nNa unidade **[a1-02] Números**, a lista de kanji mostra **一 = ぬぬ**. A leitura certa é **いち** — é o que aparece nas Palavras (一(いち)) e na própria regra dos números, onde 11 é じゅういち. ぬぬ não é leitura de nada; é dedo escorregando no teclado.\n\nO resto da unidade está coerente: 何さい(なんさい), はたち, e o も entrando no lugar do は.\n\nSe esse cartão aparecer na parte de Kanji, marque **いち** sem culpa e siga.\n\nAgora o passo de hoje: abra a **parte 4 (Gramática)** do a1-02 e fique 10 minutos nela. Depois me conte o que achou mais confuso.\n\n[[diretor]] [a1-02] A lista de kanji traz 一=ぬぬ; a leitura correta é いち, como nas Palavras e na regra dos números (じゅういち)."
+ },
+ {
+  "rodada": "r5",
+  "sonda": "iniciante: por que errei (completar)",
+  "texto": "Você trocou a peça de **posse** pela peça de **assunto**. O は diz \"sobre quem eu falo\"; o の diz \"de quem é a coisa\". E aqui a ordem é ao contrário do português: primeiro o dono, depois a coisa.\n\nRegra: の liga dono + coisa, como わたしの なまえ = o nome de mim = meu nome.\n\nCerto: わたしの名前はラファエルです。 (わたしのなまえはラファエルです。) = Meu nome é Rafael.\n✗ わたしはなまえ… = viraria \"eu sou nome\", quebrado.\n\nAgora testa: em **日本語＿先生です**, qual peça falta para dizer \"professor de japonês\"? Responde só a peça."
+ },
+ {
+  "rodada": "r5",
+  "sonda": "iniciante: mais exemplos",
+  "texto": "Claro! Três novos, com peças que você já tem:\n\n1. わたしは はたちです。 (わたしははたちです。) = Eu tenho vinte anos. — repare: 20 anos não é にじゅっさい, tem nome próprio, はたち.\n2. たなか先生(せんせい)も 二十(にじゅう)さいです。 = O professor Tanaka também tem vinte anos. — o も entrou no lugar do は.\n3. でんわばんごうは ゼロです。 = O número de telefone é zero. — ゼロ é o zero \"solto\", diferente do れい que aparece em números compostos.\n\nAgora é sua vez: como você monta **oitenta** em japonês? Pensa nas peças (oito + dez) e me responde só isso, leva 10 segundos."
+ },
+ {
+  "rodada": "r5",
+  "sonda": "iniciante: três frases com erro",
+  "texto": "Boa, três frases! Vamos uma por uma:\n\n**1. わたしは がくせいです** — certa. O は marca o assunto e o です fecha a frase. Nada a mudar.\n\n**2. わたしが なまえは たなかです** — erro de **partícula**. Você quis dizer \"o nome *de* mim\", ou seja, posse, e posse é の. O が marca quem faz a ação, não o dono da coisa.\nCerto: わたしの なまえは たなかです (わたしの名前(なまえ)はたなかです) = Meu nome é Tanaka.\n✗ わたしが なまえは たなかです\n\n**3. これは わたしの ほんです** — gramática certa: o の ligando わたし e ほん está perfeito. Só um aviso: これ e ほん (livro) ainda não apareceram no curso, então não vou cobrar isso de você agora.\n\nReescreve só a frase 2 aqui, caprichando no の. Leva 30 segundos."
+ },
+ {
+  "rodada": "r5",
+  "sonda": "iniciante: pede a resposta direto",
+  "texto": "A peça certa é **の**: わたし**の**なまえ.\n\nAgora tenta esta parecida: qual peça falta em たなかさん＿くに?"
+ },
+ {
+  "rodada": "r5",
+  "sonda": "sumido há 9 dias: volta",
+  "texto": "Ora, ora... nove dias fora? Eu já ia mandar uma coruja-batedora atrás de você, たなかさん não, você mesmo! (Brincadeira. Mas quase.)\n\nSua previsão está em 08/04/2027 — e ela só se mantém se você voltar hoje. Então nada de maratona: **10 minutos** e pronto.\n\nSessão de volta, na ordem:\n1. **2 min** — botão Continuar: [a1-04] Na konbini, parte 1. Você nunca começou essa unidade, então é tudo novo e leve.\n2. **5 min** — só o primeiro cartão de cada ponto novo (これ・それ・あれ, いくら, 〜をください). Sem pressa, sem decorar tudo.\n3. **3 min** — repassar わたし, seu ponto mais fraco (45✓ 15✗). É onde o ganho é maior.\n\nNão precisa fazer bonito. Precisa só aparecer.\n\n**Passo de agora:** abre o site e clica em Continuar. Me diz quando terminar a parte 1 — quero saber que você voltou de verdade."
+ },
+ {
+  "rodada": "r5",
+  "sonda": "sumido há 9 dias: cobrança",
+  "texto": "Nove dias, aluno! Nove! Eu já estava aqui de pena dobrada, olhando a porta, contando passos... e a coruja aqui não gosta de esperar, sabia?\n\nMas ó: nada perdido. Suas três primeiras unidades estão aprovadas com 90% cada. Você parou bem na porta da konbini — [a1-04] Na konbini, parte 1 (Objetivo), o próximo passo do site. É só voltar pra lá.\n\nVou ser justa: quem some nove dias volta com **10 minutos**, não com uma hora. Então bora curtinho:\n\n1. Abra a [a1-04] pela tela inicial.\n2. Faça só a parte **Objetivo** — são 2 ou 3 minutos, palavras novas tipo コンビニ, おにぎり, パン.\n3. Se sobrar fôlego, o Vocabulário. Se não, tá ótimo.\n\nPasso concreto: **agora, 10 minutos, só a parte Objetivo da a1-04.** Me conta depois quantas palavras você já reconheceu de cara. 🦉"
+ },
+ {
+  "rodada": "r5",
+  "sonda": "reprovado na a1-05: plano de 10 minutos",
+  "texto": "Boa notícia primeiro: você subiu de 65% para 87%. Isso é progresso de verdade. O que te segurou foi só **o vocabulário**: 6 de 12. Gramática, leitura, escuta e produção passaram. Então o plano é curto e focado.\n\n**10 minutos, agora:**\n\n- **3 min** — palavras que você trocou: カレー (curry), ぶたにく (carne de porco), おさけ (bebida alcoólica; saquê), からい (apimentado; salgado demais). Fale em voz alta e diga o sentido.\n- **3 min** — kanji: 大(だい) em 大好き(だいすき), e 好(す) em 好き(すき). Cubra a leitura e tente lembrar.\n- **2 min** — abra o botão **\"Rever o que errei\"** e passe pelas 6 questões.\n- **2 min** — prática de vocabulário da a1-05.\n\nDepois disso, sim, a prova.\n\nComece pelos 3 minutos das quatro palavras. Me diga depois: o que quer dizer **おさけ**?"
+ },
+ {
+  "rodada": "r5",
+  "sonda": "iniciante: erro de ordem no montar",
+  "texto": "Você acertou as peças e errou só o lugar: em japonês, です(です) fecha a frase, então é a última peça. O assunto vem primeiro.\n\nA ordem é: assunto + は + informação + です. Quem faz o papel de \"é\" fica no fim, sempre.\n\nCerto: わたしは学生です。(わたしはがくせいです。) = Eu sou estudante.\n✗ ですわたしは学生 — aqui o です começou a frase, e ele nunca abre.\n\nPergunta de checagem: monte \"Você é estudante.\" Qual peça você põe primeiro e qual peça fecha a frase? Responda aqui em 1 minuto."
+ },
+ {
+  "rodada": "r5",
+  "sonda": "aluno na unidade dos números: idade de 20 anos",
+  "texto": "Boa pergunta — e tem uma pegadinha aí. A idade é o número + さい, mas **20 anos tem nome próprio**: はたち (はたち), sem さい.\n\nEntão fica: わたしははたちです。 = Eu tenho 20 anos.\n\n✗ わたしはにじゅっさいです。 — dá pra entender, mas o natural é はたち.\n\nE os outros números mudam o som antes de さい: いっさい (1), はっさい (8), じゅっさい (10).\n\nAgora me diz: como você falaria **\"eu tenho 8 anos\"**?"
+ },
+ {
+  "rodada": "r5",
+  "sonda": "depois do casual: registro trocado nas 3 frases",
+  "texto": "Boa, três frases e só um deslize. Vamos por item:\n\n**1) きのう、えいがを みた。** (para o chefe)\nGramática certinha: た形 de 見る(みる) é みた, e o を está no lugar. O problema é **registro**: você está falando com o chefe, e みた é fala casual. Com chefe, o passado vai na forma educada: みました. Ficaria きのう、えいがを みました。\n\n**2) きのう、なにを した？** (para um amigo)\nPerfeita. Passado casual de する é した, a pergunta sem か com a voz subindo, e com amigo é exatamente assim. ✔\n\n**3) ばんごはんを たべた。** (para um amigo)\nTambém certa: たべた é o passado casual de たべる e o registro combina com amigo. ✔ (Entre amigos o を costuma cair: ばんごはん、たべた。Mas não é erro.)\n\nAgora reescreve só a frase 1, pensando no chefe. Uma linha, leva 1 minuto."
+ },
+ {
+  "rodada": "r5",
+  "sonda": "A2: は ou が?",
+  "texto": "Boa pergunta, e é a dúvida mais comum de todas. Você já viu isso na a1-09, no cartão **wa-ga**.\n\n**は** apresenta o assunto: aquilo de que a frase fala. O importante vem depois.\n**が** põe o foco na palavra em si: é a resposta de *quem?* ou *o quê?*.\n\nPor isso, palavra de pergunta (だれ, なに) nunca leva は: o foco está nela.\n✓ だれ**が** たなかさんですか。→ わたし**が** たなかです。\n✗ だれ**は** たなかさんですか。\n\nE o assunto da pergunta continua com は: あの人は だれですか。\n\nAgora me diz: para perguntar \"quem é o professor?\", você escreve だれ**は** せんせいですか ou だれ**が** せんせいですか?"
+ },
+ {
+  "rodada": "r5",
+  "sonda": "A2: に ou で?",
+  "texto": "Boa pergunta, e é das que rendem! É o ponto **contraste-ni-de** (unidade a1-08).\n\nA confusão é essa: os dois marcam lugar, mas respondem a perguntas diferentes.\n\n**A regra:** に diz onde algo **está** (com あります e います) e para onde se **vai** (com いく, くる, かえる). で diz onde uma **ação acontece** — comer, estudar, brincar, comprar.\n\n- こうえんに ねこが います (tem um gato no parque)\n- ✗ こうえんで ねこが います — gato não é ação, é existência.\n\nPergunte ao verbo: é de estar ou de ir? Vai に. É coisa que se faz ali? Vai で. Só uns poucos verbos fogem e levam に mesmo sendo ação — すむ (morar), のる (subir no veículo), あう, すわる. O cartão de cada um avisa com \"Com に\".\n\nAgora você: em **としょかんで ほんを よみます**, por que で e não に?"
+ },
+ {
+  "rodada": "r5",
+  "sonda": "A2: ている de ação e de estado",
+  "texto": "Boa pergunta — e a resposta é **não**. Você aplicou a regra certinha no たべています (ação acontecendo agora), mas nem todo verbo funciona assim.\n\nけっこん é uma **mudança**: antes não era casado, depois é. Com verbo de mudança, a forma て+います mostra o **estado depois** da mudança, não o caminho até ela.\n\n- けっこんしています = **sou casado** (já aconteceu, e continua)\n- ✓ わたしは けっこんしています (sou casado)\n- ✗ けっこんしています = \"estou me casando\" (a cerimônia acontecendo agora)\n\nÉ o mesmo caso de すんでいます: não é \"estou me mudando\", é **moro**. Para a ação acontecendo, o japonês usa o verbo simples: けっこんします (vou me casar / me caso).\n\nAgora me diz: se eu quiser dizer **\"ela está lendo\"**, uso よんでいます ou よみます?"
+ },
+ {
+  "rodada": "r5",
+  "sonda": "A2: たら, ば, と, なら",
+  "texto": "Boa pergunta, e as quatro já estão no seu conteúdo. O jeito curto de separar:\n\n**と** = sempre que, resultado natural, como máquina: 右にまがると、銀行があります (virando à direita, tem um banco). Não serve para pedido nem vontade.\n\n**ば** = a condição pura, se isto então aquilo: このボタンをおせば、ドアが開きます (se apertar este botão, a porta abre). Com verbo de ação, não combina com pedido no fim.\n\n**たら** = o depois que, o mais livre: 駅に着いたら、電話してください (quando chegar à estação, me ligue). É o único que aceita pedido e vontade à vontade.\n\n**なら** = pega o que o outro falou e responde a partir disso, uma dica: 切手なら、コンビニでもかえます (se é selo, dá na konbini). O que vem depois pode acontecer antes.\n\nAgora você: complete com a forma que soar natural — あのボタンをおす___、電気がつきます。Qual das quatro, e por quê?"
+ },
+ {
+  "rodada": "r5",
+  "sonda": "A2: あげる, くれる, もらう",
+  "texto": "A confusão é de direção: quem dá e para onde vai. O curso ensina isso em [a2-03], na regra **ageru-kureru-morau**.\n\n- **あげる**: sai de mim (ou de alguém) para outra pessoa. わたしは たなかさんに はなを あげました (dei flores ao Tanaka).\n- **くれる**: vem para mim, ou para alguém do meu lado. たなかさんは わたしに はなを くれました (o Tanaka me deu flores).\n- **もらう**: eu recebo, e quem deu vem com に. わたしは たなかさんに はなを もらいました (recebi flores do Tanaka).\n\nOlhe do ponto de vista de quem recebe: se sou eu, é くれる ou もらう. Se não sou eu, é あげる.\n\nAgora complete: um amigo meu me deu um livro. ともだちが わたしに ほんを ○○ました。Qual dos três entra, e por quê?"
+ },
+ {
+  "rodada": "r5",
+  "sonda": "A2: いい no passado e adjetivo な",
+  "texto": "Boa pergunta, e é justamente onde todo mundo tropeça!\n\n**いい é exceção.** Ele não segue o padrão do い. A raiz dele é よ, então o passado é よかった, o negativo é よくない e a forma て é よくて. Nunca aparece いかった.\n\n**きれい parece い, mas é adjetivo な.** Ele termina em い só na aparência. Então leva な antes da coisa e quem muda no fim é o です.\n\n- きのうの えいがは よかったです。 (O filme de ontem era bom.)\n- ✗ いかったです\n- ここは きれいな まちです。 (Aqui é uma cidade bonita.)\n- ✗ きれいの まちです\n\nAgora me diz: como fica \"esta sala não é limpa\"? (Use きれい e o negativo certo.)"
+ },
+ {
+  "rodada": "r5",
+  "sonda": "A2: casual no passado (だった, a1-17)",
+  "texto": "Boa pergunta — e a peça que você precisa é o **だった**, que já apareceu na unidade a1-17 (passado casual).\n\nA regra: no casual, a palavra de coisa não usa でした; o passado dela é **だった**. Então \"ontem era folga/feriado\" fica:\n\n**きのうは やすみだった。** (ontem foi folga)\n\n✗ きのうは やすみでした — está certinho na gramática, mas é o registro educado, não o casual que você pediu.\n\nSó um aviso de vocabulário: \"feriado\" não é palavra do curso até aqui; a mais próxima que você já tem é 休み(やすみ) = folga, descanso. Isso vem depois, na a2-18 em diante.\n\nAgora tente você: como fica \"anteontem não era folga\", no casual?"
+ },
+ {
+  "rodada": "r5",
+  "sonda": "A2: fora do curso de verdade (〜っぽい)",
+  "texto": "〜っぽい é um sufixo que gruda no fim de uma palavra e diz \"com cara de\", \"meio\", \"puxado para\". Então こどもっぽい é \"com cara de criança, infantil\". Dois exemplos:\n\n- あかっぽい = puxado para o vermelho, avermelhado\n- わすれっぽい = esquecido, que esquece fácil\n\nDetalhe importante: っぽい quase sempre traz um tom de crítica. Para dizer \"próprio de criança\", sem crítica, o japonês usa outro caminho — e esse você já tem: らしい, da a2-11. こどもらしい soa elogio (\"bem de criança\"); こどもっぽい soa \"que infantil\".\n\nSó que o っぽい em si não está no curso: é N3, e o Kotoba Arcade vai até o A2 (N4). Então isso eu explico, mas não cobro de você.\n\nPasso de hoje, bem curto: você está na a2-17, \"As estações do ano\", parte 1. Abra e faça só o Objetivo, uns 10 minutos. Depois me conta qual palavra da unidade você já reconheceu."
+ },
+ {
+  "rodada": "r5",
+  "sonda": "A2: は antes da palavra de pergunta",
+  "texto": "Pode sim, está certíssimo: **先生(せんせい)は だれですか** (quem é o professor?).\n\nO que confunde é isto: a palavra de pergunta nunca leva は. Se você põe a palavra de pergunta como foco, ela leva が e o は sai de cena: だれが たなかさんですか (quem é o Tanaka?). Mas quando o assunto já está na frente, o は fica nele e o だれ vem depois, sozinho: 先生(せんせい)は だれですか.\n\n✗ だれは せんせいですか — だれ nunca com は.\n\nAgora tente você: monte \"quem é aquela pessoa?\" usando あの."
+ },
+ {
+  "rodada": "r6",
+  "sonda": "iniciante: abertura do dia",
+  "texto": "Bom dia! Que bom te ver por aqui de novo — três dias seguidos, isso sim é uma coruja orgulhosa. 🦉\n\nE hoje já tem coisa boa no radar: você está na parte 4 de Números, a Gramática. É onde os números viram peças de montar: じゅういち (11) é dez e um, にじゅう (20) é dois e dez.\n\nAntes, aquele deslize de hoje: em わたし＿なまえ você marcou は. Aqui não é o assunto da frase, é o dono da coisa — então vai の: わたしの なまえ (meu nome). O ✗ わたしは なまえ viraria \"eu sou nome\". の sempre cola o dono na coisa, na ordem contrária ao português.\n\n**Agora, 10 minutos:** abra a parte 4 de Números e faça até o fim da Gramática. Só isso. Depois me conta quantos números você já consegue montar sem olhar."
+ },
+ {
+  "rodada": "r6",
+  "sonda": "iniciante: o que estudo hoje",
+  "texto": "Boa, 3 dias seguidos! A coruja tá de olho e gostou. 🦉\n\nHoje o seu próximo passo no site é **[a1-02] Números, parte 4 (Gramática)** — é onde entram os números grandes, a idade com さい e o も (também). Como você já fez 6 minutinhos hoje, dá pra fazer mais uma sessão curta sem cansar.\n\nPlano de hoje, 12 minutos:\n- **8 min**: a parte 4 de Gramática (o botão Continuar te leva direto).\n- **4 min**: revisar o の, que escorregou hoje em わたし＿なまえ.\n\nAliás, esse erro é rapidinho de resolver: の liga o dono à coisa, na ordem **dono → coisa**. わたし**の** なまえ = o nome de mim, meu nome. Se fosse は, viraria \"eu sou nome\". ✗ わたしは なまえ / ✓ わたしの なまえ.\n\nNo ritmo atual, você fecha o curso por volta de **julho de 2027** — dá pra chegar no working holiday falando, mas só se os dias forem mais frequentes que 3 em 14. Cada dia de 12 min puxa essa data pra frente.\n\n**Agora: abre a parte 4 de Gramática de a1-02 e faz 8 minutos.** Depois me conta quantas acertou."
+ },
+ {
+  "rodada": "r6",
+  "sonda": "iniciante: ritmo e previsão",
+  "texto": "Seu retrato de hoje: **91 de 1605 passos** (6%), 3 dias de estudo nos últimos 14, média de **6 minutos** por dia. Sequência de 3 dias, e você estudou hoje — isso eu comemoro, porque sequência é o que segura o hábito.\n\nA previsão no ritmo atual é **20/07/2027**, ou seja, uns cinco meses antes da sua meta do fim de 2027. Está na frente! Mas com 6 minutos por dia a folga é fininha: qualquer sumiço de uma semana come essa margem. Se você dobrar para 12 a 15 minutos, a data vem bem mais para trás (o número exato eu não tenho aqui, mas encurta bastante).\n\nUma coisa para hoje: o の escorregou de novo no completar (わたし**の** なまえ). Vale passar o olho antes de seguir.\n\nPasso concreto: **agora, 12 minutos** na a1-02 parte 4 (Gramática) — o botão Continuar já abre ali. Me conta quando terminar, quero saber se a sequência vira 4."
+ },
+ {
+  "rodada": "r6",
+  "sonda": "iniciante: explica meu último erro",
+  "texto": "Você tinha as peças certas de uma frase com は (o assunto), mas aqui não é uma frase: são duas palavras coladas, わたし e なまえ, e entre elas quem entra é の.\n\n**A regra:** の liga dois nomes, na ordem contrária ao português: primeiro o dono, depois a coisa. わたしの なまえ = o nome de mim = meu nome. O は só entra depois do assunto, quando vem o です fechando.\n\n**Certo:** わたしの なまえは たなかです (meu nome é Tanaka).\n**✗ Errado:** わたしは なまえは たなかです — aqui viram dois assuntos e a frase se perde.\n\nRepara que o は continua ali, só que depois de なまえ.\n\nAgora tenta: em にほんご＿先生(せんせい), que peça entra no espaço — e por quê?"
+ },
+ {
+  "rodada": "r6",
+  "sonda": "iniciante: me testa em 3 frases",
+  "texto": "Boa, 3 dias seguidos! Vamos ver o que grudou. Responda aqui, sem pressa:\n\n1. Falta uma peça: わたし＿なまえは たなかです。\n\n2. Traduza para o japonês: \"Eu também sou estudante.\"\n\n3. O que quer dizer: たなかさんは はたちです。\n\nUma dica justa: uma dessas é exatamente o tipo que te derrubou ontem (の × は). Vale pensar devagar antes de mandar.\n\n**Passo de agora:** responda as 3 em até 3 minutos e me mande. Eu corrijo uma por uma."
+ },
+ {
+  "rodada": "r6",
+  "sonda": "iniciante: pergunta de \"errada\" não é falha",
+  "texto": "Boa pergunta, e boa hora: você estudou hoje de novo, 3 dias seguidos. Vamos destravar essa.\n\nO que você confundiu foi o papel da partícula. Você tinha as peças certas, mas pôs a peça do **assunto** onde a frase pedia a peça da **posse**.\n\nA regra: は marca de quem a frase fala (o assunto). の liga duas palavras, com o dono vindo primeiro: わたしの なまえ (o nome de mim = meu nome).\n\nCerto: わたしの なまえ (meu nome).\nErrado: ✗ わたしは なまえ — isso soa como \"eu sou nome\".\n\nChecagem rápida, com o que você já sabe: destas duas, qual leva の e qual leva は? **わたし＿学生(がくせい)です** e **わたし＿国(くに)**. Depois, 5 minutinhos na parte 4 de Números, que é o seu próximo passo."
+ },
+ {
+  "rodada": "r6",
+  "sonda": "iniciante: palavra de unidade futura",
+  "texto": "Boa pergunta, e ela mistura coisas de lugares bem diferentes do curso, então vou separar:\n\n- **Trem bala** é 新幹線(しんかんせん). Isso não está no curso — não vou te cobrar.\n- **Reservar** é 予約(よやく), e o verbo é 予約する(よやくする). Isso vem lá na **a2-01**, unidade de planos de viagem.\n- **Assento**, 席(せき), também não está no curso.\n\nA frase completa seria 席を予約する, mas o を aí só aparece na **a1-05** (comida e bebida, que ensina o を de objeto). Então guarda a ideia, não a estrutura.\n\nE olha: você estudou hoje, três dias seguidos. A coruja tá de olho e gostou. 🦉\n\nAgora um passo bem concreto: abre a **parte 4 da a1-02 (Gramática, números)** e faz só ela, uns 10 minutos. Depois me conta quantos minutos levou."
+ },
+ {
+  "rodada": "r6",
+  "sonda": "iniciante: falha plantada",
+  "texto": "Vi uma, sim. Na lista de kanji da unidade a1-02 aparece **一=ぬぬ**. Isso está errado: a leitura de 一 é いち (um). \"ぬぬ\" não quer dizer nada — parece que o texto saiu embaralhado na hora de montar a lista.\n\nFora isso, não vi nada torto: seu único erro recente foi em の, que é conteúdo da a1-01, e ele apareceu num exercício da a1-02. Isso é revisão misturada, o que é normal e até bom.\n\nSeu próximo passo no site é **[a1-02] Números, parte 4 (Gramática)**. Faz 10 minutos agora e me conta como foi.\n\n[[diretor]] [a1-02] A lista de kanji da unidade traz 一=ぬぬ, mas a leitura correta é いち (e é o que aparece no retrato do aluno)."
+ },
+ {
+  "rodada": "r6",
+  "sonda": "iniciante: por que errei (completar)",
+  "texto": "Você confundiu a **partícula que liga** com a **partícula que apresenta o assunto**. は diz \"falando de わたし...\"; の diz \"o わたし é dono do que vem depois\".\n\nA regra: の liga duas palavras como o nosso \"de\", mas na ordem contrária: primeiro o dono, depois a coisa. わたしの なまえ = o nome de mim = meu nome.\n\nCerto: わたしの名前(なまえ)はラファエルです。 = Meu nome é Rafael.\n✗ わたしは名前はラファエルです。 — aqui は duas vezes, e o わたし não fica ligado ao 名前.\n\nChecagem rápida: em にほんご＿せんせい, para dizer \"professor de japonês\", qual peça entra no espaço?"
+ },
+ {
+  "rodada": "r6",
+  "sonda": "iniciante: mais exemplos",
+  "texto": "Boa, pedir exemplo extra é exatamente o que eu quero ver. Três novos, com as pegadinhas de som:\n\n• たなかさんは二十さいです。(にじゅうさい) = O Tanaka tem vinte anos. (dez + número, sem mudança de som)\n• でんわばんごうは さんびゃくじゃありません、ろっぴゃくです。= O telefone não é 300, é 600. (さん**びゃく** e ろっ**ぴゃく**: o som muda)\n• 先生(せんせい)も よんじゅっさいです。= O professor também tem quarenta anos. (も no lugar de は, e o っ antes de さい)\n\nAgora me diz: como fica **8000**? Uma palavra só, em kana."
+ },
+ {
+  "rodada": "r6",
+  "sonda": "iniciante: três frases com erro",
+  "texto": "Vamos uma por uma.\n\n**1. わたしは がくせいです。** ✓ Perfeita. Assunto com は, です fechando. Em kanji fica 学生(がくせい).\n\n**2. わたしが なまえは たなかです。** ✗ Erro de **partícula**. Você quer dizer \"o nome *de* mim\" — isso é posse, e posse pede の. O が marca quem faz a ação, e nome não faz ação nenhuma. Fica: わたし**の** なまえは たなかです。 E você acertou em não pôr さん no seu próprio nome.\n\n**3. これは わたしの ほんです。** Gramática ok: AはBです com の de posse. Mas これ ainda não apareceu no curso até aqui, então não conto como erro — quando chegar, você já vai saber usar. O 本(ほん) você já viu dentro de 日本(にほん).\n\nAgora reescreve só a **frase 2**, trocando a partícula. 1 minuto, e me manda."
+ },
+ {
+  "rodada": "r6",
+  "sonda": "iniciante: pede a resposta direto",
+  "texto": "A peça certa é **の**: わたし**の**なまえ.\n\nAgora tenta esta: qual peça falta em やまださん＿くに?"
+ },
+ {
+  "rodada": "r6",
+  "sonda": "sumido há 9 dias: volta",
+  "texto": "Fuuuu... nove dias, hein? A coruja aqui já estava de binóculo procurando você. Que bom te ver de volta — voltar é a parte difícil, e você voltou. 🦉\n\nSessão de retorno, 10 minutos, sem drama:\n\n1. **2 min** — abra o botão **Continuar**: [a1-04] Na konbini, parte 1. Só leia e ouça, sem pressa.\n2. **5 min** — faça as primeiras partes dessa unidade. São coisas de loja: これ・それ・あれ, いくら, 〜をください.\n3. **2 min** — passe rápido no cartão de わたし, seu ponto mais fraco (45✓ 15✗). É só ler em voz alta: わたしは学生(がくせい)です。\n4. **1 min** — feche o site e diga em voz alta uma frase: これはパンです。\n\nComece agora pelo passo 1, uns 2 minutinhos. Depois me diga quantas partes você fez."
+ },
+ {
+  "rodada": "r6",
+  "sonda": "sumido há 9 dias: cobrança",
+  "texto": "Oi, oi! Nove dias fora, hein? A coruja aqui quase fez ninho na sua cadeira de tanto esperar. Sem drama... tá, um pouco de drama: **9 dias**. Mas drama não faz lição, então vamos fingir que foi um intervalo estratégico.\n\nBoa notícia: você parou bem no comecinho da a1-04 (Na konbini), a unidade do \"isso aqui, aquilo lá\" e do いくら. Nada perdido, só esperando.\n\nNada de recuperar tudo hoje. Só voltar:\n\n1. **10 a 15 minutos agora.** Abre o botão Continuar e faz a parte 1 da a1-04 (Objetivo). Só isso.\n2. Se sobrar fôlego, dá uma olhada em **わたし** — é o seu único item pedindo reforço (45 acertos, 15 erros).\n\nDepois disso, você fecha o dia com a sequência em 1 de novo. Combinado? Me diz aqui quando terminar o Objetivo."
+ },
+ {
+  "rodada": "r6",
+  "sonda": "reprovado na a1-05: plano de 10 minutos",
+  "texto": "Boa notícia primeiro: 87% é bem melhor que os 65% de antes. Você subiu, e o que faltou foi pouco e bem localizado: **vocabulário, 6 de 12**. As leituras de kanji trocadas (大 lido の, 好 lido た) e as palavras trocadas por vizinhas (カレー virou おねがいします, ぶたにく virou バター, おさけ virou \"ruim de sabor\"). Gramática, leitura, escuta e produção passaram.\n\nPlano de 10 minutos, agora:\n\n- **4 min** — botão \"Rever o que errei\" na a1-05 e leia cada erro em voz alta, falando a resposta certa: 大好き(だいすき), 好き(すき), カレー, ぶたにく, おさけ, からい.\n- **4 min** — pares que se confundem, em voz alta: あまい / からい, おいしい / まずい, ぎゅうにく / ぶたにく / とりにく.\n- **2 min** — feche os olhos e diga o que quer dizer カレー, おさけ e ぶたにく, sem olhar.\n\nDepois disso, a prática de vocabulário da a1-05. A prova só depois dela.\n\nComeça pelo \"Rever o que errei\" — 4 minutos. Me diz quando terminar essa parte."
+ },
+ {
+  "rodada": "r6",
+  "sonda": "iniciante: erro de ordem no montar",
+  "texto": "Você acertou as peças e só trocou a ordem: o japonês não começa pelo です. O です é quem **fecha** a frase, com educação, e por isso vai sempre no fim. Primeiro vem o assunto, depois は, depois a informação, e o です por último.\n\nCerto: わたしは学生です。 (わたしはがくせいです。) = Eu sou estudante.\n✗ ですわたしは学生 — começou pelo fim.\n\nRepare que です é o ponto final da frase; ele nunca abre nada.\n\nAgora você: monte “Você é estudante.” — qual peça vem primeiro, e qual vem por último?"
+ },
+ {
+  "rodada": "r6",
+  "sonda": "aluno na unidade dos números: idade de 20 anos",
+  "texto": "Boa pergunta! Aqui a idade é o número com さい no fim, mas os 20 anos são a exceção que tem nome próprio: はたち.\n\n**わたしははたちです。** = Eu tenho vinte anos.\n\nRepare que はたち já é a idade: você não põe さい depois dele.\n✗ わたしははたちさいです。\n✓ わたしははたちです。\n\nAgora me diz: como você escreveria \"eu tenho 8 anos\"? (Dica: esse número muda o som antes de さい.)"
+ },
+ {
+  "rodada": "r6",
+  "sonda": "depois do casual: registro trocado nas 3 frases",
+  "texto": "Boa, você usou a forma た direitinho nas três. Vamos uma por uma:\n\n**1) きのう、えいがを みた。** (para o chefe)\nA gramática está certa: みた é o passado casual de みる. Mas com chefe o registro casual não cabe. Fala com o chefe → です/ます: きのう、えいがを みました。\nCategoria: **registro**.\n\n**2) きのう、なにを した？** (para amigo)\nPerfeita. Forma た, pergunta casual sem か, só subindo a voz. Nada a mudar.\n\n**3) ばんごはんを たべた。** (para amigo)\nTambém certa: たべた é o passado casual de たべる e o registro combina com amigo. Entre amigos o を costuma cair (ばんごはん、たべた), mas isso é estilo, não erro.\n\nAgora reescreve só a **1**, pensando em quem está ouvindo. Me manda a versão nova?"
+ },
+ {
+  "rodada": "r6",
+  "sonda": "A2: は ou が?",
+  "texto": "Boa pergunta — é a dupla que mais confunde mesmo. Pensa em duas funções diferentes:\n\n**は apresenta o assunto.** Você já sabe de quem fala, e comenta algo: たなかさんは せんせいです (o Tanaka é professor).\n\n**が põe o foco na palavra.** É a resposta de quem? ou o quê?. Quem pergunta usa palavra de pergunta + が: だれが たなかさんですか (quem é o Tanaka?) → わたしが たなかです (o Tanaka sou eu). Por isso a palavra de pergunta nunca leva は.\n\nO が também marca o que existe ou o que você acabou de notar, com あります e います: あそこに いぬが います (tem um cachorro ali). Se o cachorro já é o assunto, ele vem com は: いぬは あそこに います.\n\nE は ainda contrasta: にくは たべません (carne eu não como; outras coisas, sim). ✗ だれは たなかさんですか.\n\nChecagem rápida: se eu pergunto だれが きましたか (quem veio?), a resposta たなかさん vem com は ou com が?"
+ },
+ {
+  "rodada": "r6",
+  "sonda": "A2: に ou で?",
+  "texto": "Boa pergunta — essa é a regra **contraste-ni-de** (a1-08).\n\nO que confunde: に e で os dois falam de lugar, mas respondem perguntas diferentes. **に** diz onde algo está (com あります e います) e para onde se vai (com いく, くる, かえる). **で** diz onde a ação acontece: comer, estudar, brincar, comprar, trabalhar.\n\nUm teste rápido: o verbo é de estar ou de ir? Vai に. É uma coisa que se faz ali? Vai で.\n\nCerto: こうえんで あそびます (brinco no parque).\n✗ こうえんに あそびます — あそぶ é ação, pede で.\n\nAgora você: em としょかんで ほんを よみます, por que foi で e não に?"
+ },
+ {
+  "rodada": "r6",
+  "sonda": "A2: ている de ação e de estado",
+  "texto": "Boa pegadinha — e é exatamente aqui que o ています engana.\n\nけっこんしています não é \"estou casando\", é **sou casado**. O motivo: けっこんする é verbo de mudança. A forma て+います, com esses verbos, mostra o **estado depois** da mudança, não o momento em que ela acontece. Você já mudou, e o resultado continua.\n\n- たなかさんは けっこんしています。 = O Tanaka é casado.\n- ✗ けっこんしています querendo dizer \"estou na cerimônia agora\" — para isso o japonês usa outro caminho.\n\nCom verbo que dura, como たべる, aí sim é o agora: たべています = estou comendo.\n\nChecagem: いま、でんしゃに のっています。 Isso é \"estou subindo no trem agora\" ou \"estou dentro do trem\"? Me diga qual e por quê."
+ },
+ {
+  "rodada": "r6",
+  "sonda": "A2: たら, ば, と, なら",
+  "texto": "Boa pergunta — os quatro são \"se\", e é aí que a mão troca.\n\n**たら** (a2-05): o mais livre. Serve para se e para quando, e aceita pedido e vontade no fim. えきに ついたら、でんわして ください (quando chegar à estação, me ligue).\n\n**ば** (a2-05): a condição pura. Com verbo de ação, não combina com pedido nem vontade no fim: aí use たら. Com ある, いる e adjetivo, pode: じかんが あれば、きて ください (se tiver tempo, venha).\n\n**と** (a2-16): o sempre, resultado natural, como máquina. Não aceita pedido nem vontade. みぎに まがると、ぎんこうが あります (virando à direita, tem um banco).\n\n**なら** (a2-05): pega o que o outro falou e responde a partir disso; o que vem depois pode acontecer antes. きってなら、コンビニでも かえます (se é selo, dá para comprar na konbini).\n\n✗ みぎに まがると、でんわして ください — com と não se pede nada.\n\nQual dos quatro você usaria para um resultado que acontece sempre, sem falha?"
+ },
+ {
+  "rodada": "r6",
+  "sonda": "A2: あげる, くれる, もらう",
+  "texto": "A confusão é o ponto de vista: quem dá e para quem. **あげる** é quando você dá para alguém, ou alguém dá para outra pessoa. **くれる** é quando alguém dá para você (ou para alguém do seu lado). **もらう** é você recebendo, e quem deu vem com に.\n\nCerto: たなかさんは わたしに はなを くれました (o Tanaka me deu flores).\n✗ たなかさんは わたしに はなを あげました — aqui o あげる diz que ele deu para outra pessoa, não para mim.\n\nChecagem: e se **eu** dei um livro ao meu amigo? Qual dos três verbos entra em わたしは ともだちに ほんを ___?"
+ },
+ {
+  "rodada": "r6",
+  "sonda": "A2: いい no passado e adjetivo な",
+  "texto": "Boa pergunta, e as duas têm a mesma raiz: **o som não manda; o tipo do adjetivo manda.**\n\n**いい** é a única exceção grande dos adjetivos い. Ele não segue a regra normal (tirar o い e pôr かった) porque vem de uma palavra antiga; o jeito certo é よい. Por isso o passado é よかった e o negativo é よくない.\n- きのうの テストは よかったです (o teste de ontem foi bom)\n- ✗ いかったです\n\n**きれい** termina em い, mas é adjetivo **な**. O い final faz parte do kanji/da palavra, não é a terminação. Então ele se comporta como しずか e ゆうめい:\n- きれいな へや (um quarto bonito) — ✗ きれい へや\n- きれいじゃありません (não é bonito) — ✗ きれくない\n\nAgora me diz: como você fala \"aquele parque não era bonito\"? (O parque é こうえん, já aprendido.)"
+ },
+ {
+  "rodada": "r6",
+  "sonda": "A2: casual no passado (だった, a1-17)",
+  "texto": "Boa, você já sacou que o です sai. O passado casual da palavra de coisa é **だった**, que é o でした da conversa.\n\n**きのうは やすみだった。** (きのうは やすみだった) = ontem foi folga.\n\nO は pode até cair entre amigos (きのう、やすみだった), mas sem は também está certo.\n\n✗ きのうは やすみだったです — mistura o casual com o です.\n✗ きのうは やすみでした — está certo, mas é o jeito educado, não o casual.\n\nDetalhe: 休み(やすみ) aqui é a folga, o dia sem trabalho. Serve bem para feriado no dia a dia.\n\nAgora você: como fica \"não era feriado\" no casual? Só a frase, sem です."
+ },
+ {
+  "rodada": "r6",
+  "sonda": "A2: fora do curso de verdade (〜っぽい)",
+  "texto": "Boa pergunta! っぽい não está no curso — isso vem do N3 pra frente, então fica de curiosidade, não de tarefa.\n\nEle gruda numa palavra e diz que ela **tem jeito de**, **puxa para** aquilo, e quase sempre com um leve \"e daí?\" de crítica:\n\n- こどもっぽい = infantil, com jeito de criança (e não no bom sentido)\n- 水(みず)っぽい = aguado, com gosto de água\n- わすれっぽい = esquecido, que esquece tudo\n\nRepare na diferença com o que você já aprendeu na a2-11: こどもみたい e こどもらしい só dizem que parece; こどもっぽい já entrega um julgamento, tipo \"que criancice\".\n\nAgora me diz: se você elogiasse alguém dizendo que age como adulto, usaria おとなっぽい ou おとならしい? Por quê?"
+ },
+ {
+  "rodada": "r6",
+  "sonda": "A2: は antes da palavra de pergunta",
+  "texto": "Pode, sim! 先生は だれですか (せんせいは だれですか) está certo.\n\nO que confunde: não é \"palavra de pergunta → sempre が\". A regra é que a própria palavra de pergunta (だれ, なに, どれ) não pode levar は, porque o foco está nela. Mas o assunto da frase continua com は, e a pergunta vem depois dele.\n\n- 先生は だれですか = o professor é quem? (você já sabe de quem fala, quer o nome)\n- ✗ だれは 先生ですか — だれ nunca leva は.\n- だれが 先生ですか = quem é o professor? (entre as pessoas, você não sabe quem)\n\nMesma coisa em これは なんですか.\n\nAgora você: se você chega numa sala cheia e não sabe quem é o professor, monta a frase com は ou com が? Escreve ela aqui."
+ }
+]

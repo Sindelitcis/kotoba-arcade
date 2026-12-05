@@ -295,7 +295,9 @@ describe('persona', () => {
     expect(PERSONA).toContain('AULA');
     expect(PERSONA).toContain('Nunca invente leitura de kanji');
     expect(PERSONA).toContain('✗');
-    expect(PERSONA).toContain('umas 150 palavras');
+    // O alvo é 120 e o teto, 150 (a conferência da nuvem reescreve o que passar: nuvem/conferir.ts).
+    expect(PERSONA).toContain('até 120 palavras');
+    expect(PERSONA).toContain('passar de 150 é erro');
     expect(PERSONA).not.toContain('uns 150');
     expect(PERSONA).not.toMatch(/lê kana|começando nos kanji|O aluno é brasileiro/);
   });

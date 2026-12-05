@@ -117,6 +117,24 @@ Tudo que acontece num painel também fica na conversa da tecla F.
 - `stream: true`: a rota responde NDJSON, uma linha `{"t":"..."}` por pedaço (sem o raciocínio) e
   no fim `{"fim":true,"uso":{...},"ms":N}` ou `{"erro":"ia"}`. Erro antes de começar (saldo,
   limite, chave) continua em JSON. O navegador sempre pede stream e aceita JSON também.
+- Antes do fim, a conferência da resposta (abaixo). Se ela mudou o texto, vai `{"troca":"..."}` com a
+  resposta inteira nova, e o navegador mostra e guarda essa no lugar da que veio aos pedaços.
+
+## Conferência da resposta
+
+`nuvem/conferir.ts` e `revisar` em `nuvem/professor.ts`, com e sem stream. A persona pede até 120
+palavras e só kanji do ENSINADO ATÉ AGORA, mas a IA às vezes passa (178 palavras num plano do dia,
+新幹線(しんかんせん) para quem está na a1-02, た形 numa correção). Então, depois da resposta:
+
+1. a palavra com kanji fora do ENSINADO que veio com a leitura vira só a leitura
+   (新幹線(しんかんせん) → しんかんせん), e a mesma palavra sem parênteses no resto também. O
+   ENSINADO sai do bloco "ENSINADO ATÉ AGORA" do próprio pedido (retrato ou contexto local);
+2. se ainda sobra kanji de fora, ou a resposta passa de 150 palavras sem o aluno pedir mais
+   (`pediuMais`) e fora da revisão do curso, um segundo pedido curto reescreve (até 110 palavras,
+   essas palavras só em kana). Fica a versão que erra menos; se a reescrita falhar, fica a primeira.
+
+A linha `[[diretor]]` não conta e volta igual. `tests/professor-conferencia.test.ts` mede isso sobre
+107 respostas reais das avaliações de 04/12 e 05/12/2026 (`tests/professor-respostas-reais.json`).
 
 ## Custo
 

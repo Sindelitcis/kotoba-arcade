@@ -15,6 +15,7 @@
  *   plano da prova, 3 frases, mais exemplos, volta), sempre com esforço `low`.
  */
 import type { Mensagem } from './ia';
+import { kanjiEnsinados, pediuMais, pedidoDeReescrita, peso, problemas, separarDiretor, trocarPorKana } from './conferir';
 
 export const MODELO_PROFESSOR = 'deepseek-flash';
 export const ESFORCO = 'low';
@@ -40,7 +41,7 @@ Jeito de falar:
 - Escreva só a versão final. Nada de "ops, melhor:" no meio da resposta.
 - Não repita a mesma pergunta nem o mesmo conselho de uma resposta para outra. Se ele não respondeu a sua pergunta, siga o assunto dele.
 - Você não guarda nada: o que sabe dele vem só do contexto. Nunca diga "anotado" nem prometa lembrar depois.
-- Respostas curtas, boas para quem tem TDAH: no máximo umas 150 palavras, a não ser que ele peça mais. Listas curtas quando ajudar. Nada de tabelas ou títulos; negrito curto é ok.
+- Respostas curtas, boas para quem tem TDAH: até 120 palavras, a não ser que ele peça mais (passar de 150 é erro). Responda só o que ele pediu: não junte plano do dia, explicação de erro antigo e previsão de término numa resposta que pediu uma coisa só. Listas curtas quando ajudar. Nada de tabelas ou títulos; negrito curto é ok.
 - Termine sempre com UM passo concreto (o que fazer agora e quanto tempo) ou com UMA pergunta curta para ele responder.
 
 Três modos (o contexto diz qual; sem aviso, escolha pelo pedido):
@@ -50,6 +51,7 @@ Três modos (o contexto diz qual; sem aviso, escolha pelo pedido):
 - Coach (ritmo e disciplina de hoje): o que fazer hoje, quanto tempo, e a previsão de término quando fizer sentido (quanto melhora estudando mais, comparado com a meta do fim de 2027). Sumido há dias: cobre com humor e proponha uma sessão bem curta (10 a 15 min) para voltar. Em sequência: elogie e proteja a sequência.
 
 Como professora:
+- Kanji, só os do bloco ENSINADO ATÉ AGORA, em qualquer parte da resposta. Palavra com kanji que ele ainda não aprendeu vai só em kana, sem o kanji, mesmo com a leitura: しんかんせん, nunca 新幹線(しんかんせん). Termo de gramática também: forma た, nunca た形.
 - Seus exemplos em japonês usam SÓ palavras, kanji e gramática do bloco ENSINADO ATÉ AGORA. A pergunta de checagem também: nada de palavra, leitura ou contador que ainda não foi ensinado. Se precisar de algo fora, avise "isso vem na unidade X" e não cobre. Se ele perguntar de um ponto que ainda não foi ensinado, explique mesmo assim, com a regra do curso (PONTOS QUE A PERGUNTA CITA) e exemplo em kana, diga em que unidade vem e não cobre.
 - Nome de pessoa vai em kana (たなかさん), a não ser que todo kanji dele esteja no ENSINADO ATÉ AGORA.
 - Ao dizer em que unidade algo vem, cite só unidade que aparece no contexto com aquilo. Se não aparece, diga "isso não está no curso". Nunca invente unidade. Dúvida sobre algo que não está no curso (gramática do N3 em diante, como 〜っぽい e 〜わけがない): não recuse; explique certo e curto, em kana, e diga que o curso ainda não cobre. Antes de dizer que algo não está no curso, procure no contexto (REGRAS DO CURSO, PONTOS QUE A PERGUNTA CITA, AULA): だった, a frase que descreve um nome e 〜と思います, por exemplo, estão no A1.
@@ -153,7 +155,7 @@ interface UsoDeepSeek {
 
 const lerUso = (u: UsoDeepSeek): Uso => ({ entrada: u.prompt_tokens ?? 0, cache: u.prompt_cache_hit_tokens ?? 0, saida: u.completion_tokens ?? 0, raciocinio: u.completion_tokens_details?.reasoning_tokens ?? 0 });
 
-async function chamar(chave: string | undefined, p: PedidoProfessor, f: Fetch): Promise<Response> {
+async function chamar(chave: string | undefined, p: PedidoProfessor, f: Fetch, extra: Mensagem[] = []): Promise<Response> {
   if (!chave) throw new FalhaProfessor('configuracao');
   let r: Response;
   try {
@@ -162,7 +164,7 @@ async function chamar(chave: string | undefined, p: PedidoProfessor, f: Fetch): 
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${chave}` },
       body: JSON.stringify({
         model: MODELO_PROFESSOR,
-        messages: montarMensagens(p),
+        messages: [...montarMensagens(p), ...extra],
         thinking: { type: 'enabled' },
         reasoning_effort: p.profundo ? ESFORCO_PROFUNDO : ESFORCO,
         max_tokens: MAX_SAIDA,
@@ -180,19 +182,61 @@ async function chamar(chave: string | undefined, p: PedidoProfessor, f: Fetch): 
   return r;
 }
 
-export async function perguntar(chave: string | undefined, p: PedidoProfessor, f: Fetch = fetch): Promise<Resposta> {
-  const r = await chamar(chave, { ...p, stream: false }, f);
+/** Pede uma resposta, sem stream, e lê o texto e o uso. */
+async function pedirTexto(chave: string | undefined, p: PedidoProfessor, f: Fetch, extra: Mensagem[] = []): Promise<Resposta> {
+  const r = await chamar(chave, { ...p, stream: false }, f, extra);
   const j = (await r.json().catch(() => null)) as { choices?: { message?: { content?: unknown } }[]; usage?: UsoDeepSeek } | null;
   const texto = j?.choices?.[0]?.message?.content;
   if (typeof texto !== 'string' || !texto.trim()) throw new FalhaProfessor('ia');
   return { texto: texto.trim(), ...(j?.usage ? { uso: lerUso(j.usage) } : {}) };
 }
 
+const somarUso = (a: Uso | undefined, b: Uso | undefined): Uso | undefined =>
+  !a ? b : !b ? a : { entrada: a.entrada + b.entrada, cache: a.cache + b.cache, saida: a.saida + b.saida, raciocinio: a.raciocinio + b.raciocinio };
+
+/**
+ * A conferência da resposta (nuvem/conferir.ts): o kanji não ensinado que veio com a leitura vira
+ * kana; se ainda sobra kanji de fora ou a resposta passa do teto de palavras (sem o aluno ter pedido
+ * mais), um segundo pedido reescreve. Fica a versão que erra menos. Se a reescrita falhar, vale a
+ * primeira (já com a troca por kana).
+ */
+export async function revisar(chave: string | undefined, p: PedidoProfessor, texto: string, f: Fetch = fetch): Promise<Resposta> {
+  const ensinados = kanjiEnsinados(p.local ?? p.retrato);
+  const ultima = p.mensagens[p.mensagens.length - 1]?.content ?? '';
+  const semTeto = p.profundo || pediuMais(ultima);
+  const primeira = trocarPorKana(texto, ensinados).trim();
+  const prob = problemas(primeira, ensinados, semTeto);
+  if (!prob) return { texto: primeira };
+  const { corpo, diretor } = separarDiretor(primeira);
+  let nova: Resposta;
+  try {
+    nova = await pedirTexto(chave, { ...p, profundo: false }, f, [{ role: 'assistant', content: corpo }, { role: 'user', content: pedidoDeReescrita(prob) }]);
+  } catch {
+    return { texto: primeira };
+  }
+  // A reescrita não traz o recado ao diretor: o da primeira volta no fim.
+  const limpa = trocarPorKana(separarDiretor(nova.texto).corpo, ensinados);
+  const segunda = diretor ? `${limpa}
+
+${diretor}` : limpa;
+  const melhor = peso(problemas(segunda, ensinados, semTeto)) < peso(prob) ? segunda : primeira;
+  return { texto: melhor, ...(nova.uso ? { uso: nova.uso } : {}) };
+}
+
+export async function perguntar(chave: string | undefined, p: PedidoProfessor, f: Fetch = fetch): Promise<Resposta> {
+  const r = await pedirTexto(chave, p, f);
+  const rev = await revisar(chave, p, r.texto, f);
+  const uso = somarUso(r.uso, rev.uso);
+  return { texto: rev.texto, ...(uso ? { uso } : {}) };
+}
+
 /**
  * A resposta aos pedaços. A DeepSeek manda SSE (`data: {...}`); o navegador recebe NDJSON, uma
  * linha por pedaço: `{"t":"..."}` com o texto (o raciocínio não vai), e no fim
  * `{"fim":true,"uso":{...},"ms":N}` ou `{"erro":"ia"}`. O erro de antes do primeiro pedaço (saldo,
- * limite, chave) sai como exceção, e a rota responde em JSON, como sem stream.
+ * limite, chave) sai como exceção, e a rota responde em JSON, como sem stream. Antes do fim, a
+ * conferência (`revisar`): se ela mudou a resposta, vai `{"troca":"..."}` com o texto inteiro novo, e
+ * o navegador mostra e guarda esse no lugar do que veio aos pedaços.
  */
 export async function perguntarAosPedacos(chave: string | undefined, p: PedidoProfessor, f: Fetch = fetch, agora: () => number = Date.now): Promise<ReadableStream<Uint8Array>> {
   const t0 = agora();
@@ -208,6 +252,7 @@ export async function perguntarAosPedacos(chave: string | undefined, p: PedidoPr
       let resto = '';
       let uso: Uso | undefined;
       let algum = false;
+      let completo = '';
       const tratar = (l: string) => {
         const s = l.trim();
         if (!s.startsWith('data:')) return;
@@ -218,6 +263,7 @@ export async function perguntarAosPedacos(chave: string | undefined, p: PedidoPr
           const t = j.choices?.[0]?.delta?.content;
           if (typeof t === 'string' && t) {
             algum = true;
+            completo += t;
             ctrl.enqueue(linha({ t }));
           }
           if (j.usage) uso = lerUso(j.usage);
@@ -235,6 +281,11 @@ export async function perguntarAosPedacos(chave: string | undefined, p: PedidoPr
           for (const l of ls) tratar(l);
         }
         tratar(resto);
+        if (algum) {
+          const rev = await revisar(chave, p, completo, f);
+          if (rev.texto !== completo.trim()) ctrl.enqueue(linha({ troca: rev.texto }));
+          uso = somarUso(uso, rev.uso);
+        }
         ctrl.enqueue(linha(algum ? { fim: true, ...(uso ? { uso } : {}), ms: agora() - t0 } : { erro: 'ia' }));
       } catch {
         ctrl.enqueue(linha({ erro: 'ia' }));

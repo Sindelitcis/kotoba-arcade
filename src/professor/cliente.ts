@@ -236,7 +236,7 @@ async function lerPedacos(corpo: ReadableStream<Uint8Array>, s: ProfessorSave, a
   const estado: { fim: Fim | null } = { fim: null };
   const linha = (l: string) => {
     if (!l.trim()) return;
-    let j: { t?: unknown; fim?: unknown; erro?: unknown; uso?: Partial<Uso>; ms?: number };
+    let j: { t?: unknown; troca?: unknown; fim?: unknown; erro?: unknown; uso?: Partial<Uso>; ms?: number };
     try {
       j = JSON.parse(l) as typeof j;
     } catch {
@@ -245,6 +245,11 @@ async function lerPedacos(corpo: ReadableStream<Uint8Array>, s: ProfessorSave, a
     if (typeof j.erro === 'string') throw new ErroProfessor('ia');
     if (typeof j.t === 'string') {
       texto += j.t;
+      aoReceber?.(texto);
+    }
+    // A conferência da nuvem (nuvem/conferir.ts) trocou a resposta: vale a nova, inteira.
+    if (typeof j.troca === 'string' && j.troca.trim()) {
+      texto = j.troca;
       aoReceber?.(texto);
     }
     if (j.fim === true) estado.fim = { ...(j.uso ? { uso: j.uso } : {}), ...(typeof j.ms === 'number' ? { ms: j.ms } : {}) };

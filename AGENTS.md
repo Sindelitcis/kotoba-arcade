@@ -181,7 +181,8 @@ valendo.
   "Por que errei?" nos erros, plano de 10 minutos na prova reprovada, "Escreva 3 frases" e a correção da escrita livre no fim da
   unidade, "Mais exemplos" no cartão de gramática e sessão de volta depois de 3 dias sem estudo. Chat
   em português pela DeepSeek (`deepseek-flash`, com stream) pela rota `/api/professor`, persona em três
-  modos (tutora, correção, coach). Ela recebe o que já foi ensinado e os erros recentes
+  modos (tutora, correção, coach). A nuvem confere cada resposta (`nuvem/conferir.ts`): kanji não
+  ensinado vira kana, e o que passa de 150 palavras ou ainda tem kanji de fora é reescrito. Ela recebe o que já foi ensinado e os erros recentes
   (`games.diario.erros`), nunca a estrutura inteira nos painéis. No chat, vai também a regra do curso
   de cada ponto ensinado e dos pontos que a pergunta cita (`src/professor/pontos.ts`). Sem ela, a
   "Consulta de gramática" do mapa e da página da unidade (`src/professor/ConsultaTela.tsx`) busca
