@@ -206,9 +206,10 @@ trabalho", "Auditorias".
     **bloqueante** da **melhoria**. O pilar fica suprido sem nenhum bloqueante e sai das rodadas
     seguintes.
   - **Correção:**
-    - cada achado vira primeiro um teste que falha, e só então é corrigido;
-    - uma frente por worktree em `D:\KotobaArcade\worktrees`, com commit a cada item;
-    - quem corrige nunca dá a nota do próprio trabalho.
+    - o mesmo agente acha e corrige o bloqueante, uma frente por worktree em
+      `D:\KotobaArcade\worktrees`;
+    - cada bloqueante vira primeiro um teste que falha e só depois é corrigido, com commit a cada item;
+    - quem corrige nunca dá a nota do próprio trabalho: o veredito é de agentes novos, só de leitura.
   - **Relatórios:** ficam fora do repositório, em `D:\Rafael\Documents\Rafael\auditoria-*`.
   - **Professora:** a avaliação real pode rodar sem perguntar (gasta crédito da DeepSeek, e está
     liberado).
