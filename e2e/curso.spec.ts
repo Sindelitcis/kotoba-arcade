@@ -530,7 +530,7 @@ test('escrever: do português para o japonês digitando, e a escrita livre compa
     await expect(page.getByTestId('cs-retorno')).toContainText('Isso');
     await page.keyboard.press('Enter');
   }
-  // Sua vez: curta, pulável, e sem IA a comparação é com um jeito de responder.
+  // Sua vez: sem a professora no ar (o preview não tem nuvem), compara com um jeito de responder e pode pular.
   const livre = page.getByTestId('cs-escrever-livre');
   await expect(livre).toBeVisible();
   await expect(page.getByTestId('cs-escrever-pular')).toBeVisible();

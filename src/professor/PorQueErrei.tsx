@@ -20,7 +20,7 @@ import { entrar, procurarNuvem } from '../games/conversa/cliente';
 import { AVISO_DA_FALHA, ensureProfessorSave, ErroProfessor, GUARDADAS, guardarRecado, perguntarNoMomento, recadoGuardado, separarDiretor } from './cliente';
 import type { Resultado } from '../curso/prova';
 import type { ErroParaExplicar } from './erros';
-import { aberturaDasTresFrases, contextoDaProva, contextoDasTresFrases, contextoDoErro, contextoDosExemplos, type PedidoLocal } from './local';
+import { aberturaDaEscritaLivre, aberturaDasTresFrases, contextoDaEscritaLivre, contextoDaProva, contextoDasTresFrases, contextoDoErro, contextoDosExemplos, type PedidoLocal } from './local';
 import { TextoDaFuku } from './TextoDaFuku';
 import './professor.css';
 
@@ -43,6 +43,10 @@ interface PropsPainel {
   soAberto?: boolean;
   /** Quando o aluno escreve primeiro (3 frases): o que aparece no campo e como vira mensagem. */
   pedirTexto?: { dica: string; mensagem: (t: string) => string };
+  /** Abre (e manda a `abertura`) sem esperar o clique. */
+  abrirSozinho?: boolean;
+  /** Avisa quando a primeira resposta chega ou quando não deu (fora do ar, falha, senha). */
+  aoTerminar?: (respondeu: boolean) => void;
 }
 
 /**
@@ -82,7 +86,7 @@ function RespostaDaFuku({ texto }: { texto: string }) {
 }
 
 /** O painel: abre com um clique, procura a sessão, manda e mostra a resposta chegando. */
-export function PainelFuku({ rotulo, pedido, testid, compacto, soAberto, pedirTexto }: PropsPainel) {
+export function PainelFuku({ rotulo, pedido, testid, compacto, soAberto, pedirTexto, abrirSozinho, aoTerminar }: PropsPainel) {
   const [fase, setFase] = useState<Fase>('fechado');
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [parcial, setParcial] = useState('');
@@ -108,6 +112,7 @@ export function PainelFuku({ rotulo, pedido, testid, compacto, soAberto, pedirTe
     try {
       const r = await perguntarNoMomento(p, lista, prof, Date.now(), { aoReceber: setParcial });
       setMsgs([...lista, { role: 'assistant', content: r }]);
+      aoTerminar?.(true);
       // A conversa do momento também fica na conversa da professora (tecla F).
       prof.mensagens.push({ role: 'user', content: pergunta.content, em: Date.now() }, { role: 'assistant', content: r, em: Date.now() });
       prof.mensagens = prof.mensagens.slice(-GUARDADAS);
@@ -118,6 +123,7 @@ export function PainelFuku({ rotulo, pedido, testid, compacto, soAberto, pedirTe
       if (!p.abertura || antes.length) setTexto(pergunta.content);
       setFalha(AVISO_DA_FALHA[motivo]);
       if (motivo === 'sessao') setFase('senha');
+      aoTerminar?.(false);
     } finally {
       setPensando(false);
       setParcial('');
@@ -135,8 +141,14 @@ export function PainelFuku({ rotulo, pedido, testid, compacto, soAberto, pedirTe
     setFase('procurando');
     const n = await procurarNuvem();
     if (n.tipo === 'pronto') pronto();
-    else setFase(n.tipo === 'senha' ? 'senha' : 'fora');
+    else {
+      setFase(n.tipo === 'senha' ? 'senha' : 'fora');
+      aoTerminar?.(false);
+    }
   };
+  useEffect(() => {
+    if (abrirSozinho) void abrir();
+  }, []);
 
   const mandarSenha = async () => {
     if (!senha) return;
@@ -250,6 +262,19 @@ export function PainelFuku({ rotulo, pedido, testid, compacto, soAberto, pedirTe
 /** O botão do retorno de erro. Uma pergunta nova (outro erro) começa um painel novo. */
 export function PorQueErrei({ erro, compacto, soAberto }: { erro: ErroParaExplicar; compacto?: boolean; soAberto?: boolean }) {
   return <PainelFuku key={`${erro.enunciado}|${erro.dada}`} rotulo="Por que errei?" testid="prof-por-que" compacto={compacto} soAberto={soAberto} pedido={() => contextoDoErro(erro, cursoSave())} />;
+}
+
+/** A escrita livre do fim da unidade: o texto do aluno vai para a Fuku assim que ele manda. */
+export function CorrecaoDaEscritaLivre({ unidade, tarefa, texto, aoTerminar }: { unidade: Unidade; tarefa: { pedido: string; modelo: readonly { jp: string; kana: string; pt: string }[] }; texto: string; aoTerminar: (respondeu: boolean) => void }) {
+  return (
+    <PainelFuku
+      rotulo="A Fuku corrige"
+      testid="prof-escrita-livre"
+      abrirSozinho
+      aoTerminar={aoTerminar}
+      pedido={() => ({ ...contextoDaEscritaLivre(unidade, tarefa, cursoSave()), abertura: aberturaDaEscritaLivre(texto) })}
+    />
+  );
 }
 
 /** No fim da prova reprovada: o plano de 10 minutos com o que errou, a melhor nota e as tentativas. */

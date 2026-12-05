@@ -45,8 +45,8 @@ trabalho", "Auditorias".
   a unidade em partes curtas. O progresso fica salvo.
   - As partes, na ordem: palavras com figura, kanji, aula falada, gramática com exemplo, formas,
     montar frases, palavras em uso, contraste; no fim, completar, ditado, leitura com shadowing,
-    notas, diálogo, Escrever (português para japonês digitado, e escrita livre que pode ser pulada)
-    e mini-teste.
+    notas, diálogo, Escrever (português para japonês digitado, e escrita livre que a Fuku corrige;
+    só sem rede ela compara com o modelo e pode ser pulada) e mini-teste.
   - **Produção:** Escrever com 4 palavras e 8 frases, ditado de até 6 frases, montar com 2 peças
     sobrando (`pecasDoMontar`) e mini-teste com até 4 palavras digitadas: mais de 20% do caminho
     (`tests/curso-producao.test.ts`).
@@ -160,7 +160,7 @@ trabalho", "Auditorias".
   - Também pode usar a IA do PC do Rafael (Ollama, Whisper, MeCab, AivisSpeech), chamada pelo site.
   - Detalhes em [docs/nuvem.md](docs/nuvem.md) e [docs/ia-do-pc.md](docs/ia-do-pc.md).
 - **Professora particular (Fuku-sensei):** tela `src/professor/` (tecla F) e painéis dentro do curso:
-  "Por que errei?" nos erros, plano de 10 minutos na prova reprovada, "Escreva 3 frases" no fim da
+  "Por que errei?" nos erros, plano de 10 minutos na prova reprovada, "Escreva 3 frases" e a correção da escrita livre no fim da
   unidade, "Mais exemplos" no cartão de gramática e sessão de volta depois de 3 dias sem estudo. Chat
   em português pela DeepSeek (`deepseek-flash`, com stream) pela rota `/api/professor`, persona em três
   modos (tutora, correção, coach). Ela recebe o que já foi ensinado e os erros recentes

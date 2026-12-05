@@ -8,13 +8,14 @@
  * - Leitura aplicada: o aviso ou o e-mail inteiro (T mostra a tradução) e as perguntas.
  * - Escrever (escrever.ts): do português para o japonês digitando, e a escrita livre, pulável.
  */
-import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Unidade } from '../content/curso';
 import { app, commit } from '../core/app';
 import { avaliar, foiApresentado, notaDaPratica, registrarErro } from '../core/ensino';
 import { Furigana, Misto } from '../core/Furigana';
 import { romajiToHiragana } from '../core/kana';
-import { TresFrases } from '../professor/PorQueErrei';
+import { CorrecaoDaEscritaLivre, TresFrases } from '../professor/PorQueErrei';
+import { procurarNuvem } from '../games/conversa/cliente';
 import { Icone } from '../core/Icone';
 import { useSemLegenda } from '../core/LegendaVoz';
 import { shuffle } from '../core/rng';
@@ -22,7 +23,7 @@ import { tocarSequencia, type Trecho } from '../core/sequencia';
 import { contador } from './contador';
 import { falaDoExemplo, type Exemplo } from './exemplos';
 import { avaliarPonto, cartaDoPonto, type Bloco } from './motor';
-import { comparaComModelo, conferirFrase, escreverDa, fraseCasual, outrosJeitos, tarefaLivreDa, type ItemDeEscrever } from './escrever';
+import { comparaComModelo, conferirFrase, escreverDa, fraseCasual, outrosJeitos, tarefaLivreDa, type ItemDeEscrever, type TarefaLivre } from './escrever';
 import { avisoDasFaladas, confereKana } from './exercicios';
 import type { Contraste, Escuta, ItemDeContrasteMontado, LeituraAplicada } from './partes-novas';
 import { useTeclado } from './teclado';
@@ -403,6 +404,104 @@ const ptDo = (it: ItemDeEscrever) => (it.tipo === 'palavra' ? it.item.certa : it
  * com ou sem kanji); a errada mostra a certa e volta uma vez no fim. Depois, "Sua vez": a tarefa da
  * unidade em escrita livre, comparada com um jeito de responder. Pular não custa nada.
  */
+/**
+ * "Sua vez", a escrita livre do fim da unidade. Com a professora no ar, não tem pular: o texto vai
+ * para a Fuku, que corrige, e o modelo aparece junto. Sem rede, a pessoa compara com o modelo (e
+ * pode pular). Auditoria de 05/12/2026 (pilar 4, B6).
+ */
+export function EscritaLivre({ unidade, livre, onFim }: { unidade: Unidade; livre: TarefaLivre; onFim: () => void }) {
+  const [texto, setTexto] = useState('');
+  const [rede, setRede] = useState<'procurando' | 'sim' | 'nao'>('procurando');
+  const [comparou, setComparou] = useState(false);
+  const [mandou, setMandou] = useState(false);
+  const [fuku, setFuku] = useState<'esperando' | 'respondeu' | 'falhou'>('esperando');
+  useEffect(() => {
+    let vivo = true;
+    void procurarNuvem().then(
+      (n) => vivo && setRede(n.tipo === 'pronto' ? 'sim' : 'nao'),
+      () => vivo && setRede('nao'),
+    );
+    return () => void (vivo = false);
+  }, []);
+  const linhas = texto.split('\n').map((l) => romajiToHiragana(l, true));
+  const escrito = linhas.filter((l) => l.trim()).join('\n');
+  const comp = comparou || mandou ? comparaComModelo(linhas.join(''), livre.modelo) : null;
+  const podeSeguir = comparou || (mandou && fuku !== 'esperando');
+  useTeclado((tecla) => {
+    if (tecla === 'Enter' && podeSeguir) {
+      onFim();
+      return true;
+    }
+    return false;
+  });
+  return (
+    <div class="koma lc-quadro" data-testid="cs-escrever-livre" data-rede={rede}>
+      <div class="lc-conteudo">
+        <span class="gr-tag">Escrever · Sua vez</span>
+        <p class="lc-enunciado">
+          <Misto texto={livre.pedido} />
+        </p>
+        <p class="muted">
+          {rede === 'sim'
+            ? 'Escreva do seu jeito, curto. Uma frase já vale. A Fuku lê e corrige.'
+            : 'Escreva do seu jeito, curto. Uma frase já vale. Sem a professora no ar, você compara com um jeito de responder. Se hoje não der, pule: isto não conta nota.'}
+        </p>
+        <textarea class="cs-ditado-campo" rows={3} value={texto} disabled={comparou || mandou} onInput={(ev) => setTexto((ev.target as HTMLTextAreaElement).value)} aria-label="Suas frases" spellcheck={false} data-testid="cs-escrever-texto" />
+        <p class="cs-ditado-kana" lang="ja" data-testid="cs-escrever-kana">
+          {linhas.filter((l) => l.trim()).join('　') || ' '}
+        </p>
+        {mandou && <CorrecaoDaEscritaLivre unidade={unidade} tarefa={livre} texto={escrito} aoTerminar={(ok) => setFuku(ok ? 'respondeu' : 'falhou')} />}
+        {comp && (
+          <div class="lc-retorno" role="status" data-testid="cs-escrever-modelo">
+            <p>Um jeito de responder:</p>
+            {livre.modelo.map((e) => (
+              <p key={e.jp} lang="ja">
+                <Frase e={e} /> <span class="lc-ex-pt">{e.pt}</span>
+              </p>
+            ))}
+            {comp.usou.length > 0 && (
+              <p>
+                Do modelo, você usou:{' '}
+                <span lang="ja">{comp.usou.map((p) => p.t).join('、')}</span>.
+              </p>
+            )}
+            {comp.faltou.length > 0 && (
+              <p class="muted">
+                O modelo também usa: <span lang="ja">{comp.faltou.slice(0, 5).map((p) => p.t).join('、')}</span>. Não precisa ser igual: compare e veja se o seu diz o que você queria.
+              </p>
+            )}
+          </div>
+        )}
+        {comparou && <TresFrases unidade={unidade} />}
+      </div>
+      <div class="actions center">
+        {podeSeguir ? (
+          <button class="primary" onClick={onFim} data-testid="cs-seguir">
+            Seguir <kbd>Enter</kbd>
+          </button>
+        ) : mandou ? (
+          <p class="muted">A Fuku está lendo…</p>
+        ) : rede === 'sim' ? (
+          <button class="primary" disabled={!texto.trim()} onClick={() => setMandou(true)} data-testid="cs-escrever-fuku">
+            Mandar para a Fuku
+          </button>
+        ) : (
+          <>
+            {rede === 'nao' && (
+              <button class="ghost" onClick={onFim} data-testid="cs-escrever-pular">
+                Pular por hoje
+              </button>
+            )}
+            <button class="primary" disabled={!texto.trim()} onClick={() => setComparou(true)} data-testid="cs-escrever-comparar">
+              Comparar com o modelo
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function EscreverView({ unidade, onFim }: { unidade: Unidade; onFim: Fim }) {
   const itens = useMemo(() => escreverDa(unidade, Math.random), [unidade]);
   const livre = useMemo(() => tarefaLivreDa(unidade), [unidade]);
@@ -412,7 +511,6 @@ function EscreverView({ unidade, onFim }: { unidade: Unidade; onFim: Fim }) {
   const [conferido, setConferido] = useState<{ ok: boolean; aviso: string } | null>(null);
   const [acertos, setAcertos] = useState(0);
   const [fase, setFase] = useState<'traduzir' | 'livre'>(itens.length > 0 ? 'traduzir' : 'livre');
-  const [comparou, setComparou] = useState(false);
   const inicio = useRef(Date.now());
   const campo = useRef<HTMLInputElement>(null);
   const it = itens[fila[i] ?? -1];
@@ -457,70 +555,14 @@ function EscreverView({ unidade, onFim }: { unidade: Unidade; onFim: Fim }) {
     else onFim(acertos);
   };
   useTeclado((tecla) => {
-    if (tecla === 'Enter' && (fase === 'traduzir' || comparou)) {
+    if (tecla === 'Enter' && fase === 'traduzir') {
       seguir();
       return true;
     }
     return false;
   });
 
-  if (fase === 'livre' && livre) {
-    const linhas = texto.split('\n').map((l) => romajiToHiragana(l, true));
-    const comp = comparou ? comparaComModelo(linhas.join(''), livre.modelo) : null;
-    return (
-      <div class="koma lc-quadro" data-testid="cs-escrever-livre">
-        <div class="lc-conteudo">
-          <span class="gr-tag">Escrever · Sua vez</span>
-          <p class="lc-enunciado">
-            <Misto texto={livre.pedido} />
-          </p>
-          <p class="muted">Escreva do seu jeito, curto. Uma frase já vale. Se hoje não der, pule: isto não conta nota.</p>
-          <textarea class="cs-ditado-campo" rows={3} value={texto} disabled={comparou} onInput={(ev) => setTexto((ev.target as HTMLTextAreaElement).value)} aria-label="Suas frases" spellcheck={false} data-testid="cs-escrever-texto" />
-          <p class="cs-ditado-kana" lang="ja" data-testid="cs-escrever-kana">
-            {linhas.filter((l) => l.trim()).join('　') || ' '}
-          </p>
-          {comp && (
-            <div class="lc-retorno" role="status" data-testid="cs-escrever-modelo">
-              <p>Um jeito de responder:</p>
-              {livre.modelo.map((e) => (
-                <p key={e.jp} lang="ja">
-                  <Frase e={e} /> <span class="lc-ex-pt">{e.pt}</span>
-                </p>
-              ))}
-              {comp.usou.length > 0 && (
-                <p>
-                  Do modelo, você usou:{' '}
-                  <span lang="ja">{comp.usou.map((p) => p.t).join('、')}</span>.
-                </p>
-              )}
-              {comp.faltou.length > 0 && (
-                <p class="muted">
-                  O modelo também usa: <span lang="ja">{comp.faltou.slice(0, 5).map((p) => p.t).join('、')}</span>. Não precisa ser igual: compare e veja se o seu diz o que você queria.
-                </p>
-              )}
-            </div>
-          )}
-          {comparou && <TresFrases unidade={unidade} />}
-        </div>
-        <div class="actions center">
-          {!comparou ? (
-            <>
-              <button class="ghost" onClick={() => onFim(acertos)} data-testid="cs-escrever-pular">
-                Pular por hoje
-              </button>
-              <button class="primary" disabled={!texto.trim()} onClick={() => setComparou(true)} data-testid="cs-escrever-comparar">
-                Comparar com o modelo
-              </button>
-            </>
-          ) : (
-            <button class="primary" onClick={() => onFim(acertos)} data-testid="cs-seguir">
-              Seguir <kbd>Enter</kbd>
-            </button>
-          )}
-        </div>
-      </div>
-    );
-  }
+  if (fase === 'livre' && livre) return <EscritaLivre unidade={unidade} livre={livre} onFim={() => onFim(acertos)} />;
 
   if (!it) return null;
   const jeitos = it.tipo === 'frase' ? outrosJeitos(it.exemplo) : [];

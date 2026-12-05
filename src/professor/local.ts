@@ -159,6 +159,29 @@ export function contextoDasTresFrases(unidade: Unidade, curso: CursoSave): Pedid
   return { modo: 'correcao', local: corta(l.join('\n')) };
 }
 
+/**
+ * A escrita livre do fim da unidade (parte Escrever, "Sua vez"): a tarefa de uso, o jeito de
+ * responder do curso e as regras da unidade. A Fuku lê o que o aluno escreveu e corrige. Modo
+ * Correção. Auditoria de 05/12/2026 (pilar 4, B6): antes ninguém lia o texto dele.
+ */
+export function contextoDaEscritaLivre(unidade: Unidade, tarefa: { pedido: string; modelo: readonly { jp: string; kana: string; pt: string }[] }, curso: CursoSave): PedidoLocal {
+  const l: string[] = [`ESCRITA LIVRE do fim da unidade ${unidade.id} (${unidade.titulo}). A tarefa pedida ao aluno: "${tarefa.pedido}"`];
+  l.push('Corrija o que ele escreveu: o que está certo, o que está errado e como fica certo, com o que ele já aprendeu. Se não respondeu à tarefa, diga. Não reescreva tudo no lugar dele.');
+  l.push(`- Objetivo da unidade: "Consigo ${unidade.consigo}."`);
+  l.push('- Um jeito de responder do curso (não é o único):');
+  for (const e of tarefa.modelo) l.push(`  · ${e.jp} (${e.kana}) = ${e.pt}`);
+  for (const g of unidade.gramatica) {
+    const r = REGRAS[g];
+    l.push(`- ${g} = ${r?.pt ?? GRAMATICA[g] ?? '?'}${r ? `. Regra do curso: ${r.regra}` : ''}`);
+  }
+  l.push('- REGISTRO: confira se o registro combina com a situação da tarefa. Registro trocado é erro da categoria registro, mesmo com a gramática certa.');
+  l.push('', ensinadoAteAgora(curso, unidade));
+  return { modo: 'correcao', local: corta(l.join('\n')) };
+}
+
+/** O que o aluno escreveu na escrita livre vira a mensagem para a Fuku. */
+export const aberturaDaEscritaLivre = (texto: string) => `Escrevi isto para a tarefa. Corrige?\n${texto.trim()}`;
+
 /** Pedido escrito do aluno para as 3 frases (o que ele digitou vai junto). */
 export const aberturaDasTresFrases = (frases: string) => `Escrevi minhas 3 frases. Corrige?\n${frases.trim()}`;
 
