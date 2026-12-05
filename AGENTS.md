@@ -24,12 +24,12 @@ real (situações de quem mora e trabalha no Japão) cruzado com o JLPT. O curso
 sons), o A1 (N5) e o A2 (N4), 20 unidades em cada nível. O plano e o detalhe de tudo estão em
 [docs/curso.md](docs/curso.md).
 
-**Objetivo agora:** fazer a auditoria dos 5 pilares responder SIM à pergunta "este é um curso
-completo, do zero ao N4, sem precisar de fonte externa?". A última rodada é a 4, de 05/12/2026, com
-notas 8; 7,5; 6,5; 8 nos pilares 1, 2, 4 e 5. O pilar 3 (dúvidas) já foi dado como suprido e não é
-mais avaliado. O veredito foi NÃO, e os relatórios estão em
-`D:\Rafael\Documents\Rafael\auditoria-5-pilares-2026-12-05-rodada4`. O método está em "Regras de
-trabalho", "Auditorias".
+**Objetivo agora:** a auditoria dos 5 pilares respondeu SIM em 05/12/2026: o curso é completo, do zero
+ao N4, sem precisar de fonte externa, e nenhum pilar tem bloqueante. As notas ficaram em 9 (1), 9 (2),
+8 (3), 8,5 (4) e 8,5 (5). O que sobra são as melhorias anotadas nos relatórios de
+`D:\Rafael\Documents\Rafael\auditoria-5-pilares-2026-12-05-rodada5`, `-rodada6` e `-rodada7`. Qualquer mudança
+grande no curso pede nova auditoria pelo método de "Regras de trabalho", "Auditorias", para o SIM continuar
+valendo.
 
 - **Currículo** em `src/content/curso/`: as unidades, os kanji e as leituras, a gramática (com regra
   própria em `regras.ts`) e as notas, conferidas contra a fonte e checadas por `tests/curso.test.ts`.
