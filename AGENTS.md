@@ -119,7 +119,7 @@ trabalho", "Auditorias".
     - o Continuar traz antes a parte de unidade vencida com palavra, kanji ou ponto sem carta;
     - o ponto que vem assim vence uma hora depois do cartão.
   - **Leituras:** uma carta por par kanji e leitura (`leituras-por-par.ts`).
-  - **Testes de simulação:** `tests/curso-semanas*.test.ts` simulam o curso inteiro com
+  - **Testes de simulação:** os `curso-semanas` de `tests/` simulam o curso inteiro com
     `tests/aluno-simulado.ts`, inclusive com memória 6% pior que a do FSRS (perfil TDAH, dois
     calendários). Olham todos os dias (`conferirRetencao`): nada de tipo nenhum passa de 30 dias
     vencido, e nunca mais de 7 dias de estudo seguidos sem parte nova.

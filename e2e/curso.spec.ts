@@ -215,7 +215,8 @@ async function responderProva(page: Page, certas: number): Promise<number> {
       continue;
     }
     const opcoes = page.getByTestId('pv-opcao');
-    await expect(opcoes).toHaveCount(4);
+    // Quatro opções, ou três na conversa e na resposta imediata da escuta (como nas unidades).
+    await expect.poll(() => opcoes.count()).toBeGreaterThanOrEqual(3);
     const marcas = await opcoes.evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
     const i = n < certas ? marcas.indexOf(true) : marcas.indexOf(false);
     // Sem escolher, Enter não passa: nada avança sozinho.
