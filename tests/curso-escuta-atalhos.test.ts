@@ -35,10 +35,11 @@ function medir(simulado: boolean) {
 describe('a escuta da prova não se resolve por atalho', () => {
   // Medido em 04/12/2026: uma palavra só resolvia 90% (agora 43%); a mais longa, 23% (o acaso é 25%).
   // O que sobra é o banco: não há frase vista com aquela palavra para servir de errada.
-  it('prova de unidade: uma palavra só resolve menos da metade, e a mais longa ou a mais curta ficam perto do acaso', () => {
+  it('prova de unidade: uma palavra só resolve menos de um quinto, e a mais longa ou a mais curta ficam perto do acaso', () => {
     const m = medir(false);
     expect(m.n).toBeGreaterThan(100);
-    expect(m.porUma).toBeLessThan(0.5);
+    // Quarta rodada (05/12/2026): com as erradas feitas da própria frase, 15%.
+    expect(m.porUma).toBeLessThan(0.2);
     expect(m.longa).toBeLessThan(0.33);
     expect(m.curta).toBeLessThan(0.33);
   });
@@ -47,7 +48,7 @@ describe('a escuta da prova não se resolve por atalho', () => {
   it('simulado: a certa não é a mais longa mais do que o acaso deixaria, e uma palavra só resolve bem menos', () => {
     const m = medir(true);
     expect(m.n).toBeGreaterThan(10);
-    expect(m.porUma).toBeLessThan(0.65);
+    expect(m.porUma).toBeLessThanOrEqual(0.25);
     expect(m.longa).toBeLessThan(0.36);
     expect(m.curta).toBeLessThan(0.36);
   });

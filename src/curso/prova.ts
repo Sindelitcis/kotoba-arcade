@@ -27,6 +27,7 @@ import { cabeAli, classeDaPeca, confereKana, gramaticaAte, grupoDe, lacunaDo, pe
 import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { compreensaoDo, type PerguntaDeCompreensao } from './compreensao';
 import { escutaDoSimulado, escutaDoSimuladoAte, textosDoSimulado, textosDoSimuladoAte } from './leituras-do-simulado';
+import { variantesDaFrase, type Variante } from './variantes';
 import { algumSentidoEm, explicacaoDoErro, itemDoKanji, itensAte, parecenca, pistasDoUso, sentidosDe, temSentido, type ItemPratica } from './motor';
 
 export const NOTA_MINIMA = 0.8;
@@ -756,7 +757,10 @@ function escolherErradas(e: Exemplo, candidatas: readonly Exemplo[], ja: Exemplo
     let melhor: Exemplo | undefined;
     let nota = -Infinity;
     for (const f of candidatas) {
-      if (ja.some((x) => x.pt === f.pt || x.jp === f.jp)) continue;
+      // Uma troca de substantivo por questão, no máximo (`variantes.ts`): as outras erradas são frases de verdade.
+      if ((f as Partial<Variante>).troca === 'substantivo' && ja.some((x) => (x as Partial<Variante>).troca === 'substantivo')) continue;
+      // A errada feita da própria frase (`variantes.ts`) não tem japonês: só o português compara.
+      if (ja.some((x) => x.pt === f.pt || (x.jp !== '' && x.jp === f.jp))) continue;
       const cobre = pistas.filter((s) => faltam.has(s) && temSentido(f.pt, s)).length * 100 + pistas.filter((s) => temSentido(f.pt, s)).length * 10;
       // Fora do lado pedido pesa menos que uma palavra da certa a mais: o lado é o segundo critério.
       const v = cobre - Math.round((20 * Math.abs(f.pt.length - n)) / n) - (doLado(f) ? 0 : 60);
@@ -797,9 +801,14 @@ function questoesDeEscuta(frases: readonly Exemplo[], recentes: readonly Exemplo
     const faltam = new Set(pistas);
     const lados = ladosDasErradas(rng);
     const erradas: Exemplo[] = [];
-    if (recentes.length > 0) escolherErradas(e, shuffle(rng, recentes.filter(pode)), erradas, 2, faltam, pistas, lados);
+    // Primeiro a própria frase com uma palavra trocada ou com a negação ao contrário: só quem entende a
+    // frase inteira separa (quarta rodada da auditoria: uma palavra resolvia metade das escutas, e
+    // nenhuma errada cobrava a negação).
+    const variantes = variantesDaFrase(e).filter((f) => f.pt !== e.pt && fraseQueConta(f));
+    escolherErradas(e, shuffle(rng, variantes), erradas, 1, faltam, pistas, lados);
+    if (recentes.length > 0) escolherErradas(e, shuffle(rng, [...variantes, ...recentes.filter(pode)]), erradas, Math.max(0, 2 - erradas.length), faltam, pistas, lados);
     const deFora = recentes.length > 0 ? todas.filter((f) => pode(f) && !daqui.has(f.jp)) : todas.filter(pode);
-    escolherErradas(e, shuffle(rng, deFora), erradas, OPCOES_PROVA - 1 - erradas.length, faltam, pistas, lados);
+    escolherErradas(e, shuffle(rng, [...variantes, ...deFora]), erradas, OPCOES_PROVA - 1 - erradas.length, faltam, pistas, lados);
     if (erradas.length < OPCOES_PROVA - 1) escolherErradas(e, shuffle(rng, todas.filter(pode)), erradas, OPCOES_PROVA - 1 - erradas.length, faltam, pistas, lados);
     if (erradas.length < OPCOES_PROVA - 1) continue;
     usadas.add(e.jp);
@@ -811,7 +820,7 @@ function questoesDeEscuta(frases: readonly Exemplo[], recentes: readonly Exemplo
       frase: e,
       opcoes: shuffle(rng, [e.pt, ...erradas.map((f) => f.pt)]),
       certa: e.pt,
-      origemFrase: Object.fromEntries(erradas.map((f) => [f.pt, f])),
+      origemFrase: Object.fromEntries(erradas.filter((f) => f.jp !== '').map((f) => [f.pt, f])),
     });
   }
   return out;

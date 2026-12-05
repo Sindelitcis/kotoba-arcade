@@ -38,6 +38,7 @@ import { migrarModulo0, VERSAO_DO_MODULO0 } from './modulo0';
 import { perguntasDeForma, tabelaDoPonto } from './formas';
 import { dialogoDa, exemplosDaUnidade, exemplosDoPonto, leituraDa, partesDaFala, usoDa, vocabularioAte, type Dialogo, type Exemplo, type Leitura } from './exemplos';
 import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
+import { variantesDaFrase } from './variantes';
 import { ditadoDa, gramaticaAte, lacunasDa } from './exercicios';
 import { contrasteDa, escutaDa, leituraAplicadaDa, type Contraste, type Escuta, type LeituraAplicada } from './partes-novas';
 import { avaliar, emPratica, foiApresentado, itemDe, itensApresentados, notaDaPratica, registrarErro, type DetalheResposta } from '../core/ensino';
@@ -506,6 +507,16 @@ export function perguntasDeUso(u: Unidade, exemplos: readonly Exemplo[], rng: Rn
     const pistas = pistasDoUso(e);
     const vistas = new Set<string>([semPontos(e.pt)]);
     const candidatas: string[] = [];
+    // Primeiro a própria frase com uma palavra trocada ou sem a negação (`variantes.ts`): no empate,
+    // ganha a errada que só a frase inteira separa da certa.
+    const trocaDeCoisa = new Set<string>();
+    for (const x of shuffle(rng, variantesDaFrase(e))) {
+      const k = semPontos(x.pt);
+      if (vistas.has(k)) continue;
+      vistas.add(k);
+      candidatas.push(x.pt);
+      if (x.troca === 'substantivo') trocaDeCoisa.add(x.pt);
+    }
     for (const x of shuffle(rng, banco)) {
       const k = semPontos(x.pt);
       if (vistas.has(k) || x.jp === e.jp) continue;
@@ -514,13 +525,25 @@ export function perguntasDeUso(u: Unidade, exemplos: readonly Exemplo[], rng: Rn
     }
     const erradas: string[] = [];
     const faltam = new Set(pistas);
+    // Quantas erradas ficam mais curtas que a certa, sorteado (0, 1 ou 2): sem isso a negação ("Não
+    // comprei...") deixava a certa como a mais curta em 45% das perguntas.
+    const curtas = Math.floor(rng() * 3);
+    const primeiro = rng() < 0.5 ? -1 : 1;
     while (erradas.length < 2) {
-      // A que cobre mais pistas ainda soltas; empate, a que cobre mais pistas no total; depois, da unidade.
+      // A que cobre mais pistas ainda soltas; depois a do lado (mais curta ou mais longa) que a vaga
+      // pede; depois a que cobre mais pistas no total; empate, a feita da frase, depois a da unidade.
+      // A segunda vaga completa o que falta para chegar ao número sorteado de erradas mais curtas.
+      const jaCurtas = erradas.filter((x) => x.length < e.pt.length).length;
+      const lado = erradas.length === 0 ? (curtas === 0 ? 1 : curtas === 2 ? -1 : primeiro) : jaCurtas < curtas ? -1 : 1;
       let melhor: string | undefined;
-      let nota = -1;
+      let nota = -Infinity;
       for (const c of candidatas) {
         if (erradas.includes(c)) continue;
-        const n = pistas.filter((s) => faltam.has(s) && temSentido(c, s)).length * 10 + pistas.filter((s) => temSentido(c, s)).length;
+        // Uma troca de substantivo por pergunta, no máximo: a troca às vezes sai estranha ("Durmo no
+        // espelho"), e a outra errada é sempre uma frase de verdade.
+        if (trocaDeCoisa.has(c) && erradas.some((x) => trocaDeCoisa.has(x))) continue;
+        const doLado = lado > 0 ? c.length > e.pt.length : c.length < e.pt.length;
+        const n = pistas.filter((s) => faltam.has(s) && temSentido(c, s)).length * 100 + (doLado ? 50 : 0) + pistas.filter((s) => temSentido(c, s)).length;
         if (n > nota) {
           nota = n;
           melhor = c;

@@ -6,6 +6,7 @@ import { FRASES_DE_USO } from '../src/content/curso/frases-uso';
 import { seededRng } from '../src/core/rng';
 import { dialogoDa, exemplosDaUnidade, exemplosDoPonto, leituraDa, problemasDaLinha, usoDa, vocabularioAte } from '../src/curso/exemplos';
 import { blocosDa, PALAVRAS_SEGUIDAS, perguntasDeUso, pistasDoUso, resolvePorUmaPalavra } from '../src/curso/motor';
+import { variantesDaFrase } from '../src/curso/variantes';
 
 // 1238 palavras só apareciam sozinhas, no cartão: nenhum exemplo, leitura ou diálogo da unidade usava.
 describe('palavras em uso', () => {
@@ -140,14 +141,19 @@ describe('palavras em uso', () => {
     expect(total).toBeGreaterThan(1000);
     // A medida enxerga a palavra na tradução em quase todas (sem isso o teste não mediria nada).
     expect(comPista / total).toBeGreaterThan(0.7);
-    // Antes: 1.064 de 1.219 (87%). Agora 43%: o resto tem palavra que nenhuma outra frase do curso
-    // até ali traz, e aí não há errada com ela.
-    expect(porUma / total).toBeLessThan(0.45);
+    // Antes: 1.064 de 1.219 (87%); depois 43%; com as erradas feitas da própria frase, 10%.
+    expect(porUma / total).toBeLessThan(0.2);
   });
 
-  it('a errada é de frase do curso até esta unidade', () => {
-    const u = UNIDADES.find((x) => x.id === 'a1-10')!;
-    const vistas = new Set(UNIDADES.filter((x) => x.ordem <= u.ordem).flatMap((x) => [...usoDa(x), ...exemplosDaUnidade(x), ...(leituraDa(x)?.frases ?? []), ...(dialogoDa(x)?.falas ?? [])]).map((e) => e.pt));
-    for (const q of perguntasDeUso(u, usoDa(u), seededRng(5))) for (const o of q.opcoes) expect(vistas.has(o), o).toBe(true);
+  // Desde 05/12/2026 a errada também pode ser a própria frase com uma coisa trocada (variantes.ts),
+  // sempre com palavra já ensinada (tests/curso-erradas-da-frase.test.ts).
+  it('a errada é de frase do curso até esta unidade ou feita da própria frase', () => {
+    for (const u of UNIDADES) {
+      const vistas = new Set(UNIDADES.filter((x) => x.ordem <= u.ordem).flatMap((x) => [...usoDa(x), ...exemplosDaUnidade(x), ...(leituraDa(x)?.frases ?? []), ...(dialogoDa(x)?.falas ?? [])]).map((e) => e.pt));
+      for (const q of perguntasDeUso(u, usoDa(u), seededRng(5))) {
+        const feitas = new Set(variantesDaFrase(q.exemplo).map((v) => v.pt));
+        for (const o of q.opcoes) expect(vistas.has(o) || feitas.has(o), `${u.id} ${o}`).toBe(true);
+      }
+    }
   });
 });
