@@ -296,7 +296,7 @@ describe('Alto 8: o freio segura palavra e kanji novos por qualquer caminho', ()
     expect(porDia.get(0) ?? 0).toBe(0);
   });
 
-  it('com a fila grande, a parte nova de palavras e a de kanji ficam para depois; a já feita e a gramática abrem', () => {
+  it('com a fila grande, a parte nova de palavras e a de kanji ficam para depois; com algo vencido há mais de 10 dias, a gramática nova também espera; a já feita abre', () => {
     const save = ensureCursoSave({});
     const cards: Record<string, CardState> = {};
     for (const u of CONTEUDO.slice(0, 8)) {
@@ -311,7 +311,7 @@ describe('Alto 8: o freio segura palavra e kanji novos por qualquer caminho', ()
     const gramatica = blocos.findIndex((b) => b.tipo === 'gramatica');
     expect(freio(save, cards, depois, { unidade: u, bloco: palavras })?.freio).toBe(true);
     expect(freio(save, cards, depois, { unidade: u, bloco: kanji })?.freio).toBe(true);
-    expect(freio(save, cards, depois, { unidade: u, bloco: gramatica })).toBeNull();
+    expect(freio(save, cards, depois, { unidade: u, bloco: gramatica })?.freio).toBe(true);
     save.feitos[u.id] = kanji + 1;
     expect(freio(save, cards, depois, { unidade: u, bloco: kanji })).toBeNull();
     // Sem fila, nada segura.
