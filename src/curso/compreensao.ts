@@ -13,11 +13,11 @@ export interface PerguntaDeCompreensao {
 
 export const COMPREENSAO: Readonly<Record<string, readonly PerguntaDeCompreensao[]>> = {
   'a1-01': [
-    { pergunta: 'De onde o Rafael é?', certa: 'Do Brasil', erradas: ['Do Japão', 'De Portugal', 'Da China'], apoio: 2 },
+    { pergunta: 'De onde o Rafael é?', certa: 'Do Brasil', erradas: ['Do Japão', 'Do Peru', 'Da China'], apoio: 2 },
     { pergunta: 'O que o Rafael estuda?', certa: 'Japonês', erradas: ['Inglês, na universidade', 'Português', 'Chinês'], apoio: 3 },
   ],
   'a1-02': [
-    { pergunta: 'O que o senhor Tanaka faz?', certa: 'É professor de japonês', erradas: ['É estudante', 'É médico', 'É funcionário de empresa'], apoio: 0 },
+    { pergunta: 'O que o senhor Tanaka faz?', certa: 'É professor de japonês', erradas: ['É estudante', 'É médico', 'É funcionário'], apoio: 0 },
     { pergunta: 'Quantos anos tem a Yamada?', certa: 'Dezenove', erradas: ['Vinte', 'Cinquenta', 'Nove'], apoio: 2 },
   ],
   'a1-03': [
@@ -34,19 +34,19 @@ export const COMPREENSAO: Readonly<Record<string, readonly PerguntaDeCompreensao
   ],
   'a1-06': [
     { pergunta: 'A que horas a pessoa acorda?', certa: 'Às sete', erradas: ['Às nove', 'Às cinco', 'Às onze'], apoio: 0 },
-    { pergunta: 'O que a pessoa faz à noite em casa?', certa: 'Lê livros', erradas: ['Trabalha', 'Vê televisão', 'Estuda japonês'], apoio: 2 },
+    { pergunta: 'O que a pessoa faz à noite em casa?', certa: 'Lê livros', erradas: ['Trabalha no computador', 'Vê televisão', 'Estuda japonês'], apoio: 2 },
   ],
   'a1-07': [
     { pergunta: 'Como a pessoa vai à casa do Tanaka?', certa: 'De metrô', erradas: ['De ônibus', 'De carro', 'A pé'], apoio: 1 },
     { pergunta: 'Onde o Tanaka espera?', certa: 'Na saída norte', erradas: ['Na saída oeste', 'Na saída sul', 'Na frente da konbini'], apoio: 2 },
   ],
   'a1-08': [
-    { pergunta: 'O que fica ao lado da konbini?', certa: 'A estação', erradas: ['A casa', 'O hospital', 'A escola'], apoio: 1 },
+    { pergunta: 'O que fica ao lado da konbini?', certa: 'A estação', erradas: ['A casa', 'O parque', 'A escola'], apoio: 1 },
     { pergunta: 'Onde o gato sempre está?', certa: 'Em cima da mesa', erradas: ['Embaixo da mesa', 'Na konbini', 'Ao lado da janela'], apoio: 3 },
   ],
   'a1-09': [
     { pergunta: 'Quantas pessoas tem a família?', certa: 'Quatro', erradas: ['Três', 'Cinco', 'Duas'], apoio: 0 },
-    { pergunta: 'O que a mãe faz?', certa: 'É professora de japonês', erradas: ['É funcionária de empresa', 'É estudante', 'É médica'], apoio: 2 },
+    { pergunta: 'O que a mãe faz?', certa: 'É professora de japonês', erradas: ['É funcionária', 'É estudante', 'É médica'], apoio: 2 },
   ],
   'a1-10': [
     { pergunta: 'Como é a casa?', certa: 'Pequena e muito velha', erradas: ['Grande e muito moderna', 'Pequena e nova', 'Grande e velha'], apoio: 1 },
@@ -70,11 +70,11 @@ export const COMPREENSAO: Readonly<Record<string, readonly PerguntaDeCompreensao
   ],
   'a1-15': [
     { pergunta: 'O que é preciso tirar?', certa: 'Os sapatos', erradas: ['O casaco e o boné', 'A camisa', 'O relógio'], apoio: 2 },
-    { pergunta: 'O que não pode fazer ali?', certa: 'Deixar lixo', erradas: ['Entrar no onsen', 'Tirar os sapatos', 'Falar'], apoio: 3 },
+    { pergunta: 'O que não pode fazer ali?', certa: 'Deixar lixo', erradas: ['Entrar no onsen', 'Tirar os sapatos', 'Falar ao telefone'], apoio: 3 },
   ],
   'a1-16': [
-    { pergunta: 'Quando o amigo está livre?', certa: 'Amanhã', erradas: ['Hoje', 'No domingo', 'Na semana que vem'], apoio: 0 },
-    { pergunta: 'O que os dois vão fazer?', certa: 'Ver um filme', erradas: ['Jantar', 'Ir ao onsen', 'Estudar japonês'], apoio: 2 },
+    { pergunta: 'Quando o amigo está livre?', certa: 'Amanhã', erradas: ['Hoje à noite', 'No domingo', 'Na semana que vem'], apoio: 0 },
+    { pergunta: 'O que os dois vão fazer?', certa: 'Ver um filme', erradas: ['Jantar', 'Ir ao onsen', 'Estudar'], apoio: 2 },
   ],
   'a1-17': [
     { pergunta: 'O que a pessoa ainda não leu?', certa: 'Um livro japonês', erradas: ['Um livro em inglês', 'Um jornal do Brasil', 'Uma carta da mãe'], apoio: 4 },
@@ -85,12 +85,12 @@ export const COMPREENSAO: Readonly<Record<string, readonly PerguntaDeCompreensao
     { pergunta: 'Onde a pessoa foi?', certa: 'Ao hospital', erradas: ['À escola', 'À farmácia, comprar remédio', 'À konbini perto de casa'], apoio: 2 },
   ],
   'a1-19': [
-    { pergunta: 'Como deve ficar o tempo amanhã?', certa: 'Nublado', erradas: ['Bom', 'Com chuva', 'Muito quente'], apoio: 1 },
+    { pergunta: 'Como deve ficar o tempo amanhã?', certa: 'Nublado', erradas: ['Ensolarado', 'Com chuva', 'Muito quente'], apoio: 1 },
     { pergunta: 'Qual estação a pessoa prefere?', certa: 'O verão', erradas: ['O inverno', 'A primavera', 'O outono'], apoio: 2 },
   ],
   'a2-01': [
     { pergunta: 'Para onde o Rafael pretende ir nas férias de verão?', certa: 'Para uma ilha', erradas: ['Para o exterior', 'Para Tóquio', 'Para um lago'], apoio: 0 },
-    { pergunta: 'Em que mês o avião parte?', certa: 'Agosto', erradas: ['Janeiro', 'Abril', 'Dezembro'], apoio: 2 },
+    { pergunta: 'Em que mês o avião parte?', certa: 'Agosto', erradas: ['Janeiro', 'Setembro', 'Dezembro'], apoio: 2 },
   ],
   'a2-02': [
     { pergunta: 'Qual era o problema do apartamento espaçoso?', certa: 'Era longe demais da estação', erradas: ['O aluguel era caro demais para ele', 'Não tinha sacada', 'Era pequeno'], apoio: 1 },
@@ -105,11 +105,11 @@ export const COMPREENSAO: Readonly<Record<string, readonly PerguntaDeCompreensao
     { pergunta: 'Como ele escreveu o sobrenome no formulário?', certa: 'Em katakana', erradas: ['Em hiragana', 'Em letras do alfabeto', 'Em kanji'], apoio: 3 },
   ],
   'a2-05': [
-    { pergunta: 'Quando o cartão do banco chega?', certa: 'Em uma semana', erradas: ['Amanhã', 'Em um mês ou mais', 'Hoje'], apoio: 1 },
-    { pergunta: 'Para quem o Rafael mandou uma carta?', certa: 'Para a mãe, no Brasil', erradas: ['Para o banco', 'Para um amigo no Japão', 'Para a irmã'], apoio: 3 },
+    { pergunta: 'Quando o cartão do banco chega?', certa: 'Em uma semana', erradas: ['Amanhã', 'Em um mês', 'Hoje'], apoio: 1 },
+    { pergunta: 'Para quem o Rafael mandou uma carta?', certa: 'Para a mãe, no Brasil', erradas: ['Para o banco', 'Para um amigo', 'Para a irmã'], apoio: 3 },
   ],
   'a2-06': [
-    { pergunta: 'Qual era o problema da camisa?', certa: 'Estava apertada', erradas: ['Estava rasgada', 'Era da cor errada', 'Era cara demais'], apoio: 1 },
+    { pergunta: 'Qual era o problema da camisa?', certa: 'Estava apertada', erradas: ['Estava rasgada', 'Era feia', 'Era cara'], apoio: 1 },
     { pergunta: 'Por que deu para trocar?', certa: 'Porque tinha o recibo', erradas: ['Porque o atendente era amigo', 'Porque a camisa era barata', 'Porque ainda não tinha vestido'], apoio: 3 },
   ],
   'a2-07': [
@@ -117,7 +117,7 @@ export const COMPREENSAO: Readonly<Record<string, readonly PerguntaDeCompreensao
     { pergunta: 'O que o Rafael escreveu?', certa: 'O currículo', erradas: ['Uma carta para a mãe', 'Um aviso para o gerente', 'Um formulário do banco'], apoio: 4 },
   ],
   'a2-08': [
-    { pergunta: 'Como era o gerente?', certa: 'Uma pessoa gentil', erradas: ['Uma pessoa brava', 'Uma pessoa muito jovem', 'Uma pessoa calada'], apoio: 0 },
+    { pergunta: 'Como era o gerente?', certa: 'Uma pessoa gentil', erradas: ['Uma pessoa brava', 'Uma pessoa séria', 'Uma pessoa calada'], apoio: 0 },
     { pergunta: 'Qual é o ponto fraco do Rafael?', certa: 'O keigo', erradas: ['A pronúncia', 'O kanji', 'Os hobbies'], apoio: 3 },
   ],
   'a2-09': [
@@ -125,7 +125,7 @@ export const COMPREENSAO: Readonly<Record<string, readonly PerguntaDeCompreensao
     { pergunta: 'O que o Rafael deixou cair?', certa: 'O pão', erradas: ['Um copo', 'O uniforme', 'O celular'], apoio: 3 },
   ],
   'a2-10': [
-    { pergunta: 'O que é obrigatório lá dentro?', certa: 'Vestir o uniforme', erradas: ['Fazer um relatório todo dia', 'Chegar cedo', 'Tirar os sapatos na entrada'], apoio: 1 },
+    { pergunta: 'O que é obrigatório lá dentro?', certa: 'Vestir o uniforme', erradas: ['Fazer relatório', 'Chegar cedo', 'Tirar os sapatos'], apoio: 1 },
     { pergunta: 'Por que não se pode correr na fábrica?', certa: 'Porque é perigoso', erradas: ['Porque faz barulho', 'Porque o chão é novo', 'Porque o gerente não gosta'], apoio: 3 },
   ],
   'a2-11': [
@@ -133,7 +133,7 @@ export const COMPREENSAO: Readonly<Record<string, readonly PerguntaDeCompreensao
     { pergunta: 'O que dizem que vai acontecer com o remédio?', certa: 'Ele sara logo', erradas: ['Ele precisa voltar ao hospital', 'Ele fica com sono', 'Nada muda'], apoio: 4 },
   ],
   'a2-12': [
-    { pergunta: 'O que a pessoa fez em casa?', certa: 'Curry', erradas: ['Sopa', 'Arroz com peixe', 'Pão'], apoio: 0 },
+    { pergunta: 'O que a pessoa fez em casa?', certa: 'Curry', erradas: ['Sopa', 'Bolo', 'Pão'], apoio: 0 },
     { pergunta: 'Como ficou a comida?', certa: 'Um pouco apimentada, mas gostosa', erradas: ['Sem gosto', 'Muito salgada e um pouco queimada', 'Queimada'], apoio: 4 },
   ],
   'a2-13': [
@@ -141,12 +141,12 @@ export const COMPREENSAO: Readonly<Record<string, readonly PerguntaDeCompreensao
     { pergunta: 'O que fizeram depois?', certa: 'Caminharam perto do mar', erradas: ['Jogaram futebol', 'Voltaram para casa', 'Viram um filme no cinema'], apoio: 3 },
   ],
   'a2-14': [
-    { pergunta: 'O que o Rafael procura fazer todo dia?', certa: 'Escrever uma redação', erradas: ['Ler um livro', 'Ver um filme sem legenda', 'Ir à escola'], apoio: 2 },
+    { pergunta: 'O que o Rafael procura fazer todo dia?', certa: 'Escrever uma redação', erradas: ['Ler um livro', 'Ver um filme', 'Ir à escola'], apoio: 2 },
     { pergunta: 'O que ainda é difícil para ele?', certa: 'A pronúncia', erradas: ['O kanji', 'O keigo', 'A gramática'], apoio: 3 },
   ],
   'a2-15': [
     { pergunta: 'Onde mora a irmã do Rafael?', certa: 'No Brasil', erradas: ['No Japão', 'Em Tóquio', 'Com o Rafael'], apoio: 1 },
-    { pergunta: 'O que o Rafael quer?', certa: 'Que a irmã venha ao Japão', erradas: ['Voltar para o Brasil', 'Que a irmã estude japonês', 'Que a família toda more no Brasil'], apoio: 3 },
+    { pergunta: 'O que o Rafael quer?', certa: 'Que a irmã venha ao Japão', erradas: ['Voltar para o Brasil', 'Que a irmã estude', 'Que a mãe venha'], apoio: 3 },
   ],
   'a2-16': [
     { pergunta: 'Como o Rafael vai para a loja?', certa: 'De bicicleta', erradas: ['De ônibus e metrô', 'A pé', 'De moto'], apoio: 0 },
@@ -157,8 +157,8 @@ export const COMPREENSAO: Readonly<Record<string, readonly PerguntaDeCompreensao
     { pergunta: 'Onde a pessoa comeu e bebeu até a noite?', certa: 'No parque', erradas: ['Em casa', 'Num restaurante', 'Perto do mar'], apoio: 3 },
   ],
   'a2-18': [
-    { pergunta: 'O que houve ontem à noite?', certa: 'Um terremoto pequeno', erradas: ['Um tsunami', 'Uma chuva forte com vento', 'Um incêndio'], apoio: 0 },
-    { pergunta: 'Como o Rafael ficou?', certa: 'Um pouco inseguro', erradas: ['Muito feliz', 'Sem medo nenhum, tranquilo', 'Doente'], apoio: 3 },
+    { pergunta: 'O que houve ontem à noite?', certa: 'Um terremoto pequeno', erradas: ['Um tsunami', 'Uma chuva forte', 'Um incêndio'], apoio: 0 },
+    { pergunta: 'Como o Rafael ficou?', certa: 'Um pouco inseguro', erradas: ['Muito feliz', 'Tranquilo', 'Doente'], apoio: 3 },
   ],
   'a2-19': [
     { pergunta: 'Há quanto tempo o Rafael está em Tóquio?', certa: 'Um ano', erradas: ['Um ano e meio', 'Meio ano', 'Cinco anos'], apoio: 0 },

@@ -72,7 +72,8 @@ trabalho", "Auditorias".
     - Seção de leitura: o texto da unidade com 3 perguntas (2 de compreensão e "o que o texto diz",
       com erradas feitas das frases dele e de frases das aulas da unidade que ele não diz), mínimo de
       2/3 e nenhuma outra questão tirada do texto (`tests/curso-prova-leitura.test.ts`). Nenhuma
-      opção se destaca pelo assunto da unidade (`tests/curso-leitura-assunto.test.ts`), e a certa da
+      opção se destaca pelo assunto da unidade nem pelo tamanho (`tests/curso-leitura-assunto.test.ts`,
+      `tests/curso-leitura-tamanho.test.ts`), e a certa da
       compreensão é conferida contra a frase de apoio (`tests/curso-compreensao-texto.test.ts`).
     - Na escuta e em Palavras em uso, uma errada costuma ser a própria frase com outra negação, outro
       tempo ou outra palavra do mesmo assunto (`curso/variantes.ts`, `tests/curso-erradas-da-frase.test.ts`).

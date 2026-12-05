@@ -81,9 +81,9 @@ export const LEITURAS_DO_SIMULADO: Readonly<Record<string, readonly TextoDoSimul
         { pecas: ['じしょ', 'と', 'ノート', 'を', 'もって<もつ', '来て=きて<来る', 'ください'], pt: 'Tragam dicionário e caderno.' },
       ],
       perguntas: [
-        { pergunta: 'Que dia não tem aula?', certa: 'Na segunda que vem', erradas: ['Na terça que vem', 'No sábado', 'Amanhã'], apoio: 0 },
+        { pergunta: 'Que dia não tem aula?', certa: 'Na segunda que vem', erradas: ['Na terça-feira que vem', 'No sábado', 'Amanhã'], apoio: 0 },
         { pergunta: 'Em que andar fica a sala?', certa: 'No segundo andar', erradas: ['No primeiro andar', 'No terceiro andar', 'No subsolo'], apoio: 2 },
-        { pergunta: 'O que é preciso levar?', certa: 'Dicionário e caderno', erradas: ['Livro e caneta', 'Só o caderno', 'Nada'], apoio: 5 },
+        { pergunta: 'O que é preciso levar?', certa: 'Dicionário e caderno', erradas: ['Livro didático, caneta e borracha', 'Só o caderno', 'Nada'], apoio: 5 },
       ],
     },
     {
@@ -119,7 +119,7 @@ export const LEITURAS_DO_SIMULADO: Readonly<Record<string, readonly TextoDoSimul
       perguntas: [
         { pergunta: 'Por que o apartamento é claro?', certa: 'A janela é grande', erradas: ['Fica no segundo andar', 'Tem muitas luzes', 'Fica perto da estação'], apoio: 4 },
         { pergunta: 'O que há na frente do prédio?', certa: 'Uma konbini', erradas: ['Um café', 'Uma estação', 'Um parque'], apoio: 5 },
-        { pergunta: 'O que a pessoa faz no domingo?', certa: 'Toma café no café', erradas: ['Vai à estação', 'Lava a roupa', 'Dorme até tarde'], apoio: 7 },
+        { pergunta: 'O que a pessoa faz no domingo?', certa: 'Toma café no café', erradas: ['Vai à estação pegar o trem', 'Lava a roupa na lavanderia', 'Dorme até tarde em casa'], apoio: 7 },
       ],
     },
   ],
@@ -139,7 +139,7 @@ export const LEITURAS_DO_SIMULADO: Readonly<Record<string, readonly TextoDoSimul
         { pecas: ['みなさん', '、', 'よろしくおねがいします'], pt: 'Contamos com todos vocês.' },
       ],
       perguntas: [
-        { pergunta: 'Qual é o problema que o aviso conta?', certa: 'Gente pondo vidro no dia errado', erradas: ['Gente fazendo festa', 'Bicicletas roubadas', 'Falta de água'], apoio: 1 },
+        { pergunta: 'Qual é o problema que o aviso conta?', certa: 'Gente pondo vidro no dia errado', erradas: ['Gente fazendo festa até de madrugada', 'Bicicletas roubadas na frente do prédio', 'Falta de água'], apoio: 1 },
         { pergunta: 'Por que não se pode usar a máquina de lavar à noite?', certa: 'Porque o barulho chega ao apartamento do lado', erradas: ['Porque gasta muita luz', 'Porque a água acaba', 'Porque a máquina é velha'], apoio: 4 },
         { pergunta: 'Onde se deve deixar a bicicleta?', certa: 'No jardim', erradas: ['Na frente da entrada', 'Dentro do apartamento', 'Na estação'], apoio: 6 },
       ],
@@ -176,7 +176,7 @@ export const LEITURAS_DO_SIMULADO: Readonly<Record<string, readonly TextoDoSimul
         { pecas: ['明日', 'から', 'また', '会社', 'へ', '行く=いく<行く', 'つもり', 'です'], pt: 'Pretendo voltar ao trabalho a partir de amanhã.' },
       ],
       perguntas: [
-        { pergunta: 'Por que a pessoa faltou ao trabalho?', certa: 'Estava com dor de cabeça e febre', erradas: ['Tinha uma entrevista', 'Precisava mudar de casa', 'Estava de férias'], apoio: 0 },
+        { pergunta: 'Por que a pessoa faltou ao trabalho?', certa: 'Estava com dor de cabeça e febre', erradas: ['Tinha uma entrevista de emprego às dez', 'Precisava ir à prefeitura resolver papéis', 'Estava de férias'], apoio: 0 },
         { pergunta: 'Como estava o hospital?', certa: 'Cheio, e ela esperou muito', erradas: ['Vazio, e ela foi atendida logo', 'Fechado', 'Longe de casa'], apoio: 2 },
         { pergunta: 'Quando ela toma o remédio?', certa: 'Três vezes por dia, depois de comer', erradas: ['Uma vez por dia, de manhã', 'Antes de dormir', 'Só quando tem febre'], apoio: 5 },
       ],
@@ -196,7 +196,7 @@ export const LEITURAS_DO_SIMULADO: Readonly<Record<string, readonly TextoDoSimul
       perguntas: [
         { pergunta: 'Onde vai ser a festa?', certa: 'No parque em frente à estação', erradas: ['Dentro da estação', 'Numa escola', 'Na prefeitura'], apoio: 0 },
         { pergunta: 'O que acontece se chover?', certa: 'A festa passa para o dia 17', erradas: ['A festa é cancelada', 'A festa vai para dentro da estação', 'A festa começa mais cedo'], apoio: 3 },
-        { pergunta: 'Por que não se deve ir de carro?', certa: 'O parque não tem estacionamento', erradas: ['A rua está em obras', 'A festa é muito perto', 'É proibido no bairro'], apoio: 4 },
+        { pergunta: 'Por que não se deve ir de carro?', certa: 'O parque não tem estacionamento', erradas: ['A rua do parque vai estar fechada para obras', 'A festa é muito perto', 'É proibido no bairro'], apoio: 4 },
       ],
     },
     {
@@ -214,7 +214,7 @@ export const LEITURAS_DO_SIMULADO: Readonly<Record<string, readonly TextoDoSimul
       ],
       perguntas: [
         { pergunta: 'O que foi difícil no começo?', certa: 'Usar o caixa', erradas: ['Falar com o gerente', 'Chegar cedo', 'Limpar a loja'], apoio: 1 },
-        { pergunta: 'O que muda no mês que vem?', certa: 'Vai trabalhar de manhã também', erradas: ['Vai virar gerente', 'Vai trabalhar só à noite', 'Vai mudar de loja'], apoio: 6 },
+        { pergunta: 'O que muda no mês que vem?', certa: 'Vai trabalhar de manhã também', erradas: ['Vai virar gerente', 'Vai trabalhar só à noite e nos fins de semana', 'Vai mudar para uma loja maior, perto de casa'], apoio: 6 },
         { pergunta: 'A que horas precisa acordar?', certa: 'Às seis', erradas: ['Às sete', 'Às cinco', 'Às oito'], apoio: 7 },
       ],
     },
