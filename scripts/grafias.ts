@@ -9,7 +9,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { entradasDasGrafias } from '../src/curso/grafias-entradas';
+import { chaveDeGrafia, entradasDasGrafias, GRAFIAS_DE_OUTRA } from '../src/curso/grafias-entradas';
 
 const RAIZ = process.cwd();
 const ARQUIVO = join(RAIZ, 'src/content/data/grafias.json');
@@ -43,14 +43,15 @@ export function gerarGrafias(): void {
   const grafias: Record<string, string[]> = {};
   entradas.forEach((e, i) => {
     const r = doPedido[String(i)]!;
-    const lista = new Set(grafias[e.t] ?? []);
+    const chave = chaveDeGrafia(e.t, e.base);
+    const lista = new Set(grafias[chave] ?? []);
     // Se o lema é verbo ou adjetivo em alguma entrada, nenhuma grafia dele perde a terminação.
     const conjuga = r.grafias.some(([, c]) => c);
     for (const [g] of r.grafias) {
       const daPeca = r.lema ? grafiaDaPeca(e.t, r.lema, g, conjuga) : null;
-      if (daPeca && daPeca !== e.t) lista.add(daPeca);
+      if (daPeca && daPeca !== e.t && !GRAFIAS_DE_OUTRA[e.t]?.includes(daPeca)) lista.add(daPeca);
     }
-    grafias[e.t] = [...lista].sort();
+    grafias[chave] = [...lista].sort();
   });
   const ordenado = Object.fromEntries(Object.entries(grafias).sort(([a], [b]) => a.localeCompare(b)));
   const novo = `${JSON.stringify({ versao: 1, grafias: ordenado }, null, 0)}\n`;

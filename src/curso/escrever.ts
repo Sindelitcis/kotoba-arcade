@@ -16,6 +16,7 @@ import { MODELOS, TAREFAS } from '../content/curso/tarefas';
 import type { Unidade } from '../content/curso';
 import { shuffle, type Rng } from '../core/rng';
 import { casar, ditadoDa, escritasDa, normalizar, type Conferencia, type Escrita, type Molde } from './exercicios';
+import { outrasFormas } from './grafias';
 import { exemplosDaUnidade, montarLinha, type Exemplo, type Peca } from './exemplos';
 import { itensAte, type ItemPratica } from './motor';
 import { boaParaProduzir, ordensAceitas, TEMPO_SEM_PARTICULA } from './prova';
@@ -81,9 +82,29 @@ const PARTICULA_WO: Escrita[] = escritasDa({ t: 'を', kana: 'を' });
 const IR_E_VIR = new Set(['行く', 'いく', '来る', 'くる', '帰る', 'かえる', '戻る', 'もどる', '出かける', 'でかける', '着く', 'つく', '引っ越す', 'ひっこす', '入る', 'はいる']);
 const deIrEVir = (q: Peca | undefined) => !!q && (IR_E_VIR.has(q.base ?? '') || IR_E_VIR.has(q.t));
 /** Hora, dia, mês: o に dele é de tempo e não vira へ (九時に行きます). */
-const deTempo = (q: Peca) => /[時分日曜月年]|ごろ$/u.test(q.t) || /(じ|ふん|ぷん|び|ようび|がつ|ねん|ごろ)$/u.test(q.kana) || TEMPO_SEM_PARTICULA.has(q.t);
+// Pelo fim da peça: 日本 tem 日 e não é tempo (日本へ来た valia só com に).
+const deTempo = (q: Peca) => /(時|分|日|曜日?|月|年|週|ごろ)$/u.test(q.t) || /(じ|ふん|ぷん|び|ようび|がつ|ねん|ごろ)$/u.test(q.kana) || TEMPO_SEM_PARTICULA.has(q.t);
 /** 〜たい (食べたい, 行きたかった): o objeto leva が ou を. */
 const deTai = (q: Peca) => /たい(です|でした|かった|かったです|ですか)?$/u.test(q.kana);
+
+/** Quem fala ou com quem se fala, que o japonês deixa de fora quando está claro. */
+const QUEM = new Set(['わたし', '私', 'あなた']);
+
+const PARTICULA_KARA: Escrita[] = escritasDa({ t: 'から', kana: 'から' });
+
+/** Verbos de que se recebe de alguém: だれにもらった e だれからもらった valem os dois. */
+const RECEBER = new Set(['もらう', '借りる', 'かりる', '習う', 'ならう', '教わる', 'おそわる']);
+/** Sair de um lugar: 駅を出る e 駅から出る valem os dois. */
+const SAIR = new Set(['出る', 'でる']);
+/** Verbos com objeto: com eles negativos, o は do objeto (肉は食べません) também pode ser を. */
+const COM_OBJETO = new Set(['しりません', '知りません', '見る', 'みる', '食べる', 'たべる', '飲む', 'のむ', '知る', 'しる', '読む', 'よむ', '書く', 'かく', '聞く', 'きく', '買う', 'かう', '使う', 'つかう', '吸う', 'すう', 'する', '作る', 'つくる']);
+const baseDe = (q: Peca | undefined) => q?.base ?? q?.t ?? '';
+
+/**
+ * Sobrenomes que o curso escreve em kana e o teclado japonês põe em kanji (たなか → 田中). さとう só
+ * com さん depois: sozinho é açúcar.
+ */
+const SOBRENOMES: Readonly<Record<string, string>> = { たなか: '田中', やまだ: '山田', すずき: '鈴木', きむら: '木村', さとう: '佐藤' };
 
 /**
  * As vagas de uma ordem, com as variações que continuam certas: は no lugar de が antes de すき,
@@ -96,6 +117,13 @@ function vagasDe(ps: readonly Peca[]): Escrita[][] {
     const vaga = escritasDa(p);
     const antes = ps[i - 1];
     const resto = ps.slice(i + 1);
+    const nome = SOBRENOMES[p.t];
+    if (nome && (p.t !== 'さとう' || resto[0]?.t === 'さん')) vaga.push({ t: nome });
+    // Do português para o japonês, a outra forma certa vale (はたち ou にじゅっさい); no ditado, não.
+    for (const t of outrasFormas(p.t)) vaga.push({ t: normalizar(t) });
+    if (p.t === 'に' && antes && RECEBER.has(baseDe(resto[0]))) vaga.push(...PARTICULA_KARA);
+    if (p.t === 'を' && SAIR.has(baseDe(resto[0]))) vaga.push(...PARTICULA_KARA);
+    if (p.t === 'は' && antes && !QUEM.has(antes.t) && !PERGUNTA.has(antes.t) && !TEMPO_SEM_PARTICULA.has(antes.t) && resto.length >= 1 && negativa(resto[0]!) && COM_OBJETO.has(baseDe(resto[0]))) vaga.push(...PARTICULA_WO);
     if (p.t === 'が' && antes && !PERGUNTA.has(antes.t) && resto.some((q) => GOSTO_E_SABER.has(q.t) || GOSTO_E_SABER.has(q.base ?? ''))) vaga.push(...PARTICULA_WA);
     if (p.t === 'を' && resto.some(negativa)) vaga.push(...PARTICULA_WA);
     if (p.t === 'は' && antes && TEMPO_SEM_PARTICULA.has(antes.t)) vaga.push({ t: '' });
@@ -108,8 +136,6 @@ function vagasDe(ps: readonly Peca[]): Escrita[][] {
   });
 }
 
-/** Quem fala ou com quem se fala, que o japonês deixa de fora quando está claro. */
-const QUEM = new Set(['わたし', '私', 'あなた']);
 
 /** Os moldes que valem para a frase: cada ordem certa, com e sem わたしは (ou あなたは). */
 export function moldesDaFrase(e: Exemplo): Molde[] {
@@ -139,8 +165,12 @@ export function conferirFrase(digitado: string, e: Exemplo): Conferencia | null 
  * modelo (auditoria de prática, segunda rodada, 03/12/2026).
  */
 export function fraseCasual(e: Exemplo): boolean {
-  const fim = e.kana.replace(/[。、？！?!\s]/gu, '').replace(/(か|ね|よ|の)+$/u, '');
-  if (/(です|ます|ません|ました|ませんでした|ましょう|ください|でしょう|でした)$/u.test(fim)) return false;
+  const inteira = e.kana.replace(/[。、？！?!\s]/gu, '');
+  // Pedido com て (まって, 見せて), citação com って (こないって) e かな (雨かな) são de amigo.
+  if (/(て|で|かな)$/u.test(inteira)) return true;
+  const fim = inteira.replace(/(かな|か|ね|よ|の|な)+$/u, '');
+  // なさい é ordem de professor ou de pai, não fala de amigo (開きなさい).
+  if (/(です|ます|ません|ました|ませんでした|ましょう|ください|でしょう|でした|なさい)$/u.test(fim)) return false;
   return /(る|う|く|ぐ|す|つ|ぬ|ぶ|む|た|だ|ない|い)$/u.test(fim);
 }
 

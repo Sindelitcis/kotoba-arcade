@@ -857,6 +857,12 @@ export const TEMPO_SEM_PARTICULA: ReadonlySet<string> = new Set([
   'こんげつ', '今月', 'らいげつ', '来月', 'せんげつ', '先月', 'ことし', '今年', 'らいねん', '来年', 'きょねん', '去年', 'いつも', 'ときどき', 'よく',
 ]);
 
+/**
+ * Advérbios que andam pela frase como a palavra de tempo: もうごはんを食べました e ごはんをもう食べました
+ * valem os dois (auditoria dos 5 pilares, terceira rodada: só a ordem do modelo valia).
+ */
+const ADVERBIO_SOLTO: ReadonlySet<string> = new Set(['もう', 'まだ', 'ぜんぜん', '全然', 'あまり', 'たいてい', 'また']);
+
 /** Peça que só pode estar num pedaço móvel: nome (sem forma de verbo ou adjetivo) ou の, さん, と, や. */
 const nominal = (p: Peca): boolean => !p.base && !LIGA.has(p.t) && (!GRAMATICA_EM_KANA.has(p.t) || CABE_NO_PEDACO.has(p.t));
 
@@ -874,7 +880,7 @@ export function ordensAceitas(e: Exemplo): string[] {
   let atual: Peca[] = [];
   for (const [i, p] of e.pecas.entries()) {
     const seguinte = e.pecas[i + 1];
-    if (atual.length === 0 && TEMPO_SEM_PARTICULA.has(p.t) && seguinte && !GRAMATICA_EM_KANA.has(seguinte.t)) {
+    if (atual.length === 0 && (TEMPO_SEM_PARTICULA.has(p.t) || ADVERBIO_SOLTO.has(p.t)) && seguinte && !GRAMATICA_EM_KANA.has(seguinte.t)) {
       pedacos.push([p.t]);
       continue;
     }

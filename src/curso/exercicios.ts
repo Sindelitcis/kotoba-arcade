@@ -10,7 +10,7 @@
 import { GRAMATICA, UNIDADES, type Unidade } from '../content/curso';
 import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
 import { kataToHira } from '../core/kana';
-import { comAlgarismos, grafiasDe } from './grafias';
+import { comAlgarismos, comContador, grafiasDe } from './grafias';
 import { shuffle, type Rng } from '../core/rng';
 import { exemplosDaUnidade, type Exemplo, type Peca } from './exemplos';
 
@@ -288,11 +288,11 @@ export type Molde = readonly (readonly Escrita[])[];
 const SOM_DA_PARTICULA: Readonly<Record<string, string>> = { は: 'わ', へ: 'え', を: 'お' };
 
 /** Os jeitos de escrever a peça: com kanji ou em kana (o teclado japonês converte, o romaji não). */
-export function escritasDa(p: { t: string; kana: string }): Escrita[] {
+export function escritasDa(p: { t: string; kana: string; base?: string }): Escrita[] {
   const out: Escrita[] = [];
   // Com kanji, em kana, com outra grafia que o teclado japonês põe (だいがく → 大学, `grafias.ts`) e
   // com o número em algarismos (九時 → 9時). A gramática em kana fica só em kana: は não vira 葉.
-  const outras = GRAMATICA_EM_KANA.has(p.t) ? [] : [...grafiasDe(p.t), comAlgarismos(p.t) ?? ''];
+  const outras = GRAMATICA_EM_KANA.has(p.t) ? [] : [...grafiasDe(p.t, p.base), comAlgarismos(p.t) ?? '', ...comContador(p.t)];
   for (const t of [normalizar(p.t), normalizar(p.kana), ...outras.map(normalizar)]) if (t && !out.some((x) => x.t === t)) out.push({ t });
   const som = SOM_DA_PARTICULA[p.t];
   if (som) out.push({ t: som, falada: p.t });
@@ -300,7 +300,7 @@ export function escritasDa(p: { t: string; kana: string }): Escrita[] {
 }
 
 /** O molde de uma frase: uma vaga por peça, na ordem dela. */
-export const moldeDe = (pecas: readonly { t: string; kana: string }[]): Escrita[][] => pecas.filter((p) => normalizar(p.t) !== '').map(escritasDa);
+export const moldeDe = (pecas: readonly { t: string; kana: string; base?: string }[]): Escrita[][] => pecas.filter((p) => normalizar(p.t) !== '').map(escritasDa);
 
 export interface Conferencia {
   /** As partículas escritas como se falam (は escrita わ), para o aviso. */

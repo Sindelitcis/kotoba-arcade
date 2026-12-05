@@ -107,7 +107,7 @@ describe('o enunciado diz quando a frase é casual', () => {
 // Como o furigana: texto novo pede `npm run grafias`, senão a palavra nova volta a recusar o kanji.
 describe('grafias.json cobre o curso', () => {
   it('toda peça e toda palavra do curso passou pelo npm run grafias', () => {
-    const faltam = [...new Set(entradasDasGrafias().map((e) => e.t))].filter((k) => !temGrafias(k));
+    const faltam = entradasDasGrafias().filter((e) => !temGrafias(e.t, e.base)).map((e) => `${e.t}|${e.base ?? ''}`);
     expect(faltam, 'rode npm run grafias').toEqual([]);
   });
   it('as grafias de verbo trazem a terminação', () => {

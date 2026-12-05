@@ -16,7 +16,15 @@ export interface EntradaDeGrafia {
   lema: string;
   /** O kanji do sentido: o que o curso usa (行く) ou o do mapa de homófonos. Vazio: o gerador decide. */
   ancoras: string[];
+  /** A base da peça no exemplo (起きる para おきます): separa おきます de 起きる da de 置く. */
+  base?: string;
 }
+
+/**
+ * A chave em grafias.json: a peça em hiragana e, quando o exemplo diz de que palavra ela é, a base.
+ * Sem a base, おきます de 起きる aceitava 置きます (auditoria dos 5 pilares, terceira rodada).
+ */
+export const chaveDeGrafia = (t: string, base?: string): string => (base ? `${kataToHira(t)}|${base}` : kataToHira(t));
 
 /**
  * Palavras que o curso escreve em kana e que têm homófono na lista do JLPT: o kanji de cada sentido
@@ -60,6 +68,19 @@ export const HOMOFONOS: Readonly<Record<string, readonly string[]>> = {
   へん: ['変'],
 };
 
+/**
+ * Grafias que o JMdict dá para a leitura mas são de outra palavra ou de outro sentido: つま com 夫 ou
+ * 端 não é "esposa", むすこ com 息 não é "filho", 始めて é "começar", não "pela primeira vez", e 二十
+ * sozinho é o número, não "vinte anos" (auditoria dos 5 pilares, terceira rodada, 04/12/2026).
+ */
+export const GRAFIAS_DE_OUTRA: Readonly<Record<string, readonly string[]>> = {
+  つま: ['夫', '端'],
+  むすこ: ['息'],
+  はじめて: ['始めて'],
+  はじめまして: ['始めまして'],
+  はたち: ['二十'],
+};
+
 const KANJI = /[\u4e00-\u9fff\u3005]/u;
 const temHiragana = (s: string) => /[ぁ-ゖ]/u.test(s);
 // Palavra em katakana (クラス, ボタン) não tem kanji: a de mesma leitura é outra (暮す, 牡丹).
@@ -85,10 +106,10 @@ export function entradasDasGrafias(): EntradaDeGrafia[] {
     return c && c.size === 1 ? [...c] : [];
   };
   const out = new Map<string, EntradaDeGrafia>();
-  const por = (t: string, lema: string, ancoras: string[]) => {
+  const por = (t: string, lema: string, ancoras: string[], base?: string) => {
     if (temKatakana(t)) return;
-    const e = { t, lema: kataToHira(lema), ancoras };
-    if (!KANJI.test(e.t) && temHiragana(e.t)) out.set(`${e.t} ${e.lema} ${ancoras.join(',')}`, e);
+    const e: EntradaDeGrafia = { t, lema: kataToHira(lema), ancoras, ...(base ? { base } : {}) };
+    if (!KANJI.test(e.t) && temHiragana(e.t)) out.set(`${e.t} ${e.lema} ${ancoras.join(',')} ${base ?? ''}`, e);
   };
   for (const u of UNIDADES) {
     for (const p of palavrasDa(u)) if (!KANJI.test(p.jp)) por(p.jp, p.kana, ancorasDe(kataToHira(p.kana)));
@@ -96,8 +117,8 @@ export function entradasDasGrafias(): EntradaDeGrafia[] {
       for (const p of e.pecas) {
         if (GRAMATICA_EM_KANA.has(p.t) || p.t === '、') continue;
         if (!p.base) por(p.t, p.kana, ancorasDe(kataToHira(p.kana)));
-        else if (KANJI.test(p.base)) por(p.t, leitura.get(p.base) ?? '', [p.base]);
-        else por(p.t, p.base, ancorasDe(kataToHira(p.base)));
+        else if (KANJI.test(p.base)) por(p.t, leitura.get(p.base) ?? '', [p.base], p.base);
+        else por(p.t, p.base, ancorasDe(kataToHira(p.base)), p.base);
       }
   }
   return [...out.values()].sort((a, b) => a.t.localeCompare(b.t) || a.lema.localeCompare(b.lema));
