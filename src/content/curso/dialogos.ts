@@ -301,7 +301,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
     contexto: 'Num dia de inverno, o professor Tanaka e o Rafael falam do tempo.',
     falas: [
       { quem: 'Tanaka', pecas: ['さむく<さむい', 'なりました', 'ね'], pt: 'Esfriou, né?' },
-      { quem: 'Rafael', pecas: ['はい', '、', 'きょう', 'は', 'とても', 'さむい', 'です'], pt: 'Sim, hoje está muito frio.' },
+      { quem: 'Rafael', pecas: ['はい', '、', '今日', 'は', 'とても', 'さむい', 'です'], pt: 'Sim, hoje está muito frio.' },
       { quem: 'Tanaka', pecas: ['あした', 'は', 'ゆき', 'でしょう'], pt: 'Amanhã provavelmente vai nevar.' },
       { quem: 'Rafael', pecas: ['ブラジル', 'の', 'ふゆ', 'は', '日本', 'の', 'ふゆ', 'より', 'あたたかい', 'です'], pt: 'O inverno do Brasil é mais quente que o do Japão.' },
       { quem: 'Tanaka', pecas: ['ラファエル', 'さん', 'は', 'いつ', 'が', '一番', '好き', 'です', 'か'], fim: '？', pt: 'Rafael, de que época do ano você mais gosta?' },
@@ -441,7 +441,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
     contexto: 'Primeiro dia na konbini. O Rafael conhece a senpai, que ensina as frases do caixa.',
     falas: [
       { quem: 'Rafael', pecas: ['はじめまして', '、', 'ラファエル', 'と', 'もうします<もうす'], pt: 'Muito prazer, eu me chamo Rafael.' },
-      { quem: 'Rafael', pecas: ['きょう', 'から', 'おせわになります'], pt: 'A partir de hoje, conto com a sua ajuda.', nota: 'きょうから おせわになります: o que se diz no primeiro dia de trabalho.' },
+      { quem: 'Rafael', pecas: ['今日', 'から', 'おせわになります'], pt: 'A partir de hoje, conto com a sua ajuda.', nota: 'きょうから おせわになります: o que se diz no primeiro dia de trabalho.' },
       { quem: 'Rafael', pecas: ['よろしくおねがいします'], pt: 'Muito obrigado desde já.' },
       { quem: 'Senpai', pecas: ['こちらこそ', '、', 'よろしくおねがいします'], pt: 'Eu é que agradeço.' },
       { quem: 'Senpai', pecas: ['おきゃくさま', 'が', '来たら=きたら<来る', '、', 'いらっしゃいませ<いらっしゃる', 'と', '言って=いって<言う', 'ください'], pt: 'Quando entrar um cliente, diga "seja bem-vindo".', nota: 'いらっしゃいませ: "seja bem-vindo", o いらっしゃる do keigo. Todo funcionário diz quando entra alguém; o cliente não responde.' },
@@ -457,7 +457,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
     titulo: 'As regras da fábrica',
     contexto: 'No primeiro dia na fábrica, o chefe explica as regras ao Rafael.',
     falas: [
-      { quem: 'Chefe', pecas: ['工場', 'で', 'は', 'せいふく', 'を', 'きなければ<きる', 'なりません<なる'], pt: 'Na fábrica, é obrigatório vestir o uniforme.' },
+      { quem: 'Chefe', pecas: ['工場', 'で', 'は', 'せいふく', 'を', '着なければ=きなければ<着る', 'なりません<なる'], pt: 'Na fábrica, é obrigatório vestir o uniforme.' },
       { quem: 'Chefe', pecas: ['てぶくろ', 'も', 'かならず', 'して<する', 'ください'], pt: 'E use luvas sempre.' },
       { quem: 'Rafael', pecas: ['土曜日', 'も', '来なければ=こなければ<来る', 'なりません<なる', 'か'], fim: '？', pt: 'Tenho de vir no sábado também?' },
       { quem: 'Chefe', pecas: ['いいえ', '、', '土曜日', 'は', '来なくても=こなくても<来る', 'いい', 'です'], pt: 'Não, no sábado não precisa vir.' },
@@ -487,9 +487,9 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
     contexto: 'Na cozinha, a amiga Yamada ensina o Rafael a fazer missoshiru, no casual.',
     falas: [
       { quem: 'Rafael', pecas: ['みそしる', 'の', '作り方=つくりかた<作る', 'を', 'おしえて<おしえる'], pt: 'Me ensina a fazer sopa de missô?', nota: 'Entre amigos, o pedido é só a forma て: おしえて.' },
-      { quem: 'Yamada', pecas: ['まず', '、', 'なべ', 'に', 'お水', 'を', 'いれて<いれる', '、', 'わかして<わかす', 'ね'], pt: 'Primeiro, põe água na panela e deixa ferver.' },
-      { quem: 'Yamada', pecas: ['それから', '、', 'やさい', 'を', 'いれる'], pt: 'Depois, põe os legumes.' },
-      { quem: 'Yamada', pecas: ['そして', '、', 'みそ', 'を', 'いれて<いれる', '、', 'まぜる'], pt: 'E aí põe o missô e mistura.' },
+      { quem: 'Yamada', pecas: ['まず', '、', 'なべ', 'に', 'お水', 'を', '入れて=いれて<入れる', '、', 'わかして<わかす', 'ね'], pt: 'Primeiro, põe água na panela e deixa ferver.' },
+      { quem: 'Yamada', pecas: ['それから', '、', '野菜', 'を', '入れる'], pt: 'Depois, põe os legumes.' },
+      { quem: 'Yamada', pecas: ['そして', '、', 'みそ', 'を', '入れて=いれて<入れる', '、', 'まぜる'], pt: 'E aí põe o missô e mistura.' },
       { quem: 'Rafael', pecas: ['私', 'が', 'やって<やる', 'みる', 'ね'], pt: 'Deixa eu tentar.' },
       { quem: 'Rafael', pecas: ['まぜながら<まぜる', '、', '味', 'を', '見る=みる', 'ね'], pt: 'Vou provando enquanto mexo.' },
       { quem: 'Yamada', pecas: ['おいしそう<おいしい', 'だ', 'ね'], pt: 'Tá com cara de gostoso!' },
@@ -544,7 +544,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
     titulo: 'O caminho da biblioteca',
     contexto: 'Na rua, uma senhora pergunta ao Rafael como chegar à biblioteca.',
     falas: [
-      { quem: 'Senhora', pecas: ['すみません', '、', '図書館', 'へ', 'の', '道', 'を', 'おしえて<おしえる', 'くれません<くれる', 'か'], fim: '？', pt: 'Com licença, pode me ensinar o caminho até a biblioteca?' },
+      { quem: 'Senhora', pecas: ['すみません', '、', '図書館', 'へ', 'の', '道', 'を', '教えて=おしえて<教える', 'くれません<くれる', 'か'], fim: '？', pt: 'Com licença, pode me ensinar o caminho até a biblioteca?' },
       { quem: 'Rafael', pecas: ['この', '道', 'を', 'まっすぐ', '行って=いって<行く', 'ください'], pt: 'Siga reto por esta rua.' },
       { quem: 'Rafael', pecas: ['二つ目', 'の', 'かど', 'を', '右', 'に', 'まがる', 'と', '、', '公園', 'が', 'あります'], pt: 'Virando à direita na segunda esquina, tem um parque.' },
       { quem: 'Rafael', pecas: ['図書館', 'は', '公園', 'の', 'となり', 'です'], pt: 'A biblioteca fica ao lado do parque.' },
@@ -591,7 +591,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
       { quem: 'Tanaka', pecas: ['日本', 'の', 'せいかつ', 'は', 'どう', 'でした', 'か'], fim: '？', pt: 'Como foi a vida no Japão?' },
       { quem: 'Rafael', pecas: ['とても', '楽しかった=たのしかった<楽しい', 'です'], pt: 'Foi muito boa.' },
       { quem: 'Rafael', pecas: ['でも', '、', 'もっと', '日本語', 'を', '勉強すれば=べんきょうすれば<勉強する', 'よかった<いい', 'です'], pt: 'Mas eu devia ter estudado mais japonês.' },
-      { quem: 'Tanaka', pecas: ['ラファエル', 'さん', 'の', '日本語', 'は', 'じょうず', 'に', 'なりました', 'よ'], pt: 'O seu japonês ficou bom, viu?' },
+      { quem: 'Tanaka', pecas: ['ラファエル', 'さん', 'の', '日本語', 'は', '上手', 'に', 'なりました', 'よ'], pt: 'O seu japonês ficou bom, viu?' },
       { quem: 'Rafael', pecas: ['ブラジル', 'に', '帰っても=かえっても<帰る', '、', '勉強', 'を', 'つづける', 'つもり', 'です'], pt: 'Mesmo voltando ao Brasil, pretendo continuar estudando.' },
       { quem: 'Tanaka', pecas: ['また', '日本', 'に', '来たら=きたら<来る', 'どう', 'です', 'か'], fim: '？', pt: 'Que tal voltar ao Japão um dia?' },
       { quem: 'Rafael', pecas: ['はい', '、', 'いつか', 'かならず', 'もどります<もどる'], pt: 'Sim, algum dia eu volto, sem falta.' },

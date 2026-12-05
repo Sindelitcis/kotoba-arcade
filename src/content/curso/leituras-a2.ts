@@ -28,7 +28,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
   'a2-03': {
     titulo: 'O dia da mudança',
     frases: [
-      { pecas: ['きょう', 'は', 'ひっこし', 'です'], pt: 'Hoje é dia de mudança.' },
+      { pecas: ['今日', 'は', 'ひっこし', 'です'], pt: 'Hoje é dia de mudança.' },
       { pecas: ['友だち', 'が', '来て=きて<来る', '、', '重い', 'かぐ', 'を', '運んで=はこんで<運ぶ', 'くれました<くれる'], pt: 'Um amigo veio e carregou os móveis pesados para mim.' },
       { pecas: ['ダンボール', 'は', 'きのう', 'の', 'ばん', 'に', 'かたづけて<かたづける', 'おきました<おく'], pt: 'As caixas, eu já tinha arrumado ontem à noite.' },
       { pecas: ['あとで', 'となり', 'の', '人', 'に', 'あいさつしました<あいさつする'], pt: 'Depois, fui me apresentar ao vizinho.' },
@@ -60,7 +60,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
     frases: [
       { pecas: ['きのう', 'デパート', 'で', 'シャツ', 'を', '買いました=かいました<買う'], pt: 'Ontem comprei uma camisa na loja de departamentos.' },
       { pecas: ['でも', '、', 'うち', 'で', 'きたら<きる', '、', 'きつかった<きつい', 'です'], pt: 'Mas, quando vesti em casa, estava apertada.' },
-      { pecas: ['きょう', '店', 'へ', '行って=いって<行く', '、', '店員', 'に', '話しました=はなしました<話す'], pt: 'Hoje fui à loja e falei com o atendente.' },
+      { pecas: ['今日', '店', 'へ', '行って=いって<行く', '、', '店員', 'に', '話しました=はなしました<話す'], pt: 'Hoje fui à loja e falei com o atendente.' },
       { pecas: ['レシート', 'が', 'あった<あります', 'ので', '、', 'こうかん', 'できました<できる'], pt: 'Como eu tinha o recibo, deu para trocar.' },
       { pecas: ['新しい', 'シャツ', 'は', 'ぴったり', 'です'], pt: 'A camisa nova ficou certinha.' },
     ],
@@ -100,7 +100,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
     titulo: 'As regras da fábrica',
     frases: [
       { pecas: ['工場', 'に', 'は', 'きそく', 'が', '多い', 'です'], pt: 'Na fábrica há muitas regras.' },
-      { pecas: ['中', 'で', 'は', 'せいふく', 'を', 'きなければ<きる', 'なりません<なる'], pt: 'Lá dentro, é obrigatório vestir o uniforme.' },
+      { pecas: ['中', 'で', 'は', 'せいふく', 'を', '着なければ=きなければ<着る', 'なりません<なる'], pt: 'Lá dentro, é obrigatório vestir o uniforme.' },
       { pecas: ['てぶくろ', 'と', 'マスク', 'も', 'かならず', 'つけます<つける'], pt: 'Luvas e máscara também, sempre.' },
       { pecas: ['きけん', 'です', 'から', '、', '工場', 'の', '中', 'で', 'は', 'はしって<はしる', 'は', 'いけません'], pt: 'Como é perigoso, não se pode correr dentro da fábrica.' },
       { pecas: ['きそく', 'を', 'まもれば<まもる', '、', '安心', 'です'], pt: 'Seguindo as regras, dá para ficar tranquilo.' },
@@ -119,9 +119,9 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
   'a2-12': {
     titulo: 'Curry em casa',
     frases: [
-      { pecas: ['きょう', 'は', 'うち', 'で', 'カレー', 'を', '作って=つくって<作る', 'みました<みる'], pt: 'Hoje experimentei fazer curry em casa.' },
+      { pecas: ['今日', 'は', 'うち', 'で', 'カレー', 'を', '作って=つくって<作る', 'みました<みる'], pt: 'Hoje experimentei fazer curry em casa.' },
       { pecas: ['なべ', 'で', '牛肉', 'と', '野菜', 'を', 'いためました<いためる'], pt: 'Refoguei a carne e os legumes na panela.' },
-      { pecas: ['それから', '、', 'お水', 'を', 'いれて<いれる', '、', 'にました<にる'], pt: 'Depois, pus água e deixei cozinhar.' },
+      { pecas: ['それから', '、', 'お水', 'を', '入れて=いれて<入れる', '、', 'にました<にる'], pt: 'Depois, pus água e deixei cozinhar.' },
       { pecas: ['ラジオ', 'を', '聞きながら=ききながら<聞く', '待ちました=まちました<待つ'], pt: 'Esperei ouvindo rádio.' },
       { pecas: ['味', 'は', 'ちょっと', 'からかった<からい', 'です', 'が', '、', 'おいしかった<おいしい', 'です'], pt: 'Ficou um pouco apimentado, mas estava gostoso.' },
     ],
@@ -132,7 +132,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['日曜日', 'は', 'ひま', 'でした'], pt: 'No domingo, eu estava livre.' },
       { pecas: ['友だち', 'を', 'さそって<さそう', '、', 'カラオケ', 'へ', '行きました=いきました<行く'], pt: 'Chamei um amigo e fomos ao karaokê.' },
       { pecas: ['アニメ', 'の', '歌', 'を', '歌ったり=うたったり<歌う', '、', 'おどったり<おどる', 'しました<する'], pt: 'Cantamos músicas de anime, dançamos, essas coisas.' },
-      { pecas: ['あとで', '海', 'の', 'ちかく', 'を', '歩きました=あるきました<歩く'], pt: 'Depois, caminhamos perto do mar.' },
+      { pecas: ['あとで', '海', 'の', '近く', 'を', '歩きました=あるきました<歩く'], pt: 'Depois, caminhamos perto do mar.' },
       { pecas: ['とても', '楽しかった=たのしかった<楽しい', 'です'], pt: 'Foi muito divertido.' },
       { pecas: ['来週', 'も', 'また', 'いっしょに', '行きたい=いきたい<行く', 'です'], pt: 'Quero ir junto de novo na semana que vem.' },
     ],
@@ -196,7 +196,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['去年', 'は', '日本語', 'が', 'あまり', '話せません=はなせません<話す', 'でした'], pt: 'No ano passado, ele quase não falava japonês.' },
       { pecas: ['今', 'は', '仕事', 'で', 'も', '日本語', 'を', '使って=つかって<使う', 'います'], pt: 'Agora, usa japonês até no trabalho.' },
       { pecas: ['たくさん', 'の', '思い出', 'が', 'できました<できる'], pt: 'Ficaram muitas lembranças.' },
-      { pecas: ['もっと', 'はやく<はやい', '日本', 'に', '来れば=くれば<来る', 'よかった<いい', 'と', '思います=おもいます<思う'], pt: 'Ele acha que devia ter vindo para o Japão antes.' },
+      { pecas: ['もっと', '早く=はやく<早い', '日本', 'に', '来れば=くれば<来る', 'よかった<いい', 'と', '思います=おもいます<思う'], pt: 'Ele acha que devia ter vindo para o Japão antes.' },
     ],
   },
 };

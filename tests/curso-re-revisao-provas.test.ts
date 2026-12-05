@@ -87,8 +87,8 @@ describe('Crítico 2: o montar só aceita ordens certas', () => {
     expect(ordensAceitas(e!).map((o) => o.replace(/ /g, ''))).toContain('テレビをきのう見ました');
   });
 
-  it('a palavra de tempo antes de より não vira pedaço (きょうは きのうより さむい)', () => {
-    const e = todas().find((x) => x.jp === 'きょうはきのうよりさむいです。');
+  it('a palavra de tempo antes de より não vira pedaço (今日は きのうより さむい)', () => {
+    const e = todas().find((x) => x.jp === '今日はきのうよりさむいです。');
     expect(e).toBeDefined();
     expect(ordensAceitas(e!)).toHaveLength(1);
   });

@@ -29,7 +29,7 @@ describe('o Escrever aceita as respostas certas que recusava', () => {
     ['わたしははたちです', 'わたしは20歳です', 'vinte anos em algarismo'],
     ['わたしははたちです', 'わたしはにじゅっさいです', 'にじゅっさい'],
     ['わたしははたちです', '20さいです', 'sem わたしは'],
-    ['たなかさん、きょう来ないって', '田中さんきょう来ないって', 'sobrenome em kanji'],
+    ['たなかさん、今日来ないって', '田中さん今日来ないって', 'sobrenome em kanji'],
     ['たなかさんは来るかな', '田中さんは来るかな', 'sobrenome em kanji'],
     ['東口を出ます', '東口から出ます', 'から com 出る'],
     ['だれにもらいましたか', 'だれからもらいましたか', 'から com もらう'],
@@ -84,7 +84,7 @@ describe('o kanji de outra palavra não vale', () => {
 describe('o aviso de frase casual', () => {
   it('かな e って são de amigo', () => {
     expect(fraseCasual(ex('あしたは雨かな'))).toBe(true);
-    expect(fraseCasual(ex('たなかさん、きょう来ないって'))).toBe(true);
+    expect(fraseCasual(ex('たなかさん、今日来ないって'))).toBe(true);
     expect(fraseCasual(ex('あしたは休みだって'))).toBe(true);
   });
   it('なさい não é de amigo', () => {

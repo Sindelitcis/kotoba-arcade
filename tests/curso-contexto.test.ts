@@ -41,7 +41,7 @@ describe('atendimento com a fala de atendimento', () => {
 
   it('o primeiro dia na konbini ensina いらっしゃいませ, おまちください e かしこまりました', () => {
     const d = dialogo('a2-09').map((f) => f.jp).join('');
-    for (const x of ['いらっしゃいませ', 'お待ちください', 'かしこまりました', 'きょうからおせわになります']) expect(d).toContain(x);
+    for (const x of ['いらっしゃいませ', 'お待ちください', 'かしこまりました', '今日からおせわになります']) expect(d).toContain(x);
     // E a escuta do primeiro dia é na konbini, não em reunião de escritório.
     expect(escuta('a2-09').tarefa!.falas.map((f) => f.jp).join('')).not.toMatch(/かいぎ|かちょう/);
   });

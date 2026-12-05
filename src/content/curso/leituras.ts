@@ -225,7 +225,7 @@ const LEITURAS_A1: Readonly<Record<string, LeituraLinhas>> = {
   'a1-19': {
     titulo: 'O tempo',
     frases: [
-      { pecas: ['きょう', 'は', 'いい', '天気', 'です', 'ね'], pt: 'Hoje o tempo está bom, né?' },
+      { pecas: ['今日', 'は', 'いい', '天気', 'です', 'ね'], pt: 'Hoje o tempo está bom, né?' },
       { pecas: ['あした', 'は', 'くもり', 'でしょう'], pt: 'Amanhã deve ficar nublado.' },
       { pecas: ['わたし', 'は', 'なつ', 'が', '一番', '好き', 'です'], pt: 'O verão é a estação de que mais gosto.' },
       { pecas: ['日本', 'の', 'なつ', 'は', 'とても', 'あつい', 'です'], pt: 'O verão do Japão é muito quente.' },

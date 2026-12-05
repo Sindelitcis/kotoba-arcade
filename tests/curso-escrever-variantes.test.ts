@@ -30,8 +30,8 @@ describe('a frase digitada aceita o que é certo', () => {
     ['ごぜん九時ですか', '午前九時ですか', 'ごぜん em kanji'],
     ['ごぜん九時ですか', 'ごぜん9時ですか', 'hora em algarismo'],
     ['ごぜん九時ですか', 'ごぜん９時ですか', 'algarismo de largura cheia'],
-    ['だいがくへ行きます', 'だいがくにいきます', 'に no lugar de へ com 行く'],
-    ['だいがくへ行きます', '大学へ行きます', 'だいがく em kanji'],
+    ['大学へ行きます', 'だいがくにいきます', 'に no lugar de へ com 行く'],
+    ['大学へ行きます', 'だいがくへいきます', '大学 em kana'],
     ['おにぎりが食べたいです', 'おにぎりをたべたいです', 'を com 〜たい'],
     ['こうえんであそぶ', '公園で遊ぶ', 'kanji do teclado no verbo'],
     ['母はうちにいます', 'ははは家にいます', 'うち como 家'],
@@ -46,7 +46,7 @@ describe('a frase digitada aceita o que é certo', () => {
 
 describe('e continua recusando o errado', () => {
   const erradas: [string, string, string][] = [
-    ['だいがくへ行きます', 'だいがくでいきます', 'で não é destino'],
+    ['大学へ行きます', 'だいがくでいきます', 'で não é destino'],
     ['母はうちにいます', 'ははわうちわいます', 'に não se escreve わ'],
     ['あなたは先生です', 'あなたはせんせいだ', 'outra forma'],
     ['おにぎりが食べたいです', 'おにぎりにたべたいです', 'に com 〜たい'],
@@ -99,7 +99,7 @@ describe('o enunciado diz quando a frase é casual', () => {
   it('casual sem です nem ます; educada não', () => {
     expect(fraseCasual(ex('こうえんであそぶ'))).toBe(true);
     expect(fraseCasual(ex('テレビは見ない'))).toBe(true);
-    expect(fraseCasual(ex('だいがくへ行きます'))).toBe(false);
+    expect(fraseCasual(ex('大学へ行きます'))).toBe(false);
     expect(fraseCasual(ex('ごぜん九時ですか'))).toBe(false);
   });
 });

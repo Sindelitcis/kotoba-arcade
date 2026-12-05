@@ -256,7 +256,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['うち', 'で', 'べんきょうします<べんきょうする'], pt: 'Estudo em casa.' },
     { pecas: ['いつも', 'うち', 'で', '本', 'を', '読みます=よみます<読む'], pt: 'Sempre leio livros em casa.' },
     { pecas: ['コンビニ', 'で', 'おにぎり', 'を', 'かいました<かう'], pt: 'Comprei onigiri na konbini.' },
-    { pecas: ['だいがく', 'で', '日本語', 'を', 'べんきょうします<べんきょうする'], pt: 'Estudo japonês na universidade.' },
+    { pecas: ['大学', 'で', '日本語', 'を', 'べんきょうします<べんきょうする'], pt: 'Estudo japonês na universidade.' },
     { pecas: ['きのう', 'は', 'うち', 'で', '休みました=やすみました<休む'], pt: 'Ontem descansei em casa.' },
   ],
 
@@ -264,7 +264,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
   'he-ni-destino': [
     { pecas: ['駅', 'へ', '行きます=いきます<行く'], pt: 'Vou para a estação.' },
     { pecas: ['あした', 'コンビニ', 'に', '行きます=いきます<行く'], pt: 'Amanhã vou à konbini.' },
-    { pecas: ['だいがく', 'へ', '行きます=いきます<行く'], pt: 'Vou para a universidade.' },
+    { pecas: ['大学', 'へ', '行きます=いきます<行く'], pt: 'Vou para a universidade.' },
     { pecas: ['きのう', '駅', 'に', '行きました=いきました<行く'], pt: 'Ontem fui à estação.' },
     { pecas: ['あした', 'は', 'コンビニ', 'へ', '行きません=いきません<行く'], pt: 'Amanhã não vou à konbini.' },
   ],
@@ -273,7 +273,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['バス', 'で', 'うち', 'へ', 'かえります<かえる'], pt: 'Volto para casa de ônibus.' },
     { pecas: ['タクシー', 'で', '駅', 'へ', '行きます=いきます<行く'], pt: 'Vou de táxi para a estação.' },
     { pecas: ['何=なに', 'で', '行きます=いきます<行く', 'か'], pt: 'Você vai de quê?' },
-    { pecas: ['じてんしゃ', 'で', 'だいがく', 'に', '行きます=いきます<行く'], pt: 'Vou de bicicleta para a universidade.' },
+    { pecas: ['じてんしゃ', 'で', '大学', 'に', '行きます=いきます<行く'], pt: 'Vou de bicicleta para a universidade.' },
   ],
   'iku-kuru-kaeru': [
     { pecas: ['たなか', 'さん', 'は', 'あした', '来ます'], pt: 'O Tanaka vem amanhã.' },
@@ -583,7 +583,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['うち', 'に', 'かえって<かえる', 'から', '、', 'ごはん', 'を', '食べます=たべます<食べる'], pt: 'Depois de voltar para casa, janto.' },
     { pecas: ['コーヒー', 'を', '飲んで=のんで<飲む', 'から', '、', '仕事', 'を', 'します'], pt: 'Depois de tomar café, trabalho.' },
     { pecas: ['シャワー', 'を', 'あびて<あびる', 'から', 'ねます<ねる'], pt: 'Tomo banho e depois durmo.' },
-    { pecas: ['てがみ', 'を', '書いて=かいて<書く', 'から', '、', 'ポスト', 'に', 'いれます<いれる'], pt: 'Depois de escrever a carta, ponho na caixa de correio.' },
+    { pecas: ['てがみ', 'を', '書いて=かいて<書く', 'から', '、', 'ポスト', 'に', '入れます=いれます<入れる'], pt: 'Depois de escrever a carta, ponho na caixa de correio.' },
   ],
   'mada-mou': [
     { pecas: ['もう', 'ごはん', 'を', '食べました=たべました<食べる', 'か'], pt: 'Você já comeu?' },
@@ -597,7 +597,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
   'hou-ga-ii': [
     { pecas: ['薬', 'を', '飲んだ=のんだ<飲む', 'ほう', 'が', 'いい', 'です'], pt: 'É melhor tomar o remédio.' },
     { pecas: ['びょういん', 'に', '行った=いった<行く', 'ほう', 'が', 'いい', 'です', 'よ'], pt: 'É melhor ir ao hospital, viu?' },
-    { pecas: ['きょう', 'は', '休んだ=やすんだ<休む', 'ほう', 'が', 'いい', 'です'], pt: 'É melhor descansar hoje.' },
+    { pecas: ['今日', 'は', '休んだ=やすんだ<休む', 'ほう', 'が', 'いい', 'です'], pt: 'É melhor descansar hoje.' },
     { pecas: ['おさけ', 'は', '飲まない=のまない<飲む', 'ほう', 'が', 'いい', 'です'], pt: 'É melhor não beber álcool.' },
     { pecas: ['いしゃ', 'に', '見せた=みせた<見せる', 'ほう', 'が', 'いい', 'です', 'よ'], pt: 'É melhor mostrar para o médico, viu?' },
   ],
@@ -644,7 +644,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['バス', 'より', '電車', 'の', 'ほう', 'が', '安い', 'です'], pt: 'O trem é mais barato que o ônibus.' },
     { pecas: ['ふゆ', 'より', 'なつ', 'の', 'ほう', 'が', '好き', 'です'], pt: 'Gosto mais do verão que do inverno.' },
     { pecas: ['電車', 'と', 'バス', 'と', 'どちら', 'が', 'はやい', 'です', 'か'], pt: 'O que é mais rápido, o trem ou o ônibus?' },
-    { pecas: ['きょう', 'は', 'きのう', 'より', 'さむい', 'です'], pt: 'Hoje está mais frio que ontem.' },
+    { pecas: ['今日', 'は', 'きのう', 'より', 'さむい', 'です'], pt: 'Hoje está mais frio que ontem.' },
   ],
   ichiban: [
     { pecas: ['あき', 'が', '一番', '好き', 'です'], pt: 'O outono é a estação de que mais gosto.' },
