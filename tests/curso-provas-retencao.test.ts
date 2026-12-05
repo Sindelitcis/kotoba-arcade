@@ -524,7 +524,8 @@ describe('a prova da tela é a do código', () => {
 describe('a frase da escuta não está escrita na prova', () => {
   const limpa = (s: string) => s.replace(/[。、？！?!「」\s]/gu, '');
   it('nem num texto da leitura nem numa frase da gramática', () => {
-    for (const u of UNIDADES.filter((x) => x.revisao || x.ordem % 3 === 0))
+    // Todas as unidades: a escuta do acumulado pegava frase do texto da leitura (U30-ZZ22).
+    for (const u of UNIDADES)
       for (const s of SEMENTES) {
         const p = montarProva(u, s);
         const escritas = p.questoes.filter((q) => deFrase(q) && q.tipo !== 'escuta').flatMap((q) => (deFrase(q) && q.texto ? q.texto.frases.map((f) => f.jp) : deFrase(q) ? [q.frase.jp] : [])).map(limpa);

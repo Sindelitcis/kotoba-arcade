@@ -25,7 +25,7 @@ const MASC = new Set(['o', 'um', 'do', 'no', 'ao', 'pelo', 'meu', 'seu', 'teu', 
 const FEM = new Set(['a', 'uma', 'da', 'na', 'à', 'pela', 'minha', 'sua', 'tua', 'nossa', 'esta', 'essa', 'aquela', 'desta', 'dessa', 'daquela', 'nesta', 'nessa', 'naquela', 'numa', 'duma', 'outra', 'nova', 'primeira', 'mesma', 'próxima', 'alguma', 'nenhuma', 'muita', 'pouca', 'toda']);
 
 /** Palavras que não se trocam: pronome, número, "a gente", "por favor", lugar relativo... */
-const NAO_TROCA = new Set(['gente', 'vez', 'pé', 'hora', 'horas', 'coisa', 'nada', 'tudo', 'favor', 'licença', 'obrigado', 'obrigada', 'senhor', 'senhora', 'você', 'vocês', 'eu', 'ele', 'ela', 'nós', 'eles', 'elas', 'um', 'uma', 'dois', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'cem', 'mil', 'lado', 'frente', 'meio', 'dentro', 'fora', 'aqui', 'aí', 'ali', 'lá', 'sozinho', 'sozinha', 'isso', 'isto', 'aquilo', 'ser', 'estar', 'ter', 'haver', 'fazer', 'ir', 'vir', 'dar', 'poder', 'ficar']);
+const NAO_TROCA = new Set(['gente', 'vez', 'pé', 'hora', 'horas', 'coisa', 'nada', 'tudo', 'favor', 'licença', 'obrigado', 'obrigada', 'senhor', 'senhora', 'você', 'vocês', 'eu', 'ele', 'ela', 'nós', 'eles', 'elas', 'um', 'uma', 'dois', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'cem', 'mil', 'lado', 'frente', 'meio', 'dentro', 'fora', 'aqui', 'aí', 'ali', 'lá', 'sozinho', 'sozinha', 'pertinho', 'perto', 'longe', 'isso', 'isto', 'aquilo', 'ser', 'estar', 'ter', 'haver', 'fazer', 'ir', 'vir', 'dar', 'poder', 'ficar']);
 
 /** Gênero pela terminação, quando o curso nunca põe artigo antes da palavra. */
 const MASC_EM_A = new Set(['dia', 'mapa', 'problema', 'programa', 'tema', 'sistema', 'clima', 'idioma', 'planeta', 'cinema', 'telefonema', 'pijama', 'sofá', 'chá', 'guarda']);
@@ -197,6 +197,62 @@ const VIZINHANCA_ADJETIVO = 10;
 const COM_DETERMINANTE = /^(o|a|os|as|um|uma|meu|minha|este|esta|esse|essa|aquele|aquela|todo|toda|cada) /u;
 const SEM_ARTIGO = new Set(['de', 'com', 'tem', 'sem', 'há']);
 
+/** Palavras que não dizem com o que o substantivo combina: artigo, preposição, ser e estar. */
+const VAZIAS = new Set(['o', 'a', 'os', 'as', 'um', 'uma', 'uns', 'umas', 'de', 'do', 'da', 'dos', 'das', 'em', 'no', 'na', 'nos', 'nas', 'ao', 'à', 'aos', 'às', 'por', 'pelo', 'pela', 'para', 'pra', 'com', 'e', 'ou', 'que', 'é', 'são', 'está', 'estão', 'era', 'foi', 'ser', 'estar', 'meu', 'minha', 'seu', 'sua', 'este', 'esta', 'esse', 'essa', 'aquele', 'aquela', 'deste', 'desta', 'desse', 'dessa', 'neste', 'nesta', 'nesse', 'nessa', 'não', 'muito', 'muita', 'também', 'eu', 'você', 'ele', 'ela', 'se', 'me', 'te', 'lhe', 'viu', 'né', 'favor', 'tem', 'têm', 'há', 'tinha']);
+
+/** As palavras com sentido logo antes e logo depois de `s` em `pt` (pulando artigo, preposição...). */
+function vizinhas(pt: string, s: string): string[] {
+  const ws = palavrasDoPt(pt);
+  const alvo = palavrasDoPt(s);
+  const out: string[] = [];
+  for (let i = 0; i + alvo.length <= ws.length; i++) {
+    if (!alvo.every((x, k) => ws[i + k] === x)) continue;
+    for (let j = i - 1; j >= Math.max(0, i - 3); j--)
+      if (!VAZIAS.has(ws[j]!)) {
+        out.push(ws[j]!);
+        break;
+      }
+    for (let j = i + alvo.length; j < Math.min(ws.length, i + alvo.length + 3); j++)
+      if (!VAZIAS.has(ws[j]!)) {
+        out.push(ws[j]!);
+        break;
+      }
+  }
+  return out;
+}
+
+const vizinhasNoCurso = new Map<string, Set<string>>();
+/**
+ * A troca de substantivo deixa a frase plausível: a palavra nova já apareceu no curso junto de uma
+ * das palavras que cercam a velha nesta frase ("custa" + "pão" → "custa" + "dinheiro" nunca aparece,
+ * e "Quanto custa este dinheiro?" não sai). Antes saíam "O Rafael foi ao colírio" e "ver um janeiro",
+ * que o português já descarta sem ouvir nada (quinta rodada da auditoria, M2).
+ */
+function combinaNaFrase(pt: string, velho: string, novo: string): boolean {
+  // Com a preposição de antes ("no domingo" → "no sábado", "ao banco"), basta ela já ter vindo com a
+  // palavra nova em alguma frase do curso; o artigo, o "de" e o "este" ("a mesa", "de sacola", "este
+  // dinheiro") não dizem nada.
+  const antes = palavraAntes(pt, velho);
+  if (antes !== undefined && !ARTIGOS.has(antes) && todasAsFrases().some((f) => ondeEsta(f, `${antes} ${novo}`) >= 0)) return true;
+  const aqui = vizinhas(pt, velho);
+  // Sem palavra que diga com o que ele combina ("Não tem gasolina"), a troca fica de fora.
+  if (aqui.length === 0) return false;
+  let la = vizinhasNoCurso.get(novo);
+  if (!la) {
+    la = new Set(todasAsFrases().flatMap((f) => (ondeEsta(f, novo) >= 0 ? vizinhas(f, novo) : [])));
+    vizinhasNoCurso.set(novo, la);
+  }
+  return aqui.some((x) => la!.has(x));
+}
+const ARTIGOS = new Set(['o', 'a', 'os', 'as', 'um', 'uma', 'uns', 'umas', 'de', 'este', 'esta', 'esse', 'essa', 'aquele', 'aquela', 'meu', 'minha', 'seu', 'sua', 'teu', 'tua', 'nosso', 'nossa', 'dele', 'dela']);
+
+let compostos: string[] | undefined;
+/** `s` aparece em `pt` só como parte de um sentido de várias palavras do curso ("café da manhã"). */
+function dentroDeOutro(pt: string, s: string): boolean {
+  if (!compostos) compostos = [...new Set(UNIDADES.flatMap((u) => palavrasDa(u).flatMap((p) => sentidosDe(p.pt))).filter((x) => x.includes(' ')))];
+  return compostos.some((c) => c !== s && ondeEsta(c, s) >= 0 && ondeEsta(pt, c) >= 0);
+}
+
 /** Uma frase errada feita da certa: o que mudou e, quando dá, o japonês dela (vazio quando não dá). */
 export interface Variante extends Exemplo {
   troca: Classe | 'negacao' | 'tempo';
@@ -295,6 +351,8 @@ function presenteDe(w: string): string | undefined {
  */
 function noPresente(e: Exemplo): string | undefined {
   if (!PASSADO_JP.test(e.jp) || /(ます|ません)[。？?！!]?$/u.test(e.jp)) return undefined;
+  // Com "ontem" ou "já", o presente sai torto ("Ontem estudo muito") e o português já descarta.
+  if (/(^|[^\p{L}])(ontem|anteontem|já|passado|passada)(?![\p{L}])/iu.test(e.pt)) return undefined;
   const palavras = e.pt.match(/\p{L}+/gu) ?? [];
   const verbos = palavras.filter((w) => !eSentidoDoCurso(w.toLowerCase()) && presenteDe(w.toLowerCase()) !== undefined && !/^\p{Lu}/u.test(w.slice(1)));
   if (verbos.length !== 1) return undefined;
@@ -332,6 +390,8 @@ export function variantesDaFrase(e: Exemplo): Variante[] {
     if (!w) return;
     const cw = classeDe(w);
     if (!cw || ondeEsta(e.pt, cw.s) < 0 || ptsDaFrase.has(cw.s) || COM_DETERMINANTE.test(cw.s)) return;
+    // "café" dentro de "café da manhã" não é o café: trocar dava "O ovo da manhã".
+    if (dentroDeOutro(e.pt, cw.s)) return;
     if (p.base !== undefined) return;
     ptsDaFrase.add(cw.s);
     if (cw.classe === 'substantivo') {
@@ -366,6 +426,7 @@ export function variantesDaFrase(e: Exemplo): Variante[] {
       }
       // Sentido composto ("estação de trem") com uma palavra do sentido da certa confunde: fica de fora.
       if (palavrasDoPt(cv.s).some((x) => palavrasDoPt(cw.s).includes(x))) continue;
+      if (cw.classe === 'substantivo' && !combinaNaFrase(e.pt, cw.s, s2)) continue;
       candidatas.push({ v, s2, dist });
     }
     candidatas.sort((a, b) => a.dist - b.dist || a.v.jp.localeCompare(b.v.jp));
@@ -394,5 +455,44 @@ export function variantesDaFrase(e: Exemplo): Variante[] {
   const presente = noPresente(e);
   if (presente && !vistas.has(presente.toLowerCase())) out.push({ ...e, pt: presente, jp: '', kana: '', troca: 'tempo', sai: '', entra: '' });
   cache.set(e, out);
+  return out;
+}
+
+/** Uma errada feita da frase com o que mudou: um eixo (negação, tempo, a palavra trocada) ou dois. */
+export interface Mudada {
+  pt: string;
+  /** O que mudou, um por eixo: 'negacao', 'tempo', 'substantivo:casa>escola'... */
+  mudancas: readonly string[];
+}
+
+const eixo = (v: Variante): string => (v.troca === 'negacao' || v.troca === 'tempo' ? v.troca : `${v.troca}:${v.sai}`);
+const mudanca = (v: Variante): string => (v.troca === 'negacao' || v.troca === 'tempo' ? v.troca : `${v.troca}:${v.sai}>${v.entra}`);
+
+const cacheDuplas = new WeakMap<Exemplo, Mudada[]>();
+
+/**
+ * As erradas da frase com uma coisa mudada e com duas (uma de cada eixo: a negação e a palavra
+ * trocada, o tempo e a negação...). Com as de duas, as opções formam um quadrado: a certa, a negada,
+ * a com a palavra trocada e a com as duas coisas. Cada opção difere das outras pelo mesmo tanto, e a
+ * certa deixa de ser a "do meio", a única que difere de todas por uma coisa só (quinta rodada da
+ * auditoria, 05/12/2026: marcar a opção mais parecida com as outras acertava 68% da escuta da prova).
+ */
+export function mudadasDaFrase(e: Exemplo): Mudada[] {
+  const pronto = cacheDuplas.get(e);
+  if (pronto) return pronto;
+  const simples = variantesDaFrase(e);
+  const out: Mudada[] = simples.map((v) => ({ pt: v.pt, mudancas: [mudanca(v)] }));
+  const vistas = new Set([e.pt.toLowerCase(), ...simples.map((v) => v.pt.toLowerCase())]);
+  const porMudanca = new Set(simples.map(mudanca));
+  for (const v of simples) {
+    // A segunda mudança feita sobre a primeira: só vale se é uma das que a frase tem sozinha.
+    for (const w of variantesDaFrase({ ...e, pt: v.pt })) {
+      if (eixo(w) === eixo(v) || !porMudanca.has(mudanca(w))) continue;
+      if (vistas.has(w.pt.toLowerCase())) continue;
+      vistas.add(w.pt.toLowerCase());
+      out.push({ pt: w.pt, mudancas: [mudanca(v), mudanca(w)].sort() });
+    }
+  }
+  cacheDuplas.set(e, out);
   return out;
 }

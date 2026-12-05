@@ -28,7 +28,7 @@ import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { compreensaoDo, type PerguntaDeCompreensao } from './compreensao';
 import { escutaDoSimulado, escutaDoSimuladoAte, textosDoSimulado, textosDoSimuladoAte } from './leituras-do-simulado';
 import { escutaDa, type Escuta, type ImediataMontada } from './partes-novas';
-import { variantesDaFrase, type Variante } from './variantes';
+import { mudadasDaFrase, variantesDaFrase } from './variantes';
 import { algumSentidoEm, explicacaoDoErro, itemDoKanji, itensAte, parecenca, pistasDoUso, sentidosDe, temSentido, type ItemPratica } from './motor';
 
 export const NOTA_MINIMA = 0.8;
@@ -577,7 +577,7 @@ export function montarProva(u: Unidade, semente: string, planoPedido: Partial<Pl
   const producao = questoesDeProducao(daUnidade.filter(naoNoTexto), ate, frasesDaqui, gramaticaAte(u.ordem), ['ditado', 'escrever', 'montar'], rng, usadas, voltar, escuta.map((q) => q.frase.jp));
   const naProducao = new Set(producao.flatMap((q) => (q.alvo && digitadas.has(q.alvo.id) ? [q.alvo.id] : [])));
   const vocabulario = vocab.filter((q) => !naProducao.has(q.item.id)).slice(0, QUESTOES_DA_UNIDADE);
-  const extra = acumulado ? questoesDoAcumulado(u, rng, usadas, new Set(vocabulario.map((q) => q.item.id)), new Set(gramatica.map((q) => q.certa)), voltar, naoVistos) : [];
+  const extra = acumulado ? questoesDoAcumulado(u, rng, usadas, new Set(vocabulario.map((q) => q.item.id)), new Set(gramatica.map((q) => q.certa)), voltar, naoVistos, foraDoTexto) : [];
   // Sem furigana no texto, só o kanji cuja leitura a prova pergunta (senão o texto dava a resposta).
   const perguntados = [...vocabulario, ...revisao, ...extra].flatMap((q) => (deItem(q) && q.tipo === 'leitura' ? [...q.item.jp].filter((c) => /\p{Script=Han}/u.test(c)) : []));
   const leitura = texto ? questoesDaLeituraDaUnidade(u, texto, seededRng(hashString(`${u.id}:${semente}:leitura`)), voltar, [...new Set(perguntados)]) : [];
@@ -600,13 +600,17 @@ function questoesDaLeituraDaUnidade(u: Unidade, t: Leitura, rng: Rng, voltar: Re
   const candidatas = shuffle(rng, t.frases.filter((f) => fraseQueConta(f) && !apoios.has(f.jp)));
   for (const certa of [...candidatas.filter((f) => errou(f.jp)), ...candidatas.filter((f) => !errou(f.jp))]) {
     if (out.length >= LEITURA_DA_UNIDADE) break;
-    // Primeiro as da própria frase; faltando, as das outras frases do texto (também falsas pelo texto).
-    const outras = t.frases.filter((f) => f !== certa).flatMap((f) => variantesDaFrase(f));
-    // Por último, frases dos textos das unidades de antes (já lidas, e o texto não diz).
-    const deAntes = shuffle(rng, UNIDADES.filter((x) => x.ordem < u.ordem && !x.revisao).flatMap((x) => (leituraDa(x)?.frases ?? []).filter(fraseQueConta)));
-    const erradas = [...new Set([...shuffle(rng, variantesDaFrase(certa)).map((v) => v.pt), ...shuffle(rng, outras).map((v) => v.pt), ...deAntes.map((f) => f.pt)])].filter((pt) => !doTexto.has(pt)).slice(0, OPCOES_PROVA - 1);
-    if (erradas.length < OPCOES_PROVA - 1) continue;
-    out.push({ n: 0, secao: 'leitura', tipo: 'texto', enunciado: 'Qual destas frases o texto diz?', frase: certa, texto: t, semFurigana: sem, opcoes: shuffle(rng, [certa.pt, ...erradas]), certa: certa.pt });
+    // A própria frase mudada (`erradasSemCentro`), as outras frases do texto mudadas (também falsas
+    // pelo texto) e frases dos textos das unidades de antes (já lidas, e o texto não diz).
+    const pode = (pt: string) => !doTexto.has(pt) && pt.length >= 14;
+    const doOutro = shuffle(rng, t.frases.filter((f) => f !== certa)).flatMap((f) => mudadasDaFrase(f).map((m) => ({ pt: m.pt, mudancas: [], daUnidade: true })));
+    const deAntes = shuffle(rng, UNIDADES.filter((x) => x.ordem < u.ordem && !x.revisao).flatMap((x) => (leituraDa(x)?.frases ?? []).filter(fraseQueConta))).slice(0, 5);
+    const candidatas = [...candidatasDaFrase(certa, deAntes.map((f) => ({ f, daUnidade: false })), pode), ...doOutro.filter((c) => pode(c.pt)).slice(0, 8)];
+    // A leitura não precisa da negação em toda pergunta: com o texto quase todo afirmativo, a negada
+    // era sempre errada e "marcar uma sem 'não'" virava atalho.
+    const erradas = erradasSemCentro(certa, candidatas, [], rng, false, 0);
+    if (!erradas) continue;
+    out.push({ n: 0, secao: 'leitura', tipo: 'texto', enunciado: 'Qual destas frases o texto diz?', frase: certa, texto: t, semFurigana: sem, opcoes: shuffle(rng, [certa.pt, ...erradas.map((x) => x.pt)]), certa: certa.pt });
   }
   return out;
 }
@@ -805,54 +809,120 @@ function naoEstaEscrita(escritas: readonly string[]): (e: Exemplo) => boolean {
 /** Frase que diz algo (não "Obrigado."), para a pergunta de leitura, a escuta e as opções erradas. */
 const fraseQueConta = (e: Exemplo) => e.pt.length >= 14;
 
-/**
- * As erradas da escuta, uma por vez, entre as `candidatas`: a que fala das palavras da certa que
- * ainda nenhuma errada tem (`pistasDoUso`), com o tamanho mais perto do da certa, do lado (mais curta
- * ou mais longa) que `lados` pede para aquela vaga. Antes eram frases sorteadas: quem pegava só 台風
- * no áudio achava a única opção com "tufão" (87% das escutas da prova de unidade e 100% das do
- * simulado se resolviam por uma palavra), e no simulado a certa era a mais longa em 58% das vezes
- * (terceira rodada da auditoria, 04/12/2026).
- */
-function escolherErradas(e: Exemplo, candidatas: readonly Exemplo[], ja: Exemplo[], quantas: number, faltam: Set<string>, pistas: readonly string[], lados: readonly number[]): void {
-  const n = e.pt.length;
-  for (let i = 0; i < quantas; i++) {
-    const lado = lados[ja.length] ?? 0;
-    const doLado = (f: Exemplo) => lado === 0 || (lado > 0 ? f.pt.length > n : f.pt.length < n);
-    let melhor: Exemplo | undefined;
-    let nota = -Infinity;
-    for (const f of candidatas) {
-      // Uma troca de substantivo por questão, no máximo (`variantes.ts`): as outras erradas são frases de verdade.
-      if ((f as Partial<Variante>).troca === 'substantivo' && ja.some((x) => (x as Partial<Variante>).troca === 'substantivo')) continue;
-      // A errada feita da própria frase (`variantes.ts`) não tem japonês: só o português compara.
-      if (ja.some((x) => x.pt === f.pt || (x.jp !== '' && x.jp === f.jp))) continue;
-      const cobre = pistas.filter((s) => faltam.has(s) && temSentido(f.pt, s)).length * 100 + pistas.filter((s) => temSentido(f.pt, s)).length * 10;
-      // Fora do lado pedido pesa menos que uma palavra da certa a mais: o lado é o segundo critério.
-      const v = cobre - Math.round((20 * Math.abs(f.pt.length - n)) / n) - (doLado(f) ? 0 : 60);
-      if (v > nota) {
-        nota = v;
-        melhor = f;
-      }
-    }
-    if (!melhor) return;
-    ja.push(melhor);
-    for (const s of pistas) if (temSentido(melhor.pt, s)) faltam.delete(s);
+/** Uma opção errada possível: o português, o que mudou da certa (vazio se é outra frase) e a frase de onde veio. */
+interface Candidata {
+  pt: string;
+  mudancas: readonly string[];
+  /** A frase de verdade, quando a errada é outra frase do curso (para explicar o erro). */
+  frase?: Exemplo;
+  /** Da própria unidade (a frase, a certa mudada ou outra frase da unidade). */
+  daUnidade: boolean;
+}
+
+const palavrasDoPt = (s: string): string[] => s.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/u).filter(Boolean);
+
+/** Distância de edição contada em palavras: "Fui ao banco." e "Não fui ao banco." estão a 1. */
+function distanciaEmPalavras(a: readonly string[], b: readonly string[]): number {
+  let antes = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const agora = [i];
+    for (let j = 1; j <= b.length; j++) agora[j] = Math.min(antes[j]! + 1, agora[j - 1]! + 1, antes[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+    antes = agora;
   }
+  return antes[b.length]!;
 }
 
 /**
- * Onde a certa fica entre as opções, por tamanho, sorteado: quantas erradas são mais curtas que ela
- * (de 0 a 3), cada posição com a mesma chance. Sem isso, as erradas do tamanho da certa a deixavam
- * sempre no meio, e "nem a mais longa nem a mais curta" virava o atalho.
+ * As erradas de uma questão de frase (escuta, "o que o texto diz"), escolhidas juntas entre as
+ * `candidatas`, para que nenhum jeito de olhar só as opções ache a certa:
+ * - a certa não é a "do meio" nem a "da ponta": somando a distância (em palavras) de cada opção às
+ *   outras, ela não fica sozinha com a menor nem com a maior soma. Antes as erradas eram a certa com
+ *   uma coisa mudada cada uma, e marcar a mais parecida com as outras acertava 68% da escuta da prova
+ *   e 59% da leitura (quinta rodada da auditoria, 05/12/2026). O jeito natural de chegar lá é o
+ *   quadrado de `mudadasDaFrase`: a certa, a negada, a com a palavra trocada e a com as duas;
+ * - toda palavra da certa (`pistas`) aparece em alguma errada, senão uma palavra só resolvia;
+ * - quantas erradas são mais curtas que a certa é sorteado, para o tamanho não entregar;
+ * - uma errada pelo menos cobra a gramática (a negação ou o tempo), quando a frase deixa;
+ * - no máximo uma palavra trocada por questão (a mesma pode vir com e sem a negação).
  */
-function ladosDasErradas(rng: Rng): number[] {
+function erradasSemCentro(e: Exemplo, candidatas: readonly Candidata[], pistas: readonly string[], rng: Rng, comUnidade: boolean, pesoDaGramatica = 150): Candidata[] | undefined {
+  const pool = candidatas.filter((c, i) => c.pt !== e.pt && candidatas.findIndex((x) => x.pt === c.pt) === i);
+  if (pool.length < OPCOES_PROVA - 1) return undefined;
+  const ws = [e.pt, ...pool.map((c) => c.pt)].map(palavrasDoPt);
+  const d = ws.map((a) => ws.map((b) => distanciaEmPalavras(a, b)));
+  const sem = ws.map((w) => w.filter((x) => x !== 'não').join(' '));
+  const comNao = ws.map((w) => w.includes('não'));
+  const conjuntos = ws.map((w) => new Set(w));
   const curtas = Math.floor(rng() * OPCOES_PROVA);
-  return shuffle(rng, Array.from({ length: OPCOES_PROVA - 1 }, (_, i) => (i < curtas ? -1 : 1)));
+  const cobre = pool.map((c) => new Set(pistas.filter((s) => temSentido(c.pt, s))));
+  const trocas = pool.map((c) => c.mudancas.filter((m) => /^substantivo:/u.test(m)));
+  const deGramatica = pool.map((c) => c.mudancas.some((m) => m === 'negacao' || m === 'tempo'));
+  const sorte = pool.map(() => rng());
+  // Longe do acaso (um quarto): acima pesa mais, que é a vantagem de quem chuta.
+  const longe = (p: number) => (p > 0.25 ? 500 : 300) * Math.abs(p - 0.25);
+  let melhor: number[] | undefined;
+  let nota = -Infinity;
+  const n = pool.length;
+  for (let a = 0; a < n; a++)
+    for (let b = a + 1; b < n; b++)
+      for (let c = b + 1; c < n; c++) {
+        const t = [a, b, c];
+        if (new Set(t.flatMap((i) => trocas[i]!)).size > 1) continue;
+        const ids = [0, a + 1, b + 1, c + 1];
+        const somas = ids.map((i) => ids.reduce((x, j) => x + d[i]![j]!, 0));
+        const menor = Math.min(...somas);
+        const maior = Math.max(...somas);
+        const noMeio = somas[0] === menor ? 1 / somas.filter((x) => x === menor).length : 0;
+        const naPonta = somas[0] === maior ? 1 / somas.filter((x) => x === maior).length : 0;
+        // O melhor é o empate de todas (o quadrado): a certa no meio ou na ponta tanto quanto as outras.
+        let v = -longe(noMeio) - longe(naPonta);
+        // O par "X / Não X" não pode ter sempre a certa: com um par só, que ele tenha a certa só às vezes.
+        const pares = ids.flatMap((i) => ids.filter((j) => i !== j && sem[i] === sem[j] && ws[i]!.length !== ws[j]!.length).map((j) => [i, j] as const));
+        if (pares.length > 0) v -= 150 * Math.max(0, pares.filter(([i, j]) => i === 0 || j === 0).length / pares.length - 0.5);
+        // Nem a única com (ou sem) "não", nem uma de duas: "marcar a afirmativa" não pode valer.
+        v -= longe(1 / ids.filter((i) => comNao[i] === comNao[0]).length);
+        // Pela outra conta do "mais parecido": quantas das outras opções têm cada palavra dela.
+        const comuns = ids.map((i) => ws[i]!.reduce((x, w) => x + ids.filter((j) => j !== i && conjuntos[j]!.has(w)).length, 0) / Math.max(1, ws[i]!.length));
+        const cMax = Math.max(...comuns);
+        const cMin = Math.min(...comuns);
+        v -= 200 * Math.abs((comuns[0] === cMax ? 1 / comuns.filter((x) => x === cMax).length : 0) - 0.25);
+        v -= 200 * Math.abs((comuns[0] === cMin ? 1 / comuns.filter((x) => x === cMin).length : 0) - 0.25);
+        v -= 600 * pistas.filter((s) => !t.some((i) => cobre[i]!.has(s))).length;
+        v -= 25 * Math.abs(t.filter((i) => pool[i]!.pt.length < e.pt.length).length - curtas);
+        if (t.some((i) => deGramatica[i])) v += pesoDaGramatica;
+        if (comUnidade && t.filter((i) => pool[i]!.daUnidade).length < 2) v -= 40;
+        v += t.reduce((x, i) => x + sorte[i]!, 0);
+        if (v > nota) {
+          nota = v;
+          melhor = t;
+        }
+      }
+  return melhor?.map((i) => pool[i]!);
+}
+
+/** As outras frases que servem de errada: as que têm mais palavras da certa e o tamanho mais perto. */
+function maisParecidas(e: Exemplo, frases: readonly Exemplo[], pistas: readonly string[], quantas: number): Exemplo[] {
+  const nota = (f: Exemplo) => pistas.filter((s) => temSentido(f.pt, s)).length * 100 - Math.abs(f.pt.length - e.pt.length);
+  return [...frases].sort((a, b) => nota(b) - nota(a)).slice(0, quantas);
+}
+
+/** As candidatas a errada da frase `e`: ela mudada (uma coisa ou duas) e outras frases, com as mudadas delas. */
+function candidatasDaFrase(e: Exemplo, outras: readonly { f: Exemplo; daUnidade: boolean }[], pode: (pt: string) => boolean): Candidata[] {
+  const out: Candidata[] = mudadasDaFrase(e)
+    .filter((m) => pode(m.pt))
+    .map((m) => ({ pt: m.pt, mudancas: m.mudancas, daUnidade: true }));
+  outras.forEach(({ f, daUnidade }, i) => {
+    if (pode(f.pt)) out.push({ pt: f.pt, mudancas: [], frase: f, daUnidade });
+    // Das primeiras, também a frase mudada: um par "X / Não X" que não tem a certa.
+    if (i < 4) for (const m of variantesDaFrase(f).slice(0, 2)) if (pode(m.pt)) out.push({ pt: m.pt, mudancas: [], daUnidade });
+  });
+  return out;
 }
 
 /**
- * A frase só no áudio; qual é o sentido. As erradas são sentidos de outras frases parecidas com a
- * certa (`escolherErradas`): com `recentes`, pelo menos duas da própria unidade (quando há) e o resto
- * das anteriores, para a recência não entregar a certa.
+ * A frase só no áudio; qual é o sentido. As erradas (`erradasSemCentro`) são a própria frase mudada
+ * (a negação, o tempo, uma palavra) e outras frases parecidas com a certa: com `recentes`, pelo menos
+ * duas da própria unidade (quando há) e o resto das anteriores, para a recência não entregar a certa.
  */
 function questoesDeEscuta(frases: readonly Exemplo[], recentes: readonly Exemplo[], todas: readonly Exemplo[], usadas: Set<string>, max: number, rng: Rng, embaralhar = true): QuestaoDeFrase[] {
   const out: QuestaoDeFrase[] = [];
@@ -862,19 +932,11 @@ function questoesDeEscuta(frases: readonly Exemplo[], recentes: readonly Exemplo
     if (usadas.has(e.jp) || !fraseQueConta(e)) continue;
     const pode = (f: Exemplo) => f.jp !== e.jp && f.pt !== e.pt && fraseQueConta(f);
     const pistas = pistasDoUso(e);
-    const faltam = new Set(pistas);
-    const lados = ladosDasErradas(rng);
-    const erradas: Exemplo[] = [];
-    // Primeiro a própria frase com uma palavra trocada ou com a negação ao contrário: só quem entende a
-    // frase inteira separa (quarta rodada da auditoria: uma palavra resolvia metade das escutas, e
-    // nenhuma errada cobrava a negação).
-    const variantes = variantesDaFrase(e).filter((f) => f.pt !== e.pt && fraseQueConta(f));
-    escolherErradas(e, shuffle(rng, variantes), erradas, 1, faltam, pistas, lados);
-    if (recentes.length > 0) escolherErradas(e, shuffle(rng, [...variantes, ...recentes.filter(pode)]), erradas, Math.max(0, 2 - erradas.length), faltam, pistas, lados);
-    const deFora = recentes.length > 0 ? todas.filter((f) => pode(f) && !daqui.has(f.jp)) : todas.filter(pode);
-    escolherErradas(e, shuffle(rng, [...variantes, ...deFora]), erradas, OPCOES_PROVA - 1 - erradas.length, faltam, pistas, lados);
-    if (erradas.length < OPCOES_PROVA - 1) escolherErradas(e, shuffle(rng, todas.filter(pode)), erradas, OPCOES_PROVA - 1 - erradas.length, faltam, pistas, lados);
-    if (erradas.length < OPCOES_PROVA - 1) continue;
+    const daUnidade = maisParecidas(e, shuffle(rng, recentes.filter(pode)), pistas, 5);
+    const deFora = maisParecidas(e, shuffle(rng, todas.filter((f) => pode(f) && !daqui.has(f.jp))), pistas, 5);
+    const outras = [...daUnidade.map((f) => ({ f, daUnidade: true })), ...deFora.map((f) => ({ f, daUnidade: false }))];
+    const erradas = erradasSemCentro(e, candidatasDaFrase(e, outras, (pt) => pt !== e.pt && pt.length >= 14), pistas, rng, recentes.length > 0);
+    if (!erradas) continue;
     usadas.add(e.jp);
     out.push({
       n: 0,
@@ -884,7 +946,7 @@ function questoesDeEscuta(frases: readonly Exemplo[], recentes: readonly Exemplo
       frase: e,
       opcoes: shuffle(rng, [e.pt, ...erradas.map((f) => f.pt)]),
       certa: e.pt,
-      origemFrase: Object.fromEntries(erradas.filter((f) => f.jp !== '').map((f) => [f.pt, f])),
+      origemFrase: Object.fromEntries(erradas.flatMap((f) => (f.frase ? [[f.pt, f.frase]] : []))),
     });
   }
   return out;
@@ -1049,7 +1111,7 @@ function questoesDeProducao(
  * vez (`voltar`) vem antes, em outro formato: antes ela não olhava para isso, e a prova nova dessas
  * unidades voltava a menos da metade do que tinha errado.
  */
-function questoesDoAcumulado(u: Unidade, rng: Rng, frasesUsadas: Set<string>, itensUsados: ReadonlySet<string>, certasUsadas: ReadonlySet<string>, voltar: ReadonlyMap<string, string>, naoVistos: ReadonlySet<string>): Questao[] {
+function questoesDoAcumulado(u: Unidade, rng: Rng, frasesUsadas: Set<string>, itensUsados: ReadonlySet<string>, certasUsadas: ReadonlySet<string>, voltar: ReadonlyMap<string, string>, naoVistos: ReadonlySet<string>, foraDoTexto: (e: Exemplo) => boolean = () => true): Questao[] {
   const doNivel = itensAte(u.ordem, u.nivel).filter((i) => !naoVistos.has(i.id));
   // No A2, o nível de antes também volta (MISTURA_DO_NIVEL_ANTERIOR): o mesmo que o simulado.
   const deAntes = itensDeAntesDoNivel(u, naoVistos);
@@ -1115,8 +1177,11 @@ function questoesDoAcumulado(u: Unidade, rng: Rng, frasesUsadas: Set<string>, it
         frasesUsadas.add(e.jp);
       }
     }
-  const ouvirAntes = frases.filter((e) => voltar.has(`f:${e.jp}`));
-  const escuta = questoesDeEscuta([...shuffle(rng, ouvirAntes), ...shuffle(rng, frases.filter((e) => !ouvirAntes.includes(e)))], [], frases, frasesUsadas, 3, rng, false).map((q) => ({ ...q, secao: 'acumulado' as const }));
+  // A frase que se ouve não pode estar escrita no texto da leitura da prova (せいふくを着なければなりません
+  // caía na escuta com 中ではせいふくを着なければなりません no texto da a2-10).
+  const ouvir = frases.filter(foraDoTexto);
+  const ouvirAntes = ouvir.filter((e) => voltar.has(`f:${e.jp}`));
+  const escuta = questoesDeEscuta([...shuffle(rng, ouvirAntes), ...shuffle(rng, ouvir.filter((e) => !ouvirAntes.includes(e)))], [], frases, frasesUsadas, 3, rng, false).map((q) => ({ ...q, secao: 'acumulado' as const }));
   return [...itens, ...completar, ...escuta].slice(0, ACUMULADO);
 }
 

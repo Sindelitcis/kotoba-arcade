@@ -175,6 +175,13 @@ describe('a errada feita da frase é português certo, com o que já foi ensinad
     expect(ruins).toBe(0);
   });
 
+  // Quinta rodada (05/12/2026, M2): trocas que o português já descarta sem ouvir nada.
+  it('a troca de substantivo deixa a frase plausível: nada de "foi ao colírio" nem "ver um janeiro"', () => {
+    const absurdas = /(?<!\p{L})(ao olho|ao colírio|um janeiro|ovo da manhã|custa este dinheiro|o pertinho|dia de sacada)(?!\p{L})/iu;
+    const ruins = todas.flatMap((e) => variantesDaFrase(e).filter((v) => absurdas.test(v.pt)).map((v) => `${e.pt} → ${v.pt}`));
+    expect(ruins).toEqual([]);
+  });
+
   it('quase toda frase com pista tem a pista medida (sem isso o teste acima não mediria nada)', () => {
     const comPista = todas.filter((e) => pistasDoUso(e).length > 0).length;
     expect(comPista / todas.length).toBeGreaterThan(0.6);
