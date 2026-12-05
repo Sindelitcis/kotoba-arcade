@@ -567,6 +567,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
     titulo: 'As cerejeiras floriram',
     contexto: 'Em abril, a amiga Yamada liga para o Rafael na hora do almoço.',
     falas: [
+      { quem: 'Rafael', pecas: ['もしもし'], pt: 'Alô.' },
       { quem: 'Yamada', pecas: ['ラファエル', '、', '今', 'いい'], fim: '？', pt: 'Rafael, pode falar agora?' },
       { quem: 'Rafael', pecas: ['今', '昼ご飯', 'を', '食べてる=たべてる<食べる', 'ところ'], pt: 'Tô almoçando agora.' },
       { quem: 'Rafael', pecas: ['でも', '、', 'だいじょうぶ', 'だ', 'よ'], pt: 'Mas pode falar.' },
@@ -576,7 +577,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
       { quem: 'Yamada', pecas: ['おべんとう', 'は', '買わなくても=かわなくても<買う', 'いい', 'よ'], pt: 'Não precisa comprar bentô.', nota: 'Para dizer a uma amiga que não precisa, 〜なくてもいいよ. 買わないでください soaria como proibição.' },
       { quem: 'Yamada', pecas: ['私', 'が', '作る', 'から'], pt: 'Eu faço.' },
     ],
-    pergunta: { pt: 'O que a Yamada vai fazer para o hanami?', certa: 'A comida.', erradas: ['Comprar bentô.', 'Nada: ela não vai.'], fala: 7 },
+    pergunta: { pt: 'O que a Yamada vai fazer para o hanami?', certa: 'A comida.', erradas: ['Comprar bentô.', 'Nada: ela não vai.'], fala: 8 },
   },
   'a2-18': {
     titulo: 'Vem aí um tufão',

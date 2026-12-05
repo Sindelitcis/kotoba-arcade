@@ -73,6 +73,8 @@ export const SEM_CARTAO = new Set([
   '一=ひと', '二=ふた', '三=みっ', '四=よ', '四=よっ', '四=し', '五=いつ', '六=むっ', '六=むい', '七=しち', '七=なの',
   '八=やっ', '八=よう', '九=く', '九=ここの', '十=じゅっ', '十=とお', '人=り', '日=か',
   '来=こ', '何=なん', '手=ず',
+  // わたくし: o 私 da fala bem formal (telefonema da a2-08). A nota da palavra 私 na a2-08 explica.
+  '私=わたくし',
 ]);
 /** Palavras de leitura especial, que não se dividem por kanji (a nota da palavra explica). */
 export const ESPECIAIS = new Set(['大人', '一日', '二日', '二十日', '時計', '切手', '大分', '今日', '今年', '明日', '明後日', '今朝', '下手']);

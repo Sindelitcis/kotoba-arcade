@@ -38,3 +38,42 @@ describe('P2-M2: a a2-07 diz por que o Rafael procura outro bico', () => {
     expect((leituraDa(a114)?.frases ?? []).some((f) => /アルバイト/u.test(f.jp))).toBe(true);
   });
 });
+
+describe('P2-M5: no telefone, quem atende fala primeiro', () => {
+  const ligacoes = () =>
+    UNIDADES.flatMap((u) => {
+      const cenas = [
+        { onde: `${u.id} diálogo`, contexto: dialogoDa(u)?.contexto, falas: dialogoDa(u)?.falas },
+        { onde: `${u.id} escuta`, contexto: escutaDa(u)?.tarefa?.contexto, falas: escutaDa(u)?.tarefa?.falas },
+      ];
+      return cenas.flatMap((c) => {
+        const m = /(Rafael|Tanaka|Yamada)[^.]*?(liga|telefona)/u.exec(c.contexto ?? '');
+        return m && c.falas ? [{ ...c, falas: c.falas, quemLiga: m[1] }] : [];
+      });
+    });
+
+  it('acha os telefonemas do curso', () => {
+    expect(ligacoes().map((c) => c.onde)).toEqual(expect.arrayContaining(['a1-13 diálogo', 'a2-07 escuta', 'a2-08 escuta', 'a2-17 diálogo']));
+  });
+
+  it('em todo telefonema, a primeira fala é de quem atende (はい ou もしもし)', () => {
+    const ruins = ligacoes()
+      .filter((c) => c.falas[0]!.quem === c.quemLiga || !/^(はい、|もしもし)/u.test(c.falas[0]!.jp))
+      .map((c) => `${c.onde}: ${c.falas[0]!.quem} ${c.falas[0]!.jp}`);
+    expect(ruins).toEqual([]);
+  });
+
+  it('quem atende uma loja ou empresa diz o nome do lugar (はい、〇〇です)', () => {
+    for (const onde of ['a2-07 escuta', 'a2-08 escuta']) {
+      const c = ligacoes().find((x) => x.onde === onde)!;
+      expect(c.falas[0]!.jp, onde).toMatch(/^はい、.+(です|でございます)/u);
+    }
+  });
+
+  it('na a2-08, o Rafael vai direto ao modelo formal: 私、〜と申しますが', () => {
+    const c = ligacoes().find((x) => x.onde === 'a2-08 escuta')!;
+    const dele = c.falas.find((f) => f.quem === 'Rafael')!;
+    expect(dele.jp).toMatch(/^私、ラファエルと(申|もう)しますが/u);
+    expect(dele.pecas[0]!.kana).toBe('わたくし');
+  });
+});

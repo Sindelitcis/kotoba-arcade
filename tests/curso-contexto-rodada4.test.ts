@@ -51,9 +51,11 @@ describe('pilar 2: o que se diz todo dia aparece em cena', () => {
 });
 
 describe('pilar 2: o telefonema soa como um telefonema', () => {
-  it('a2-07: o Rafael atende com もしもし e diz quem é; o gerente marca a entrevista pedindo, sem ことにしましょう', () => {
+  // Rodada 6 (P2-M5): quem atende fala primeiro. A loja atende com o nome dela, e o Rafael diz logo quem é.
+  it('a2-07: a loja atende e o Rafael diz quem é; o gerente marca a entrevista pedindo, sem ことにしましょう', () => {
     const falas = da('a2-07', 'escuta').map((f) => f.e.jp);
-    expect(falas[0]).toMatch(/^もしもし、ラファエル/u);
+    expect(falas[0]).toMatch(/^はい、.+です/u);
+    expect(falas[1]).toMatch(/^すみません、ラファエル/u);
     expect(falas.join('')).not.toContain('ことにしましょう');
     expect(falas.join('')).toMatch(/来てもらえますか/u);
   });

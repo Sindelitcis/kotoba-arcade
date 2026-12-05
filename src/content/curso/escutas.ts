@@ -261,7 +261,8 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
     tarefa: {
       contexto: 'O bico na loja paga pouco, e o Rafael liga para a konbini em frente à estação, que procura funcionário.',
       falas: [
-        { quem: 'Rafael', pecas: ['もしもし', '、', 'ラファエル', 'です'], pt: 'Alô, aqui é o Rafael.', nota: 'No telefone, もしもし e o nome logo no começo: quem atende ainda não sabe quem é.' },
+        { quem: 'Gerente', pecas: ['はい', '、', '駅前', 'の', 'コンビニ', 'です'], pt: 'Konbini da estação, pois não.', nota: 'Quem atende fala primeiro e diz o nome do lugar: はい、〇〇です.' },
+        { quem: 'Rafael', pecas: ['すみません', '、', 'ラファエル', 'です'], pt: 'Com licença, aqui é o Rafael.', nota: 'Quem liga diz o nome logo no começo, porque do outro lado ainda não sabem quem é. Aqui a loja já atendeu com o nome dela, então não precisa de もしもし.' },
         { quem: 'Rafael', pecas: ['アルバイト', 'の', 'ぼしゅう', 'を', '見て=みて<見る', '、', '電話', 'しました<する'], pt: 'Vi o anúncio da vaga e liguei.' },
         { quem: 'Gerente', pecas: ['シフト', 'は', 'あさ', 'です', 'が', '、', 'だいじょうぶ', 'です', 'か'], fim: '？', pt: 'O turno é de manhã, tudo bem?' },
         { quem: 'Rafael', pecas: ['はい', '、', '午後', 'は', '日本語', 'を', 'べんきょうして<べんきょうする', 'います'], pt: 'Tudo, à tarde eu estudo japonês.' },
@@ -270,7 +271,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Gerente', pecas: ['りれきしょ', 'を', 'わすれない<わすれる', 'ように', '持ってきて=もってきて<持ってくる', 'ください'], pt: 'Não esqueça de trazer o currículo.' },
         { quem: 'Rafael', pecas: ['はい', '、', '分かりました=わかりました<分かる'], pt: 'Certo, entendi.' },
       ],
-      pergunta: { pt: 'O que o Rafael precisa levar amanhã?', certa: 'O currículo.', erradas: ['O passe de trem.', 'O uniforme.'], fala: 6 },
+      pergunta: { pt: 'O que o Rafael precisa levar amanhã?', certa: 'O currículo.', erradas: ['O passe de trem.', 'O uniforme.'], fala: 7 },
     },
     imediatas: [
       {
@@ -300,7 +301,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
       contexto: 'O Rafael também tentou uma vaga num hotel e telefona para lá antes da entrevista. A recepcionista atende.',
       falas: [
         { quem: 'Recepcionista', pecas: ['はい', '、', 'ホテル', 'みどり', 'で', 'ございます'], pt: 'Hotel Midori, pois não.' },
-        { quem: 'Rafael', pecas: ['もしもし', '、', 'ラファエル', 'と', 'もうします<もうす', 'が'], pt: 'Alô, aqui é o Rafael.', nota: 'と申しますが: o が no fim deixa a frase aberta, como quem pede licença para continuar. É o jeito de se apresentar no telefone.' },
+        { quem: 'Rafael', pecas: ['私=わたくし', '、', 'ラファエル', 'と', 'もうします<もうす', 'が'], pt: 'Aqui é o Rafael.', nota: 'Num telefonema formal, depois que atendem, vai direto ao nome: 私（わたくし）、〜と申しますが. わたくし é o 私 da fala bem formal. O が no fim deixa a frase aberta, como quem pede licença para continuar.' },
         { quem: 'Rafael', pecas: ['すずき', 'ぶちょう', 'は', 'いらっしゃいます<いらっしゃる', 'か'], fim: '？', pt: 'A senhora Suzuki, a chefe de departamento, está?' },
         { quem: 'Recepcionista', pecas: ['もうしわけありません', '、', 'すずき', 'は', '今', '出かけて=でかけて<出かける', 'おります<おる'], pt: 'Sinto muito, a Suzuki saiu agora.', nota: 'Para quem é de fora, a recepcionista fala da própria chefe sem o título (すずき, não すずきぶちょう) e com humildade: おります, e não いらっしゃいます.' },
         { quem: 'Recepcionista', pecas: ['三時=さんじ<三', 'に', 'は', 'かえって<かえる', 'まいります<まいる'], pt: 'Às três ela volta.', nota: 'かえってまいります: o かえります humilde, porque a chefe é da casa.' },
