@@ -123,6 +123,8 @@ export function unidadeDoItem(item: string): Unidade | undefined {
   const i = item.indexOf(':');
   const tipo = item.slice(0, i);
   const resto = item.slice(i + 1);
+  // O texto da leitura da unidade (g:leitura:a1-04), na seção de leitura da prova.
+  if (tipo === 'g' && resto.startsWith('leitura:')) return UNIDADES.find((u) => u.id === resto.slice('leitura:'.length));
   if (tipo === 'g') return UNIDADES.find((u) => u.gramatica.includes(resto));
   if (tipo === 'k') {
     const k = resto.split(':')[0];

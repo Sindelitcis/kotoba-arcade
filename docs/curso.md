@@ -373,6 +373,12 @@ está em `src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
   ditada para escrever em kana, uma do português para o japonês e uma frase para montar com duas
   peças sobrando. O resultado só aparece no fim, e dá para voltar e trocar uma resposta antes de
   entregar. Pelo menos 2 das 12 são leituras de kanji da unidade.
+- **Leitura na prova da unidade** (desde a quarta rodada da auditoria, 05/12/2026, B7): o texto da
+  leitura graduada da unidade, com 3 perguntas: as 2 de compreensão (`compreensao.ts`) e "qual destas
+  frases o texto diz", com as erradas feitas das frases do texto (negada, com outra palavra), que só
+  quem lê descarta. Mínimo de 2 de 3, como as outras seções: quem sabe tudo menos a leitura não
+  passa. Nenhuma outra questão usa frase do texto, a palavra do ditado e do escrever não aparece nele,
+  e o kanji cuja leitura a prova pergunta fica sem furigana no texto (`tests/curso-prova-leitura.test.ts`).
 - **Lacuna sem tradução** (`lacunaSemTraducao`): só de partícula de caso (は, が, を, に, で, へ,
   も), e as erradas também são partículas: nunca a que troca com a certa, a que cabe ali, a do
   `tambem`, と e より (cabem quase sempre), の e や antes de um nome, nem a que o curso já usou entre

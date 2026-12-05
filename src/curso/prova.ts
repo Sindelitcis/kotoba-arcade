@@ -57,6 +57,12 @@ export const FORMAS_NA_PROVA = 2;
  * gramática (文法), leitura (読解) e escuta (聴解). A produção não existe no JLPT, mas o curso cobra:
  * escolher entre quatro não mostra que a pessoa sabe escrever.
  */
+/**
+ * Na prova da unidade, as perguntas sobre o texto da unidade (a leitura graduada): as duas de
+ * compreensão e uma de "o que o texto diz". Auditoria de 05/12/2026 (pilar 4, B7): a prova da
+ * unidade não tinha leitura, e quem lia mal passava.
+ */
+export const LEITURA_DA_UNIDADE = 3;
 export const SIMULADO = { vocabulario: 16, gramatica: 12, leitura: 8, escuta: 10, producao: 4 } as const;
 /** Nas unidades 5, 10 e 15 de cada nível, a prova ganha uma revisão de tudo o que o nível já ensinou. */
 export const UNIDADES_COM_ACUMULADO: readonly number[] = [5, 10, 15];
@@ -532,19 +538,57 @@ export function montarProva(u: Unidade, semente: string, planoPedido: Partial<Pl
     }
   }
 
-  const frasesDaqui = exemplosDaUnidade(u);
+  // Leitura: o texto da unidade, com sorteio próprio (as outras seções saem como antes). Nenhuma
+  // outra questão usa frase do texto, e a palavra do ditado e do escrever não aparece nele.
+  const texto = leituraDa(u);
+  const noTexto = texto ? texto.frases.map((f) => f.jp) : [];
+  const foraDoTexto = naoEstaEscrita(noTexto);
+  const textoSem = semPontuacao(noTexto.join(''));
+  const textoKana = semPontuacao(texto ? texto.frases.map((f) => f.kana).join('') : '');
+  const naoNoTexto = (i: ItemPratica) => !textoSem.includes(i.jp) && !textoKana.includes(i.kana);
+  const frasesDaqui = exemplosDaUnidade(u).filter(foraDoTexto);
   const doNivel = UNIDADES.filter((x) => x.nivel === u.nivel && x.ordem <= u.ordem && !x.revisao).flatMap(exemplosDaUnidade);
-  const gramatica = questoesDeGramatica(u, rng, voltar);
+  const gramatica = questoesDeGramatica(u, rng, voltar, foraDoTexto);
   const escritasNaGramatica = gramatica.flatMap((q) => fraseDe(q) ?? []);
   const usadas = new Set(escritasNaGramatica);
   const ouvir = frasesDaqui.filter(naoEstaEscrita(escritasNaGramatica));
   const escutaAntes = ouvir.filter((e) => voltar.has(`f:${e.jp}`) && !usadas.has(e.jp));
   const escuta = questoesDeEscuta([...escutaAntes, ...shuffle(rng, ouvir.filter((e) => !escutaAntes.includes(e)))], frasesDaqui, doNivel, usadas, FRASES_DA_UNIDADE.escuta, rng, false);
-  const producao = questoesDeProducao(daUnidade, ate, frasesDaqui, gramaticaAte(u.ordem), ['ditado', 'escrever', 'montar'], rng, usadas, voltar, escuta.map((q) => q.frase.jp));
+  const producao = questoesDeProducao(daUnidade.filter(naoNoTexto), ate, frasesDaqui, gramaticaAte(u.ordem), ['ditado', 'escrever', 'montar'], rng, usadas, voltar, escuta.map((q) => q.frase.jp));
   const naProducao = new Set(producao.flatMap((q) => (q.alvo && digitadas.has(q.alvo.id) ? [q.alvo.id] : [])));
   const vocabulario = vocab.filter((q) => !naProducao.has(q.item.id)).slice(0, QUESTOES_DA_UNIDADE);
   const extra = acumulado ? questoesDoAcumulado(u, rng, usadas, new Set(vocabulario.map((q) => q.item.id)), new Set(gramatica.map((q) => q.certa)), voltar, naoVistos) : [];
-  return { codigo, unidade: u, questoes: numerar([...vocabulario, ...revisao, ...gramatica, ...escuta, ...producao, ...extra]) };
+  // Sem furigana no texto, só o kanji cuja leitura a prova pergunta (senão o texto dava a resposta).
+  const perguntados = [...vocabulario, ...revisao, ...extra].flatMap((q) => (deItem(q) && q.tipo === 'leitura' ? [...q.item.jp].filter((c) => /\p{Script=Han}/u.test(c)) : []));
+  const leitura = texto ? questoesDaLeituraDaUnidade(u, texto, seededRng(hashString(`${u.id}:${semente}:leitura`)), voltar, [...new Set(perguntados)]) : [];
+  return { codigo, unidade: u, questoes: numerar([...vocabulario, ...revisao, ...gramatica, ...leitura, ...escuta, ...producao, ...extra]) };
+}
+
+/**
+ * As perguntas da leitura na prova da unidade: as de compreensão escritas à mão (`compreensao.ts`) e
+ * "o que o texto diz", com as erradas feitas da própria frase (negada, com outra palavra), que só
+ * quem lê descarta. A pergunta que errou da última vez vem primeiro.
+ */
+function questoesDaLeituraDaUnidade(u: Unidade, t: Leitura, rng: Rng, voltar: ReadonlyMap<string, string>, sem: readonly string[]): QuestaoDeFrase[] {
+  const errou = (jp: string | undefined) => jp !== undefined && voltar.has(`f:${jp}`);
+  const ps = shuffle(rng, compreensaoDo(u.id));
+  const out: QuestaoDeFrase[] = [...ps.filter((p) => errou(t.frases[p.apoio]?.jp)), ...ps.filter((p) => !errou(t.frases[p.apoio]?.jp))]
+    .slice(0, LEITURA_DA_UNIDADE - 1)
+    .map((p) => questaoDeCompreensao(t, p, rng, sem));
+  const doTexto = new Set(t.frases.map((f) => f.pt));
+  const apoios = new Set(out.map((q) => q.frase.jp));
+  const candidatas = shuffle(rng, t.frases.filter((f) => fraseQueConta(f) && !apoios.has(f.jp)));
+  for (const certa of [...candidatas.filter((f) => errou(f.jp)), ...candidatas.filter((f) => !errou(f.jp))]) {
+    if (out.length >= LEITURA_DA_UNIDADE) break;
+    // Primeiro as da própria frase; faltando, as das outras frases do texto (também falsas pelo texto).
+    const outras = t.frases.filter((f) => f !== certa).flatMap((f) => variantesDaFrase(f));
+    // Por último, frases dos textos das unidades de antes (já lidas, e o texto não diz).
+    const deAntes = shuffle(rng, UNIDADES.filter((x) => x.ordem < u.ordem && !x.revisao).flatMap((x) => (leituraDa(x)?.frases ?? []).filter(fraseQueConta)));
+    const erradas = [...new Set([...shuffle(rng, variantesDaFrase(certa)).map((v) => v.pt), ...shuffle(rng, outras).map((v) => v.pt), ...deAntes.map((f) => f.pt)])].filter((pt) => !doTexto.has(pt)).slice(0, OPCOES_PROVA - 1);
+    if (erradas.length < OPCOES_PROVA - 1) continue;
+    out.push({ n: 0, secao: 'leitura', tipo: 'texto', enunciado: 'Qual destas frases o texto diz?', frase: certa, texto: t, semFurigana: sem, opcoes: shuffle(rng, [certa.pt, ...erradas]), certa: certa.pt });
+  }
+  return out;
 }
 
 const numerar = (qs: readonly Questao[]): Questao[] => qs.map((q, i) => ({ ...q, n: i + 1 }));
@@ -641,7 +685,7 @@ function questaoDeForma(f: PerguntaDeForma): QuestaoDeForma {
  * quando o ponto tem tabela, e metade sem a tradução (a de forma já não tem frase para traduzir).
  * O ponto errado da última vez entra primeiro, e no outro formato quando há.
  */
-function questoesDeGramatica(u: Unidade, rng: Rng, voltar: ReadonlyMap<string, string>): (QuestaoDeFrase | QuestaoDeForma | QuestaoDeProducao)[] {
+function questoesDeGramatica(u: Unidade, rng: Rng, voltar: ReadonlyMap<string, string>, cabe: (e: Exemplo) => boolean = () => true): (QuestaoDeFrase | QuestaoDeForma | QuestaoDeProducao)[] {
   const conhecidas = gramaticaAte(u.ordem);
   const max = FRASES_DA_UNIDADE.gramatica;
   const pontos = [...u.gramatica.filter((g) => voltar.has(`g:${g}`)), ...shuffle(rng, u.gramatica.filter((g) => !voltar.has(`g:${g}`)))].slice(0, max);
@@ -663,7 +707,7 @@ function questoesDeGramatica(u: Unidade, rng: Rng, voltar: ReadonlyMap<string, s
     const preferir = new Set(pecasDoPonto(g));
     let q: QuestaoDeFrase | null = null;
     // Faltando lacuna sem tradução, procura primeiro uma frase em que ela dá certo; senão, qualquer uma.
-    const exemplos = shuffle(rng, exemplosDoPonto(g));
+    const exemplos = shuffle(rng, exemplosDoPonto(g)).filter(cabe);
     for (const so of semTraducao > 0 ? [true, false] : [false]) {
       for (const e of exemplos) {
         if (out.some((x) => fraseDe(x) === e.jp)) continue;
@@ -694,7 +738,7 @@ function questoesDeGramatica(u: Unidade, rng: Rng, voltar: ReadonlyMap<string, s
   /** Sem lacuna nem forma (a unidade 1 tinha 7 pontos e 3 questões): o ponto vira uma frase para montar. */
   function montarDoPonto(g: string): boolean {
     for (const e of shuffle(rng, exemplosDoPonto(g))) {
-      if (out.some((x) => fraseDe(x) === e.jp)) continue;
+      if (out.some((x) => fraseDe(x) === e.jp) || !cabe(e)) continue;
       const m = questaoDeMontar(e, conhecidas, rng);
       if (m) {
         out.push({ ...m, secao: 'gramatica' });
@@ -703,7 +747,7 @@ function questoesDeGramatica(u: Unidade, rng: Rng, voltar: ReadonlyMap<string, s
     }
     return false;
   }
-  completarAte(out, Math.min(3, max), exemplosDaUnidade(u), u, conhecidas, rng);
+  completarAte(out, Math.min(3, max), exemplosDaUnidade(u).filter(cabe), u, conhecidas, rng);
   return out;
 }
 
@@ -1302,11 +1346,11 @@ export const NOME_CURTO: Readonly<Record<Secao, string>> = {
   acumulado: 'a revisão do nível',
 };
 
-/** Quantos acertos a seção pede: 2/3 da gramática, da escuta e da produção; 60% de cada parte do simulado. */
+/** Quantos acertos a seção pede: 2/3 da gramática, da leitura, da escuta e da produção; 60% de cada parte do simulado. */
 export function minimoDaSecao(u: Unidade, secao: Secao, total: number): number {
   if (total === 0) return 0;
   if (u.revisao) return Math.ceil(total * MINIMO_DA_PARTE - 1e-9);
-  if (secao === 'gramatica' || secao === 'escuta' || secao === 'producao') return Math.ceil(total * MINIMO_DA_SECAO - 1e-9);
+  if (secao === 'gramatica' || secao === 'leitura' || secao === 'escuta' || secao === 'producao') return Math.ceil(total * MINIMO_DA_SECAO - 1e-9);
   return 0;
 }
 

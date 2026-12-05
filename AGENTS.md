@@ -67,6 +67,9 @@ trabalho", "Auditorias".
     - Gramática por ponto: montar quando não há lacuna nem forma.
     - Seção de produção (ditado, escrever, montar com peças sobrando), que só passa com a frase certa.
     - A escuta nunca usa frase escrita na mesma prova, e as erradas são parecidas com a certa.
+    - Seção de leitura: o texto da unidade com 3 perguntas (2 de compreensão e "o que o texto diz",
+      com erradas feitas das frases dele), mínimo de 2/3 e nenhuma outra questão tirada do texto
+      (`tests/curso-prova-leitura.test.ts`).
     - Na escuta e em Palavras em uso, uma errada costuma ser a própria frase com outra negação, outro
       tempo ou outra palavra do mesmo assunto (`curso/variantes.ts`, `tests/curso-erradas-da-frase.test.ts`).
   - **Simulado do JLPT:** a unidade de revisão é o simulado (vocabulário, gramática, leitura e

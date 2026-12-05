@@ -313,7 +313,8 @@ describe('prova da unidade: além do vocabulário', () => {
         const frases = p.questoes.filter((q) => !deItem(q));
         const daqui = new Set(exemplosDaUnidade(u).map((e) => e.jp));
         expect(frases.some((q) => q.tipo === 'completar') || frases.some((q) => q.tipo === 'escuta'), u.id).toBe(true);
-        for (const q of frases.filter(deFrase).filter((x) => x.secao !== 'acumulado')) expect(daqui.has(q.frase.jp), `${u.id} ${q.tipo}`).toBe(true);
+        // A leitura é sobre o texto da unidade (curso-prova-leitura.test.ts), não sobre os exemplos.
+        for (const q of frases.filter(deFrase).filter((x) => x.secao !== 'acumulado' && x.secao !== 'leitura')) expect(daqui.has(q.frase.jp), `${u.id} ${q.tipo}`).toBe(true);
         expect(p.questoes.map((q) => q.n)).toEqual(p.questoes.map((_, i) => i + 1));
       }
   });
