@@ -380,7 +380,10 @@ está em `src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
 - **Leitura na prova da unidade** (desde a quarta rodada da auditoria, 05/12/2026, B7): o texto da
   leitura graduada da unidade, com 3 perguntas: as 2 de compreensão (`compreensao.ts`) e "qual destas
   frases o texto diz", com as erradas feitas das frases do texto (negada, com outra palavra), que só
-  quem lê descarta. Mínimo de 2 de 3, como as outras seções: quem sabe tudo menos a leitura não
+  quem lê descarta. Também entram frases das aulas da própria unidade que o
+  texto não diz (menos da metade das palavras delas está no texto); frase de texto de unidade anterior
+  não entra mais, porque marcar a opção do assunto da unidade acertava 49% (sexta rodada,
+  `tests/curso-leitura-assunto.test.ts`). As erradas da compreensão também são do assunto da unidade. Mínimo de 2 de 3, como as outras seções: quem sabe tudo menos a leitura não
   passa. Nenhuma outra questão usa frase do texto, a palavra do ditado e do escrever não aparece nele,
   e o kanji cuja leitura a prova pergunta fica sem furigana no texto (`tests/curso-prova-leitura.test.ts`).
 - **Lacuna sem tradução** (`lacunaSemTraducao`): só de partícula de caso (は, が, を, に, で, へ,

@@ -17,7 +17,7 @@
  * As alternativas erradas saem só de itens do curso até a unidade da prova, todas já ensinadas a
  * quem chegou ali pelo caminho normal, e nunca são outra resposta certa.
  */
-import { jlptDo, UNIDADES, type Unidade } from '../content/curso';
+import { jlptDo, palavrasDa, UNIDADES, type Unidade } from '../content/curso';
 import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
 import { foiApresentado } from '../core/ensino';
 import { hashString, seededRng, shuffle, type Rng } from '../core/rng';
@@ -595,24 +595,58 @@ function questoesDaLeituraDaUnidade(u: Unidade, t: Leitura, rng: Rng, voltar: Re
   const out: QuestaoDeFrase[] = [...ps.filter((p) => errou(t.frases[p.apoio]?.jp)), ...ps.filter((p) => !errou(t.frases[p.apoio]?.jp))]
     .slice(0, LEITURA_DA_UNIDADE - 1)
     .map((p) => questaoDeCompreensao(t, p, rng, sem));
-  const doTexto = new Set(t.frases.map((f) => f.pt));
   const apoios = new Set(out.map((q) => q.frase.jp));
   const candidatas = shuffle(rng, t.frases.filter((f) => fraseQueConta(f) && !apoios.has(f.jp)));
   for (const certa of [...candidatas.filter((f) => errou(f.jp)), ...candidatas.filter((f) => !errou(f.jp))]) {
     if (out.length >= LEITURA_DA_UNIDADE) break;
-    // A própria frase mudada (`erradasSemCentro`), as outras frases do texto mudadas (também falsas
-    // pelo texto) e frases dos textos das unidades de antes (já lidas, e o texto não diz).
-    const pode = (pt: string) => !doTexto.has(pt) && pt.length >= 14;
-    const doOutro = shuffle(rng, t.frases.filter((f) => f !== certa)).flatMap((f) => mudadasDaFrase(f).map((m) => ({ pt: m.pt, mudancas: [], daUnidade: true })));
-    const deAntes = shuffle(rng, UNIDADES.filter((x) => x.ordem < u.ordem && !x.revisao).flatMap((x) => (leituraDa(x)?.frases ?? []).filter(fraseQueConta))).slice(0, 5);
-    const candidatas = [...candidatasDaFrase(certa, deAntes.map((f) => ({ f, daUnidade: false })), pode), ...doOutro.filter((c) => pode(c.pt)).slice(0, 8)];
-    // A leitura não precisa da negação em toda pergunta: com o texto quase todo afirmativo, a negada
-    // era sempre errada e "marcar uma sem 'não'" virava atalho.
-    const erradas = erradasSemCentro(certa, candidatas, [], rng, false, 0);
-    if (!erradas) continue;
-    out.push({ n: 0, secao: 'leitura', tipo: 'texto', enunciado: 'Qual destas frases o texto diz?', frase: certa, texto: t, semFurigana: sem, opcoes: shuffle(rng, [certa.pt, ...erradas.map((x) => x.pt)]), certa: certa.pt });
+    const q = questaoDoTextoDiz(u, t, certa, rng, sem);
+    if (q) out.push(q);
   }
   return out;
+}
+
+/** As palavras dos sentidos em português das palavras da unidade: o assunto dela. */
+const assuntos = new Map<string, ReadonlySet<string>>();
+function palavrasDoAssunto(u: Unidade): ReadonlySet<string> {
+  let s = assuntos.get(u.id);
+  if (!s) assuntos.set(u.id, (s = new Set(palavrasDa(u).flatMap((p) => palavrasDoPt(sentidosDe(p.pt).join(' '))).filter((w) => !PEQUENAS.has(w)))));
+  return s;
+}
+
+/** Palavras pequenas que não contam para dizer se duas frases falam da mesma coisa. */
+const PEQUENAS: ReadonlySet<string> = new Set('o a os as um uma de do da dos das em no na nos nas num numa ao aos à e é eu você ele ela que com para por se me'.split(' '));
+
+/**
+ * "Qual destas frases o texto diz?" sobre a frase `certa` do texto `t` da unidade `u`. As erradas são
+ * do mesmo assunto, para só quem lê descartar: a própria frase mudada (o quadrado de
+ * `erradasSemCentro`), as outras frases do texto mudadas (também falsas pelo texto) e frases das aulas
+ * da unidade que o texto não diz (menos da metade das palavras dela aparece no texto). Antes
+ * vinham também frases dos textos das unidades de antes, sobre outro assunto, e marcar a opção com
+ * mais palavras da unidade acertava 49% (sexta rodada da auditoria, 05/12/2026).
+ */
+function questaoDoTextoDiz(u: Unidade, t: Leitura, certa: Exemplo, rng: Rng, sem: readonly string[]): QuestaoDeFrase | null {
+  const doTexto = new Set(t.frases.map((f) => f.pt));
+  const conteudo = (pt: string) => palavrasDoPt(pt).filter((w) => !PEQUENAS.has(w));
+  const doTextoEmPalavras = new Set(t.frases.flatMap((f) => conteudo(f.pt)));
+  // A frase da aula com a maior parte das palavras no texto pode ser verdade por ele ("Amanhã vou ver
+  // um filme" num texto que marca o filme para amanhã): fica de fora.
+  const textoNaoDiz = (pt: string) => {
+    const w = conteudo(pt);
+    return w.length > 0 && w.filter((x) => doTextoEmPalavras.has(x)).length * 2 < w.length;
+  };
+  const pode = (pt: string) => !doTexto.has(pt) && pt.length >= 14;
+  const doOutro = shuffle(rng, t.frases.filter((f) => f !== certa)).flatMap((f) => mudadasDaFrase(f).map((m) => ({ pt: m.pt, mudancas: [], daUnidade: true })));
+  const daAula = shuffle(rng, exemplosDaUnidade(u).map((e) => e.pt))
+    .filter((pt) => pode(pt) && textoNaoDiz(pt))
+    .slice(0, 8)
+    .map((pt) => ({ pt, mudancas: [], daUnidade: false }));
+  const doTextoMudado = [...candidatasDaFrase(certa, [], pode), ...doOutro.filter((c) => pode(c.pt)).slice(0, 8)];
+  // A leitura não precisa da negação em toda pergunta: com o texto quase todo afirmativo, a negada
+  // era sempre errada e "marcar uma sem 'não'" virava atalho. As frases da aula só entram quando o
+  // texto mudado não dá três erradas (quem lembra a tradução do texto as descarta).
+  const erradas = erradasSemCentro(certa, [...doTextoMudado, ...daAula], [], rng, true, 0, palavrasDoAssunto(u));
+  if (!erradas) return null;
+  return { n: 0, secao: 'leitura', tipo: 'texto', enunciado: 'Qual destas frases o texto diz?', frase: certa, texto: t, semFurigana: sem, opcoes: shuffle(rng, [certa.pt, ...erradas.map((x) => x.pt)]), certa: certa.pt };
 }
 
 const numerar = (qs: readonly Questao[]): Questao[] => qs.map((q, i) => ({ ...q, n: i + 1 }));
@@ -845,7 +879,7 @@ function distanciaEmPalavras(a: readonly string[], b: readonly string[]): number
  * - uma errada pelo menos cobra a gramática (a negação ou o tempo), quando a frase deixa;
  * - no máximo uma palavra trocada por questão (a mesma pode vir com e sem a negação).
  */
-function erradasSemCentro(e: Exemplo, candidatas: readonly Candidata[], pistas: readonly string[], rng: Rng, comUnidade: boolean, pesoDaGramatica = 150): Candidata[] | undefined {
+function erradasSemCentro(e: Exemplo, candidatas: readonly Candidata[], pistas: readonly string[], rng: Rng, comUnidade: boolean, pesoDaGramatica = 150, assunto?: ReadonlySet<string>): Candidata[] | undefined {
   const pool = candidatas.filter((c, i) => c.pt !== e.pt && candidatas.findIndex((x) => x.pt === c.pt) === i);
   if (pool.length < OPCOES_PROVA - 1) return undefined;
   const ws = [e.pt, ...pool.map((c) => c.pt)].map(palavrasDoPt);
@@ -858,6 +892,7 @@ function erradasSemCentro(e: Exemplo, candidatas: readonly Candidata[], pistas: 
   const trocas = pool.map((c) => c.mudancas.filter((m) => /^substantivo:/u.test(m)));
   const deGramatica = pool.map((c) => c.mudancas.some((m) => m === 'negacao' || m === 'tempo'));
   const sorte = pool.map(() => rng());
+  const doAssunto = assunto ? ws.map((w) => w.filter((x) => assunto.has(x)).length) : undefined;
   // Longe do acaso (um quarto): acima pesa mais, que é a vantagem de quem chuta.
   const longe = (p: number) => (p > 0.25 ? 500 : 300) * Math.abs(p - 0.25);
   let melhor: number[] | undefined;
@@ -881,6 +916,11 @@ function erradasSemCentro(e: Exemplo, candidatas: readonly Candidata[], pistas: 
         if (pares.length > 0) v -= 150 * Math.max(0, pares.filter(([i, j]) => i === 0 || j === 0).length / pares.length - 0.5);
         // Nem a única com (ou sem) "não", nem uma de duas: "marcar a afirmativa" não pode valer.
         v -= longe(1 / ids.filter((i) => comNao[i] === comNao[0]).length);
+        // Nem a que tem mais palavras do assunto da unidade (quem não lê descartava as de outro assunto).
+        if (doAssunto) {
+          const aMax = Math.max(...ids.map((i) => doAssunto[i]!));
+          v -= longe(doAssunto[0] === aMax ? 1 / ids.filter((i) => doAssunto[i] === aMax).length : 0);
+        }
         // Pela outra conta do "mais parecido": quantas das outras opções têm cada palavra dela.
         const comuns = ids.map((i) => ws[i]!.reduce((x, w) => x + ids.filter((j) => j !== i && conjuntos[j]!.has(w)).length, 0) / Math.max(1, ws[i]!.length));
         const cMax = Math.max(...comuns);
@@ -1679,11 +1719,7 @@ function praticaDaLeitura(u: Unidade, jp: string, rng: Rng): QuestaoDeFrase | nu
     if (!t || n < 0) continue;
     const p = compreensaoDo(dono.id).find((x) => x.apoio === n);
     if (p) return questaoDeCompreensao(t, p, rng, sem);
-    const certa = t.frases[n]!;
-    const outras = UNIDADES.filter((x) => x.ordem <= u.ordem && x !== dono).flatMap((x) => (leituraDa(x)?.frases ?? []).filter(fraseQueConta).map((f) => f.pt));
-    const erradas = [...new Set(shuffle(rng, outras))].filter((pt) => !t.frases.some((f) => f.pt === pt)).slice(0, OPCOES_PROVA - 1);
-    if (erradas.length < 2) return null;
-    return { n: 0, secao: 'leitura', tipo: 'texto', enunciado: 'Qual destas frases o texto diz?', frase: certa, texto: t, semFurigana: sem, opcoes: shuffle(rng, [certa.pt, ...erradas]), certa: certa.pt };
+    return questaoDoTextoDiz(dono, t, t.frases[n]!, rng, sem);
   }
   // Os textos novos do simulado: a pergunta da frase, ou outra do mesmo texto.
   for (const { t, perguntas } of textosDoSimuladoAte(u)) {
