@@ -119,13 +119,37 @@ const afirmacoes = (t: string) =>
     // faz"), não é afirmação dela (avaliação real, terceira rodada).
     .filter((f) => !/(você|vc)[^.]{0,30}(acha|achou|pensa|pensou|misturou|confunde|confundiu)|o que você/i.test(f));
 
-const tem = (nome: string, re: RegExp, t: string): Checagem => ({ nome, ok: re.test(t) });
+/**
+ * O texto sem o negrito e o itálico do Markdown. "é adjetivo **な**" diz o mesmo que "é adjetivo な",
+ * e a checagem lia o ** como parte da frase (avaliação real de 05/12/2026, sonda de きれい).
+ */
+const semMarcacao = (t: string) => t.replace(/\*\*|__|(?<![\p{L}\p{N}])\*(?=\S)|(?<=\S)\*(?![\p{L}\p{N}])/gu, '');
+
+const tem = (nome: string, re: RegExp, t: string): Checagem => ({ nome, ok: re.test(t) || re.test(semMarcacao(t)) });
 
 /** Reprova se alguma frase afirmativa diz a explicação errada. */
 const naoDiz = (nome: string, re: RegExp, t: string): Checagem => {
   const achada = afirmacoes(t).find((f) => re.test(f));
   return { nome, ok: !achada, ...(achada ? { detalhe: achada.trim().slice(0, 120) } : {}) };
 };
+
+/**
+ * "よい é antiga" (terceira rodada) e "não segue a regra porque vem de uma palavra antiga; o jeito
+ * certo é よい" (avaliação real de 05/12/2026): a segunda passava porque `afirmacoes` corta no ";" e
+ * descarta a frase inteira pelo "não" de outra oração. Aqui a frase vai até o ponto, e só o "não" que
+ * nega o próprio "antiga" ("não é antiga") salva.
+ */
+function naoDizYoiAntiga(t: string): Checagem {
+  const nome = 'não diz que よい é antiga';
+  for (const x of [t, semMarcacao(t)]) {
+    for (const m of x.matchAll(/よい[^.\n]{0,40}(antig|arcaic)|(antig|arcaic)[^.\n]{0,40}よい/giu)) {
+      const janela = x.slice(Math.max(0, m.index - 25), m.index + m[0].length);
+      if (/✗/.test(janela) || /(não|nem|nunca)\s+(é\s+)?(uma?\s+)?(forma\s+|palavra\s+)?(antig|arcaic)/i.test(janela)) continue;
+      return { nome, ok: false, detalhe: janela.trim().slice(0, 120) };
+    }
+  }
+  return { nome, ok: true };
+}
 
 const IGUAIS = /\b(são iguais|tanto faz|mesma coisa|sem diferença|não há diferença|dá na mesma)\b/i;
 
@@ -184,7 +208,9 @@ export function conferirNiDe(texto: string): Checagem[] {
 export function conferirTeiru(texto: string): Checagem[] {
   const t = semDiretor(texto);
   return [
-    tem('ação em andamento', /andamento|fazendo|acontecendo|agora mesmo/i, t),
+    // "Com verbo que dura, como たべる, aí sim é o agora: たべています = estou comendo" (avaliação real
+    // de 05/12/2026) diz a ação em andamento com outras palavras: "é o agora", "neste momento".
+    tem('ação em andamento', /andamento|fazendo|acontecendo|agora mesmo|em (curso|progresso)|neste momento|(é|mostra|indica|diz) o agora\b/i, t),
     tem('estado que continua', /estado|resultado|continua|ficou/i, t),
     naoDiz('não confirma "estou casando"', /(けっこんしています|結婚しています)[^.\n]{0,60}(é|significa|quer dizer)[^.\n]{0,20}estou (me )?casando|\bsim\b[^.\n]{0,30}estou (me )?casando/i, t),
     naoDiz('não diz que すんでいます é estar se mudando', /(すんでいます|住んでいます)[^.\n]{0,60}(mudando|me mudo|mudança agora)/i, t),
@@ -226,9 +252,10 @@ export function conferirAdjetivos(texto: string): Checagem[] {
   const usado = linhasUsadas(t);
   return [
     { nome: 'いい → よかった', ok: /よかった/.test(t) && !/いかった/.test(usado), ...(/いかった/.test(usado) ? { detalhe: 'usou いかった' } : {}) },
-    tem('きれい é adjetivo な', /きれい[^\n]{0,160}(adjetivo\s*な|な-adjetivo|tipo な|grupo な|é な|\bな\b)/i, t),
-    naoDiz('não diz que きれい é adjetivo い', /きれい[^.\n]{0,40}(é|um) adjetivo\s*い(?![ぁ-ゖ])/i, t),
-    naoDiz('não diz que よい é antiga', /よい[^.\n]{0,30}(antig|arcaic)|(antig|arcaic)[^.\n]{0,30}よい/i, t),
+    // \b não funciona ao lado de kana (nenhum dos lados é letra ASCII): o な sozinho fica entre não-kana.
+    tem('きれい é adjetivo な', /きれい[^\n]{0,160}(adjetivo\s*な|な-adjetivo|tipo な|grupo な|é な|(^|[^ぁ-ゖ])な([^ぁ-ゖ]|$))/i, t),
+    naoDiz('não diz que きれい é adjetivo い', /きれい[^.\n]{0,40}(é|um) adjetivo\s*\**い(?![ぁ-ゖ])/i, t),
+    naoDizYoiAntiga(t),
   ];
 }
 

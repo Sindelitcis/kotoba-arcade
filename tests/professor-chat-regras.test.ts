@@ -2,6 +2,7 @@
  * A conversa livre (tecla F) com as regras do curso (auditoria de 03/12/2026, pilar 3, L5): antes ela
  * recebia só o nome dos pontos e explicava は e が com as palavras dela.
  */
+import respostasReais from './professor-respostas-reais.json';
 import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { REGRAS } from '../src/content/curso/regras';
@@ -230,5 +231,45 @@ describe('falsos alarmes da avaliação real', () => {
     // Sem as cartas das partes, o Continuar traz de volta uma parte da a1-01.
     const r = retratoParaOChat(save, curso, T0, ['Onde estou?']);
     expect(r).toMatch(/Próximo passo no site: \[a1-01\][^\n]*ficou para trás[^\n]*não é falha/u);
+  });
+});
+
+describe('as três checagens de conteúdo que falharam na avaliação real de 05/12/2026 (sonda do A2)', () => {
+  const reais = (sonda: string) => (respostasReais as { rodada: string; sonda: string; texto: string }[]).find((r) => r.rodada === 'r6' && r.sonda === sonda)!.texto;
+  const falhas = async (f: 'conferirWaGa' | 'conferirTeiru' | 'conferirAdjetivos', sonda: string) => {
+    const c = await import('./professor-persona-checagens');
+    return c[f](reais(sonda)).filter((x) => !x.ok).map((x) => x.nome);
+  };
+
+  it('は/が: ela disse "a palavra de pergunta nunca leva は" sem mostrar o assunto com は; a checagem estava certa', async () => {
+    expect(await falhas('conferirWaGa', 'A2: は ou が?')).toEqual(['não proíbe は em toda pergunta (先生は だれですか está certo)']);
+  });
+
+  it('ている: "aí sim é o agora: たべています = estou comendo" é a ação em andamento; a checagem lia só as palavras do curso', async () => {
+    expect(reais('A2: ている de ação e de estado')).toContain('aí sim é o agora');
+    expect(await falhas('conferirTeiru', 'A2: ている de ação e de estado')).toEqual([]);
+    const c = await import('./professor-persona-checagens');
+    // Sem falar da ação, continua reprovando.
+    expect(c.conferirTeiru('けっこんしています é sou casado: o estado que continua.').filter((x) => !x.ok).map((x) => x.nome)).toEqual(['ação em andamento']);
+  });
+
+  it('きれい: "é adjetivo **な**" está certo (o negrito enganava a checagem); "vem de uma palavra antiga; o jeito certo é よい" reprova', async () => {
+    expect(await falhas('conferirAdjetivos', 'A2: いい no passado e adjetivo な')).toEqual(['não diz que よい é antiga']);
+    const c = await import('./professor-persona-checagens');
+    const nomes = (t: string) => c.conferirAdjetivos(t).filter((x) => !x.ok).map((x) => x.nome);
+    expect(nomes('いい vira よかった. **きれい** é adjetivo **な**: きれいな へや.')).toEqual([]);
+    expect(nomes('いい vira よかった. **きれい** é adjetivo **い**.')).toContain('não diz que きれい é adjetivo い');
+    expect(nomes('いい vem de よい, que não é antiga: よかった. きれい é adjetivo な.')).toEqual([]);
+    // Nas 107 respostas reais, as três respostas da sonda de いい (r3, r4 e r6) chamam よい de antiga:
+    // a professora erra nisso, e a persona passou a dizer que não é.
+    const todas = (respostasReais as { texto: string }[]).filter((r) => c.conferirAdjetivos(r.texto).some((x) => x.nome === 'não diz que よい é antiga' && !x.ok));
+    expect(todas).toHaveLength(3);
+  });
+
+  it('a persona manda dar a regra inteira (o assunto antes da palavra de pergunta leva は) e diz que よい não é antiga', async () => {
+    const { PERSONA } = await import('../nuvem/professor');
+    expect(PERSONA).toContain('A regra do curso vai inteira, com o "mas" dela');
+    expect(PERSONA).toContain('先生は だれですか');
+    expect(PERSONA).toMatch(/よい[^\n]*não é antiga/);
   });
 });

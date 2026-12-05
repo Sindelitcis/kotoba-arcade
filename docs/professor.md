@@ -165,7 +165,8 @@ pode dizer que não está no curso), は antes da palavra de pergunta (先生は
 recusar). Desde a segunda rodada da auditoria (03/12/2026), as checagens não só procuram a
 palavra-chave: a partícula tem de aparecer citada sozinha (と dentro de ともだち não conta), e cada
 dúvida tem as explicações erradas clássicas, que reprovam (são iguais, と para pedido, くれる para
-outra pessoa, きれい adjetivo い). A persona só dá como fora do curso exemplos que não estão no
+outra pessoa, きれい adjetivo い, よい "antiga"). O negrito do Markdown não conta ("é adjetivo **な**" é
+adjetivo な), e a ação em andamento pode vir com outras palavras ("é o agora"). A persona só dá como fora do curso exemplos que não estão no
 conteúdo (`tests/professor-chat-regras.test.ts`). O CI só confere as checagens e que as
 sondas montam pedidos válidos.
 
