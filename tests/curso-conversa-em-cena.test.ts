@@ -23,6 +23,30 @@ function cenas(): { ordem: number; onde: string; jp: string }[] {
   ]);
 }
 
+// Rodada 6 (P1-M2): けど não aparecia no A2, だった e ちゃう ficavam presos a uma unidade, 〜ないと em
+// nenhuma cena, e 〜ようとする e ことがある eram raros. Cada uma precisa de cena em 3 unidades diferentes.
+const EM_TRES: readonly { ponto: string; forma: string; re: RegExp }[] = [
+  { ponto: 'kedo', forma: 'けど', re: /けど/u },
+  { ponto: 'nakatta', forma: 'だった', re: /だった/u },
+  { ponto: 'chau', forma: 'ちゃう', re: /[ちじ]ゃ(う|った|って)/u },
+  { ponto: 'nakya', forma: 'なきゃ/ないと', re: /なきゃ|ないと/u },
+  { ponto: 'you-to-suru', forma: '〜ようとする', re: /[おこそとのほもよろごぞどぼぽ]うと(する|して|した|しま)/u },
+  { ponto: 'koto-ga-aru', forma: 'ことがある', re: /ことが(ある|あります|あった|ありました)/u },
+];
+
+describe('gramática de conversa em cena, em 3 unidades', () => {
+  it('cada forma aparece em diálogo, escuta ou leitura de pelo menos 3 unidades, depois do ponto', () => {
+    const todas = cenas();
+    const faltam: string[] = [];
+    for (const { ponto, forma, re } of EM_TRES) {
+      const u = UNIDADES.find((x) => x.gramatica.includes(ponto))!;
+      const unidades = new Set(todas.filter((c) => c.ordem >= u.ordem && re.test(c.jp)).map((c) => c.onde.split(' ')[0]));
+      if (unidades.size < 3) faltam.push(`${forma}: ${unidades.size} (${[...unidades].join(', ')})`);
+    }
+    expect(faltam).toEqual([]);
+  });
+});
+
 describe('gramática de conversa em cena', () => {
   it('cada forma aparece pelo menos duas vezes em diálogo, escuta ou leitura depois do ponto', () => {
     const todas = cenas();

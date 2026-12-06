@@ -146,6 +146,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['毎日', '、', '作文', 'を', '書く', 'ように', 'しています'], pt: 'Todo dia, procura escrever uma redação.' },
       { pecas: ['でも', '、', '発音', 'は', 'まだ', 'にがて', 'です'], pt: 'Mas a pronúncia ainda é o ponto fraco dele.' },
       { pecas: ['来年', '、', '試験', 'を', 'うけよう<うける', 'と', '思っています=おもっています<思う'], pt: 'Está pensando em fazer o exame no ano que vem.' },
+      { pecas: ['今', 'でも', '、', '漢字', 'を', 'まちがえる', 'こと', 'が', 'あります'], pt: 'Ainda hoje, às vezes erra o kanji.' },
     ],
   },
   'a2-15': {
@@ -157,6 +158,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['ラファエル', 'は', '妹', 'に', '日本', 'へ', '来て=きて<来る', 'ほしい', 'です'], pt: 'O Rafael quer que a irmã venha ao Japão.' },
       { pecas: ['でも', '、', '妹', 'は', 'まだ', '学生', 'です'], pt: 'Mas ela ainda é estudante.' },
       { pecas: ['学校', 'を', '休んで=やすんで<休む', '日本', 'へ', '来る=くる<来る', 'の', 'は', 'むずかしい', 'です'], pt: 'Faltar à escola para vir ao Japão é difícil.' },
+      { pecas: ['ラファエル', 'が', '電話', 'しよう<する', 'と', 'した<する', 'とき', '、', '妹', 'から', '電話', 'が', '来ました=きました<来る'], pt: 'Quando o Rafael ia ligar, a irmã ligou.' },
     ],
   },
   'a2-16': {
@@ -167,6 +169,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['行く', 'とき', '、', '公園', 'の', '中', 'を', '通ります=とおります<通る'], pt: 'No caminho, ele passa por dentro do parque.' },
       { pecas: ['きのう', 'は', '雨', 'が', 'ふらない<ふる', 'うちに', '、', '帰りました=かえりました<帰る'], pt: 'Ontem, voltou para casa antes que chovesse.' },
       { pecas: ['明日', 'は', '九時', 'までに', '店', 'に', '着かなければ=つかなければ<着く', 'なりません<なる'], pt: 'Amanhã, tem de chegar à loja até as nove.' },
+      { pecas: ['雨', 'の', 'とき', 'は', '電車', 'で', '行く', 'こと', 'が', 'あります'], pt: 'Nos dias de chuva, às vezes vai de trem.' },
     ],
   },
   'a2-17': {
@@ -178,6 +181,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['夜', 'まで', '公園', 'で', '食べたり=たべたり<食べる', '、', '飲んだり=のんだり<飲む', 'しました<する'], pt: 'Até a noite, comemos e bebemos no parque.' },
       { pecas: ['日本', 'の', '春', 'は', 'とても', 'きれい', 'です'], pt: 'A primavera do Japão é muito bonita.' },
       { pecas: ['来年', 'も', 'みんな', 'で', '花見', 'に', '行きたい=いきたい<行く', 'です'], pt: 'No ano que vem, quero ir ao hanami com todos de novo.' },
+      { pecas: ['帰ろう=かえろう<帰る', 'と', 'した<する', 'とき', '、', '雨', 'が', 'ふって<ふる', 'きました<来る'], pt: 'Quando iam embora, começou a chover.' },
     ],
   },
   'a2-18': {
@@ -188,6 +192,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['日本', 'は', 'ブラジル', 'より', 'じしん', 'が', '多い', 'です'], pt: 'O Japão tem mais terremotos que o Brasil.' },
       { pecas: ['ラファエル', 'は', '少し', '不安', 'に', 'なりました'], pt: 'O Rafael ficou um pouco inseguro.' },
       { pecas: ['でも', '、', 'じょうほう', 'が', 'はっきり', '分かれば=わかれば<分かる', '、', '安心', 'です'], pt: 'Mas, com a informação clara, dá para ficar tranquilo.' },
+      { pecas: ['ラファエル', 'が', 'ねよう<ねる', 'と', 'した<する', 'とき', '、', '家', 'が', 'ゆれました<ゆれる'], pt: 'Quando o Rafael ia dormir, a casa tremeu.' },
     ],
   },
   'a2-19': {
@@ -198,6 +203,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['今', 'は', '仕事', 'で', 'も', '日本語', 'を', '使って=つかって<使う', 'います'], pt: 'Agora, usa japonês até no trabalho.' },
       { pecas: ['たくさん', 'の', '思い出', 'が', 'できました<できる'], pt: 'Ficaram muitas lembranças.' },
       { pecas: ['もっと', '早く=はやく<早い', '日本', 'に', '来れば=くれば<来る', 'よかった<いい', 'と', '思います=おもいます<思う'], pt: 'Ele acha que devia ter vindo para o Japão antes.' },
+      { pecas: ['今', 'でも', '、', '日本語', 'が', '分からない=わからない<分かる', 'こと', 'が', 'あります'], pt: 'Ainda hoje, às vezes não entende o japonês.' },
     ],
   },
 };
