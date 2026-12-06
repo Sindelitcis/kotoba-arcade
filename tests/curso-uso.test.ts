@@ -6,7 +6,7 @@ import { FRASES_DE_USO } from '../src/content/curso/frases-uso';
 import { seededRng } from '../src/core/rng';
 import { dialogoDa, exemplosDaUnidade, exemplosDoPonto, leituraDa, problemasDaLinha, usoDa, vocabularioAte } from '../src/curso/exemplos';
 import { blocosDa, PALAVRAS_SEGUIDAS, perguntasDeUso, pistasDoUso, resolvePorUmaPalavra } from '../src/curso/motor';
-import { variantesDaFrase } from '../src/curso/variantes';
+import { mudadasDaFrase, variantesDaFrase } from '../src/curso/variantes';
 
 // 1238 palavras só apareciam sozinhas, no cartão: nenhum exemplo, leitura ou diálogo da unidade usava.
 describe('palavras em uso', () => {
@@ -149,9 +149,12 @@ describe('palavras em uso', () => {
   // sempre com palavra já ensinada (tests/curso-erradas-da-frase.test.ts).
   it('a errada é de frase do curso até esta unidade ou feita da própria frase', () => {
     for (const u of UNIDADES) {
-      const vistas = new Set(UNIDADES.filter((x) => x.ordem <= u.ordem).flatMap((x) => [...usoDa(x), ...exemplosDaUnidade(x), ...(leituraDa(x)?.frases ?? []), ...(dialogoDa(x)?.falas ?? [])]).map((e) => e.pt));
+      const vistasEx = UNIDADES.filter((x) => x.ordem <= u.ordem && !x.revisao).flatMap((x) => [...usoDa(x), ...exemplosDaUnidade(x), ...(leituraDa(x)?.frases ?? []), ...(dialogoDa(x)?.falas ?? [])]);
+      const vistas = new Set(vistasEx.map((e) => e.pt));
       for (const q of perguntasDeUso(u, usoDa(u), seededRng(5))) {
-        const feitas = new Set(variantesDaFrase(q.exemplo).map((v) => v.pt));
+        // Feitas da própria frase (uma coisa mudada ou duas) ou, para o par "X / Não X" sem a certa, de
+        // uma frase já vista (sétima rodada da auditoria, M1).
+        const feitas = new Set([...mudadasDaFrase(q.exemplo).map((v) => v.pt), ...[...vistasEx].flatMap((x) => variantesDaFrase(x).map((v) => v.pt))]);
         for (const o of q.opcoes) expect(vistas.has(o) || feitas.has(o), `${u.id} ${o}`).toBe(true);
       }
     }

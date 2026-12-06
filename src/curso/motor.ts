@@ -38,7 +38,7 @@ import { migrarModulo0, VERSAO_DO_MODULO0 } from './modulo0';
 import { perguntasDeForma, tabelaDoPonto } from './formas';
 import { dialogoDa, exemplosDaUnidade, exemplosDoPonto, leituraDa, partesDaFala, usoDa, vocabularioAte, type Dialogo, type Exemplo, type Leitura } from './exemplos';
 import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
-import { variantesDaFrase } from './variantes';
+import { mudadasDaFrase, variantesDaFrase } from './variantes';
 import { ditadoDa, gramaticaAte, lacunasDa } from './exercicios';
 import { contrasteDa, escutaDa, leituraAplicadaDa, type Contraste, type Escuta, type LeituraAplicada } from './partes-novas';
 import { avaliar, emPratica, foiApresentado, itemDe, itensApresentados, notaDaPratica, registrarErro, type DetalheResposta } from '../core/ensino';
@@ -494,11 +494,33 @@ function frasesVistasAte(u: Unidade): Exemplo[] {
 
 const semPontos = (pt: string) => pt.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').trim();
 
+const palavrasDoPt = (pt: string): string[] => pt.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+/** Quantas palavras inserir, tirar ou trocar para ir de uma frase à outra. */
+function distanciaEmPalavras(a: readonly string[], b: readonly string[]): number {
+  let antes = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const agora = [i];
+    for (let j = 1; j <= b.length; j++) agora[j] = Math.min(antes[j]! + 1, agora[j - 1]! + 1, antes[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+    antes = agora;
+  }
+  return antes[b.length]!;
+}
+
+/** Quanto uma estratégia acerta numa pergunta: 1/k se a certa está entre as k empatadas. */
+const parte = (valores: readonly number[], alvo: number): number => (valores[0] === alvo ? 1 / valores.filter((v) => v === alvo).length : 0);
+
 /**
- * Palavras em uso: ouvir e ler a frase e escolher a tradução. As erradas são traduções de outras
- * frases já vistas (da unidade e das anteriores), e de preferência com as mesmas palavras da certa:
- * antes eram de frases sem palavra em comum, e quem conhecia ねこ acertava 小さなねこがいます sem
- * entender o resto. Agora a errada também fala de gato, e só a frase inteira desempata.
+ * Palavras em uso: ouvir e ler a frase e escolher a tradução. As erradas são a própria frase mudada
+ * (sem a negação, com uma palavra trocada, ou as duas coisas: `mudadasDaFrase`) e traduções de outras
+ * frases já vistas com as mesmas palavras da certa, para que só a frase inteira desempate (antes quem
+ * conhecia ねこ acertava 小さなねこがいます sem entender o resto).
+ *
+ * As duas erradas são escolhidas juntas, para nenhum jeito de olhar só as opções achar a certa. Antes
+ * elas eram a certa negada e a certa com uma palavra trocada: a certa ficava no centro (a mais parecida
+ * com as outras acertava 69%) e o par "X / Não X" sempre a continha (sétima rodada da auditoria,
+ * 05/12/2026). Agora cada pergunta sorteia o papel da certa (a do meio, a da ponta ou nenhuma das
+ * duas), quantas erradas ficam mais curtas que ela, e se o par "X / Não X" pode tê-la.
  */
 export function perguntasDeUso(u: Unidade, exemplos: readonly Exemplo[], rng: Rng): PerguntaDeUso[] {
   const daUnidade = [...exemplos, ...exemplosDaUnidade(u)];
@@ -506,53 +528,76 @@ export function perguntasDeUso(u: Unidade, exemplos: readonly Exemplo[], rng: Rn
   return exemplos.map((e) => {
     const pistas = pistasDoUso(e);
     const vistas = new Set<string>([semPontos(e.pt)]);
-    const candidatas: string[] = [];
-    // Primeiro a própria frase com uma palavra trocada ou sem a negação (`variantes.ts`): no empate,
-    // ganha a errada que só a frase inteira separa da certa.
-    const trocaDeCoisa = new Set<string>();
-    for (const x of shuffle(rng, variantesDaFrase(e))) {
-      const k = semPontos(x.pt);
+    const pool: { pt: string; trocas: string[]; gramatica?: boolean }[] = [];
+    for (const m of shuffle(rng, mudadasDaFrase(e))) {
+      const k = semPontos(m.pt);
       if (vistas.has(k)) continue;
       vistas.add(k);
-      candidatas.push(x.pt);
-      if (x.troca === 'substantivo') trocaDeCoisa.add(x.pt);
+      pool.push({ pt: m.pt, trocas: m.mudancas.filter((x) => x.startsWith('substantivo:')).map((x) => x.split('>')[0]!), gramatica: m.mudancas.length === 1 && (m.mudancas[0] === 'negacao' || m.mudancas[0] === 'tempo') });
     }
+    // Das outras frases, as que têm mais palavras da certa e o tamanho mais perto.
+    const outras: string[] = [];
     for (const x of shuffle(rng, banco)) {
       const k = semPontos(x.pt);
       if (vistas.has(k) || x.jp === e.jp) continue;
       vistas.add(k);
-      candidatas.push(x.pt);
+      outras.push(x.pt);
     }
-    const erradas: string[] = [];
-    const faltam = new Set(pistas);
-    // Quantas erradas ficam mais curtas que a certa, sorteado (0, 1 ou 2): sem isso a negação ("Não
-    // comprei...") deixava a certa como a mais curta em 45% das perguntas.
+    const nota = (pt: string) => pistas.filter((s) => temSentido(pt, s)).length * 100 - Math.abs(pt.length - e.pt.length);
+    const ordenadas = outras.sort((a, b) => nota(b) - nota(a));
+    // As 8 mais parecidas, e mais 3 mais curtas que a certa (a negação deixa as feitas da frase mais longas).
+    const parecidas = [...ordenadas.slice(0, 8), ...ordenadas.slice(8).filter((pt) => pt.length < e.pt.length).slice(0, 3)];
+    for (const pt of parecidas) pool.push({ pt, trocas: [] });
+    // Das primeiras, também a frase negada (ou sem a negação): um par "X / Não X" que não tem a certa.
+    for (const pt of parecidas.slice(0, 4)) {
+      const f = banco.find((x) => x.pt === pt);
+      const neg = f && variantesDaFrase(f).find((v) => v.troca === 'negacao');
+      if (neg && !vistas.has(semPontos(neg.pt))) {
+        vistas.add(semPontos(neg.pt));
+        pool.push({ pt: neg.pt, trocas: [] });
+      }
+    }
+
+    const ws = [e.pt, ...pool.map((c) => c.pt)].map(palavrasDoPt);
+    const d = ws.map((a) => ws.map((b) => distanciaEmPalavras(a, b)));
+    const sem = ws.map((w) => w.filter((x) => x !== 'não').join(' '));
+    const comNao = ws.map((w) => w.includes('não'));
+    const cobre = pool.map((c) => new Set(pistas.filter((s) => temSentido(c.pt, s))));
+    const curta = pool.map((c) => c.pt.length < e.pt.length);
+    // O sorteio de cada pergunta: o papel da certa (0 a do meio, 1 a da ponta, 2 nenhuma), quantas
+    // erradas ficam mais curtas que ela (0, 1 ou 2) e se o par "X / Não X" pode tê-la.
+    const papel = Math.floor(rng() * 3);
     const curtas = Math.floor(rng() * 3);
-    const primeiro = rng() < 0.5 ? -1 : 1;
-    while (erradas.length < 2) {
-      // A que cobre mais pistas ainda soltas; depois a do lado (mais curta ou mais longa) que a vaga
-      // pede; depois a que cobre mais pistas no total; empate, a feita da frase, depois a da unidade.
-      // A segunda vaga completa o que falta para chegar ao número sorteado de erradas mais curtas.
-      const jaCurtas = erradas.filter((x) => x.length < e.pt.length).length;
-      const lado = erradas.length === 0 ? (curtas === 0 ? 1 : curtas === 2 ? -1 : primeiro) : jaCurtas < curtas ? -1 : 1;
-      let melhor: string | undefined;
-      let nota = -Infinity;
-      for (const c of candidatas) {
-        if (erradas.includes(c)) continue;
-        // Uma troca de substantivo por pergunta, no máximo: a troca às vezes sai estranha ("Durmo no
-        // espelho"), e a outra errada é sempre uma frase de verdade.
-        if (trocaDeCoisa.has(c) && erradas.some((x) => trocaDeCoisa.has(x))) continue;
-        const doLado = lado > 0 ? c.length > e.pt.length : c.length < e.pt.length;
-        const n = pistas.filter((s) => faltam.has(s) && temSentido(c, s)).length * 100 + (doLado ? 50 : 0) + pistas.filter((s) => temSentido(c, s)).length;
-        if (n > nota) {
-          nota = n;
-          melhor = c;
+    const parLivre = rng() < 0.4;
+    const sorte = pool.map(() => rng());
+    let melhor: [number, number] | undefined;
+    let maior = -Infinity;
+    for (let a = 0; a < pool.length; a++)
+      for (let b = a + 1; b < pool.length; b++) {
+        // Uma palavra trocada por pergunta, no máximo (a mesma pode vir com e sem a negação).
+        if (new Set([...pool[a]!.trocas, ...pool[b]!.trocas]).size > 1) continue;
+        const ids = [0, a + 1, b + 1];
+        const somas = ids.map((i) => ids.reduce((x, j) => x + d[i]![j]!, 0));
+        const noMeio = parte(somas, Math.min(...somas));
+        const naPonta = parte(somas, Math.max(...somas));
+        let v = -300 * (Math.abs(noMeio - (papel === 0 ? 1 : 0)) + Math.abs(naPonta - (papel === 1 ? 1 : 0)));
+        const comACerta = ids.some((i) => i !== 0 && sem[i] === sem[0] && comNao[i] !== comNao[0]);
+        // Sem a certa, o par conta a favor: é o que faz o par deixar de apontá-la.
+        const semACerta = [a + 1, b + 1].every((i) => sem[i] === sem[a + 1 === i ? b + 1 : a + 1]) && comNao[a + 1] !== comNao[b + 1];
+        if (!parLivre && comACerta) v -= 300;
+        if (!parLivre && semACerta) v += 300;
+        // Toda palavra da certa aparece em alguma errada, senão uma palavra só resolvia.
+        v -= 600 * pistas.filter((s) => !cobre[a]!.has(s) && !cobre[b]!.has(s)).length;
+        // Uma errada pelo menos cobra a gramática (a negação ou o tempo), quando a frase deixa.
+        if (pool[a]!.gramatica || pool[b]!.gramatica) v += 200;
+        v -= 250 * Math.abs((curta[a] ? 1 : 0) + (curta[b] ? 1 : 0) - curtas);
+        v += sorte[a]! + sorte[b]!;
+        if (v > maior) {
+          maior = v;
+          melhor = [a, b];
         }
       }
-      if (!melhor) break;
-      erradas.push(melhor);
-      for (const s of pistas) if (temSentido(melhor, s)) faltam.delete(s);
-    }
+    const erradas = melhor ? melhor.map((i) => pool[i]!.pt) : pool.slice(0, 2).map((c) => c.pt);
     return { exemplo: e, opcoes: shuffle(rng, [e.pt, ...erradas]) };
   });
 }
