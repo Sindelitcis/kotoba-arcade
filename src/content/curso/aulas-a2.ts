@@ -148,7 +148,7 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
   ],
   'a2-19': [
     { fala: 'Unidade dezenove: olhar para trás. É a última unidade de conteúdo do nível A dois, sobre o que se viveu, o que se lamenta e o que se aconselha.' },
-    { fala: 'A causativa passiva junta as duas: ser obrigado a fazer. A forma causativa ganha a terminação da passiva: comer vira {食べさせられる|たべさせられる}. A pessoa que obrigou vem com {に}.', tela: '食べる → 食べさせる → 食べさせられる', ex: 'shieki-ukemi' },
+    { fala: 'A causativa passiva junta as duas: ser obrigado a fazer. A forma causativa ganha a terminação da passiva: comer vira {食べさせられる|たべさせられる}. A pessoa que obrigou vem com {に}. Nos verbos do primeiro grupo, quase sempre se usa a forma curta: beber vira {のまされる}, no lugar de {のませられる}.', tela: '食べる → 食べさせられる · 飲む → 飲まされる', ex: 'shieki-ukemi' },
     { fala: 'A forma {ば} mais {よかった} é lamento: se eu tivesse feito, teria sido bom. Ou seja, devia ter feito.', tela: '勉強すればよかった · 持ってくればよかった', ex: 'ba-yokatta' },
     { fala: 'No fim da frase, {かな} é falar sozinho em voz alta: será que? É da conversa entre amigos.', tela: '雨かな · まだあいているかな', ex: 'kana' },
     { fala: 'E a forma ta com {ら}, mais {どうですか}, é um conselho leve: que tal ir ao médico?', tela: '行ったらどうですか。', ex: 'tara-dou' },

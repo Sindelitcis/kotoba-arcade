@@ -564,7 +564,7 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
   'shieki-ukemi': [
     { pecas: ['子ども', 'の', 'とき', '、', '母', 'に', '野菜', 'を', '食べさせられました=たべさせられました<食べる'], pt: 'Quando criança, minha mãe me fazia comer verdura.' },
     { pecas: ['店長', 'に', 'そうじ', 'を', 'させられました<する'], pt: 'O gerente me fez fazer a limpeza.' },
-    { pecas: ['子ども', 'の', 'とき', '、', 'ピアノ', 'を', '習わせられました=ならわせられました<習う'], pt: 'Quando criança, me obrigaram a aprender piano.' },
+    { pecas: ['子ども', 'の', 'とき', '、', 'ピアノ', 'を', '習わされました=ならわされました<習う'], pt: 'Quando criança, me obrigaram a aprender piano.' },
     { pecas: ['せんぱい', 'に', 'おさけ', 'を', '飲まされました=のまされました<飲む'], pt: 'O veterano me fez beber.' },
     { pecas: ['先生', 'に', '作文', 'を', '書かされました=かかされました<書く'], pt: 'O professor me fez escrever uma redação.' },
   ],

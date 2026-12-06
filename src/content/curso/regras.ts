@@ -615,7 +615,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   /* Unidade 19 */
   'shieki-ukemi': {
     pt: 'ser obrigado a fazer',
-    regra: 'Junta a forma causativa com a passiva: たべる → たべさせる → たべさせられる (ser obrigado a comer). Quem obrigou vem com に.',
+    regra: 'Junta a forma causativa com a passiva: たべる → たべさせる → たべさせられる (ser obrigado a comer). Quem obrigou vem com に. Nos verbos do primeiro grupo, a fala usa a forma curta: のむ → のまされる (ser obrigado a beber), かく → かかされる, ならう → ならわされる. A longa (のませられる) existe, mas soa pesada. Verbo que termina em す fica só com a longa: はなす → はなさせられる.',
   },
   'ba-yokatta': {
     regra: 'A forma ば mais よかった é lamento, devia ter feito: べんきょうすれば よかった (devia ter estudado).',

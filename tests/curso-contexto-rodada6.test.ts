@@ -156,3 +156,16 @@ describe('P3-C1: だれが たなかさんですか é "qual de vocês é o Tana
     expect(c.some((i) => /Qual de vocês é o Tanaka\?/u.test(i.pt))).toBe(true);
   });
 });
+
+describe('P3-C3: a causativa passiva curta está na regra e na aula', () => {
+  it('regra e aula explicam a forma curta (飲まされる), e os exemplos usam só o que elas explicam', () => {
+    const regra = REGRAS['shieki-ukemi']!.regra;
+    expect(regra).toMatch(/curta/u);
+    expect(regra).toMatch(/のまされる/u);
+    const aula = Object.values(AULAS_DO_CURSO).flat().filter((b) => b.ex === 'shieki-ukemi').map((b) => `${b.fala} ${b.tela ?? ''}`).join(' ');
+    expect(aula).toMatch(/curta/u);
+    // ならわせられました (longa de verbo do primeiro grupo) não aparece: o comum é a curta, 習わされました.
+    const ex = corpus().filter(({ e }) => e.ponto === 'shieki-ukemi').map(({ e }) => e.jp);
+    expect(ex.join(' ')).not.toMatch(/わせられ/u);
+  });
+});
