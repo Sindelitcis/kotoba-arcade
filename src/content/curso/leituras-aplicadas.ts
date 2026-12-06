@@ -294,7 +294,7 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
       { pecas: ['薬', 'を', '飲んだ=のんだ<飲む', 'あとで', '、', 'おさけ', 'は', '飲まないで=のまないで<飲む', 'ください'], pt: 'Depois de tomar, não beba álcool.' },
       { pecas: ['三日', '飲んでも=のんでも<飲む', 'なおらなければ<なおる', '、', 'また', '病院', 'へ', '来て=きて<来る', 'ください'], pt: 'Se não melhorar depois de três dias, volte ao hospital.' },
       { pecas: ['子ども', 'は', '飲まないで=のまないで<飲む', 'ください'], pt: 'Crianças não devem tomar.' },
-      { pecas: ['この', '薬', 'は', 'れいぞうこ', 'に', 'いれないで<いれる', 'ください'], pt: 'Não guarde este remédio na geladeira.' },
+      { pecas: ['この', '薬', 'は', 'れいぞうこ', 'に', '入れないで=いれないで<入れる', 'ください'], pt: 'Não guarde este remédio na geladeira.' },
       { pecas: ['アレルギー', 'の', '人', 'は', '医者', 'に', 'そうだんして<そうだんする', 'ください'], pt: 'Quem tem alergia, fale com o médico.' },
     ],
     perguntas: [
@@ -410,8 +410,8 @@ export const LEITURAS_APLICADAS: Readonly<Record<string, LeituraAplicadaLinhas>>
     frases: [
       { pecas: ['明日', 'の', 'てんきよほう', 'です'], pt: 'Esta é a previsão do tempo para amanhã.' },
       { pecas: ['朝', 'は', 'はれます<はれる', 'が', '、', '昼', 'から', '雨', 'が', 'ふる', 'でしょう'], pt: 'De manhã faz sol, mas a partir do meio-dia deve chover.' },
-      { pecas: ['夕方', 'から', '風', 'が', 'つよく<つよい', 'なります<なる'], pt: 'A partir do fim da tarde, o vento fica forte.' },
-      { pecas: ['夜', 'は', '雨', 'も', 'つよく<つよい', 'なる', 'かもしれません'], pt: 'À noite a chuva também pode ficar forte.' },
+      { pecas: ['夕方', 'から', '風', 'が', '強く=つよく<強い', 'なります<なる'], pt: 'A partir do fim da tarde, o vento fica forte.' },
+      { pecas: ['夜', 'は', '雨', 'も', '強く=つよく<強い', 'なる', 'かもしれません'], pt: 'À noite a chuva também pode ficar forte.' },
       { pecas: ['夜', 'は', 'さむく<さむい', 'なる', 'でしょう'], pt: 'À noite deve esfriar.' },
       { pecas: ['かさ', 'を', '持たずに=もたずに<持つ', '出かけないで=でかけないで<出かける', 'ください'], pt: 'Não saia sem guarda-chuva.' },
       { pecas: ['ふとん', 'は', '外', 'に', '出した=だした<出す', 'まま', 'に', 'しないで<する', 'ください'], pt: 'Não deixe o futon do lado de fora.' },

@@ -46,7 +46,30 @@ describe('a palavra que o aluno já lê em kanji não volta para o kana', () => 
     }
     expect(voltas).toEqual([]);
   });
+
+  // Rodada 6 (P1-M1): a peça conjugada (かえりました<かえる, あるいて<あるく, つよく<つよい) passava,
+  // porque a forma conjugada não está no dicionário. Agora a grafia vem da base.
+  it('nenhuma peça conjugada em kana tem a grafia da base em kanji já ensinada', () => {
+    const voltas: string[] = [];
+    for (const f of corpus()) {
+      f.e.pecas.forEach((p, i) => {
+        if (!p.base || p.base === p.t || KAN.test(p.t) || !/^[ぁ-ゖー]+$/u.test(p.t) || !/^[ぁ-ゖー]+$/u.test(p.base)) return;
+        if (EM_KANA.has(p.base) || EM_KANA.has(p.t) || FICA_EM_KANA.has(p.base) || p.base in CONJUGADA_EM_KANA) return;
+        if (AUXILIAR.has(p.base) && /[てで]$/u.test(f.e.pecas[i - 1]?.t ?? '')) return;
+        const gs = grafiasDe(p.base).filter((g) => /^[おご]?[一-鿿々][一-鿿々ぁ-ゖ]*$/u.test(g) && grafiaEnsinada(g, p.base!, f.u.ordem));
+        if (gs.length) voltas.push(`${f.u.id} ${f.fonte}: ${p.t} (${p.base} → ${gs[0]}) em ${f.e.jp}`);
+      });
+    }
+    expect(voltas).toEqual([]);
+  });
 });
+
+/** Bases que ficam em kana mesmo conjugadas, com o motivo: a grafia em kanji é de outra palavra. */
+const CONJUGADA_EM_KANA: Readonly<Record<string, string>> = {
+  つける: 'ligar a luz é 点ける/付ける, não 着ける (vestir)',
+  きる: 'vestir é 着る; 切る (cortar) é outra palavra',
+  とまる: 'hospedar-se é 泊まる; 止まる (parar) é outra palavra',
+};
 
 /**
  * Palavras em kana cuja grafia com kanji o curso não cobra, cada uma com o motivo. A grafia do JMdict

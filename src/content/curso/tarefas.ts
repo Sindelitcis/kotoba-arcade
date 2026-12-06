@@ -233,7 +233,7 @@ export const MODELOS: Readonly<Record<string, readonly (readonly ExemploLinha[] 
     [f('Esqueci a carteira sem querer.', 'さいふ', 'を', 'わすれて<わすれる', 'しまいました<しまう')],
   ],
   'a2-10': [
-    [f('Em casa é preciso tirar o sapato.', 'うち', 'で', 'は', 'くつ', 'を', 'ぬがなければなりません<ぬぐ'), f('No domingo não precisa acordar cedo.', '日曜日', 'は', '早く=はやく<早い', 'おきなくても<おきる', 'いい', 'です'), f('Não pode lavar roupa tarde da noite.', 'よる', 'おそく<おそい', 'せんたく', 'を', 'しては<する', 'いけません')],
+    [f('Em casa é preciso tirar o sapato.', 'うち', 'で', 'は', 'くつ', 'を', 'ぬがなければなりません<ぬぐ'), f('No domingo não precisa acordar cedo.', '日曜日', 'は', '早く=はやく<早い', '起きなくても=おきなくても<起きる', 'いい', 'です'), f('Não pode lavar roupa tarde da noite.', 'よる', 'おそく<おそい', 'せんたく', 'を', 'しては<する', 'いけません')],
     [f('Minha mãe me fazia comer verdura.', '母', 'は', 'わたし', 'に', 'やさい', 'を', '食べさせました=たべさせました<食べる')],
   ],
   'a2-11': [

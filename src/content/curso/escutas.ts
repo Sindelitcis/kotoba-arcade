@@ -453,7 +453,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Yamada', pecas: ['ゆ', 'が', 'わいたら<わく', '、', '野菜', 'を', '入れる'], pt: 'Quando a água ferver, põe as verduras.' },
         { quem: 'Rafael', pecas: ['みそ', 'は', 'いつ', '入れる'], fim: '？', pt: 'E o missô, quando eu ponho?' },
         { quem: 'Yamada', pecas: ['野菜', 'が', 'やわらかく<やわらかい', 'なって<なる', 'から', 'だ', 'よ'], pt: 'Depois que as verduras ficarem macias.' },
-        { quem: 'Yamada', pecas: ['みそ', 'を', 'いれたら<いれる', '、', 'わかさないで<わかす', 'ね'], pt: 'Depois de pôr o missô, não deixa ferver.' },
+        { quem: 'Yamada', pecas: ['みそ', 'を', '入れたら=いれたら<入れる', '、', 'わかさないで<わかす', 'ね'], pt: 'Depois de pôr o missô, não deixa ferver.' },
         { quem: 'Rafael', pecas: ['ちょっと', '味', 'を', '見ても=みても<見る', 'いい'], fim: '？', pt: 'Posso provar um pouco?' },
         { quem: 'Yamada', pecas: ['いい', 'よ'], pt: 'Pode.' },
         { quem: 'Rafael', pecas: ['おいしい', 'ね'], pt: 'Tá gostoso.' },

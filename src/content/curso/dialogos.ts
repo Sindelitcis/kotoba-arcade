@@ -556,7 +556,7 @@ export const DIALOGOS: Readonly<Record<string, DialogoLinhas>> = {
       { quem: 'Rafael', pecas: ['この', '道', 'を', 'まっすぐ', '行って=いって<行く', 'ください'], pt: 'Siga reto por esta rua.' },
       { quem: 'Rafael', pecas: ['二つ目', 'の', 'かど', 'を', '右', 'に', 'まがる', 'と', '、', '公園', 'が', 'あります'], pt: 'Virando à direita na segunda esquina, tem um parque.' },
       { quem: 'Rafael', pecas: ['図書館', 'は', '公園', 'の', 'となり', 'です'], pt: 'A biblioteca fica ao lado do parque.' },
-      { quem: 'Senhora', pecas: ['何時', 'まで', 'あいています<あく', 'か'], fim: '？', pt: 'Fica aberta até que horas?' },
+      { quem: 'Senhora', pecas: ['何時', 'まで', '開いています=あいています<開く', 'か'], fim: '？', pt: 'Fica aberta até que horas?' },
       { quem: 'Rafael', pecas: ['たしか', '六時=ろくじ<六', 'まで', 'です'], pt: 'Se não me engano, até as seis.' },
       { quem: 'Rafael', pecas: ['五時=ごじ<五', 'までに', '行った=いった<行く', 'ほう', 'が', 'いい', 'です', 'よ'], pt: 'É melhor chegar até as cinco.' },
       { quem: 'Senhora', pecas: ['ありがとうございます'], pt: 'Obrigada.' },
