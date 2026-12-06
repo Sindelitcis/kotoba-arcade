@@ -20,5 +20,8 @@ describe('TDAH até o fim do A2', () => {
     const sim = simularAluno({ dias: 2500, semente: 11, memoria: 0.94, ...calendarioTdah(42) });
     conferirRetencao(sim);
     expect(Math.max(...sim.dias.map((d) => d.vencidos))).toBeLessThan(600);
+    // P5-M3 e M7: a recordação digitada não pode deixar o ritmo mais de 5% pior (fim do A2 no dia
+    // 1694 antes dela).
+    expect(sim.dias.at(-1)!.dia).toBeLessThanOrEqual(1778);
   }, 900_000);
 });

@@ -75,13 +75,11 @@ export interface PerfilDoAluno {
 }
 
 /**
- * Minutos de uma pergunta de escolher e de uma digitada. A digitada conta o mesmo tempo, como antes
- * do P5-M3, para comparar o ritmo com as medidas anteriores. Com 0,35 min por digitada, o fim do A2 do
- * perfil TDAH ia de 1683 para 1807 (calendário 42) e de 1701 para 1938 (calendário 7); com 0,2, para
- * 1724 e 1738.
+ * Minutos de uma pergunta de escolher e de uma digitada: digitar uma palavra em kana leva uns 20
+ * segundos, contra uns 12 de escolher entre alternativas.
  */
 export const MIN_POR_PERGUNTA = 0.2;
-export const MIN_DIGITADA = 0.2;
+export const MIN_DIGITADA = 0.35;
 
 export interface RodadaFeita {
   perguntas: number;

@@ -26,8 +26,10 @@ describe('15 minutos por dia, todo dia, até o fim do A2', () => {
     // Quarta rodada (05/12/2026): todo dia conta, não só o último, e todo tipo de carta (a gramática
     // chegava a 21 dias de atraso); e nada de semanas sem parte nova.
     conferirRetencao(sim);
-    // P5-M3: todo dia, pelo menos um quarto das palavras e dos kanji maduros da revisão voltam
-    // digitados (antes, no máximo 4 por rodada), e a revisão cabe no dia.
+    // P5-M3: todo dia, pelo menos `PARTE_DIGITADA` das palavras e dos kanji maduros da revisão voltam
+    // digitados (antes, no máximo 4 por rodada), a revisão cabe no dia e o fim do A2 não piora mais de
+    // 5% (881 antes).
+    expect(sim.dias.at(-1)!.dia).toBeLessThanOrEqual(925);
     const comMaduras = sim.dias.filter((d) => d.maduras > 0);
     expect(comMaduras.length).toBeGreaterThan(300);
     expect(comMaduras.filter((d) => d.madurasDigitadas < d.maduras * PARTE_DIGITADA).map((d) => d.dia)).toEqual([]);

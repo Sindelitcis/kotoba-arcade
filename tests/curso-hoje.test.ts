@@ -235,7 +235,7 @@ describe('o que o Continuar abre hoje', () => {
     });
     const rev = revisaoDeHoje(save, cards, depois);
     expect(rev.escrever.length).toBeGreaterThan(1);
-    // P5-M3: pelo menos um quarto das maduras da rodada (antes, no máximo 4).
+    // P5-M3: pelo menos `PARTE_DIGITADA` das maduras da rodada, nunca menos de 4 (antes, no máximo 4).
     const maduras = [...rev.itens, ...rev.escrever.map((e) => e.item)].filter((i) => cards[i.carta]!.stability >= MADURA_DIAS);
     expect(rev.escrever.length).toBe(Math.min(maduras.length, Math.max(ESCRITAS_DE_HOJE, Math.ceil(maduras.length * PARTE_DIGITADA))));
     expect(rev.escrever.length).toBeGreaterThanOrEqual(maduras.length * PARTE_DIGITADA);

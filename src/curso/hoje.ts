@@ -316,9 +316,12 @@ export const MADURA_DIAS = 21;
 export const ESCRITAS_DE_HOJE = 4;
 /**
  * E pelo menos esta parte das palavras e dos kanji maduros da rodada. Com o teto fixo de 4, quase toda
- * a revisão era escolher entre alternativas (auditoria de retenção, B7 e M3).
+ * a revisão era escolher entre alternativas (auditoria de retenção, B7 e M3). Digitar leva mais tempo
+ * que escolher (`MIN_DIGITADA` no simulador): com 25%, o perfil TDAH acabava o A2 no dia 1807 (um
+ * calendário) e 1938 (outro), e o ritmo não pode piorar mais de 5% (1778). A maior parte que cabe
+ * é 15%: 1775 e 1759 (10% deu 1772 e 1902, e 20% deu 1787 e 1923: a simulação varia uns 5%).
  */
-export const PARTE_DIGITADA = 0.25;
+export const PARTE_DIGITADA = 0.15;
 /** Quantas maduras da rodada voltam digitadas. */
 export const escritasDaRodada = (maduras: number): number => Math.min(maduras, Math.max(ESCRITAS_DE_HOJE, Math.ceil(maduras * PARTE_DIGITADA)));
 
