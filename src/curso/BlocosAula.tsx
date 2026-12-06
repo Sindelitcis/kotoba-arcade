@@ -21,7 +21,7 @@ import { tocarSequencia } from '../core/sequencia';
 import { avisoDasFaladas, certasDa, completarDa, conferirDitado, type Lacuna } from './exercicios';
 import { app, commit } from '../core/app';
 import { avaliarPonto, cartaDoPonto } from './motor';
-import { FORMAS, NOME_DO_TIPO, perguntasDeForma, type PerguntaDeForma } from './formas';
+import { confereForma, FORMAS, NOME_DO_TIPO, perguntasDeForma, type PerguntaDeForma } from './formas';
 import { exemplosDoPonto, falaDoExemplo, falaEscrita, trechosDoQuadro, type Exemplo, type Leitura } from './exemplos';
 import { useTeclado } from './teclado';
 import { juntarPecas, ordensAceitas, pecasDoMontar, SOBRAS_NA_PRATICA } from './prova';
@@ -284,12 +284,13 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
  */
 export function FormasView({ unidade, pontos, perguntas, onFim }: { unidade: Unidade; pontos: readonly string[]; perguntas?: readonly PerguntaDeForma[]; onFim: (acertos: number) => void }) {
   // `perguntas`: a revisão de hoje já escolhe uma por ponto (hoje.ts, gramaticaDaRevisao).
-  const [fila, setFila] = useState(() => (perguntas ? [...perguntas] : perguntasDeForma(unidade, Math.random, 8, pontos)));
+  const [fila, setFila] = useState(() => (perguntas ? [...perguntas] : perguntasDeForma(unidade, Math.random, 8, pontos, true)));
   const [base] = useState(fila.length);
   const [i, setI] = useState(0);
   const [escolha, setEscolha] = useState<string | null>(null);
   const [acertos, setAcertos] = useState(0);
   const [voltou] = useState(() => new Set<number>());
+  const [texto, setTexto] = useState('');
   const q = fila[i];
 
   const escolher = (o: string) => {
@@ -303,15 +304,21 @@ export function FormasView({ unidade, pontos, perguntas, onFim }: { unidade: Uni
       setFila((f) => [...f, { ...q, opcoes: [...q.opcoes].reverse() }]);
     }
   };
+  // A digitada: o que a pessoa escreveu vira a escolha (a certa em kana, se confere).
+  const conferir = () => {
+    if (!q || escolha !== null || !texto.trim()) return;
+    escolher(confereForma(texto, q) ? q.para.kana : lerRomaji(texto.trim()) || texto.trim());
+  };
   const seguir = () => {
     if (escolha === null) return;
+    setTexto('');
     if (i + 1 < fila.length) {
       setI(i + 1);
       setEscolha(null);
     } else onFim(acertos);
   };
   useTeclado((tecla) => {
-    if (q && /^[1-4]$/.test(tecla)) {
+    if (q && !q.digitar && /^[1-4]$/.test(tecla)) {
       const o = q.opcoes[Number(tecla) - 1];
       if (o) escolher(o);
       return true;
@@ -338,6 +345,29 @@ export function FormasView({ unidade, pontos, perguntas, onFim }: { unidade: Uni
           <Furigana texto={q.de.jp} leitura={q.de.kana} /> → <span class={`cs-lacuna${escolha === null ? '' : certa ? ' certa' : ' errada'}`}>{escolha === null ? '　' : <Furigana texto={q.para.jp} leitura={q.para.kana} />}</span>
         </p>
         <p class="lc-linha cs-montar-pt">{q.palavra.pt}</p>
+        {q.digitar ? (
+          <div class="cs-formas-digitar">
+            <input
+              class="cs-ditado-campo"
+              value={texto}
+              disabled={escolha !== null}
+              onInput={(ev) => setTexto((ev.target as HTMLInputElement).value)}
+              onKeyDown={(ev) => {
+                if (ev.key === 'Enter' && escolha === null) {
+                  ev.preventDefault();
+                  conferir();
+                }
+              }}
+              aria-label="A forma, digitada"
+              spellcheck={false}
+              autoComplete="off"
+              data-testid="cs-formas-texto"
+            />
+            <p class="cs-ditado-kana" lang="ja">
+              {texto.trim() ? lerRomaji(texto.trim()) : ' '}
+            </p>
+          </div>
+        ) : (
         <div class="cs-pecas" lang="ja">
           {q.opcoes.map((o, n) => (
             <button
@@ -352,6 +382,7 @@ export function FormasView({ unidade, pontos, perguntas, onFim }: { unidade: Uni
             </button>
           ))}
         </div>
+        )}
         {escolha !== null && (
           <p class={certa ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
             {certa ? 'Isso.' : <>É {q.para.kana} (<Furigana texto={q.de.jp} leitura={q.de.kana} /> é {NOME_DO_TIPO[q.palavra.tipo]}). <Misto texto={q.como} />{voltou.has(i) ? '' : ' Esta volta no fim.'}</>}
@@ -360,9 +391,15 @@ export function FormasView({ unidade, pontos, perguntas, onFim }: { unidade: Uni
         {escolha !== null && !certa && <PorQueErrei erro={erroDaForma(q, escolha, unidade.id)} />}
       </div>
       <div class="actions center">
-        <button class="primary" disabled={escolha === null} onClick={seguir} data-testid="cs-seguir">
-          Seguir <kbd>Enter</kbd>
-        </button>
+        {q.digitar && escolha === null ? (
+          <button class="primary" disabled={!texto.trim()} onClick={conferir} data-testid="cs-conferir">
+            Conferir <kbd>Enter</kbd>
+          </button>
+        ) : (
+          <button class="primary" disabled={escolha === null} onClick={seguir} data-testid="cs-seguir">
+            Seguir <kbd>Enter</kbd>
+          </button>
+        )}
       </div>
     </div>
   );

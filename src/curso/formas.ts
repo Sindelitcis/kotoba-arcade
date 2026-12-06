@@ -8,6 +8,7 @@
  */
 import type { Unidade } from '../content/curso';
 import { shuffle, type Rng } from '../core/rng';
+import { kataToHira, lerRomaji } from '../core/kana';
 import { unidadeDoPonto, vocabularioAte } from './exemplos';
 
 export type Grupo = 'godan' | 'ichidan' | 'kuru' | 'suru';
@@ -551,6 +552,8 @@ export interface PerguntaDeForma {
   /** Quatro opções em kana (o kanji entregaria a certa). */
   opcoes: string[];
   como: string;
+  /** A pessoa digita a forma, sem opções (uma por ponto na parte Formas). */
+  digitar?: boolean;
 }
 
 /** Erros que a pessoa de fato comete: o grupo trocado, o て de outro final, outra forma do verbo. */
@@ -576,8 +579,11 @@ function errosParecidos(p: Palavra, f: Forma, formasDoPonto: readonly Forma[]): 
   return out;
 }
 
-/** As perguntas de transformar de uma unidade: de cada linha das tabelas dela, até `teto`. */
-export function perguntasDeForma(u: Unidade, rng: Rng, teto = 8, pontos: readonly string[] = u.gramatica): PerguntaDeForma[] {
+/**
+ * As perguntas de transformar de uma unidade: de cada linha das tabelas dela, até `teto`. Com
+ * `digitadas` (a parte Formas), uma de cada ponto vem para digitar.
+ */
+export function perguntasDeForma(u: Unidade, rng: Rng, teto = 8, pontos: readonly string[] = u.gramatica, digitadas = false): PerguntaDeForma[] {
   const out: PerguntaDeForma[] = [];
   for (const ponto of pontos) {
     const t = TABELAS[ponto];
@@ -602,5 +608,21 @@ export function perguntasDeForma(u: Unidade, rng: Rng, teto = 8, pontos: readonl
       });
     }
   }
-  return shuffle(rng, out).slice(0, teto);
+  const embaralhadas = shuffle(rng, out);
+  if (!digitadas) return embaralhadas.slice(0, teto);
+  // Uma de cada ponto vem digitada, sem opções: a parte era toda de escolher (sétima rodada da
+  // auditoria, pilar 4, M6). As digitadas entram primeiro no corte do `teto`, e a ordem é sorteada.
+  const comDigitar = pontos.flatMap((ponto) => {
+    const q = embaralhadas.find((x) => x.ponto === ponto);
+    return q ? [{ ...q, digitar: true }] : [];
+  });
+  const resto = embaralhadas.filter((x) => !comDigitar.some((d) => d.ponto === x.ponto && d.palavra === x.palavra && d.para.forma === x.para.forma));
+  return shuffle(rng, [...comDigitar.slice(0, teto), ...resto.slice(0, Math.max(0, teto - comDigitar.length))]);
+}
+
+/** A forma digitada (romaji, kana ou kanji do teclado) é a certa? */
+export function confereForma(digitado: string, q: Pick<PerguntaDeForma, 'para'>): boolean {
+  const limpo = (x: string) => kataToHira(x.replace(/[\s。、.]/gu, ''));
+  const certa = limpo(q.para.kana);
+  return limpo(lerRomaji(digitado, (k) => limpo(k) === certa)) === certa || limpo(digitado) === limpo(q.para.jp);
 }
