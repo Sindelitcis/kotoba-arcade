@@ -15,7 +15,7 @@ import { conferirFrase, escreverDa, frasesParaEscrever, minitesteDa } from '../s
 import { exemplosDaUnidade, unidadeDoPonto, type Exemplo } from '../src/curso/exemplos';
 import { completarDa, gramaticaAte, grupoDe } from '../src/curso/exercicios';
 import { perguntasDeForma } from '../src/curso/formas';
-import { blocosDa, itensDoBloco } from '../src/curso/motor';
+import { blocosDa, itensDoBloco, usoDigitado } from '../src/curso/motor';
 import { palavrasDosCartoes, pecasDoMontar } from '../src/curso/prova';
 import * as Z from '../src/curso/modulo0';
 import * as S from '../src/curso/sons';
@@ -26,9 +26,10 @@ const CONTEUDO = UNIDS.filter((u) => !u.revisao);
 /** Quantas frases do montar têm peça sobrando (as outras não contam como produção). */
 const comSobra = (es: readonly Exemplo[]) => es.filter((e) => pecasDoMontar(e, seededRng(3)).some((p) => p.n < 0)).length;
 
-function contar(): { total: number; producao: number } {
+function contar(): { total: number; producao: number; doPortugues: number } {
   let total = 0;
   let producao = 0;
+  let doPortugues = 0;
   const conta = (n: number, prod = false) => {
     total += n;
     if (prod) producao += n;
@@ -44,9 +45,11 @@ function contar(): { total: number; producao: number } {
         case 'objetivo': conta(u.ordem > 1 ? 3 : 0); break;
         case 'revisao': conta(10); break;
         case 'palavras': case 'kanji': conta(itensDoBloco(b).length); break;
-        case 'formas': conta(perguntasDeForma(u, rng, 8, b.pontos).length); break;
+        // Uma digitada por ponto (sétima rodada, M6).
+        case 'formas': { const qs = perguntasDeForma(u, rng, 8, b.pontos, true); conta(qs.filter((q) => q.digitar).length, true); conta(qs.filter((q) => !q.digitar).length); break; }
         case 'frases': conta(comSobra(b.exemplos), true); conta(b.exemplos.length - comSobra(b.exemplos)); break;
-        case 'uso': conta(b.exemplos.length); break;
+        // Uma de cada 3 do português para o japonês, digitada (sétima rodada, M9).
+        case 'uso': { const d = usoDigitado(b.exemplos).size; conta(d, true); doPortugues += d; conta(b.exemplos.length - d); break; }
         case 'numeros': conta(8); break;
         case 'contraste': conta(b.contraste.itens.length); break;
         case 'completar': conta(completarDa(u, rng).length); break;
@@ -55,19 +58,36 @@ function contar(): { total: number; producao: number } {
         case 'aplicada': conta(b.leitura.perguntas.length); break;
         case 'dialogo': conta(1); break;
         case 'escuta': conta((b.escuta.tarefa ? 1 : 0) + b.escuta.imediatas.length); break;
-        case 'escrever': conta(escreverDa(u, rng).length, true); break;
+        case 'escrever': { const xs = escreverDa(u, rng); conta(xs.length, true); doPortugues += xs.filter((x) => x.tipo === 'frase').length; break; }
         case 'miniteste': { const m = minitesteDa(u, rng); conta(m.escolher.length); conta(m.digitar.length, true); break; }
         default: break;
       }
     }
   }
-  return { total, producao };
+  return { total, producao, doPortugues };
 }
 
 describe('volume de produção no caminho', () => {
-  it('a produção (escrever, ditado e montar com peça sobrando) passa de 20% dos itens do caminho', () => {
+  // Sétima rodada (M9): a produção era 21,6% (1.326 de 6.141) e a frase traduzida do português 5%
+  // (304). Itens de reconhecimento viraram produção sem mudar o tamanho das partes.
+  it('a produção (escrever, ditado, montar com peça sobrando, formas e uso digitados) é pelo menos 30% dos itens do caminho', () => {
     const { total, producao } = contar();
-    expect(producao / total, `${producao} de ${total}`).toBeGreaterThan(0.2);
+    expect(producao / total, `${producao} de ${total}`).toBeGreaterThanOrEqual(0.3);
+  });
+
+  it('a frase traduzida do português para o japonês, digitada, é pelo menos 10% dos itens do caminho', () => {
+    const { total, doPortugues } = contar();
+    expect(doPortugues / total, `${doPortugues} de ${total}`).toBeGreaterThanOrEqual(0.1);
+  });
+
+  it('a frase digitada de Palavras em uso é aceita como no exemplo, em kana e sem os sinais', () => {
+    for (const u of CONTEUDO)
+      for (const b of blocosDa(u))
+        if (b.tipo === 'uso')
+          for (const e of usoDigitado(b.exemplos)) {
+            expect(conferirFrase(e.jp, e), `${u.id} ${e.jp}`).not.toBeNull();
+            expect(conferirFrase(e.kana.replace(/[。？！、]/gu, ''), e), `${u.id} ${e.kana}`).not.toBeNull();
+          }
   });
 
   it('toda unidade de conteúdo pede pelo menos 5 frases do português para o japonês, digitadas', () => {

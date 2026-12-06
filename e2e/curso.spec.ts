@@ -599,9 +599,19 @@ test('palavras em uso: a frase errada volta no fim, e a parte só acaba com toda
   // Sem responder, não segue.
   await page.keyboard.press('Enter');
   await expect(uso).toHaveAttribute('data-i', '0');
-  const marcas = await page.getByTestId('cs-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
-  expect(marcas.filter(Boolean)).toHaveLength(1);
-  await page.keyboard.press(String(marcas.indexOf(false) + 1));
+  // Uma de cada 3 vem do português para o japonês, digitada (a certa está em data-kana para o teste).
+  const responder = async (certo: boolean) => {
+    const campo = page.getByTestId('cs-uso-texto');
+    if (await campo.count()) {
+      await campo.fill(certo ? ((await campo.getAttribute('data-kana')) ?? '') : 'zzz');
+      await campo.press('Enter');
+      return;
+    }
+    const marcas = await page.getByTestId('cs-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
+    expect(marcas.filter(Boolean)).toHaveLength(1);
+    await page.keyboard.press(String(marcas.indexOf(certo) + 1));
+  };
+  await responder(false);
   await expect(page.getByTestId('cs-retorno')).toContainText('volta no fim');
   await page.keyboard.press('Enter');
   await expect(uso).toHaveAttribute('data-i', '1');
@@ -609,8 +619,7 @@ test('palavras em uso: a frase errada volta no fim, e a parte só acaba com toda
   expect(await deN()).toBe(total);
   await expect(uso.locator('.gr-tag')).toContainText(`2 de ${total} · +1 para rever`);
   for (let i = 0; i < total + 2 && (await uso.isVisible()); i++) {
-    const certas = await page.getByTestId('cs-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
-    await page.keyboard.press(String(certas.indexOf(true) + 1));
+    await responder(true);
     await expect(page.getByTestId('cs-retorno')).toHaveText('Isso.');
     await page.keyboard.press('Enter');
   }

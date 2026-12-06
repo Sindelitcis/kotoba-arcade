@@ -59,7 +59,7 @@ import { AulaView, CompletarView, DitadoView, FormasView, LeituraView, MontarVie
 import { contador } from './contador';
 import { minitesteDa } from './escrever';
 import { Pratica } from './pratica';
-import { AplicadaView, BlocoNovo } from './PartesNovas';
+import { AplicadaView, BlocoNovo, FraseDigitada } from './PartesNovas';
 import type { LeituraAplicada } from './partes-novas';
 import './curso.css';
 
@@ -1673,12 +1673,16 @@ function UsoView({ unidade, exemplos, onFim }: { unidade: Unidade; exemplos: rea
   const ouvir = () => {
     if (q) void tocarSequencia([falaDoExemplo(q.exemplo)]);
   };
-  useLayoutEffect(ouvir, [q]);
+  // A digitada (do português para o japonês) só toca depois da resposta: antes seria um ditado.
+  useLayoutEffect(() => {
+    if (q && !q.digitar) ouvir();
+  }, [q]);
   const escolher = (o: string) => {
     if (!q || escolha !== null) return;
     setEscolha(o);
     if (o === q.exemplo.pt) setAcertos((a) => a + 1);
     else setVoltas((v) => v + 1);
+    if (q.digitar) ouvir();
   };
   const seguir = () => {
     if (!q || escolha === null) return;
@@ -1691,7 +1695,7 @@ function UsoView({ unidade, exemplos, onFim }: { unidade: Unidade; exemplos: rea
     else setFila(nova);
   };
   useTeclado((tecla) => {
-    if (q && /^[1-3]$/.test(tecla)) {
+    if (q && !q.digitar && /^[1-3]$/.test(tecla)) {
       const o = q.opcoes[Number(tecla) - 1];
       if (o) escolher(o);
       return true;
@@ -1714,16 +1718,20 @@ function UsoView({ unidade, exemplos, onFim }: { unidade: Unidade; exemplos: rea
         <span class="gr-tag">
           Palavras em uso · {contador(vistas, base + voltas, base)}
         </span>
-        <p class="lc-enunciado">O que quer dizer esta frase?</p>
+        {!q.digitar && <p class="lc-enunciado">O que quer dizer esta frase?</p>}
         {/* Quem fala, com quem e onde: o registro depende disso (auditoria de 03/12/2026). */}
         {q.exemplo.nota && (
           <p class="lc-ex-nota" data-testid="cs-uso-situacao">
             {q.exemplo.nota}
           </p>
         )}
-        <p class="cs-montada" lang="ja">
-          <Furigana texto={q.exemplo.jp} leitura={q.exemplo.kana} />
-        </p>
+        {q.digitar && <FraseDigitada key={`${vistas}`} e={q.exemplo} respondida={escolha !== null} onResposta={(ok, dada) => escolher(ok ? q.exemplo.pt : `✗ ${dada}`)} />}
+        {(!q.digitar || escolha !== null) && (
+          <p class="cs-montada" lang="ja">
+            <Furigana texto={q.exemplo.jp} leitura={q.exemplo.kana} />
+          </p>
+        )}
+        {!q.digitar && (
         <div class="cs-pecas">
           {q.opcoes.map((o, n) => (
             <button
@@ -1738,9 +1746,10 @@ function UsoView({ unidade, exemplos, onFim }: { unidade: Unidade; exemplos: rea
             </button>
           ))}
         </div>
+        )}
         {escolha !== null && (
           <p class={certa ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
-            {certa ? 'Isso.' : `Quer dizer: “${q.exemplo.pt}” Esta volta no fim.`}
+            {certa ? 'Isso.' : q.digitar ? `Um jeito certo é o de cima: ${q.exemplo.jp} Esta volta no fim.` : `Quer dizer: “${q.exemplo.pt}” Esta volta no fim.`}
           </p>
         )}
       </div>

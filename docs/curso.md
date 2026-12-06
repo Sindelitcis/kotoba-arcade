@@ -125,9 +125,12 @@ próxima parte; a tecla U mostra o mapa das unidades.
   dela e do cartão da gramática nova que ela usa (`trechoDoUso`), e nunca há mais de 2 partes de
   palavras seguidas sem uma de uso, completar ou diálogo (`PALAVRAS_SEGUIDAS`). A pessoa ouve e escolhe
   a tradução entre três, e a frase errada volta no fim da fila (`tests/curso-uso.test.ts`). As
-  erradas são traduções de outras frases do curso até ali que repetem as palavras da certa
-  (`perguntasDeUso`): quem só reconhece ねこ não acerta 小さなねこがいます. Reconhecer uma palavra só
-  resolvia 87% das perguntas; agora resolve 43% (o resto tem palavra que nenhuma outra frase traz). Na unidade dos números vem também "Ouvir números" (`curso/numeros.ts`):
+  erradas (`perguntasDeUso`) são a própria frase mudada (negação, outra palavra, as duas) e
+  traduções de outras frases do curso até ali que repetem as palavras da certa: quem só reconhece
+  ねこ não acerta 小さなねこがいます. Elas são escolhidas juntas, para a certa não ser a do meio nem
+  estar sempre no par "X / Não X" (`tests/curso-uso-atalhos.test.ts`). Uma pergunta de cada 3, das
+  frases mais curtas, vem ao contrário: o português na tela e a frase digitada em japonês, com a
+  correção do Escrever (`usoDigitado`, `FraseDigitada`). Na unidade dos números vem também "Ouvir números" (`curso/numeros.ts`):
   oito perguntas, seis números de 11 a 100 e dois telefones ditos algarismo por algarismo, com
   erradas parecidas (45 e 54, 14 e 40); o errado volta no fim com o kana do que foi dito. O kanji que é
   a própria palavra com a mesma leitura (一, いち) entra no cartão da palavra ("Palavra e kanji"), sem

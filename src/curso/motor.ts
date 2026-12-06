@@ -444,6 +444,27 @@ export interface PerguntaDeUso {
   exemplo: Exemplo;
   /** Três traduções: a da frase e duas de outras frases já vistas. */
   opcoes: string[];
+  /** Ao contrário: a pessoa vê o português e digita a frase em japonês (`usoDigitado`). */
+  digitar?: boolean;
+}
+
+/** Em Palavras em uso, uma pergunta de cada 3 vem do português para o japonês, digitada. */
+export const USO_DIGITADO_A_CADA = 3;
+const pecasDaFrase = (e: Exemplo) => e.pecas.filter((p) => p.t !== '、').length;
+
+/**
+ * As frases da parte de uso que vêm digitadas, do português para o japonês: as mais curtas (até 6
+ * peças), uma de cada 3. A produção era um quinto do caminho, e a frase traduzida do português menos
+ * de 5% (sétima rodada da auditoria, pilar 4, M9); a parte fica do mesmo tamanho.
+ */
+export function usoDigitado(exemplos: readonly Exemplo[]): Set<Exemplo> {
+  const quantas = Math.ceil(exemplos.length / USO_DIGITADO_A_CADA);
+  return new Set(
+    exemplos
+      .filter((e) => pecasDaFrase(e) <= 6)
+      .sort((a, b) => pecasDaFrase(a) - pecasDaFrase(b) || a.kana.length - b.kana.length)
+      .slice(0, quantas),
+  );
 }
 
 /** O sentido `s` aparece no português (palavra inteira, sem ligar para maiúscula). */
@@ -525,6 +546,7 @@ const parte = (valores: readonly number[], alvo: number): number => (valores[0] 
 export function perguntasDeUso(u: Unidade, exemplos: readonly Exemplo[], rng: Rng): PerguntaDeUso[] {
   const daUnidade = [...exemplos, ...exemplosDaUnidade(u)];
   const banco = [...daUnidade, ...frasesVistasAte(u)];
+  const digitadas = usoDigitado(exemplos);
   return exemplos.map((e) => {
     const pistas = pistasDoUso(e);
     const vistas = new Set<string>([semPontos(e.pt)]);
@@ -598,7 +620,7 @@ export function perguntasDeUso(u: Unidade, exemplos: readonly Exemplo[], rng: Rn
         }
       }
     const erradas = melhor ? melhor.map((i) => pool[i]!.pt) : pool.slice(0, 2).map((c) => c.pt);
-    return { exemplo: e, opcoes: shuffle(rng, [e.pt, ...erradas]) };
+    return { exemplo: e, opcoes: shuffle(rng, [e.pt, ...erradas]), ...(digitadas.has(e) ? { digitar: true } : {}) };
   });
 }
 

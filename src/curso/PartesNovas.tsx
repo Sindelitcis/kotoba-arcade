@@ -625,3 +625,49 @@ function EscreverView({ unidade, onFim }: { unidade: Unidade; onFim: Fim }) {
     </div>
   );
 }
+
+/**
+ * Uma frase do português para o japonês, digitada (romaji vira kana, ou o teclado japonês), com a
+ * mesma correção do Escrever (`conferirFrase`). Usada em Palavras em uso, uma pergunta de cada 3.
+ */
+export function FraseDigitada({ e, respondida, onResposta }: { e: Exemplo; respondida: boolean; onResposta: (ok: boolean, dada: string) => void }) {
+  const [texto, setTexto] = useState('');
+  const kana = lerRomaji(texto, (k) => conferirFrase(k, e) !== null);
+  const conferir = () => {
+    if (respondida || !texto.trim()) return;
+    onResposta(conferirFrase(kana, e) !== null, kana);
+  };
+  return (
+    <div class="cs-uso-digitar">
+      <p class="lc-enunciado">{fraseCasual(e) ? 'Escreva em japonês, na forma casual (de amigo, sem です nem ます):' : 'Escreva em japonês:'}</p>
+      <p class="cs-montada" data-testid="cs-uso-pt">
+        {e.pt}
+      </p>
+      <input
+        class="cs-ditado-campo"
+        value={texto}
+        disabled={respondida}
+        onInput={(ev) => setTexto((ev.target as HTMLInputElement).value)}
+        onKeyDown={(ev) => {
+          if (ev.key === 'Enter' && !respondida) {
+            ev.preventDefault();
+            conferir();
+          }
+        }}
+        aria-label="A frase em japonês"
+        spellcheck={false}
+        autoComplete="off"
+        data-testid="cs-uso-texto"
+        data-kana={e.kana}
+      />
+      <p class="cs-ditado-kana" lang="ja">
+        {texto.trim() ? kana : ' '}
+      </p>
+      {!respondida && (
+        <button class="primary" disabled={!texto.trim()} onClick={conferir} data-testid="cs-conferir">
+          Conferir <kbd>Enter</kbd>
+        </button>
+      )}
+    </div>
+  );
+}

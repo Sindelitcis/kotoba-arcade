@@ -49,7 +49,9 @@ valendo.
     menos, sem pular, que a Fuku corrige; sem rede, a pessoa compara com o modelo depois de
     escrever) e mini-teste.
   - **Produção:** Escrever com 4 palavras e 8 frases, ditado de até 6 frases, montar com 2 peças
-    sobrando (`pecasDoMontar`) e mini-teste com até 4 palavras digitadas: mais de 20% do caminho
+    sobrando (`pecasDoMontar`), mini-teste com até 4 palavras digitadas, uma forma digitada por
+    ponto em Formas e uma frase de cada 3 de Palavras em uso digitada do português (`usoDigitado`):
+    30% ou mais do caminho, e a frase traduzida do português 10% ou mais
     (`tests/curso-producao.test.ts`).
   - As partes estão na versão 17. Uma mudança nelas pede versão nova, com retrato da anterior em
     `src/curso/retratos/` e migração conferida contra ele.
