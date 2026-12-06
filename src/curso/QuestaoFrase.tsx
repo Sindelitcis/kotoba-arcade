@@ -31,7 +31,20 @@ export function FraseDaQuestao({ q }: { q: QuestaoDeFrase }) {
       </>
     );
   // Na conversa, só a situação em português (as falas tocam e não aparecem).
-  if (q.tipo === 'conversa' && q.contexto)
+  // 言い換え: a frase de cima, sem a tradução; 用法: a palavra; 発話表現: a situação.
+  if (q.tipo === 'iikae')
+    return (
+      <p class="cs-montada pv-frase" lang="ja" data-testid="pv-frase">
+        <Furigana texto={q.frase.jp} leitura={q.frase.kana} sem={q.semFurigana} />
+      </p>
+    );
+  if (q.tipo === 'youhou' && q.palavra)
+    return (
+      <div class="lc-grande cs-pergunta-jp" lang="ja" data-testid="pv-palavra">
+        <Furigana texto={q.palavra.t} leitura={q.palavra.kana} />
+      </div>
+    );
+  if ((q.tipo === 'conversa' || q.tipo === 'hatsuwa') && q.contexto)
     return (
       <p class="muted" data-testid="pv-contexto">
         {q.contexto}
@@ -55,10 +68,10 @@ export function FraseDaQuestao({ q }: { q: QuestaoDeFrase }) {
 
 /** Uma alternativa: peça em japonês (com furigana) no completar, português nas outras. */
 export function OpcaoDeFrase({ q, o }: { q: QuestaoDeFrase; o: string }) {
-  if (q.tipo === 'completar' || q.tipo === 'imediata')
+  if (q.tipo === 'completar' || q.tipo === 'imediata' || q.tipo === 'iikae' || q.tipo === 'youhou' || q.tipo === 'hatsuwa')
     return (
       <span lang="ja">
-        <Furigana texto={o} leitura={q.leituras?.[o]} />
+        <Furigana texto={o} leitura={q.leituras?.[o]} sem={q.semFurigana} />
       </span>
     );
   return <span>{o}</span>;

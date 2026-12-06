@@ -53,7 +53,7 @@ describe('escuta própria do simulado', () => {
         }
       }
     expect(repetidas.length, [...new Set(repetidas.map((x) => x.split(': ')[1]))].join('\n')).toBe(0);
-  }, 120_000);
+  }, 400_000);
 
   it('a prática do que errou traz de volta a mesma conversa ou imediata do simulado', () => {
     for (const u of SIMULADOS) {

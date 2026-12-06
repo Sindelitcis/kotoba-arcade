@@ -13,7 +13,7 @@ import {
   notaJlpt,
   MINIMOS_JLPT,
   passariaNoJlpt,
-  SIMULADO,
+  SIMULADO, partesDoSimulado,
   type Questao,
   corrigir,
   lerCodigo,
@@ -82,7 +82,8 @@ describe('montagem da prova', () => {
           expect(q.n).toBe(i + 1);
           if (!deEscolher(q)) return;
           // A conversa e a resposta imediata do simulado têm 3 (as da escuta das unidades; o 即時応答 do JLPT também).
-          const n = q.tipo === 'conversa' || q.tipo === 'imediata' ? 3 : OPCOES_PROVA;
+          // O 発話表現 do simulado também tem 3, como no JLPT (P1-M7).
+          const n = q.tipo === 'conversa' || q.tipo === 'imediata' || q.tipo === 'hatsuwa' ? 3 : OPCOES_PROVA;
           expect(q.opcoes).toHaveLength(n);
           expect(new Set(q.opcoes).size).toBe(n);
           expect(q.opcoes.filter((o) => o === q.certa)).toHaveLength(1);
@@ -98,6 +99,8 @@ describe('montagem da prova', () => {
         const respostas = new Set(ate.flatMap((i) => [i.jp, i.certa]));
         for (const q of montarProva(u, s).questoes.filter(deItem)) {
           expect(ids.has(q.item.id), `${u.id} ${q.item.id}`).toBe(true);
+          // No 表記 do simulado, as erradas são grafias falsas feitas de kanji ensinados (curso-simulado-formatos-jlpt).
+          if (q.tipo === 'hyouki') continue;
           for (const o of q.opcoes) expect(respostas.has(o), `${u.id} ${q.n}: ${o}`).toBe(true);
         }
       }
@@ -152,7 +155,8 @@ describe('montagem da prova', () => {
     for (const s of SEMENTES) {
       const p = montarProva(u, s);
       const secoes = p.questoes.map((q) => q.secao);
-      for (const [secao, n] of Object.entries(SIMULADO)) expect(secoes.filter((x) => x === secao).length, `${s} ${secao}`).toBe(n);
+      // Com os formatos do JLPT novos (P1-M7) no vocabulário e na escuta.
+      for (const [secao, n] of Object.entries(partesDoSimulado(u))) expect(secoes.filter((x) => x === secao).length, `${s} ${secao}`).toBe(n);
       expect(secoes).toEqual([...secoes].sort((a, b) => Object.keys(SIMULADO).indexOf(a) - Object.keys(SIMULADO).indexOf(b)));
     }
   });
@@ -165,7 +169,7 @@ describe('montagem da prova', () => {
     for (const s of SEMENTES) {
       const frases = montarProva(u, s).questoes.filter((q) => !deItem(q));
       // A conversa e a resposta imediata vêm das escutas das unidades (curso-simulado-formatos.test.ts).
-      for (const q of frases.filter(deFrase)) if (q.tipo !== 'texto' && q.tipo !== 'compreensao' && q.tipo !== 'conversa' && q.tipo !== 'imediata') expect(doNivel.has(q.frase.jp), q.frase.jp).toBe(true);
+      for (const q of frases.filter(deFrase)) if (q.tipo !== 'texto' && q.tipo !== 'compreensao' && q.tipo !== 'conversa' && q.tipo !== 'imediata' && q.tipo !== 'iikae' && q.tipo !== 'youhou' && q.tipo !== 'hatsuwa') expect(doNivel.has(q.frase.jp), q.frase.jp).toBe(true);
       const gram = new Set(frases.filter(deFrase).filter((q) => q.secao === 'gramatica').map((q) => q.frase.jp));
       for (const q of frases.filter(deFrase).filter((x) => x.secao === 'escuta')) expect(gram.has(q.frase.jp)).toBe(false);
     }

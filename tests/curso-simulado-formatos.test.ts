@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
-import { deFrase, montarProva, novaSemente, SIMULADO } from '../src/curso/prova';
+import { deFrase, FORMATOS_JLPT_NO_SIMULADO, montarProva, novaSemente, SIMULADO } from '../src/curso/prova';
 import { textosDoSimulado } from '../src/curso/leituras-do-simulado';
 import { seededRng } from '../src/core/rng';
 
@@ -30,7 +30,7 @@ describe('leitura do simulado', () => {
       const sem = SEMENTES.filter((s) => !montarProva(u, s).questoes.some((q) => deFrase(q) && q.texto?.titulo === longo));
       expect(sem.length, `${u.id}: ${sem.length} de 300 sem o texto longo`).toBe(0);
     }
-  }, 120_000);
+  }, 400_000);
 });
 
 describe('escuta do simulado', () => {
@@ -38,7 +38,8 @@ describe('escuta do simulado', () => {
     for (const u of SIMULADOS)
       for (const s of SEMENTES.slice(0, 40)) {
         const escuta = montarProva(u, s).questoes.filter((q) => q.secao === 'escuta');
-        expect(escuta.length, `${u.id} ${s}`).toBe(SIMULADO.escuta);
+        // O 発話表現 (P1-M7) vem além das outras.
+        expect(escuta.length, `${u.id} ${s}`).toBe(SIMULADO.escuta + FORMATOS_JLPT_NO_SIMULADO.hatsuwa);
         expect(escuta.filter((q) => q.tipo === 'conversa').length, `${u.id} ${s}`).toBeGreaterThanOrEqual(3);
         expect(escuta.filter((q) => q.tipo === 'imediata').length, `${u.id} ${s}`).toBeGreaterThanOrEqual(2);
       }

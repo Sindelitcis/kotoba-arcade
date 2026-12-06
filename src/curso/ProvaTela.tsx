@@ -58,6 +58,7 @@ import {
   podeNivelarHoje,
   praticaDosErros,
   provaDoCodigo,
+  enunciadoJlpt,
   questoesDaChecagem,
   questoesDeNivelamento,
   deOuvir,
@@ -104,7 +105,19 @@ export function Destaque({ q }: { q: Questao }) {
   if (q.tipo === 'palavra') return null;
   return (
     <div class="lc-grande cs-pergunta-jp" lang="ja">
-      {q.tipo === 'leitura' ? q.item.jp : <Furigana texto={q.item.jp} leitura={q.item.kana} />}
+      {q.tipo === 'leitura' ? q.item.jp : q.tipo === 'hyouki' ? q.item.kana : <Furigana texto={q.item.jp} leitura={q.item.kana} />}
+    </div>
+  );
+}
+
+/** O enunciado do JLPT (em kana, como no N5 e no N4), com a tradução embaixo; só no simulado. */
+export function EnunciadoJlpt({ q }: { q: Questao }) {
+  const e = enunciadoJlpt(q);
+  if (!e) return null;
+  return (
+    <div class="pv-jlpt" data-testid="pv-jlpt">
+      <p lang="ja">{e.jp}</p>
+      <p class="muted">{e.pt}</p>
     </div>
   );
 }
@@ -116,7 +129,7 @@ export function TextoOpcao({ q, o }: { q: Questao; o: string }) {
     const p = palavraDoCurso(o);
     return <span lang="ja">{p ? <Furigana texto={o} leitura={p.kana} /> : o}</span>;
   }
-  return <span lang={q.tipo === 'leitura' ? 'ja' : undefined}>{o}</span>;
+  return <span lang={q.tipo === 'leitura' || q.tipo === 'hyouki' ? 'ja' : undefined}>{o}</span>;
 }
 
 /** A resposta certa, escrita por inteiro, para o resultado. */
@@ -625,6 +638,7 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
           Questão {q.n} de {prova.questoes.length}
           {` · ${NOME_SECAO[q.secao]}`}
         </span>
+        {prova.unidade.revisao && <EnunciadoJlpt q={q} />}
         <p class="lc-enunciado">{q.enunciado}</p>
         <Destaque q={q} />
         {temAudio(q) && (

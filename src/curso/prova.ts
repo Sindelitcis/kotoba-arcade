@@ -26,7 +26,8 @@ import { exemplosDaUnidade, exemplosDoPonto, leituraDa, unidadeDoPonto, type Exe
 import { cabeAli, classeDaPeca, confereKana, gramaticaAte, grupoDe, lacunaDo, pecasDoPonto, pontoDaPeca, type Lacuna } from './exercicios';
 import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { compreensaoDo, type PerguntaDeCompreensao } from './compreensao';
-import { conversasDoSimulado, escutaDoSimulado, escutaDoSimuladoAte, textosDoSimulado, textosDoSimuladoAte } from './leituras-do-simulado';
+import { ENUNCIADOS_JLPT } from '../content/curso/formatos-jlpt';
+import { conversasDoSimulado, formatosDoSimulado, type FormatosDoSimulado, escutaDoSimulado, escutaDoSimuladoAte, textosDoSimulado, textosDoSimuladoAte } from './leituras-do-simulado';
 import { escutaDa, type Escuta, type ImediataMontada } from './partes-novas';
 import { mudadasDaFrase, variantesDaFrase } from './variantes';
 import { algumSentidoEm, explicacaoDoErro, itemDoKanji, itensAte, parecenca, pistasDoUso, sentidosDe, temSentido, type ItemPratica } from './motor';
@@ -67,6 +68,7 @@ export const LEITURA_DA_UNIDADE = 3;
 /** Na escuta do simulado: perguntas sobre conversa (課題理解, ポイント理解) e de resposta imediata (即時応答). */
 export const CONVERSAS_DO_SIMULADO = 3;
 export const IMEDIATAS_DO_SIMULADO = 3;
+/** Os formatos do JLPT novos (P1-M7, FORMATOS_JLPT_NO_SIMULADO) vêm além destes: 表記, 言い換え e 用法 no vocabulário e 発話表現 na escuta. */
 export const SIMULADO = { vocabulario: 16, gramatica: 12, leitura: 8, escuta: 10, producao: 4 } as const;
 /** Nas unidades 5, 10 e 15 de cada nível, a prova ganha uma revisão de tudo o que o nível já ensinou. */
 export const UNIDADES_COM_ACUMULADO: readonly number[] = [5, 10, 15];
@@ -83,7 +85,8 @@ export const NOME_SECAO: Readonly<Record<Secao, string>> = {
   acumulado: 'Revisão do nível até aqui',
 };
 
-export type TipoQuestao = 'significado' | 'palavra' | 'leitura';
+/** hyouki: 表記 do JLPT, a palavra em kana e as grafias em kanji (só no simulado). */
+export type TipoQuestao = 'significado' | 'palavra' | 'leitura' | 'hyouki';
 
 interface QuestaoBase {
   n: number;
@@ -110,7 +113,9 @@ export interface QuestaoDeItem extends QuestaoBase {
  * - escuta: a frase só no áudio; as opções são o sentido, em português.
  */
 export interface QuestaoDeFrase extends QuestaoBase {
-  tipo: 'completar' | 'texto' | 'compreensao' | 'escuta' | 'conversa' | 'imediata';
+  tipo: 'completar' | 'texto' | 'compreensao' | 'escuta' | 'conversa' | 'imediata' | 'iikae' | 'youhou' | 'hatsuwa';
+  /** No 用法: a palavra cuja melhor frase se escolhe. */
+  palavra?: { t: string; kana: string; pt: string };
   /** Na conversa: as falas que tocam (a `frase` é a que responde) e a situação, em português. */
   falas?: FalaDoDialogoMontada[];
   contexto?: string;
@@ -154,7 +159,7 @@ export interface QuestaoDeProducao extends QuestaoBase {
 export type Questao = QuestaoDeItem | QuestaoDeFrase | QuestaoDeForma | QuestaoDeProducao;
 
 export const deItem = (q: Questao): q is QuestaoDeItem => 'item' in q;
-export const deFrase = (q: Questao): q is QuestaoDeFrase => q.tipo === 'completar' || q.tipo === 'texto' || q.tipo === 'compreensao' || q.tipo === 'escuta' || q.tipo === 'conversa' || q.tipo === 'imediata';
+export const deFrase = (q: Questao): q is QuestaoDeFrase => q.tipo === 'completar' || q.tipo === 'texto' || q.tipo === 'compreensao' || q.tipo === 'escuta' || q.tipo === 'conversa' || q.tipo === 'imediata' || q.tipo === 'iikae' || q.tipo === 'youhou' || q.tipo === 'hatsuwa';
 /** Questão que só se ouve (a frase, a conversa ou a fala da resposta imediata). */
 export const deOuvir = (q: Questao): q is QuestaoDeFrase => q.tipo === 'escuta' || q.tipo === 'conversa' || q.tipo === 'imediata';
 /** O que toca na questão de ouvir: a frase, a fala ou as falas da conversa. */
@@ -229,7 +234,7 @@ function kanjiNaoVistos(plano: PlanoDaProva): ReadonlySet<string> {
  * das seções que reprovaram). Com 12, na ordem da prova, só voltava o vocabulário.
  */
 export const VOLTAR_NO_MAXIMO = 30;
-const FORMATOS = ['significado', 'palavra', 'leitura', 'completar', 'forma', 'montar', 'escuta', 'ditado', 'escrever', 'texto', 'compreensao', 'conversa', 'imediata'] as const;
+const FORMATOS = ['significado', 'palavra', 'leitura', 'completar', 'forma', 'montar', 'escuta', 'ditado', 'escrever', 'texto', 'compreensao', 'conversa', 'imediata', 'hyouki', 'iikae', 'youhou', 'hatsuwa'] as const;
 const BASE = LETRAS.length;
 const DIGITOS_DO_INDICE = 3;
 
@@ -401,13 +406,14 @@ export function lerCodigo(texto: string): { unidade: Unidade; semente: string; p
 function enunciadoDe(tipo: TipoQuestao, item: ItemPratica): string {
   if (tipo === 'leitura') return item.jp === item.destaque ? `Como se lê ${item.destaque}?` : `Em ${item.jp}, como se lê ${item.destaque}?`;
   if (tipo === 'palavra') return `Qual é "${item.certa}"?`;
+  if (tipo === 'hyouki') return `Como se escreve ${item.kana} (${item.certa})?`;
   // O japonês aparece em destaque, com a leitura em cima; no enunciado ficaria sem furigana.
   return 'O que quer dizer?';
 }
 
 /** O que a questão pede como resposta, para cada item. */
 function respostaDe(tipo: TipoQuestao, item: ItemPratica): string {
-  return tipo === 'palavra' ? item.jp : item.certa;
+  return tipo === 'palavra' || tipo === 'hyouki' ? item.jp : item.certa;
 }
 
 /**
@@ -514,7 +520,7 @@ export function montarProva(u: Unidade, semente: string, planoPedido: Partial<Pl
   const rng = seededRng(hashString(`${u.id}:${semente}`));
   const plano = normalizarPlano(u, planoPedido);
   const codigo = codigoDaProva(u, semente, plano);
-  if (u.revisao) return { codigo, unidade: u, questoes: questoesDoSimulado(u, rng, plano) };
+  if (u.revisao) return { codigo, unidade: u, questoes: questoesDoSimulado(u, rng, plano, seededRng(hashString(`${u.id}:${semente}:formatos`))) };
   // O kanji de unidade pulada sem os kanji não entra nem como certa nem como errada.
   const naoVistos = kanjiNaoVistos(plano);
   const ate = itensAte(u.ordem).filter((i) => !naoVistos.has(i.id));
@@ -1281,7 +1287,7 @@ function intercalar<T>(doNivel: readonly T[], deAntes: readonly T[], cada: numbe
   return [...out, ...deAntes.slice(a)];
 }
 
-function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[] {
+function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva, rngF: Rng): Questao[] {
   const nivel = UNIDADES.filter((x) => x.nivel === u.nivel && x.ordem < u.ordem && !x.revisao);
   const naoVistos = kanjiNaoVistos(plano);
   const anteriores = itensAte(u.ordem - 1, u.nivel).filter((i) => !naoVistos.has(i.id));
@@ -1292,10 +1298,20 @@ function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[
   const todos = deAntes.length ? [...deAntes, ...anteriores] : anteriores;
   const doNivel = (i: ItemPratica) => !deAntes.length || anteriores.includes(i);
   const sorteados = deAntes.length ? intercalar(shuffle(rng, anteriores), shuffle(rng, deAntes).slice(0, Math.round(SIMULADO.vocabulario * MISTURA_DO_NIVEL_ANTERIOR)), cada) : shuffle(rng, anteriores);
+  // Os formatos do JLPT que o curso não tinha (P1-M7): 表記 e 言い換え no vocabulário (e 用法 no N4) e
+  // 発話表現 na escuta, além das outras, com sorteio próprio (o resto da prova sai como antes).
+  const semKanji = [...new Set(UNIDADES.filter((x) => x.ordem < u.ordem && !plano.semKanji?.includes(x.id)).flatMap((x) => x.kanji.map((k) => k.k)))];
+  const errouAntes = <T,>(xs: readonly T[], jp: (x: T) => string) => [...xs.filter((x) => voltar.has(`f:${jp(x)}`)), ...xs.filter((x) => !voltar.has(`f:${jp(x)}`))];
+  const doSimulado = formatosDoSimulado(u);
+  const hyouki = questoesDeHyouki(anteriores, itensAte(u.ordem - 1), FORMATOS_JLPT_NO_SIMULADO.hyouki, rngF, (i) => voltar.has(i.id));
+  const iikae = errouAntes(shuffle(rngF, doSimulado.iikae), (x) => x.frase.jp).slice(0, FORMATOS_JLPT_NO_SIMULADO.iikae).map((x) => questaoDeIikae(x, rngF, semKanji));
+  const youhou = errouAntes(shuffle(rngF, doSimulado.youhou), (x) => x.opcoes[0]!.jp).slice(0, FORMATOS_JLPT_NO_SIMULADO.youhou).map((x) => questaoDeYouhou(x, rngF, semKanji));
+  const hatsuwa = errouAntes(shuffle(rngF, doSimulado.hatsuwa), (x) => x.opcoes[0]!.jp).slice(0, FORMATOS_JLPT_NO_SIMULADO.hatsuwa).map((x) => questaoDeHatsuwa(x, rngF));
+  const noHyouki = new Set(hyouki.map((q) => q.item.id));
   const vocab: QuestaoDeItem[] = [];
   for (const item of [...todos.filter((i) => voltar.has(i.id)), ...sorteados]) {
     if (vocab.length >= SIMULADO.vocabulario) break;
-    if (vocab.some((q) => q.item.id === item.id)) continue;
+    if (vocab.some((q) => q.item.id === item.id) || noHyouki.has(item.id)) continue;
     const antes = voltar.get(item.id);
     const q = questaoDeItem(item, antes !== undefined ? outroFormato(item, antes, rng) : tipoSorteado(item, rng), doNivel(item) ? anteriores : todos, rng, 'vocabulario');
     if (q) vocab.push(q);
@@ -1385,7 +1401,11 @@ function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[
   const frases = nivel.flatMap(exemplosDaUnidade);
   const usadas = new Set(gramatica.filter(deFrase).map((q) => q.frase.jp));
   const lidas = leitura.slice(0, SIMULADO.leitura);
-  const escritas = [...gramatica.filter(deFrase).map((q) => q.frase.jp), ...lidas.flatMap((q) => (q.texto ? q.texto.frases.map((f) => f.jp) : [q.frase.jp]))];
+  const escritas = [
+    ...gramatica.filter(deFrase).map((q) => q.frase.jp),
+    ...lidas.flatMap((q) => (q.texto ? q.texto.frases.map((f) => f.jp) : [q.frase.jp])),
+    ...[...iikae, ...youhou, ...hatsuwa].flatMap((q) => [q.frase.jp, ...q.opcoes]),
+  ];
   // Escuta: primeiro as frases novas (leituras-simulado.ts), que nenhuma unidade mostrou; as estudadas
   // só completam. A que errou da última vez vem antes de tudo.
   const novas = shuffle(rng, escutaDoSimulado(u).filter(naoEstaEscrita(escritas)));
@@ -1394,9 +1414,9 @@ function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva): Questao[
   // no JLPT: a escuta era só de frases soltas (quarta rodada da auditoria, pilar 1).
   const deOuvirNoNivel = conversasEImediatas(u, rng, voltar);
   const frasesSoltas = questoesDeEscuta([...ouvir.filter((e) => voltar.has(`f:${e.jp}`)), ...ouvir.filter((e) => !voltar.has(`f:${e.jp}`))], [], [...novas, ...frases], usadas, SIMULADO.escuta - deOuvirNoNivel.length, rng, false);
-  const escuta = [...frasesSoltas, ...deOuvirNoNivel];
+  const escuta = [...frasesSoltas, ...deOuvirNoNivel, ...hatsuwa];
   const producao = questoesDeProducao(anteriores, anteriores, frases, conhecidas, ['ditado', 'escrever', 'montar', 'escrever'], rng, usadas, voltar, frasesSoltas.map((q) => q.frase.jp));
-  return numerar([...vocab, ...gramatica, ...lidas, ...escuta, ...producao]);
+  return numerar([...vocab, ...hyouki, ...iikae, ...youhou, ...gramatica, ...lidas, ...escuta, ...producao]);
 }
 
 /**
@@ -1423,6 +1443,100 @@ function conversasEImediatas(u: Unidade, rng: Rng, voltar: ReadonlyMap<string, s
     .concat(doA1)
     .map((i) => questaoDeImediata(i, rng));
   return [...conversas, ...imediatas];
+}
+
+/** Quantas questões de cada formato do JLPT que o curso não tinha entram no simulado (P1-M7). */
+export const FORMATOS_JLPT_NO_SIMULADO = { hyouki: 2, iikae: 2, youhou: 2, hatsuwa: 2 } as const;
+
+/** Quantas questões cada parte do simulado da unidade tem, com os formatos do JLPT novos. */
+export function partesDoSimulado(u: Unidade): Record<keyof typeof SIMULADO, number> {
+  const f = FORMATOS_JLPT_NO_SIMULADO;
+  return { ...SIMULADO, vocabulario: SIMULADO.vocabulario + f.hyouki + f.iikae + (u.nivel === 'A2' ? f.youhou : 0), escuta: SIMULADO.escuta + f.hatsuwa };
+}
+
+/** O enunciado do JLPT da questão, em japonês (kana) e traduzido; no simulado, em cima de cada questão. */
+export function enunciadoJlpt(q: Questao): { jp: string; pt: string } | undefined {
+  return deProducao(q) ? undefined : ENUNCIADOS_JLPT[q.tipo];
+}
+
+/**
+ * 表記: a palavra em kana e quatro grafias em kanji, a do curso e três com um kanji trocado (na mesma
+ * posição, por um kanji ensinado de mesma leitura quando há). Nenhuma errada é palavra do curso, e as
+ * quatro têm o mesmo tamanho.
+ */
+function questoesDeHyouki(pool: readonly ItemPratica[], todos: readonly ItemPratica[], n: number, rng: Rng, primeiro: (i: ItemPratica) => boolean): QuestaoDeItem[] {
+  const han = (c: string) => /\p{Script=Han}/u.test(c);
+  const leiturasDoKanji = new Map<string, Set<string>>();
+  const porLeitura = new Map<string, Set<string>>();
+  for (const k of todos)
+    if (k.tipo === 'kanji')
+      for (const c of k.destaque ?? k.jp)
+        if (han(c)) {
+          if (!leiturasDoKanji.has(c)) leiturasDoKanji.set(c, new Set());
+          leiturasDoKanji.get(c)!.add(k.certa);
+          if (!porLeitura.has(k.certa)) porLeitura.set(k.certa, new Set());
+          porLeitura.get(k.certa)!.add(c);
+        }
+  const ensinados = [...leiturasDoKanji.keys()];
+  const palavras = new Set(todos.map((i) => i.jp));
+  const out: QuestaoDeItem[] = [];
+  const candidatos = shuffle(rng, pool.filter((i) => i.tipo === 'palavra' && i.kana !== i.jp && [...i.jp].some(han) && [...i.jp].every((c) => !han(c) || leiturasDoKanji.has(c))));
+  for (const item of [...candidatos.filter(primeiro), ...candidatos.filter((i) => !primeiro(i))]) {
+    if (out.length >= n) break;
+    const chars = [...item.jp];
+    const pos = chars.flatMap((c, i) => (han(c) ? [i] : []));
+    const p = pos[Math.floor(rng() * pos.length)]!;
+    const c = chars[p]!;
+    const homofonos = [...(leiturasDoKanji.get(c) ?? [])].flatMap((r) => [...(porLeitura.get(r) ?? [])]);
+    const erradas: string[] = [];
+    for (const x of new Set([...shuffle(rng, homofonos), ...shuffle(rng, ensinados)])) {
+      if (x === c) continue;
+      const v = chars.map((y, i) => (i === p ? x : y)).join('');
+      if (palavras.has(v) || erradas.includes(v)) continue;
+      erradas.push(v);
+      if (erradas.length >= OPCOES_PROVA - 1) break;
+    }
+    if (erradas.length < OPCOES_PROVA - 1) continue;
+    out.push({ n: 0, secao: 'vocabulario', tipo: 'hyouki', item, enunciado: enunciadoDe('hyouki', item), opcoes: shuffle(rng, [item.jp, ...erradas]), certa: item.jp });
+  }
+  return out;
+}
+
+const kanaDas = (es: readonly Exemplo[]): Record<string, string> => Object.fromEntries(es.map((e) => [e.jp, e.kana]));
+
+function questaoDeIikae(x: FormatosDoSimulado['iikae'][number], rng: Rng, sem: readonly string[]): QuestaoDeFrase {
+  return { n: 0, secao: 'vocabulario', tipo: 'iikae', enunciado: 'Qual frase quer dizer quase o mesmo que a de cima?', frase: x.frase, semFurigana: sem, opcoes: shuffle(rng, x.opcoes.map((o) => o.jp)), leituras: kanaDas(x.opcoes), certa: x.opcoes[0]!.jp };
+}
+
+function questaoDeYouhou(x: FormatosDoSimulado['youhou'][number], rng: Rng, sem: readonly string[]): QuestaoDeFrase {
+  return {
+    n: 0,
+    secao: 'vocabulario',
+    tipo: 'youhou',
+    enunciado: `Em qual frase ${x.palavra} (${x.pt}) está bem usada?`,
+    palavra: { t: x.palavra, kana: x.kana, pt: x.pt },
+    frase: x.opcoes[0]!,
+    semFurigana: sem,
+    opcoes: shuffle(rng, x.opcoes.map((o) => o.jp)),
+    leituras: kanaDas(x.opcoes),
+    certa: x.opcoes[0]!.jp,
+  };
+}
+
+function questaoDeHatsuwa(x: FormatosDoSimulado['hatsuwa'][number], rng: Rng): QuestaoDeFrase {
+  return { n: 0, secao: 'escuta', tipo: 'hatsuwa', enunciado: 'O que se diz nesta situação?', contexto: x.situacao, frase: x.opcoes[0]!, opcoes: shuffle(rng, x.opcoes.map((o) => o.jp)), leituras: kanaDas(x.opcoes), certa: x.opcoes[0]!.jp };
+}
+
+/** O 言い換え, o 用法 ou o 発話表現 de novo, na prática do que errou (pela frase da chave). */
+function praticaDoFormato(u: Unidade, jp: string, formato: string, rng: Rng): QuestaoDeFrase | null {
+  for (const x of UNIDADES.filter((y) => y.ordem <= u.ordem && y.revisao)) {
+    const f = formatosDoSimulado(x);
+    const sem = kanjiAte(x.ordem - 1);
+    if (formato === 'iikae') for (const q of f.iikae) if (q.frase.jp === jp) return questaoDeIikae(q, rng, sem);
+    if (formato === 'youhou') for (const q of f.youhou) if (q.opcoes[0]!.jp === jp) return questaoDeYouhou(q, rng, sem);
+    if (formato === 'hatsuwa') for (const q of f.hatsuwa) if (q.opcoes[0]!.jp === jp) return questaoDeHatsuwa(q, rng);
+  }
+  return null;
 }
 
 function questaoDeConversa(t: NonNullable<Escuta['tarefa']>, rng: Rng): QuestaoDeFrase {
@@ -1692,6 +1806,11 @@ export function praticaDosErros(u: Unidade, chaves: readonly string[], rng: Rng)
           break;
         }
       }
+      continue;
+    }
+    if (id.startsWith('f:') && (formato === 'iikae' || formato === 'youhou' || formato === 'hatsuwa')) {
+      const q = praticaDoFormato(u, id.slice(2), formato, rng);
+      if (q) out.push(q);
       continue;
     }
     if (id.startsWith('f:')) {

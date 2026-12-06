@@ -31,7 +31,7 @@ import {
   questoesDaChecagem,
   questoesDeNivelamento,
   semFormato,
-  SIMULADO,
+  SIMULADO, partesDoSimulado,
   temAcumulado,
   UNIDADES_DO_NIVELAMENTO,
   type Prova,
@@ -149,11 +149,13 @@ describe('C2: corte por seção', () => {
   });
 
   it('o simulado tem as cinco partes no tamanho do JLPT de bolso', () => {
-    const sim = montarProva(UNIDADES.find((x) => x.revisao)!, 'BCDE');
+    const u = UNIDADES.find((x) => x.revisao)!;
+    const sim = montarProva(u, 'BCDE');
     const conta = (s: string) => sim.questoes.filter((q) => q.secao === s).length;
-    expect(conta('vocabulario')).toBe(SIMULADO.vocabulario);
+    // Com os formatos do JLPT novos (P1-M7) no vocabulário e na escuta.
+    expect(conta('vocabulario')).toBe(partesDoSimulado(u).vocabulario);
     expect(conta('gramatica')).toBe(SIMULADO.gramatica);
-    expect(conta('escuta')).toBe(SIMULADO.escuta);
+    expect(conta('escuta')).toBe(partesDoSimulado(u).escuta);
     expect(conta('producao')).toBe(SIMULADO.producao);
     expect(conta('leitura')).toBeGreaterThan(0);
   });

@@ -6,6 +6,7 @@ import { UNIDADES, type Unidade } from '../content/curso';
 import { ESCUTAS_DO_SIMULADO, LEITURAS_DO_SIMULADO } from '../content/curso/leituras-simulado';
 import type { PerguntaDeCompreensao } from './compreensao';
 import { CONVERSAS_NOVAS_DO_SIMULADO, IMEDIATAS_NOVAS_DO_SIMULADO } from '../content/curso/escutas-do-simulado-novas';
+import { HATSUWA, IIKAE, YOUHOU } from '../content/curso/formatos-jlpt';
 import { montarLinha, type Exemplo, type Leitura } from './exemplos';
 import type { Escuta, ImediataMontada } from './partes-novas';
 
@@ -25,6 +26,29 @@ export function conversasDoSimulado(u: Unidade): { tarefas: Conversa[]; imediata
       imediatas: (IMEDIATAS_NOVAS_DO_SIMULADO[u.id] ?? []).map((i) => ({ quem: i.quem, fala: montarLinha(r, u, i.fala), respostas: i.respostas.map((y) => montarLinha(r, u, y)), porque: i.porque })),
     };
     conversas.set(u.id, x);
+  }
+  return x;
+}
+
+export interface FormatosDoSimulado {
+  iikae: { frase: Exemplo; opcoes: Exemplo[] }[];
+  youhou: { palavra: string; kana: string; pt: string; opcoes: Exemplo[] }[];
+  hatsuwa: { situacao: string; opcoes: Exemplo[] }[];
+}
+const formatos = new Map<string, FormatosDoSimulado>();
+
+/** 言い換え, 用法 e 発話表現 do simulado da unidade de revisão `u` (formatos-jlpt.ts); a primeira opção é a certa. */
+export function formatosDoSimulado(u: Unidade): FormatosDoSimulado {
+  let x = formatos.get(u.id);
+  if (!x) {
+    const r = `simulado-formato:${u.id}`;
+    const m = (l: Parameters<typeof montarLinha>[2]) => montarLinha(r, u, l);
+    x = {
+      iikae: (IIKAE[u.id] ?? []).map((q) => ({ frase: m(q.frase), opcoes: q.opcoes.map(m) })),
+      youhou: (YOUHOU[u.id] ?? []).map((q) => ({ palavra: q.palavra, kana: q.kana, pt: q.pt, opcoes: q.opcoes.map(m) })),
+      hatsuwa: (HATSUWA[u.id] ?? []).map((q) => ({ situacao: q.situacao, opcoes: q.opcoes.map(m) })),
+    };
+    formatos.set(u.id, x);
   }
   return x;
 }
