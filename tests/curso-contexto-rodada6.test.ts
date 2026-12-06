@@ -122,3 +122,12 @@ describe('P2-M11: o pedido entre amigos com a forma て sozinha', () => {
     expect(ruins).toEqual([]);
   });
 });
+
+describe('P2-M10: あなた só onde a própria palavra é o assunto', () => {
+  it('toda frase com あなた tem nota de quando se usa, e só há uma', () => {
+    const com = corpus().filter(({ e }) => e.pecas.some((p) => p.t === 'あなた'));
+    const semNota = com.filter(({ e }) => !/あなた/u.test(e.nota ?? '')).map(({ u, fonte, e }) => `${u.id} ${fonte}: ${e.jp}`);
+    expect(semNota).toEqual([]);
+    expect(com.length).toBeLessThanOrEqual(1);
+  });
+});

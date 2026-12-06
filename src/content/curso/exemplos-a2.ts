@@ -160,7 +160,7 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['りょうがえ', 'なら', '、', '銀行', 'が', 'いい', 'です', 'よ'], pt: 'Para trocar dinheiro, o banco é melhor.' },
     { pecas: ['日本', 'に', '行く', 'なら', '、', 'はる', 'が', 'いい', 'です', 'よ'], pt: 'Se for ao Japão, a primavera é a melhor época, viu?' },
     { pecas: ['お金', 'を', 'おろす', 'なら', '、', 'あの', '銀行', 'が', '近い', 'です'], pt: 'Se for sacar dinheiro, aquele banco é perto.' },
-    { pecas: ['あなた', 'が', '行く', 'なら', '、', 'わたし', 'も', '行きます=いきます<行く'], pt: 'Se você for, eu também vou.' },
+    { pecas: ['ラファエル', 'さん', 'が', '行く', 'なら', '、', 'わたし', 'も', '行きます=いきます<行く'], pt: 'Se o Rafael for, eu também vou.' },
   ],
 
   /* Unidade 6 */

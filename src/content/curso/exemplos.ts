@@ -51,14 +51,14 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['わたし', 'は', '学生', 'です'], pt: 'Eu sou estudante.' },
     { pecas: ['わたし', 'は', 'ブラジル人', 'です'], pt: 'Eu sou brasileiro.' },
     { pecas: ['わたし', 'は', 'ラファエル', 'です'], pt: 'Eu sou o Rafael.' },
-    { pecas: ['あなた', 'は', '学生', 'です'], pt: 'Você é estudante.' },
-    { pecas: ['あなた', 'は', 'ブラジル人', 'です'], pt: 'Você é brasileiro.' },
+    { pecas: ['たなか', '先生', 'は', '日本人', 'です'], pt: 'O professor Tanaka é japonês.' },
+    { pecas: ['わたし', 'は', '会社員', 'です'], pt: 'Eu sou funcionário de empresa.' },
   ],
   wa: [
     { pecas: ['たなか', 'さん', 'は', '先生', 'です'], pt: 'O senhor Tanaka é professor.' },
     { pecas: ['やまだ', 'さん', 'は', '会社員', 'です'], pt: 'A senhora Yamada é funcionária de empresa.' },
     { pecas: ['たなか', 'さん', 'は', '会社員', 'です'], pt: 'O senhor Tanaka é funcionário de empresa.' },
-    { pecas: ['あなた', 'は', '先生', 'です'], pt: 'Você é professor.' },
+    { pecas: ['あなた', 'は', '先生', 'です'], pt: 'Você é professor.', nota: 'あなた existe, mas quase não se usa com quem você sabe o nome: o japonês chama a pessoa pelo nome (ラファエルさんは) ou tira o sujeito. Ele aparece em formulário, em pergunta de livro, e às vezes da esposa para o marido.' },
   ],
   ka: [
     { pecas: ['たなか', 'さん', 'は', '日本人', 'です', 'か'], pt: 'O senhor Tanaka é japonês?' },
@@ -78,7 +78,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
   no: [
     { pecas: ['わたし', 'の', '名前', 'は', 'ラファエル', 'です'], pt: 'Meu nome é Rafael.' },
     { pecas: ['日本語', 'の', '先生', 'です'], pt: 'É professor de japonês.' },
-    { pecas: ['あなた', 'の', '名前', 'は', '何=なん', 'です', 'か'], pt: 'Como você se chama?' },
+    { pecas: ['先生', 'の', '名前', 'は', '何=なん', 'です', 'か'], pt: 'Qual é o nome do professor?' },
     { pecas: ['やまだ', 'さん', 'の', '国', 'は', '日本', 'です'], pt: 'O país da Yamada é o Japão.' },
     { pecas: ['やまだ', 'さん', 'は', 'だいがく', 'の', '先生', 'です'], pt: 'A Yamada é professora da universidade.' },
   ],
@@ -87,7 +87,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['やまだ', 'さん', 'も', '学生', 'です', 'か'], pt: 'A Yamada também é estudante?' },
     { pecas: ['たなか', 'さん', 'も', '日本人', 'です'], pt: 'O Tanaka também é japonês.' },
     { pecas: ['わたし', 'も', '学生', 'じゃありません'], pt: 'Eu também não sou estudante.' },
-    { pecas: ['あなた', 'も', 'りゅうがくせい', 'です', 'か'], pt: 'Você também é estudante de intercâmbio?' },
+    { pecas: ['ラファエル', 'さん', 'も', 'りゅうがくせい', 'です', 'か'], pt: 'O Rafael também é estudante de intercâmbio?' },
   ],
   san: [
     { pecas: ['やまだ', 'さん', 'は', '日本人', 'です'], pt: 'A senhora Yamada é japonesa.' },
