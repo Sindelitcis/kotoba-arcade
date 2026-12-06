@@ -24,8 +24,11 @@ export type FaseEnsino = 'novo' | 'pratica' | 'cobranca';
 export const NOVOS_MIN = 3;
 export const NOVOS_MAX = 5;
 export const NOVOS_PADRAO = 4;
-/** Alternativas na prática: duas na primeira vez, três depois. */
-export const OPCOES_PRIMEIRA = 2;
+/**
+ * Alternativas na prática: três desde a primeira vez. Eram duas na primeira (50% de chute; sétima
+ * rodada da auditoria, pilar 4, M6). A nota não muda: com 2 ou 3, acertar conta como difícil.
+ */
+export const OPCOES_PRIMEIRA = 3;
 export const OPCOES_PRATICA = 3;
 /** Com tanto item ainda em prática, o jogo segura as novidades. */
 export const PRATICA_MAX = 8;
@@ -138,7 +141,7 @@ export function notaDaPratica(correct: boolean, ms?: number, formato?: FormatoDa
   return { correct: true, ms: ms !== undefined ? Math.max(ms, 2500) : undefined };
 }
 
-/** Quantas alternativas a pergunta mostra: 2 na primeira vez, 3 na prática, `cheio` na cobrança. */
+/** Quantas alternativas a pergunta mostra: 3 na primeira vez e na prática, `cheio` na cobrança. */
 export function opcoesPara(cards: Readonly<Record<string, CardState>>, chave: string, cheio: number): number {
   const c = cards[chave];
   const fase = faseDe(cards, chave);

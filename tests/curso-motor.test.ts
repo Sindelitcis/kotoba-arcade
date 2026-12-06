@@ -324,13 +324,14 @@ describe('prática: só cobra o que já foi apresentado', () => {
     expect(pr.acertos).toBe(itens.length - 1);
   });
 
-  it('na primeira vez, duas opções', () => {
+  // Eram duas até a sétima rodada da auditoria (pilar 4, M6): 50% de chute.
+  it('na primeira vez, três opções', () => {
     const u = UNIDADES[0]!;
     const b = blocosDa(u).find((x) => x.tipo === 'palavras')!;
     const cards: Record<string, CardState> = {};
     apresentar(cards, cartasDoBloco(b), 0);
     const pr = new Pratica(itensDoBloco(b), itensAte(1), { cards, now: () => 1000, rng: seededRng(3) });
-    expect(pr.pergunta!.opcoes.length).toBe(2);
+    expect(pr.pergunta!.opcoes.length).toBe(3);
   });
 
   it('a pergunta de leitura nunca põe como errada outra leitura do mesmo kanji (人: じん e ひと)', () => {

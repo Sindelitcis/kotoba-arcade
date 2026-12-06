@@ -223,7 +223,8 @@ describe('rodada', () => {
     for (const p of depois) {
       expect(p.modo).toBe('imagem-letra');
       expect(p.novo).toBe(true);
-      expect(p.opcoes).toHaveLength(2);
+      // Três desde a primeira vez (eram duas até a sétima rodada da auditoria, pilar 4, M6).
+      expect(p.opcoes).toHaveLength(3);
     }
   });
 

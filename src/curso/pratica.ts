@@ -2,7 +2,7 @@
  * A prática guiada de um bloco do curso, sem tela (docs/ensino.md):
  *
  * - só pergunta o que já foi apresentado, e as alternativas erradas também já foram vistas;
- * - duas opções na primeira vez, três depois, quatro quando o item já está em cobrança;
+ * - três opções na primeira vez e depois, quatro quando o item já está em cobrança;
  * - a palavra já respondida antes às vezes vem ao contrário, do português para o japonês;
  * - as erradas são as mais parecidas com a certa, e a que a pessoa marcou errado volta como opção;
  * - errar não tira nada: a resposta certa fica na tela até a pessoa seguir, o item é

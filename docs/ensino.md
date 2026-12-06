@@ -3,7 +3,7 @@
 Ninguém lembra do que nunca viu. Então todo jogo segue a mesma ordem para cada coisa nova (palavra, kanji, kana, ponto de gramática):
 
 1. **Apresentar.** Um cartão por item, de 3 a 5 por vez: imagem, o japonês em áudio e o que quer dizer, também falado em português. Uma frase de explicação e um exemplo. Enter segue, ← volta, R ouve de novo.
-2. **Praticar com apoio.** Pergunta fácil, dica na tela, poucas opções (duas na primeira vez, três depois). Errar não tira vida, combo nem pontos: o item aparece de novo, num cartão mais apagado, e a pergunta volta.
+2. **Praticar com apoio.** Pergunta fácil, dica na tela, poucas opções (três). Errar não tira vida, combo nem pontos: o item aparece de novo, num cartão mais apagado, e a pergunta volta.
 3. **Cobrar.** Só depois de acertar na prática. Aí entram o tempo, as vidas, o combo e todas as opções.
 
 ## Onde isso mora
@@ -60,7 +60,7 @@ O exemplo dos cartões de estrutura segue a mesma regra. Na Cena Viva, a lição
 | Kumitate | a lição curta do ponto, com exemplo e áudio | a peça certa brilha; errar não zera o combo; a bandeja só tem peça de ponto já ensinado | frase inteira, tempo e combo; a frase prefere só gramática já vista |
 | Aventura | até 5 palavras da cena antes da primeira fala | a primeira passada não vale nota; palavra não apresentada vem com leitura e significado e não ganha carta | as cenas seguintes cobram |
 | Conversa | as palavras da situação antes de conversar | palavra não apresentada aparece com o significado (aviso "nova"), sem carta | o resto da conversa |
-| Curso | as palavras de cada parte (de 3 a 5) e, logo depois, os kanji delas, com a leitura da palavra e o aviso das outras | duas opções na primeira vez, três depois (quatro em cobrança), todas de itens do curso já apresentados e as mais parecidas com a certa; errar diz o que é a alternativa marcada, mostra o cartão de novo e a pergunta volta no fim; nunca põe outra leitura do mesmo kanji como errada | a prova de unidade (fase 3) |
+| Curso | as palavras de cada parte (de 3 a 5) e, logo depois, os kanji delas, com a leitura da palavra e o aviso das outras | três opções na prática (quatro em cobrança), todas de itens do curso já apresentados e as mais parecidas com a certa; errar diz o que é a alternativa marcada, mostra o cartão de novo e a pergunta volta no fim; nunca põe outra leitura do mesmo kanji como errada | a prova de unidade (fase 3) |
 | Jornada | o quadro da lição apresenta a palavra ou o kanji, de três em três | a pergunta logo depois é prática; a alternativa errada é de um quadro anterior (o trio de expressões evita juntar as que se confundem) | missões seguintes |
 
 ## Calma: nada rápido a ponto de atrapalhar

@@ -19,13 +19,13 @@ const ordemDe = (id: string) => UNIDADES.find((u) => u.id === id)!.ordem;
 const mediana = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor((xs.length - 1) / 2)] ?? 0;
 
 describe('acerto na prática forma a carta', () => {
-  it('a palavra acertada entre 2 e depois entre 3 sai da aprendizagem em poucos dias', () => {
+  it('a palavra acertada entre 3 na primeira vez e na revisão sai da aprendizagem em poucos dias', () => {
     const cards: Record<string, CardState> = {};
     const k = 'w:本#meaning';
     apresentar(cards, [k], T0);
-    // A parte de palavras: primeira vez, 2 opções.
-    expect(opcoesPara(cards, k, 4)).toBe(2);
-    avaliar(cards, k, notaDaPratica(true, undefined, 2), T0);
+    // A parte de palavras: primeira vez, 3 opções (eram 2 até a sétima rodada da auditoria).
+    expect(opcoesPara(cards, k, 4)).toBe(3);
+    avaliar(cards, k, notaDaPratica(true, undefined, 3), T0);
     let dias = 0;
     for (let d = 1; d <= 6 && cards[k]!.state !== State.Review; d++) {
       const now = T0 + d * DIA;

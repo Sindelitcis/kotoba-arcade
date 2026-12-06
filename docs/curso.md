@@ -222,7 +222,7 @@ próxima parte; a tecla U mostra o mapa das unidades.
   o padrão, a regra e um exemplo falado; nos pontos de forma (ます, て, ない, potencial...), também
   "como se forma" e uma tabela com os verbos ou adjetivos já ensinados, um de cada grupo
   (`src/curso/formas.ts`).
-- **Prática.** `pratica.ts`: duas opções na primeira vez, três depois e quatro com o item já em
+- **Prática.** `pratica.ts`: três opções na primeira vez e depois, e quatro com o item já em
   cobrança, todas de itens do curso já apresentados. As erradas são as mais parecidas com a certa
   (`parecenca` no motor: mesmo kanji, mesmos kana, mesmo tamanho), a que a pessoa já marcou errado
   volta e as já usadas perdem peso, para variar. Errar não tira nada: a resposta fica na tela até a
