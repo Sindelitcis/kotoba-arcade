@@ -724,6 +724,16 @@ test('completar, ditado e leitura com shadowing: nada passa sem a pessoa', async
 
   await expect(page.getByTestId('cs-parte')).toContainText('Leitura');
   await expect(page.locator('.cs-leitura-pt')).toHaveCount(0);
+  // As perguntas do texto vêm antes da tradução: sem responder, não tem "Ver a tradução".
+  await expect(page.getByTestId('cs-traducao')).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('cs-leitura-pergunta')).toBeVisible();
+  while (await page.getByTestId('cs-leitura-pergunta').count()) {
+    await page.keyboard.press('1');
+    await expect(page.getByTestId('cs-retorno')).toBeVisible();
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.getByTestId('cs-leitura')).toBeVisible();
   await page.keyboard.press('t');
   await expect(page.locator('.cs-leitura-pt').first()).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-leitura.png` });

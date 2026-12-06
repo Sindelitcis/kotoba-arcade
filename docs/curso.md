@@ -289,8 +289,10 @@ Feito na fase 4, em `src/content/curso/`:
   prontas do Tab são as do Rafael no diálogo; os passos são o tema da unidade, uma palavra nova
   dela (o kana conta sozinho) e a despedida. A IA recebe o diálogo inteiro para saber o tom.
 - **Leitura graduada** (`leituras.ts`): um texto de 4 ou 5 frases por unidade, em peças, conferido
-  como os exemplos (`tests/curso-leituras.test.ts`). Primeiro o texto inteiro (T mostra a
-  tradução), depois o shadowing: cada frase toca, há uma pausa para falar junto e toca de novo.
+  como os exemplos (`tests/curso-leituras.test.ts`). Primeiro o texto inteiro, depois "Qual destas
+  frases o texto diz?" (`perguntasDaLeitura`, até 2, com as erradas no quadrado da frase), e só
+  então T mostra a tradução. Por fim o shadowing: cada frase toca, há uma pausa para falar junto e
+  toca de novo.
 - **Figura no vocabulário** (`src/curso/figura.ts`): a palavra do curso usa a figura do site quando
   há uma com a mesma escrita, ou o mesmo kana e o mesmo sentido (あめ é chuva no curso e bala na
   figura de 飴, então não vale), ou o mesmo kana sem o お ou ご de educação (お水 usa a de 水).

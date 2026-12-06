@@ -3,12 +3,14 @@
  * contraste de partículas, escuta de tarefa com resposta imediata e leitura aplicada. A tela está em
  * PartesNovas.tsx; o lugar de cada uma na unidade, em motor.ts (`montarBlocos`).
  */
-import type { Unidade } from '../content/curso';
+import { UNIDADES, type Unidade } from '../content/curso';
 import { CONTRASTES, LACUNA } from '../content/curso/contrastes';
 import { ESCUTAS } from '../content/curso/escutas';
 import { LEITURAS_APLICADAS, type PerguntaDaLeitura } from '../content/curso/leituras-aplicadas';
 import type { PerguntaDoDialogo } from '../content/curso/dialogos';
-import { montarLinha, type Exemplo, type FalaDoDialogoMontada } from './exemplos';
+import { exemplosDaUnidade, leituraDa, montarLinha, type Exemplo, type FalaDoDialogoMontada, type Leitura } from './exemplos';
+import { shuffle, type Rng } from '../core/rng';
+import { mudadasDaFrase } from './variantes';
 
 /* ───────── Contraste ───────── */
 
@@ -128,4 +130,52 @@ export const tamanhoDaLeitura = (l: LeituraAplicada): number => [...l.frases.map
 /** Todas as frases japonesas das partes novas da unidade, para gravar a voz e gerar o furigana. */
 export function frasesDasPartesNovas(u: Unidade): Exemplo[] {
   return [...(contrasteDa(u)?.itens.map((i) => i.frase) ?? []), ...frasesDaEscuta(u), ...(leituraAplicadaDa(u)?.frases ?? [])];
+}
+
+
+/* ───────── Perguntas da leitura graduada ───────── */
+
+export interface PerguntaDaLeituraGraduada {
+  /** A frase do texto que a certa traduz. */
+  frase: Exemplo;
+  opcoes: string[];
+  certa: string;
+}
+
+export const PERGUNTAS_DA_LEITURA = 2;
+
+const chaveDoPt = (pt: string) => pt.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').trim();
+
+/**
+ * "Qual destas frases o texto diz?", feitas do próprio texto: a certa é a tradução de uma frase dele,
+ * e as erradas são ela mudada (sem ou com a negação, com outra palavra, com as duas: o quadrado de
+ * `mudadasDaFrase`, em que a certa não fica no centro). Nenhuma errada é tradução de outra frase do
+ * texto. Sem frase que dê erradas, elas vêm das leituras de antes e das frases das aulas que o texto não diz. A leitura graduada
+ * era só de ler, sem pergunta (sétima rodada da auditoria, pilar 4, M6).
+ */
+export function perguntasDaLeitura(leitura: Leitura, rng: Rng, max = PERGUNTAS_DA_LEITURA): PerguntaDaLeituraGraduada[] {
+  const doTexto = new Set(leitura.frases.map((f) => chaveDoPt(f.pt)));
+  const out: PerguntaDaLeituraGraduada[] = [];
+  for (const f of shuffle(rng, leitura.frases)) {
+    if (out.length >= max) break;
+    const mudadas = mudadasDaFrase(f).filter((m) => !doTexto.has(chaveDoPt(m.pt)));
+    if (mudadas.length < 2) continue;
+    // O quadrado quando dá: uma com duas mudanças e as duas de uma mudança dela.
+    const dupla = mudadas.find((m) => m.mudancas.length === 2 && m.mudancas.every((x) => mudadas.some((y) => y.mudancas.length === 1 && y.mudancas[0] === x)));
+    const erradas = dupla ? [dupla, ...mudadas.filter((y) => y.mudancas.length === 1 && dupla.mudancas.includes(y.mudancas[0]!))] : shuffle(rng, mudadas).slice(0, 3);
+    out.push({ frase: f, certa: f.pt, opcoes: shuffle(rng, [f.pt, ...erradas.map((m) => m.pt)]) });
+  }
+  if (out.length === 0) {
+    const f = shuffle(rng, leitura.frases)[0];
+    const ordem = f?.unidade.ordem ?? 0;
+    // As leituras de antes e as frases das aulas até aqui que o texto não diz.
+    const outras = [...UNIDADES.filter((u) => u.ordem < ordem).flatMap((u) => leituraDa(u)?.frases ?? []), ...UNIDADES.filter((u) => u.ordem <= ordem).flatMap(exemplosDaUnidade)].filter(
+      (x) => !doTexto.has(chaveDoPt(x.pt)),
+    );
+    if (f && outras.length >= 2) {
+      const perto = [...shuffle(rng, outras)].sort((a, b) => Math.abs(a.pt.length - f.pt.length) - Math.abs(b.pt.length - f.pt.length)).slice(0, 2);
+      out.push({ frase: f, certa: f.pt, opcoes: shuffle(rng, [f.pt, ...perto.map((x) => x.pt)]) });
+    }
+  }
+  return out;
 }

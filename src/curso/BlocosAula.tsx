@@ -24,6 +24,7 @@ import { avaliarPonto, cartaDoPonto } from './motor';
 import { confereForma, FORMAS, NOME_DO_TIPO, perguntasDeForma, type PerguntaDeForma } from './formas';
 import { exemplosDoPonto, falaDoExemplo, falaEscrita, trechosDoQuadro, type Exemplo, type Leitura } from './exemplos';
 import { useTeclado } from './teclado';
+import { perguntasDaLeitura } from './partes-novas';
 import { juntarPecas, ordensAceitas, pecasDoMontar, SOBRAS_NA_PRATICA } from './prova';
 import { DICA_DO_MONTAR, erroDaForma, erroDoCompletar, erroDoDitado, erroDoMontar } from '../professor/erros';
 import { registrarErro } from '../core/ensino';
@@ -626,9 +627,14 @@ export function DitadoView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
 export const trechosDoShadowing = (e: Exemplo) => [falaDoExemplo(e), { tipo: 'pausa' as const, vezes: 1.5 }, falaDoExemplo(e)];
 
 export function LeituraView({ leitura, onFim }: { leitura: Leitura; onFim: () => void }) {
-  const [fase, setFase] = useState<'ler' | 'shadowing'>('ler');
+  const [fase, setFase] = useState<'ler' | 'perguntas' | 'shadowing'>('ler');
   const [i, setI] = useState(0);
   const [traducao, setTraducao] = useState(false);
+  // As perguntas do texto vêm antes da tradução: com ela na tela, elas não mediriam a leitura.
+  const perguntas = useMemo(() => perguntasDaLeitura(leitura, Math.random), [leitura]);
+  const [respondeu, setRespondeu] = useState(perguntas.length === 0);
+  const [pi, setPi] = useState(0);
+  const [escolha, setEscolha] = useState<string | null>(null);
   // A frase escolhida pelas setas, na leitura: antes ouvir uma frase sozinha pedia o mouse.
   const [marcada, setMarcada] = useState(-1);
   const frases = leitura.frases;
@@ -643,9 +649,18 @@ export function LeituraView({ leitura, onFim }: { leitura: Leitura; onFim: () =>
   }, [fase, i]);
 
   const seguir = () => {
-    if (fase === 'ler') {
+    if (fase === 'ler' && !respondeu) setFase('perguntas');
+    else if (fase === 'ler') {
       setFase('shadowing');
       setI(0);
+    } else if (fase === 'perguntas') {
+      if (escolha === null) return;
+      setEscolha(null);
+      if (pi + 1 < perguntas.length) setPi(pi + 1);
+      else {
+        setRespondeu(true);
+        setFase('ler');
+      }
     } else if (i + 1 < frases.length) setI(i + 1);
     else onFim();
   };
@@ -667,12 +682,61 @@ export function LeituraView({ leitura, onFim }: { leitura: Leitura; onFim: () =>
       else ouvirFrase();
       return true;
     }
-    if (tecla.toLowerCase() === 't') {
+    if (tecla.toLowerCase() === 't' && respondeu) {
       setTraducao((t) => !t);
+      return true;
+    }
+    if (fase === 'perguntas' && escolha === null && /^[1-4]$/.test(tecla)) {
+      const o = perguntas[pi]?.opcoes[Number(tecla) - 1];
+      if (o) setEscolha(o);
       return true;
     }
     return false;
   });
+
+  const pq = perguntas[pi];
+  if (fase === 'perguntas' && pq)
+    return (
+      <div class="koma lc-quadro" data-testid="cs-leitura-pergunta" data-i={pi}>
+        <div class="lc-conteudo">
+          <span class="gr-tag">
+            Leitura · pergunta {pi + 1} de {perguntas.length}
+          </span>
+          <div class="cs-leitura-texto" lang="ja">
+            {frases.map((f) => (
+              <p key={f.jp} class={`cs-leitura-frase${escolha !== null && f === pq.frase ? ' marcada' : ''}`}>
+                <Furigana texto={f.jp} leitura={f.kana} />
+              </p>
+            ))}
+          </div>
+          <p class="lc-enunciado">Qual destas frases o texto diz?</p>
+          <div class="cs-pecas">
+            {pq.opcoes.map((o, n) => (
+              <button
+                key={o}
+                class={`cs-peca${escolha !== null && o === pq.certa ? ' certa' : ''}${escolha === o && o !== pq.certa ? ' errada' : ''}`}
+                disabled={escolha !== null}
+                onClick={() => setEscolha(o)}
+                data-testid="cs-opcao"
+                data-certa={o === pq.certa ? '1' : undefined}
+              >
+                <kbd>{n + 1}</kbd> {o}
+              </button>
+            ))}
+          </div>
+          {escolha !== null && (
+            <p class={escolha === pq.certa ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
+              {escolha === pq.certa ? 'Isso.' : `O texto diz: ${pq.certa}`} <span lang="ja">{pq.frase.jp}</span>
+            </p>
+          )}
+        </div>
+        <div class="actions center">
+          <button class="primary" disabled={escolha === null} onClick={seguir} data-testid="cs-seguir">
+            Seguir <kbd>Enter</kbd>
+          </button>
+        </div>
+      </div>
+    );
 
   if (fase === 'ler')
     return (
@@ -704,14 +768,16 @@ export function LeituraView({ leitura, onFim }: { leitura: Leitura; onFim: () =>
           </div>
         </div>
         <div class="actions center">
-          <button onClick={() => setTraducao(!traducao)} data-testid="cs-traducao">
-            {traducao ? 'Esconder a tradução' : 'Ver a tradução'} <kbd>T</kbd>
-          </button>
+          {respondeu && (
+            <button onClick={() => setTraducao(!traducao)} data-testid="cs-traducao">
+              {traducao ? 'Esconder a tradução' : 'Ver a tradução'} <kbd>T</kbd>
+            </button>
+          )}
           <button onClick={ouvirTudo}>
             <Icone nome="volume-2" /> Ouvir tudo <kbd>R</kbd>
           </button>
           <button class="primary" onClick={seguir} data-testid="cs-seguir">
-            Shadowing <kbd>Enter</kbd>
+            {respondeu ? 'Shadowing' : 'Perguntas'} <kbd>Enter</kbd>
           </button>
         </div>
       </div>
