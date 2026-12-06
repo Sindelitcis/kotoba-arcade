@@ -481,8 +481,45 @@ function erradasPara(tipo: TipoQuestao, item: ItemPratica, pool: readonly ItemPr
   return out;
 }
 
+/**
+ * Melhorias de 05/12/2026, P4-M4: a posição da certa pelo tamanho é sorteada. Sorteia a posição (da mais
+ * curta à mais longa) e gera as erradas algumas vezes, até a certa cair nela (o empate conta); fica a
+ * que chegou mais perto. Antes a mais curta acertava 34% a 43% no vocabulário, no acumulado e no
+ * completar (acaso 25%), e a segunda mais curta 39% na escuta da unidade.
+ */
+const TENTATIVAS_DO_TAMANHO = 4;
+function comPosicaoSorteada<T>(gerar: () => T | null, opcoesDe: (x: T) => { opcoes: readonly string[]; certa: string }, rng: Rng, tentativas = TENTATIVAS_DO_TAMANHO): T | null {
+  const alvo = rng();
+  let melhor: T | null = null;
+  let longe = Infinity;
+  for (let i = 0; i < tentativas && longe > 0; i++) {
+    const x = gerar();
+    if (x === null) {
+      if (i === 0) return null;
+      continue;
+    }
+    const { opcoes, certa } = opcoesDe(x);
+    const r = Math.floor(alvo * opcoes.length);
+    const c = [...certa].length;
+    const de = opcoes.filter((o) => [...o].length < c).length;
+    const ate = de + opcoes.filter((o) => [...o].length === c).length - 1;
+    const d = r < de ? de - r : r > ate ? r - ate : 0;
+    if (d < longe) {
+      longe = d;
+      melhor = x;
+    }
+  }
+  return melhor;
+}
+
 function questaoDeItem(item: ItemPratica, tipo: TipoQuestao, pool: readonly ItemPratica[], rng: Rng, secao: Secao, daUnidade?: ReadonlySet<string>): QuestaoDeItem | null {
-  const erradas = erradasPara(tipo, item, pool, rng, daUnidade);
+  const resposta = respostaDe(tipo, item);
+  const erradas = comPosicaoSorteada(
+    () => erradasPara(tipo, item, pool, rng, daUnidade),
+    (es) => ({ opcoes: [resposta, ...es.map((o) => respostaDe(tipo, o))], certa: resposta }),
+    rng,
+  );
+  if (!erradas) return null;
   if (erradas.length < OPCOES_PROVA - 1) return null;
   const certa = respostaDe(tipo, item);
   const origem = Object.fromEntries(erradas.map((o) => [respostaDe(tipo, o), o]));
@@ -716,11 +753,43 @@ function lacunaSemTraducao(l: Lacuna, conhecidas: ReadonlySet<string>, rng: Rng)
     !l.exemplo.tambem?.includes(x) &&
     !l.exemplo.pecas.some((p) => p.t === x) &&
     !(juntas(antes, x) && juntas(x, depois));
-  const erradas = shuffle(rng, [...conhecidas].filter(fica)).slice(0, OPCOES_PROVA - 1);
+  // Do mesmo tamanho da certa primeiro (P4-M4): com は na lacuna e まで entre as erradas, a mais curta acertava.
+  const cabem = [...conhecidas].filter(fica);
+  const mesmo = cabem.filter((x) => [...x].length === [...certa].length);
+  const erradas = [...shuffle(rng, mesmo), ...shuffle(rng, cabem.filter((x) => !mesmo.includes(x)))].slice(0, OPCOES_PROVA - 1);
   return erradas.length < OPCOES_PROVA - 1 ? null : shuffle(rng, [certa, ...erradas]);
 }
 
 function questaoDeCompletar(e: Exemplo, rng: Rng, conhecidas: ReadonlySet<string>, preferir: ReadonlySet<string>, semTraducao: boolean): QuestaoDeFrase | null {
+  // P4-M4: no fim da frase, a certa curta (か, よ, です) contra erradas longas (しています, いけません)
+  // fazia a mais curta acertar 39% do completar do simulado. Junta as erradas que a mesma lacuna aceita
+  // em algumas tentativas e escolhe três com a posição da certa pelo tamanho sorteada.
+  const primeira = completarUmaVez(e, rng, conhecidas, preferir, semTraducao);
+  if (!primeira) return null;
+  const mesma = (q: QuestaoDeFrase) => q.certa === primeira.certa && (q.antes?.length ?? 0) === (primeira.antes?.length ?? 0) && !!q.semTraducao === !!primeira.semTraducao;
+  const erradas = new Set(primeira.opcoes.filter((o) => o !== primeira.certa));
+  for (let i = 0; i < 8; i++) {
+    const q = completarUmaVez(e, rng, conhecidas, preferir, semTraducao);
+    if (q && mesma(q)) for (const o of q.opcoes) if (o !== q.certa) erradas.add(o);
+  }
+  const t = [...primeira.certa].length;
+  const todas = shuffle(rng, [...erradas]);
+  const curtas = todas.filter((o) => [...o].length < t);
+  const longas = todas.filter((o) => [...o].length > t);
+  const iguais = todas.filter((o) => [...o].length === t);
+  // Quando há errada mais curta, a certa não fica como a mais curta: a certa curta (か, よ) sem errada
+  // mais curta já faz esse papel em boa parte das questões.
+  const querCurtas = curtas.length > 0 ? 1 + Math.floor(rng() * (OPCOES_PROVA - 1)) : Math.floor(rng() * OPCOES_PROVA);
+  // As curtas sorteadas; o que faltar delas vira empate (do mesmo tamanho), e o resto, mais longas.
+  const escolhidas = curtas.slice(0, querCurtas);
+  const faltam = querCurtas - escolhidas.length;
+  escolhidas.push(...iguais.slice(0, faltam));
+  for (const o of [...longas, ...iguais, ...curtas]) if (escolhidas.length < OPCOES_PROVA - 1 && !escolhidas.includes(o)) escolhidas.push(o);
+  const opcoes = shuffle(rng, [primeira.certa, ...escolhidas.slice(0, OPCOES_PROVA - 1)]);
+  return { ...primeira, opcoes, leituras: leiturasDasOpcoes(opcoes, frasesDoCurso()) };
+}
+
+function completarUmaVez(e: Exemplo, rng: Rng, conhecidas: ReadonlySet<string>, preferir: ReadonlySet<string>, semTraducao: boolean): QuestaoDeFrase | null {
   const l = lacunaDo(e, rng, conhecidas, preferir);
   if (!l || l.opcoes.length < OPCOES_PROVA) return null;
   const sem = semTraducao ? lacunaSemTraducao(l, conhecidas, rng) : null;
@@ -988,7 +1057,8 @@ function questoesDeEscuta(frases: readonly Exemplo[], recentes: readonly Exemplo
     const daUnidade = maisParecidas(e, shuffle(rng, recentes.filter(pode)), pistas, 5);
     const deFora = maisParecidas(e, shuffle(rng, todas.filter((f) => pode(f) && !daqui.has(f.jp))), pistas, 5);
     const outras = [...daUnidade.map((f) => ({ f, daUnidade: true })), ...deFora.map((f) => ({ f, daUnidade: false }))];
-    const erradas = erradasSemCentro(e, candidatasDaFrase(e, outras, (pt) => pt !== e.pt && pt.length >= 14), pistas, rng, recentes.length > 0);
+    const candidatas = candidatasDaFrase(e, outras, (pt) => pt !== e.pt && pt.length >= 14);
+    const erradas = erradasSemCentro(e, candidatas, pistas, rng, recentes.length > 0);
     if (!erradas) continue;
     usadas.add(e.jp);
     out.push({
@@ -1232,7 +1302,10 @@ function questoesDoAcumulado(u: Unidade, rng: Rng, frasesUsadas: Set<string>, it
     }
   // A frase que se ouve não pode estar escrita no texto da leitura da prova (せいふくを着なければなりません
   // caía na escuta com 中ではせいふくを着なければなりません no texto da a2-10).
-  const ouvir = frases.filter(foraDoTexto);
+  // Nem dentro de uma frase já usada na prova (何さいですか。 caía na escuta com たなかさんは何さいですか。
+  // no completar do acumulado da a1-05).
+  const foraDasUsadas = naoEstaEscrita([...frasesUsadas]);
+  const ouvir = frases.filter((e) => foraDoTexto(e) && foraDasUsadas(e));
   const ouvirAntes = ouvir.filter((e) => voltar.has(`f:${e.jp}`));
   const escuta = questoesDeEscuta([...shuffle(rng, ouvirAntes), ...shuffle(rng, ouvir.filter((e) => !ouvirAntes.includes(e)))], [], frases, frasesUsadas, 3, rng, false).map((q) => ({ ...q, secao: 'acumulado' as const }));
   return [...itens, ...completar, ...escuta].slice(0, ACUMULADO);
@@ -1356,14 +1429,24 @@ function questoesDoSimulado(u: Unidade, rng: Rng, plano: PlanoDaProva, rngF: Rng
       continue;
     }
     const dele = new Set(pecasDoPonto(g));
+    // P4-M4: a questão em que a certa é a única mais curta fica de reserva metade das vezes (a do fim
+    // da frase, か contra しています, fazia a mais curta acertar 36% mesmo com o sorteio do tamanho).
+    let reserva: QuestaoDeFrase | undefined;
     for (const e of shuffle(rng, exemplosDoPonto(g))) {
       const q = questaoDeCompletar(e, rng, conhecidas, dele, semTraducao > 0);
       if (!q || gramatica.some((x) => deFrase(x) && x.certa === q.certa)) continue;
       // O ponto do nível de antes só entra se a lacuna é dele (senão a questão não cobra o A1).
       if (dono.nivel !== u.nivel && !dele.has(q.certa)) continue;
-      if (q.semTraducao) semTraducao--;
-      gramatica.push(q);
+      if (q.opcoes.every((o) => o === q.certa || [...o].length > [...q.certa].length) && hashString(`:${e.jp}`) % 2 === 0) {
+        reserva ??= q;
+        continue;
+      }
+      reserva = q;
       break;
+    }
+    if (reserva) {
+      if (reserva.semTraducao) semTraducao--;
+      gramatica.push(reserva);
     }
   }
 

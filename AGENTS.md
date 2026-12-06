@@ -80,6 +80,8 @@ valendo.
       compreensão é conferida contra a frase de apoio (`tests/curso-compreensao-texto.test.ts`).
     - Na escuta e em Palavras em uso, uma errada costuma ser a própria frase com outra negação, outro
       tempo ou outra palavra do mesmo assunto (`curso/variantes.ts`, `tests/curso-erradas-da-frase.test.ts`).
+    - Em todo lugar das provas, a mais curta, as do meio e a mais longa acertam no máximo o acaso + 10
+      pontos, e a "do meio" também (`comPosicaoSorteada`, `tests/curso-prova-tamanho.test.ts`).
   - **Simulado do JLPT:** a unidade de revisão é o simulado (vocabulário, gramática, leitura e
     escuta), com 60% por parte e os mínimos do JLPT. Ele dá o certificado do nível.
     - Seis textos novos (`leituras-simulado.ts`), o mais longo sempre na prova (o do N4 com 400+

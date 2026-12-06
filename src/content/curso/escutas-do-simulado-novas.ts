@@ -32,7 +32,7 @@ export const CONVERSAS_NOVAS_DO_SIMULADO: Readonly<Record<string, readonly Taref
         { quem: 'Atendente', pecas: ['こちら', 'は', '千五百円=せんごひゃくえん<千', 'です'], pt: 'Esta custa mil e quinhentos ienes.' },
         { quem: 'Rafael', pecas: ['じゃあ', '、', 'これ', 'を', 'ください'], pt: 'Então vou levar esta.' },
       ],
-      pergunta: { pt: 'Quanto custa a bolsa que o Rafael leva?', certa: 'Mil e quinhentos ienes.', erradas: ['Três mil ienes.', 'Três mil e quinhentos ienes.'], fala: 4 },
+      pergunta: { pt: 'Quanto custa a bolsa que o Rafael leva?', certa: 'Mil e quinhentos ienes.', erradas: ['Três mil ienes.', 'Quinhentos ienes.'], fala: 4 },
     },
     {
       contexto: 'No fim da aula, o professor Tanaka fala com a turma.',
@@ -93,7 +93,7 @@ export const CONVERSAS_NOVAS_DO_SIMULADO: Readonly<Record<string, readonly Taref
         { quem: 'Tanaka', pecas: ['昼ごはん=ひるごはん<ひるごはん', 'は', 'レストラン', 'で', '食べます=たべます<食べる'], pt: 'O almoço é num restaurante.' },
         { quem: 'Tanaka', pecas: ['でも', '、', '雨', 'が', 'ふったら<ふる', '、', '学校', 'で', 'じゅぎょう', 'を', 'します<する'], pt: 'Mas, se chover, tem aula na escola.' },
       ],
-      pergunta: { pt: 'O que acontece se chover?', certa: 'Tem aula na escola.', erradas: ['Almoçam na escola.', 'Vão ao mar mesmo assim.'], fala: 5 },
+      pergunta: { pt: 'O que acontece se chover?', certa: 'Tem aula normal na escola.', erradas: ['Almoçam na escola.', 'Vão ao mar mesmo assim.'], fala: 5 },
     },
     {
       contexto: 'A mãe liga do Brasil, e o Rafael atende.',
@@ -127,7 +127,7 @@ export const IMEDIATAS_NOVAS_DO_SIMULADO: Readonly<Record<string, readonly Respo
       fala: { pecas: ['きのう', 'は', '何', 'を', 'しました<する', 'か'], fim: '？', pt: 'O que você fez ontem?' },
       respostas: [
         { pecas: ['うち', 'で', '本', 'を', '読みました=よみました<読む'], pt: 'Li um livro em casa.' },
-        { pecas: ['あした', 'うち', 'で', '本', 'を', '読みます=よみます<読む'], pt: 'Amanhã vou ler um livro em casa.' },
+        { pecas: ['あした', '、', '読みます=よみます<読む'], pt: 'Amanhã eu leio.' },
         { pecas: ['はい', '、', 'しました<する'], pt: 'Sim, fiz.' },
       ],
       porque: 'きのう pede o passado (ました), e 何 pede o que foi feito, não はい.',
@@ -137,8 +137,8 @@ export const IMEDIATAS_NOVAS_DO_SIMULADO: Readonly<Record<string, readonly Respo
       fala: { pecas: ['しゅくだい', 'は', 'もう', '出しました=だしました<出す', 'か'], fim: '？', pt: 'Já entregou a lição de casa?' },
       respostas: [
         { pecas: ['いいえ', '、', 'まだ', 'です'], pt: 'Não, ainda não.' },
-        { pecas: ['はい', '、', 'まだ', 'です'], pt: 'Sim, ainda não.' },
-        { pecas: ['いいえ', '、', 'もう', '出しました=だしました<出す'], pt: 'Não, já entreguei.' },
+        { pecas: ['はい', '、', 'しゅくだい', 'です'], pt: 'Sim, é a lição.' },
+        { pecas: ['はい', '、', 'まだ', '出しません=だしません<出す'], pt: 'Sim, ainda não vou entregar.' },
       ],
       porque: 'Quem ainda não fez responde いいえ、まだです. はい e いいえ não combinam com o resto nas outras.',
     },
@@ -169,7 +169,7 @@ export const IMEDIATAS_NOVAS_DO_SIMULADO: Readonly<Record<string, readonly Respo
       fala: { pecas: ['明日', 'ひま'], fim: '？', pt: 'Tá livre amanhã?' },
       respostas: [
         { pecas: ['うん', '、', 'ひま', 'だ', 'よ'], pt: 'Tô, sim.' },
-        { pecas: ['ううん', '、', 'ひま', 'だ', 'よ'], pt: 'Não, tô livre.' },
+        { pecas: ['ううん', '、', 'ひま'], pt: 'Não, livre.' },
         { pecas: ['はい', '、', 'ひま', 'でした'], pt: 'Sim, estava livre.' },
       ],
       porque: 'Entre amigos, a resposta é casual e no presente: うん、ひまだよ.',
@@ -180,7 +180,7 @@ export const IMEDIATAS_NOVAS_DO_SIMULADO: Readonly<Record<string, readonly Respo
       respostas: [
         { pecas: ['はい', '、', '分かりました=わかりました<分かる'], pt: 'Certo, entendi.' },
         { pecas: ['はい', '、', 'ならべて<ならべる', 'ください'], pt: 'Sim, arrume, por favor.' },
-        { pecas: ['いいえ', '、', 'いただきます'], pt: 'Não, vou comer.' },
+        { pecas: ['いただきます'], pt: '(antes de comer)' },
       ],
       porque: 'O gerente pede um favor: quem aceita diz はい、分かりました.',
     },
