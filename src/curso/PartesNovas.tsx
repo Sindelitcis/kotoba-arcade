@@ -144,14 +144,13 @@ function ContrasteView({ contraste, onFim }: { contraste: Contraste; onFim: Fim 
 
 type FaseDaEscuta = { t: 'tarefa'; respondida: string | null } | { t: 'imediata'; i: number; escolha: string | null };
 
-function EscutaView({ escuta, onFim }: { escuta: Escuta; onFim: Fim }) {
+export function EscutaView({ escuta, onFim }: { escuta: Escuta; onFim: Fim }) {
   const [fase, setFase] = useState<FaseDaEscuta>(() => (escuta.tarefa ? { t: 'tarefa', respondida: null } : { t: 'imediata', i: 0, escolha: null }));
   const [acertos, setAcertos] = useState(0);
-  const [verTexto, setVerTexto] = useState(false);
   const tarefa = escuta.tarefa;
   const im = fase.t === 'imediata' ? escuta.imediatas[fase.i] : undefined;
   // Escuta é escuta: legenda e texto escondidos até a resposta.
-  useSemLegenda(((fase.t === 'tarefa' && fase.respondida === null) || (fase.t === 'imediata' && fase.escolha === null)) && !verTexto);
+  useSemLegenda((fase.t === 'tarefa' && fase.respondida === null) || (fase.t === 'imediata' && fase.escolha === null));
   const opcoesTarefa = useMemo(() => (tarefa ? shuffle(Math.random, [tarefa.pergunta.certa, ...tarefa.pergunta.erradas]) : []), [tarefa]);
   const opcoesIm = useMemo(() => (im ? shuffle(Math.random, im.respostas.map((r) => r.jp)) : []), [im]);
   const tocarTarefa = () => {
@@ -181,8 +180,15 @@ function EscutaView({ escuta, onFim }: { escuta: Escuta; onFim: Fim }) {
       if (r) void tocarSequencia([falaDoExemplo(im.fala), { tipo: 'pausa', vezes: 0.4 }, falaDoExemplo(r)]);
     }
   };
+  // "Não entendi" é uma resposta, e errada: o texto só aparece depois de responder, e ver o texto
+  // antes de tentar não vale acerto (sétima rodada da auditoria, pilar 4, M6). Antes, "Travou? Ver o
+  // texto" mostrava tudo e a pessoa ainda marcava a certa lendo.
+  const naoSei = () => {
+    if (fase.t === 'tarefa') {
+      if (fase.respondida === null) setFase({ t: 'tarefa', respondida: '' });
+    } else if (fase.escolha === null) setFase({ ...fase, escolha: '' });
+  };
   const seguir = () => {
-    setVerTexto(false);
     if (fase.t === 'tarefa') {
       if (fase.respondida === null) return;
       if (escuta.imediatas.length > 0) setFase({ t: 'imediata', i: 0, escolha: null });
@@ -223,7 +229,7 @@ function EscutaView({ escuta, onFim }: { escuta: Escuta; onFim: Fim }) {
             </p>
             <p class="muted">Ouça a conversa inteira, sem texto. Dá para ouvir de novo com R.</p>
             <Opcoes opcoes={opcoesTarefa} escolha={fase.respondida} certa={(o) => o === tarefa.pergunta.certa} onEscolher={escolher} />
-            {(respondeu || verTexto) && (
+            {respondeu && (
               <ol class="cs-falas" data-testid="cs-escuta-texto">
                 {tarefa.falas.map((f, n) => (
                   <li key={n} class={respondeu && n === tarefa.pergunta.fala ? 'agora' : ''}>
@@ -252,7 +258,7 @@ function EscutaView({ escuta, onFim }: { escuta: Escuta; onFim: Fim }) {
             <p class="lc-enunciado">
               Ouça o que {im.quem} diz e escolha a resposta que cabe.
             </p>
-            {(respondeu || verTexto) && (
+            {respondeu && (
               <p class="cs-montada" lang="ja" data-testid="cs-escuta-fala">
                 <Frase e={im.fala} />
                 {respondeu && <span class="lc-ex-pt"> {im.fala.pt}</span>}
@@ -283,9 +289,9 @@ function EscutaView({ escuta, onFim }: { escuta: Escuta; onFim: Fim }) {
             )}
           </>
         )}
-        {!respondeu && !verTexto && (
-          <button class="ghost" onClick={() => setVerTexto(true)} data-testid="cs-escuta-ver-texto">
-            Travou? Ver o texto
+        {!respondeu && (
+          <button class="ghost" onClick={naoSei} data-testid="cs-escuta-ver-texto">
+            Não entendi: ver o texto (conta como erro)
           </button>
         )}
       </div>
