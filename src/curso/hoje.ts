@@ -16,12 +16,12 @@
  * só acontecia se ele fosse a um jogo por conta própria.
  */
 import type { KanaItem } from '../content/kana';
-import { NIVEIS, UNIDADES, type Nivel } from '../content/curso';
+import { GRAMATICA, NIVEIS, UNIDADES, type Nivel } from '../content/curso';
 import { foiApresentado } from '../core/ensino';
 import { isDue, retrievability, State, type CardState } from '../core/srs';
 import { kanaDaLicao, kanaFeitos, LOTES_DO_MODULO, licaoKanaPendente, licaoPelaMetade, type LicaoKana } from './modulo0';
 import { blocosDa, cartaDoPonto, itensAte, proximaLicao, type CursoSave, type ItemPratica, type Lugar } from './motor';
-import { exemplosDoPonto, unidadeDoPonto, type Exemplo } from './exemplos';
+import { exemplosDoPonto, unidadeDoPonto, type Exemplo, type Peca } from './exemplos';
 import { lacunaDo, pecasDoPonto, type Lacuna } from './exercicios';
 import { boaParaProduzir } from './prova';
 import { perguntasDeForma, type PerguntaDeForma } from './formas';
@@ -452,10 +452,108 @@ export type GramaticaDaRevisao =
   | { tipo: 'forma'; ponto: string; forma: PerguntaDeForma }
   /** Ponto com peça própria (は, より, ので...): a frase com essa peça apagada. */
   | { tipo: 'lacuna'; ponto: string; lacuna: Lacuna }
-  /** Sem forma nem peça que dê para apagar (いちばん, 〜てから...): montar uma frase do ponto. */
+  /**
+   * Ponto de forma sem tabela (てください, と思います, つもり...): a frase com o trecho do ponto
+   * apagado, para digitar em kana, com a palavra de partida como dica (話す → はなしてください).
+   */
+  | { tipo: 'digitar'; ponto: string; digitar: TrechoDigitado }
+  /** Só o ponto de ordem, sem forma nem trecho que dê para apagar (`PONTOS_DE_ORDEM`): montar uma frase do ponto. */
   | { tipo: 'montar'; ponto: string; exemplo: Exemplo };
 
-/** O formato de revisão do ponto, nesta ordem: forma, lacuna da peça dele, montar. `null` se nenhum serve. */
+/** A frase com o trecho do ponto apagado (`trechoDoPonto`). */
+export interface TrechoDigitado {
+  exemplo: Exemplo;
+  /** As peças apagadas são `exemplo.pecas.slice(inicio, fim)`. */
+  inicio: number;
+  fim: number;
+  /** O que se digita: o kana das peças apagadas, juntas. */
+  resposta: string;
+  /** As palavras de partida das formas apagadas (話す), para a dica. */
+  dica: string[];
+}
+
+/** Trecho de nome de ponto que dá para procurar na frase: kana e kanji, sem letra latina. */
+const DO_JAPONES = /^[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー〜]+$/u;
+/** O trecho apagado tem no máximo tantas peças: mais que isso vira digitar a frase inteira. */
+const PECAS_DO_TRECHO = 4;
+
+/**
+ * O trecho do ponto na frase: as peças em que cai o nome do ponto (〜てください → して + ください;
+ * お〜ください → お待ち + ください), procurado no kana e na escrita da frase. Quando a forma muda o
+ * nome (〜すぎる em 高すぎます, 〜ようと思う em 行こうと思います), procura pedaços do nome com até duas
+ * letras a menos. Nome de uma letra só (〜さ) vale só numa forma (広さ ← 広い). Precisa sobrar peça
+ * fora do trecho.
+ */
+export function trechoDoPonto(ponto: string, e: Exemplo): TrechoDigitado | null {
+  const nomes = (GRAMATICA[ponto] ?? '')
+    .split(/[:,、・/;()]|\s+e\s+|\s+/u)
+    .map((x) => x.trim().replace(/^[〜~]+|[〜~]+$/gu, ''))
+    .filter((x) => x.length > 0 && DO_JAPONES.test(x))
+    // 〜た e 〜て ficam だ e で depois de ん, ぐ, ぶ, む (飲んだことがあります).
+    .flatMap((x) => (/^[たて]/u.test(x) ? [x, (x[0] === 'た' ? 'だ' : 'で') + x.slice(1)] : [x]));
+  const pecas = e.pecas;
+  const contaveis = pecas.filter((p) => p.t !== '、').length;
+  const trecho = (de: (p: Peca) => string, at: number, ate: number, curto: boolean): TrechoDigitado | null => {
+    let pos = 0;
+    let inicio = -1;
+    let fim = -1;
+    pecas.forEach((p, i) => {
+      const n = de(p).length;
+      if (pos < ate && pos + n > at) {
+        if (inicio < 0) inicio = i;
+        fim = i + 1;
+      }
+      pos += n;
+    });
+    if (inicio < 0 || fim - inicio > PECAS_DO_TRECHO || fim - inicio >= contaveis) return null;
+    const apagadas = pecas.slice(inicio, fim);
+    const dica = apagadas.flatMap((p) => (p.base && p.base !== p.t ? [p.base] : []));
+    if (curto && dica.length === 0) return null;
+    return { exemplo: e, inicio, fim, resposta: apagadas.map((p) => p.kana).join(''), dica };
+  };
+  // Primeiro o nome inteiro (de todos os nomes do ponto), depois com uma letra a menos, depois duas:
+  // senão o ま de まだ achava しました antes de a frase mostrar o もう.
+  for (let menos = 0; menos <= 2; menos++)
+    for (const de of [(p: Peca) => p.kana, (p: Peca) => p.t]) {
+      const junto = pecas.map(de).join('');
+      for (const nome of nomes) {
+        if (nome.includes('〜')) {
+          if (menos > 0) continue;
+          // お〜ください: o meio é a palavra. O nome só tem kana e kanji (`DO_JAPONES`): nada a escapar.
+          const m = new RegExp(nome.split('〜').join('.{1,8}?'), 'u').exec(junto);
+          const t = m ? trecho(de, m.index, m.index + m[0].length, false) : null;
+          if (t) return t;
+          continue;
+        }
+        const n = nome.length - menos;
+        if (n < 1) continue;
+        for (let o = 0; o + n <= nome.length; o++) {
+          const at = junto.indexOf(nome.slice(o, o + n));
+          const t = at >= 0 ? trecho(de, at, at + n, n < 2) : null;
+          if (t) return t;
+        }
+      }
+    }
+  return null;
+}
+
+/**
+ * Os pontos de ordem: o que eles ensinam é onde cada coisa vai na frase, ou que palavra do
+ * vocabulário vai em que lugar (as palavras em si voltam pelas cartas delas). Não têm forma nem
+ * trecho próprio para digitar, e só eles voltam por montar. Antes 89 dos 164 pontos voltavam por
+ * montar, inclusive てください, てもいい, てはいけません e と思います (auditoria de retenção, B6 e M2).
+ */
+export const PONTOS_DE_ORDEM: ReadonlySet<string> = new Set([
+  'ka', // か no fim: pergunta é a frase com か no lugar certo
+  'numeros', // os números são palavras; o ponto é a ordem (四十さい)
+  'youbi', // os dias da semana são palavras
+  'datas', // 何月何日: a ordem de mês e dia
+  'uchi-soto', // a palavra de família certa para quem fala (母 × お母さん)
+  'adj-i', // o adjetivo antes de です ou do nome
+  'jidou-tadou', // o par が + verbo que muda sozinho × を + verbo de quem faz
+]);
+
+/** O formato de revisão do ponto, nesta ordem: forma, lacuna da peça dele, digitar o trecho dele, montar. `null` se nenhum serve. */
 export function gramaticaDoPonto(ponto: string, rng: Rng): GramaticaDaRevisao | null {
   const u = unidadeDoPonto(ponto);
   if (!u) return null;
@@ -466,6 +564,10 @@ export function gramaticaDoPonto(ponto: string, rng: Rng): GramaticaDaRevisao | 
   for (const e of exemplos) {
     const l = dele.size ? lacunaDo(e, rng, undefined, dele) : null;
     if (l && dele.has(l.resposta.t)) return { tipo: 'lacuna', ponto, lacuna: l };
+  }
+  for (const e of exemplos) {
+    const t = trechoDoPonto(ponto, e);
+    if (t) return { tipo: 'digitar', ponto, digitar: t };
   }
   const montar = exemplos.find((e) => e.pecas.filter((p) => p.t !== '、').length >= 3);
   return montar ? { tipo: 'montar', ponto, exemplo: montar } : null;

@@ -84,7 +84,8 @@ export function fazerRevisao(rev: RevisaoDeHoje, save: CursoSave, cards: Record<
     perguntas++;
   }
   for (const g of gramaticaDaRevisao(rev.pontos, rng)) {
-    const opcoes = g.tipo === 'lacuna' ? g.lacuna.opcoes.length : g.tipo === 'forma' ? g.forma.opcoes.length : 4;
+    // Digitar o trecho do ponto é lembrar sozinho, sem chute.
+    const opcoes = g.tipo === 'lacuna' ? g.lacuna.opcoes.length : g.tipo === 'forma' ? g.forma.opcoes.length : g.tipo === 'digitar' ? Infinity : 4;
     const ok = acerta(cartaDoPonto(g.ponto), opcoes);
     avaliarPonto(cards, g.ponto, ok, now());
     perguntas++;

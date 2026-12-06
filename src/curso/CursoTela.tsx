@@ -56,7 +56,7 @@ import { LICAO_SONS } from './sons';
 import { DEPOIS_DO_A2 } from '../content/curso/depois-do-a2';
 import { SonsTela } from './SonsTela';
 import { ModuloZeroTela, TesteDoModulo, TreinoKana } from './ModuloZero';
-import { abaInicial, ateOndeFoi, freio, gramaticaDaRevisao, kanaDaRevisao, type EscritaDaRevisao, podeNivelar, proximoPasso, revisaoDeHoje, revisouHaPouco, type AbaDoMapa } from './hoje';
+import { abaInicial, ateOndeFoi, freio, gramaticaDaRevisao, kanaDaRevisao, type EscritaDaRevisao, type TrechoDigitado, podeNivelar, proximoPasso, revisaoDeHoje, revisouHaPouco, type AbaDoMapa } from './hoje';
 import { AulaView, CompletarView, DitadoView, FormasView, LeituraView, MontarView } from './BlocosAula';
 import { contador } from './contador';
 import { minitesteDa } from './escrever';
@@ -1358,12 +1358,13 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
   const lacunas = gramatica.flatMap((g) => (g.tipo === 'lacuna' ? [g.lacuna] : []));
   const formas = gramatica.flatMap((g) => (g.tipo === 'forma' ? [g.forma] : []));
   const montar = gramatica.flatMap((g) => (g.tipo === 'montar' ? [g] : []));
+  const digitar = gramatica.flatMap((g) => (g.tipo === 'digitar' ? [g] : []));
   // O cartão de reforço da carta que escapou muitas vezes (hoje.ts, `reforco`), antes das perguntas.
   const reforco = rev.reforco.flatMap((i) => cartaoDoItem(i, null, UNIDADES[0]!) ?? []);
-  type Fase = 'kana' | 'reforco' | 'itens' | 'escrever' | 'gramatica' | 'formas' | 'montar' | 'fim';
+  type Fase = 'kana' | 'reforco' | 'itens' | 'escrever' | 'gramatica' | 'formas' | 'digitar' | 'montar' | 'fim';
   const depoisDe = (f: Fase): Fase => {
-    const ordem: Fase[] = ['kana', 'reforco', 'itens', 'escrever', 'gramatica', 'formas', 'montar', 'fim'];
-    const tem: Record<Fase, boolean> = { kana: rev.kana.length > 0, reforco: reforco.length > 0, itens: rev.itens.length > 0, escrever: rev.escrever.length > 0, gramatica: lacunas.length > 0, formas: formas.length > 0, montar: montar.length > 0, fim: true };
+    const ordem: Fase[] = ['kana', 'reforco', 'itens', 'escrever', 'gramatica', 'formas', 'digitar', 'montar', 'fim'];
+    const tem: Record<Fase, boolean> = { kana: rev.kana.length > 0, reforco: reforco.length > 0, itens: rev.itens.length > 0, escrever: rev.escrever.length > 0, gramatica: lacunas.length > 0, formas: formas.length > 0, digitar: digitar.length > 0, montar: montar.length > 0, fim: true };
     return ordem.slice(ordem.indexOf(f) + 1).find((x) => tem[x]) ?? 'fim';
   };
   const [fase, setFaseCru] = useState<Fase>(() => (rev.kana.length > 0 ? 'kana' : depoisDe('kana')));
@@ -1434,6 +1435,7 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
   if (fase === 'escrever') return <EscreverDaRevisao itens={rev.escrever} onFim={() => setFase(depoisDe('escrever'))} />;
   if (fase === 'gramatica') return <CompletarView lacunas={lacunas} rotulo="Revisão de gramática" onFim={() => setFase(depoisDe('gramatica'))} />;
   if (fase === 'formas') return <FormasView unidade={UNIDADES.find((u) => u.ordem === ateOndeFoi(cursoSave())) ?? UNIDADES[0]!} pontos={[]} perguntas={formas} onFim={() => setFase(depoisDe('formas'))} />;
+  if (fase === 'digitar') return <DigitarDaRevisao itens={digitar} onFim={() => setFase(depoisDe('digitar'))} />;
   if (fase === 'montar') return <MontarDaRevisao itens={montar} onFim={() => setFase('fim')} />;
   return (
     <div class="koma lc-quadro" data-testid="cs-revisao-fim">
@@ -1565,7 +1567,108 @@ function EscreverDaRevisao({ itens, onFim, rotulo = 'Revisão · escrever' }: { 
 }
 
 /**
- * O ponto sem forma nem peça própria (いちばん, 〜てから) volta como frase para montar: uma por vez,
+ * O ponto de forma sem tabela (てください, と思います, つもり) volta como frase com o trecho dele
+ * apagado (hoje.ts, `trechoDoPonto`): a pessoa digita o trecho em kana, com a palavra de partida como
+ * dica. Lembrar sozinho, não montar com as peças na tela. A primeira resposta dá a nota do ponto.
+ */
+function DigitarDaRevisao({ itens, onFim }: { itens: readonly { ponto: string; digitar: TrechoDigitado }[]; onFim: () => void }) {
+  const [i, setI] = useState(0);
+  const [texto, setTexto] = useState('');
+  const [conferido, setConferido] = useState<boolean | null>(null);
+  const campo = useRef<HTMLInputElement>(null);
+  const atual = itens[i];
+  useLayoutEffect(() => {
+    campo.current?.focus();
+  }, [i]);
+  const kana = lerRomaji(texto);
+  const conferir = () => {
+    if (!atual || conferido !== null || !texto.trim()) return;
+    const certa = atual.digitar.resposta;
+    const ok = confereKana(lerRomaji(texto, (k) => confereKana(k, certa)), certa);
+    setConferido(ok);
+    avaliarPonto(app.data.cards, atual.ponto, ok, Date.now());
+    commit();
+    if (ok) acertou(1);
+    else errou();
+    void tocarSequencia([falaDoExemplo(atual.digitar.exemplo)]);
+  };
+  const seguir = () => {
+    if (conferido === null) return conferir();
+    if (i + 1 < itens.length) {
+      setI(i + 1);
+      setTexto('');
+      setConferido(null);
+    } else onFim();
+  };
+  useTeclado((tecla) => {
+    if (tecla !== 'Enter') return false;
+    seguir();
+    return true;
+  });
+  if (!atual) return null;
+  const { exemplo, inicio, fim, dica, resposta } = atual.digitar;
+  const pedaco = (ps: readonly { t: string; kana: string }[]) => ps.map((p, n) => <Furigana key={n} texto={p.t} leitura={p.kana} />);
+  return (
+    <div class="koma lc-quadro" data-testid="cs-revisao-digitar">
+      <div class="lc-conteudo">
+        <span class="gr-tag">Revisão de gramática · {contador(i, itens.length, itens.length)}</span>
+        <p class="lc-enunciado">
+          Complete a frase digitando em kana o pedaço que falta.
+          {dica.length > 0 && (
+            <>
+              {' '}Parta de: <span lang="ja">{dica.join('、')}</span>.
+            </>
+          )}
+        </p>
+        <p class="cs-ditado-kana" lang="ja">
+          {pedaco(exemplo.pecas.slice(0, inicio))}
+          <span class="cs-lacuna">{conferido === null ? '＿＿＿' : pedaco(exemplo.pecas.slice(inicio, fim))}</span>
+          {pedaco(exemplo.pecas.slice(fim))}
+        </p>
+        <p class="lc-linha muted">{exemplo.pt}</p>
+        <input
+          ref={campo}
+          class="cs-ditado-campo"
+          value={texto}
+          disabled={conferido !== null}
+          onInput={(ev) => setTexto((ev.target as HTMLInputElement).value)}
+          onKeyDown={(ev) => {
+            if (ev.key === 'Enter' && !ev.isComposing) {
+              ev.preventDefault();
+              seguir();
+            }
+          }}
+          aria-label="O pedaço que falta, em kana"
+          autocomplete="off"
+          spellcheck={false}
+          data-testid="cs-ditado-campo"
+        />
+        <p class="cs-ditado-kana" lang="ja" data-testid="cs-ditado-kana">
+          {kana || ' '}
+        </p>
+        {conferido !== null && (
+          <p class={conferido ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
+            {conferido ? (
+              'Isso.'
+            ) : (
+              <>
+                Ainda não. O pedaço é <span lang="ja">{resposta}</span>.
+              </>
+            )}
+          </p>
+        )}
+      </div>
+      <div class="actions center">
+        <button class="primary" disabled={!texto.trim()} onClick={seguir} data-testid="cs-seguir">
+          {conferido === null ? 'Conferir' : 'Seguir'} <kbd>Enter</kbd>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * O ponto de ordem (hoje.ts, `PONTOS_DE_ORDEM`) volta como frase para montar: uma por vez,
  * e montar sem errar peça conta como acerto do ponto.
  */
 function MontarDaRevisao({ itens, onFim }: { itens: readonly { ponto: string; exemplo: Exemplo }[]; onFim: () => void }) {

@@ -180,7 +180,8 @@ describe('o que o Continuar abre hoje', () => {
         } else if (g.tipo === 'lacuna') {
           expect(g.lacuna.exemplo.ponto).toBe(p);
           expect(pecasDoPonto(p)).toContain(g.lacuna.resposta.t);
-        } else expect(g.exemplo.ponto).toBe(p);
+        } else if (g.tipo === 'digitar') expect(g.digitar.exemplo.ponto).toBe(p);
+        else expect(g.exemplo.ponto).toBe(p);
       }
     // Quase todo ponto tem algum formato (antes, só os que tinham lacuna de qualquer peça).
     expect(cobrados).toBeGreaterThan(pontos.length * 5 * 0.95);
