@@ -45,8 +45,9 @@ valendo.
   a unidade em partes curtas. O progresso fica salvo.
   - As partes, na ordem: palavras com figura, kanji, aula falada, gramática com exemplo, formas,
     montar frases, palavras em uso, contraste; no fim, completar, ditado, leitura com shadowing,
-    notas, diálogo, Escrever (português para japonês digitado, e escrita livre que a Fuku corrige;
-    só sem rede ela compara com o modelo e pode ser pulada) e mini-teste.
+    notas, diálogo, Escrever (português para japonês digitado, e escrita livre de 2 frases pelo
+    menos, sem pular, que a Fuku corrige; sem rede, a pessoa compara com o modelo depois de
+    escrever) e mini-teste.
   - **Produção:** Escrever com 4 palavras e 8 frases, ditado de até 6 frases, montar com 2 peças
     sobrando (`pecasDoMontar`) e mini-teste com até 4 palavras digitadas: mais de 20% do caminho
     (`tests/curso-producao.test.ts`).

@@ -6,7 +6,7 @@
  * - Escuta: a conversa da tarefa só no áudio, a pergunta "o que vai fazer primeiro?", e depois o texto
  *   com a tradução; em seguida, as respostas imediatas (ouvir uma fala e escolher a resposta).
  * - Leitura aplicada: o aviso ou o e-mail inteiro (T mostra a tradução) e as perguntas.
- * - Escrever (escrever.ts): do português para o japonês digitando, e a escrita livre, pulável.
+ * - Escrever (escrever.ts): do português para o japonês digitando, e a escrita livre, sem pular.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Unidade } from '../content/curso';
@@ -23,7 +23,7 @@ import { tocarSequencia, type Trecho } from '../core/sequencia';
 import { contador } from './contador';
 import { falaDoExemplo, type Exemplo } from './exemplos';
 import { avaliarPonto, cartaDoPonto, type Bloco } from './motor';
-import { comparaComModelo, conferirFrase, escreverDa, fraseCasual, outrosJeitos, tarefaLivreDa, type ItemDeEscrever, type TarefaLivre } from './escrever';
+import { comparaComModelo, conferirFrase, escreverDa, faltaNaEscritaLivre, fraseCasual, outrosJeitos, tarefaLivreDa, type ItemDeEscrever, type TarefaLivre } from './escrever';
 import { avisoDasFaladas, confereKana } from './exercicios';
 import type { Contraste, Escuta, ItemDeContrasteMontado, LeituraAplicada } from './partes-novas';
 import { useTeclado } from './teclado';
@@ -402,12 +402,13 @@ const ptDo = (it: ItemDeEscrever) => (it.tipo === 'palavra' ? it.item.certa : it
 /**
  * Escrever: palavras e frases do português para o japonês (romaji vira kana, ou o teclado japonês,
  * com ou sem kanji); a errada mostra a certa e volta uma vez no fim. Depois, "Sua vez": a tarefa da
- * unidade em escrita livre, comparada com um jeito de responder. Pular não custa nada.
+ * unidade em escrita livre, corrigida pela Fuku ou comparada com um jeito de responder.
  */
 /**
- * "Sua vez", a escrita livre do fim da unidade. Com a professora no ar, não tem pular: o texto vai
- * para a Fuku, que corrige, e o modelo aparece junto. Sem rede, a pessoa compara com o modelo (e
- * pode pular). Auditoria de 05/12/2026 (pilar 4, B6).
+ * "Sua vez", a escrita livre do fim da unidade. Não tem pular, com ou sem rede, e o envio pede 2
+ * frases de japonês (`faltaNaEscritaLivre`). Com a professora no ar, o texto vai para a Fuku, que
+ * corrige, e o modelo aparece junto; sem rede, a pessoa compara com o modelo depois de escrever.
+ * Auditorias de 05/12/2026 (pilar 4, B6 da quarta rodada e M7 da sétima).
  */
 export function EscritaLivre({ unidade, livre, onFim }: { unidade: Unidade; livre: TarefaLivre; onFim: () => void }) {
   const [texto, setTexto] = useState('');
@@ -427,6 +428,7 @@ export function EscritaLivre({ unidade, livre, onFim }: { unidade: Unidade; livr
   const escrito = linhas.filter((l) => l.trim()).join('\n');
   const comp = comparou || mandou ? comparaComModelo(linhas.join(''), livre.modelo) : null;
   const podeSeguir = comparou || (mandou && fuku !== 'esperando');
+  const falta = faltaNaEscritaLivre(texto, livre.modelo);
   useTeclado((tecla) => {
     if (tecla === 'Enter' && podeSeguir) {
       onFim();
@@ -443,13 +445,18 @@ export function EscritaLivre({ unidade, livre, onFim }: { unidade: Unidade; livr
         </p>
         <p class="muted">
           {rede === 'sim'
-            ? 'Escreva do seu jeito, curto. Uma frase já vale. A Fuku lê e corrige.'
-            : 'Escreva do seu jeito, curto. Uma frase já vale. Sem a professora no ar, você compara com um jeito de responder. Se hoje não der, pule: isto não conta nota.'}
+            ? 'Escreva do seu jeito, em duas frases curtas ou mais. A Fuku lê e corrige.'
+            : 'Escreva do seu jeito, em duas frases curtas ou mais. Sem a professora no ar, depois você compara com um jeito de responder.'}
         </p>
         <textarea class="cs-ditado-campo" rows={3} value={texto} disabled={comparou || mandou} onInput={(ev) => setTexto((ev.target as HTMLTextAreaElement).value)} aria-label="Suas frases" spellcheck={false} data-testid="cs-escrever-texto" />
         <p class="cs-ditado-kana" lang="ja" data-testid="cs-escrever-kana">
           {linhas.filter((l) => l.trim()).join('　') || ' '}
         </p>
+        {!comparou && !mandou && texto.trim() !== '' && falta && (
+          <p class="muted" data-testid="cs-escrever-falta">
+            {falta}
+          </p>
+        )}
         {mandou && <CorrecaoDaEscritaLivre unidade={unidade} tarefa={livre} texto={escrito} aoTerminar={(ok) => setFuku(ok ? 'respondeu' : 'falhou')} />}
         {comp && (
           <div class="lc-retorno" role="status" data-testid="cs-escrever-modelo">
@@ -482,20 +489,13 @@ export function EscritaLivre({ unidade, livre, onFim }: { unidade: Unidade; livr
         ) : mandou ? (
           <p class="muted">A Fuku está lendo…</p>
         ) : rede === 'sim' ? (
-          <button class="primary" disabled={!texto.trim()} onClick={() => setMandou(true)} data-testid="cs-escrever-fuku">
+          <button class="primary" disabled={falta !== ''} onClick={() => setMandou(true)} data-testid="cs-escrever-fuku">
             Mandar para a Fuku
           </button>
         ) : (
-          <>
-            {rede === 'nao' && (
-              <button class="ghost" onClick={onFim} data-testid="cs-escrever-pular">
-                Pular por hoje
-              </button>
-            )}
-            <button class="primary" disabled={!texto.trim()} onClick={() => setComparou(true)} data-testid="cs-escrever-comparar">
-              Comparar com o modelo
-            </button>
-          </>
+          <button class="primary" disabled={falta !== ''} onClick={() => setComparou(true)} data-testid="cs-escrever-comparar">
+            Comparar com o modelo
+          </button>
         )}
       </div>
     </div>

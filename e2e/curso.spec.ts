@@ -531,13 +531,16 @@ test('escrever: do português para o japonês digitando, e a escrita livre compa
     await expect(page.getByTestId('cs-retorno')).toContainText('Isso');
     await page.keyboard.press('Enter');
   }
-  // Sua vez: sem a professora no ar (o preview não tem nuvem), compara com um jeito de responder e pode pular.
+  // Sua vez: sem a professora no ar (o preview não tem nuvem), não tem pular; com 2 frases, compara
+  // com um jeito de responder.
   const livre = page.getByTestId('cs-escrever-livre');
   await expect(livre).toBeVisible();
-  await expect(page.getByTestId('cs-escrever-pular')).toBeVisible();
+  await expect(page.getByTestId('cs-escrever-pular')).toHaveCount(0);
   await expect(page.getByTestId('cs-escrever-comparar')).toBeDisabled();
   await page.getByTestId('cs-escrever-texto').fill('watashi ha raphaeru desu');
   await expect(page.getByTestId('cs-escrever-kana')).toContainText('わたし');
+  await expect(page.getByTestId('cs-escrever-comparar')).toBeDisabled();
+  await page.getByTestId('cs-escrever-texto').fill('watashi ha raphaeru desu. burajiru jin desu.');
   await page.getByTestId('cs-escrever-comparar').click();
   await expect(page.getByTestId('cs-escrever-modelo')).toContainText('Um jeito de responder');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-escrever.png` });

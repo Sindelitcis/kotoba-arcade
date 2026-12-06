@@ -203,13 +203,13 @@ próxima parte; a tecla U mostra o mapa das unidades.
     falha se faltar. Quando a frase é casual, o enunciado diz "na forma casual (de amigo, sem です nem
     ます)" (`fraseCasual`). No romaji, o traço depois de vogal vira ー (`ke-ki` → けーき) e, depois de consoante, só separa (`kin-youbi` → きんようび). A errada mostra
     a certa e volta uma vez no fim; só a primeira tentativa conta. Depois, "Sua vez": a primeira
-    tarefa de uso da unidade com modelo, em escrita livre (uma frase já vale). Com a professora no
-    ar, não tem pular: "Mandar para a Fuku" leva o texto pela rota `/api/professor`
-    (`contextoDaEscritaLivre`, modo correção, com a tarefa, o modelo e as regras da unidade), a
-    correção aparece ali e o modelo junto; se ela falhar, o modelo basta para seguir. Sem rede,
-    "Comparar com o modelo" mostra um jeito de responder e quais palavras dele a pessoa usou
-    (`comparaComModelo`), e aí dá para pular. Não vale nota. Desde a quarta rodada da auditoria
-    (05/12/2026, B6; `tests/curso-escrita-livre.test.tsx`).
+    tarefa de uso da unidade com modelo, em escrita livre. Não tem pular, com ou sem rede, e o envio
+    pede 2 frases de japonês com 10 caracteres ao todo (menos, se o modelo é menor;
+    `faltaNaEscritaLivre`). Com a professora no ar, "Mandar para a Fuku" leva o texto pela rota
+    `/api/professor` (`contextoDaEscritaLivre`, modo correção, com a tarefa, o modelo e as regras da
+    unidade), a correção aparece ali e o modelo junto; se ela falhar, o modelo basta para seguir. Sem
+    rede, depois de escrever, "Comparar com o modelo" mostra um jeito de responder e quais palavras
+    dele a pessoa usou (`comparaComModelo`). Não vale nota (`tests/curso-escrita-livre.test.tsx`).
   - Nas perguntas em português do diálogo, da escuta de tarefa e da leitura aplicada, a certa não é
     a mais longa mais do que o acaso (até 1/3, `tests/curso-partes-novas.test.ts`). As respostas
     imediatas são frases japonesas já gravadas: a certa é a mais longa em 31 de 77 (40%), e

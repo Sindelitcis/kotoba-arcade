@@ -5,8 +5,8 @@
  * - traduzir: 4 palavras e 8 frases curtas da unidade (as de antes completam), digitadas em romaji (vira kana) ou com o
  *   teclado japonês. A correção aceita as variações certas (ordem livre dos pedaços, は no lugar de
  *   が ou を onde cabe, sem わたしは, sem o は depois de きょう) e recusa as erradas;
- * - sua vez: uma tarefa de uso da unidade em escrita livre, curta e pulável. Sem IA: a pessoa
- *   compara com um jeito de responder e vê quais palavras do modelo usou. A Fuku corrige se quiser.
+ * - sua vez: uma tarefa de uso da unidade em escrita livre, curta e sem pular (2 frases pelo menos).
+ *   A Fuku corrige; sem rede, a pessoa compara com um jeito de responder depois de escrever.
  *
  * Auditoria de 03/12/2026 (pilar 4): até aqui, o único português → japonês digitado era 1 palavra
  * na prova, e a escrita livre ficava fora do caminho.
@@ -14,6 +14,7 @@
 import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
 import { MODELOS, TAREFAS } from '../content/curso/tarefas';
 import { palavrasDa, UNIDADES, type Unidade } from '../content/curso';
+import { lerRomaji } from '../core/kana';
 import { shuffle, type Rng } from '../core/rng';
 import { casar, ditadoDa, escritasDa, katakanaEmHiragana, normalizar, type Conferencia, type Escrita, type Molde } from './exercicios';
 import { outrasFormas, semGrafiaDeOutroSentido } from './grafias';
@@ -285,6 +286,39 @@ export function tarefaLivreDa(u: Unidade): TarefaLivre | undefined {
   const i = tarefas.findIndex((_, k) => (modelos[k]?.length ?? 0) > 0);
   if (i < 0) return undefined;
   return { pedido: tarefas[i]!, modelo: modelos[i]!.map((l) => montarLinha(`tarefa ${u.id}`, u, l)) };
+}
+
+/** Na escrita livre, o mínimo para mandar ou comparar: 2 frases de japonês (1 se o modelo tem uma só), com 10 caracteres ao todo. */
+export const FRASES_DA_ESCRITA_LIVRE = 2;
+export const CARACTERES_DA_ESCRITA_LIVRE = 10;
+
+const JAPONES = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー]/gu;
+
+/**
+ * As frases de japonês da escrita livre: cada linha ou trecho até 。！？ (ou o ponto do romaji), lido
+ * do romaji para o kana, com pelo menos 3 caracteres de japonês.
+ */
+export function frasesDaEscritaLivre(texto: string): string[] {
+  return texto
+    .split(/[\n。．.!?！？]+/u)
+    .map((t) => lerRomaji(t))
+    .filter((t) => (t.match(JAPONES)?.length ?? 0) >= 3);
+}
+
+/**
+ * O que falta para a escrita livre poder ir (para a Fuku ou para a comparação com o modelo); vazio
+ * quando basta. Antes uma letra bastava para mandar e, sem rede, dava para pular (sétima rodada da
+ * auditoria, pilar 4, M7).
+ */
+export function faltaNaEscritaLivre(texto: string, modelo?: readonly Exemplo[]): string {
+  const frases = frasesDaEscritaLivre(texto);
+  const total = frases.reduce((n, f) => n + (f.match(JAPONES)?.length ?? 0), 0);
+  // A tarefa que o modelo responde numa frase curta só pede o que o modelo tem.
+  const pede = Math.min(FRASES_DA_ESCRITA_LIVRE, modelo?.length ?? FRASES_DA_ESCRITA_LIVRE);
+  const doModelo = modelo ? modelo.reduce((n, e) => n + (e.jp.match(JAPONES)?.length ?? 0), 0) : CARACTERES_DA_ESCRITA_LIVRE;
+  if (frases.length < pede) return frases.length === 0 ? (pede > 1 ? 'Escreva duas frases em japonês.' : 'Escreva uma frase em japonês.') : 'Falta mais uma frase em japonês.';
+  if (total < Math.min(CARACTERES_DA_ESCRITA_LIVRE, doModelo)) return 'Escreva um pouco mais em japonês.';
+  return '';
 }
 
 /**
