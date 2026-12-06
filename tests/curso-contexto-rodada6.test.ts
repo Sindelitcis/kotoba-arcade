@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { AULAS_DO_CURSO } from '../src/content/curso/aulas';
 import { REGRAS } from '../src/content/curso/regras';
-import { dialogoDa, leituraDa, usoDa } from '../src/curso/exemplos';
+import { MODELOS, TAREFAS } from '../src/content/curso/tarefas';
+import { dialogoDa, leituraDa, montarLinha, usoDa } from '../src/curso/exemplos';
 import { escutaDa } from '../src/curso/partes-novas';
 import { corpus } from './corpus-do-curso';
 
@@ -129,5 +130,17 @@ describe('P2-M10: あなた só onde a própria palavra é o assunto', () => {
     const semNota = com.filter(({ e }) => !/あなた/u.test(e.nota ?? '')).map(({ u, fonte, e }) => `${u.id} ${fonte}: ${e.jp}`);
     expect(semNota).toEqual([]);
     expect(com.length).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('P2-M4: a a2-07 tem tarefa de pedir favor com jeito', () => {
+  it('a colega com てくれませんか e a desconhecido com もらえますか, com modelo', () => {
+    const ts = TAREFAS['a2-07']!;
+    const i = ts.findIndex((t) => /colega/u.test(t) && /não conhece/u.test(t) && /くれませんか/u.test(t) && /もらえますか/u.test(t));
+    expect(i).toBeGreaterThanOrEqual(0);
+    const u = UNIDADES.find((x) => x.id === 'a2-07')!;
+    const modelo = (MODELOS['a2-07']![i] ?? []).map((l) => montarLinha('tarefa:a2-07', u, l).jp).join(' ');
+    expect(modelo).toMatch(/くれませんか/u);
+    expect(modelo).toMatch(/すみません、.*もらえますか/u);
   });
 });

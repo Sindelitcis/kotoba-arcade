@@ -61,6 +61,7 @@ export const TAREFAS: Readonly<Record<string, readonly string[]>> = {
   'a2-07': [
     'Conte duas decisões suas, uma com ことにしました e outra com ことになりました.',
     'Diga para que você estuda japonês, com ために, e uma coisa que faz para não esquecer, com ように.',
+    'Peça dois favores com jeito: a um colega de trabalho, com 〜てくれませんか, e a alguém que você não conhece, com すみません e 〜てもらえますか.',
   ],
   'a2-08': [
     'Prepare as respostas de uma entrevista: o seu ponto forte, o fraco e o seu passatempo.',
@@ -221,6 +222,7 @@ export const MODELOS: Readonly<Record<string, readonly (readonly ExemploLinha[] 
   'a2-07': [
     [f('Decidi ir ao Japão no ano que vem.', '来年', '日本', 'へ', '行く', 'こと', 'に', 'しました<する'), f('Ficou decidido que vou trabalhar numa empresa nova.', '新しい', '会社', 'で', '働く', 'こと', 'に', 'なりました')],
     [f('Estudo japonês para trabalhar no Japão.', '日本', 'で', '働く', 'ため', 'に', '、', '日本語', 'を', 'べんきょうして<べんきょうする', 'います'), f('Para não esquecer, escrevo no caderno todo dia.', 'わすれない<わすれる', 'ように', '、', '毎日', 'ノート', 'に', '書きます=かきます<書く')],
+    [f('Com licença, pode me emprestar a caneta? (a um colega)', 'すみません', '、', 'ペン', 'を', '貸して=かして<貸す', 'くれません<くれる', 'か', '？'), f('Com licença, pode dizer mais uma vez? (a alguém na rua)', 'すみません', '、', 'もう一度', '言って=いって<言う', 'もらえます<もらう', 'か', '？')],
   ],
   'a2-08': [
     [f('Meu ponto forte é ser cuidadoso.', 'ちょうしょ', 'は', 'ていねいな<ていねい', 'せいかく', 'です'), f('Meu passatempo é cozinhar.', 'しゅみ', 'は', 'りょうり', 'です'), f('Ponto fraco: o japonês ainda é fraco, mas estudo todo dia.', '日本語', 'は', 'まだ', '下手', 'です', 'が', '、', '毎日', 'べんきょうして<べんきょうする', 'います')],
