@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { AULAS_DO_CURSO } from '../src/content/curso/aulas';
+import { CONTRASTES } from '../src/content/curso/contrastes';
 import { REGRAS } from '../src/content/curso/regras';
 import { MODELOS, TAREFAS } from '../src/content/curso/tarefas';
 import { dialogoDa, leituraDa, montarLinha, usoDa } from '../src/curso/exemplos';
@@ -142,5 +143,16 @@ describe('P2-M4: a a2-07 tem tarefa de pedir favor com jeito', () => {
     const modelo = (MODELOS['a2-07']![i] ?? []).map((l) => montarLinha('tarefa:a2-07', u, l).jp).join(' ');
     expect(modelo).toMatch(/くれませんか/u);
     expect(modelo).toMatch(/すみません、.*もらえますか/u);
+  });
+});
+
+describe('P3-C1: だれが たなかさんですか é "qual de vocês é o Tanaka?"', () => {
+  it('a regra e o contraste traduzem certo, e a regra mostra 先生は だれですか', () => {
+    const regra = REGRAS['wa-ga']!.regra;
+    expect(regra).toMatch(/だれが たなかさんですか \(qual de vocês é o Tanaka\?\)/u);
+    expect(regra).toMatch(/先生は だれですか/u);
+    const c = CONTRASTES['a1-09']!.itens.filter((i) => i.pecas.includes('たなか'));
+    for (const i of c) expect(i.pt).not.toMatch(/quem é o Tanaka/iu);
+    expect(c.some((i) => /Qual de vocês é o Tanaka\?/u.test(i.pt))).toBe(true);
   });
 });
