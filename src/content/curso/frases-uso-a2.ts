@@ -374,6 +374,7 @@ export const FRASES_DE_USO_A2: Readonly<Record<string, readonly ExemploLinha[]>>
     { pecas: ['特急=とっきゅう', 'で', '帰ります=かえります<帰る'], pt: 'Volto de trem expresso.' },
     { pecas: ['帰り=かえり', 'は', '何時', 'です', 'か'], fim: '？', pt: 'A volta é a que horas?' },
     { pecas: ['パン', 'は', 'たな', 'の', '真ん中', 'に', 'ならべて<ならべる', 'ください'], pt: 'Ponha o pão no meio da prateleira.' },
+    { pecas: ['店長', 'は', '新しい', '人', 'に', 'レジ', 'を', 'させる', 'つもり', 'です'], pt: 'O gerente pretende pôr a pessoa nova no caixa.' },
   ],
   'a2-10': [
     { pecas: ['車', 'に', '注意', 'して<する', 'ください'], pt: 'Cuidado com os carros.' },
