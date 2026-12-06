@@ -265,7 +265,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
     regra: 'A forma ない mais で ください pede que a pessoa não faça: すわる → すわらない → すわらないで ください (não sente, por favor).',
   },
   casual: {
-    regra: 'Entre amigos, o です e o ます saem. Depois de adjetivo い, o です só cai: たかいです vira たかい (nunca たかいだ). Depois de palavra de coisa e de adjetivo な, ele vira だ: やすみだ, しずかだ. Os verbos vão na forma do dicionário ou na ない. A pergunta perde o か e o だ: basta subir a voz no fim. この えいが、おもしろい？ あした、やすみ？ O não também fica simples: じゃありません vira じゃない (やすみじゃない), e o adjetivo い fica com くない (たかくない). Entre amigos, は e を costumam cair: コーヒー、のむ？',
+    regra: 'Entre amigos, o です e o ます saem. Depois de adjetivo い, o です só cai: たかいです vira たかい (nunca たかいだ). Depois de palavra de coisa e de adjetivo な, ele vira だ: やすみだ, しずかだ. Os verbos vão na forma do dicionário ou na ない. A pergunta perde o か e o だ: basta subir a voz no fim. この えいが、おもしろい？ あした、やすみ？ O não também fica simples: じゃありません vira じゃない (やすみじゃない), e o adjetivo い fica com くない (たかくない). Entre amigos, は e を costumam cair: コーヒー、のむ？ O pedido também encurta: entre amigos, basta a forma て, sem ください: こっちに 来て (vem aqui), コップ、とって (me passa o copo). A mesma forma oferece: 先に 食べて (pode ir comendo).',
   },
   josuushi: {
     pt: 'contar coisas',

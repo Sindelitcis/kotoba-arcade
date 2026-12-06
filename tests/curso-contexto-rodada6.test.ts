@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
-import { dialogoDa, leituraDa } from '../src/curso/exemplos';
+import { AULAS_DO_CURSO } from '../src/content/curso/aulas';
+import { REGRAS } from '../src/content/curso/regras';
+import { dialogoDa, leituraDa, usoDa } from '../src/curso/exemplos';
 import { escutaDa } from '../src/curso/partes-novas';
 import { corpus } from './corpus-do-curso';
 
@@ -102,6 +104,21 @@ describe('P2-M6: o professor Tanaka fala polido com a turma', () => {
     const ruins = falasDoProfessor()
       .filter(({ f }) => casual.test(f.jp))
       .map(({ onde, f }) => `${onde}: ${f.jp}`);
+    expect(ruins).toEqual([]);
+  });
+});
+
+describe('P2-M11: o pedido entre amigos com a forma て sozinha', () => {
+  it('a regra casual e a aula da a1-16 explicam o pedido com a forma て sozinha', () => {
+    expect(REGRAS.casual!.regra).toMatch(/forma て.*sem ください/u);
+    const aula = AULAS_DO_CURSO['a1-16']!.map((b) => `${b.fala} ${b.tela ?? ''}`).join(' ');
+    expect(aula).toMatch(/forma te sozinha/u);
+    expect(aula).toMatch(/とって/u);
+  });
+
+  it('nas frases de uso da a1-16 (casual), nenhum てください sem nota', () => {
+    const u = UNIDADES.find((x) => x.id === 'a1-16')!;
+    const ruins = usoDa(u).filter((e) => /てください/u.test(e.jp) && !e.nota).map((e) => e.jp);
     expect(ruins).toEqual([]);
   });
 });

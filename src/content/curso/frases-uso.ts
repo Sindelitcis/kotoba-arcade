@@ -450,7 +450,7 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['コップ', 'を', 'とって<とる'], pt: 'Me passa o copo.' },
     { pecas: ['スプーン', 'と', 'フォーク', 'は', 'どこ'], fim: '？', pt: 'Onde estão a colher e o garfo?' },
     { pecas: ['ナイフ', 'は', 'つかわない<つかう'], pt: 'Não uso faca.' },
-    { pecas: ['先', 'に', '食べて=たべて<食べる', 'ください'], pt: 'Pode comer primeiro.' },
+    { pecas: ['先', 'に', '食べて=たべて<食べる'], pt: 'Pode ir comendo.', nota: 'Entre amigos, a forma て sozinha pede e também oferece: 先に食べて, pode comer antes de mim.' },
   ],
   'a1-17': [
     { pecas: ['あの', '人', 'は', '年上', 'です'], pt: 'Aquela pessoa é mais velha.' },
