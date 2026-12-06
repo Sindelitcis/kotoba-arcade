@@ -219,11 +219,11 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
     regra: 'Troque ます por ましょう para dizer vamos: いきましょう (vamos). Serve para propor algo junto ou para aceitar um convite.',
   },
   tai: {
-    regra: 'Para dizer que quer fazer algo, troque ます por たい: いきます vira いきたい. Funciona como adjetivo い, então leva です no fim: にほんに いきたいです (quero ir ao Japão). たい fala da sua vontade, ou pergunta a de quem está com você (いきたいですか). Da vontade de outra pessoa, o japonês não fala assim, como se soubesse por dentro: isso vem no A2, com がる.',
+    regra: 'Para dizer que quer fazer algo, troque ます por たい: いきます vira いきたい. Funciona como adjetivo い, então leva です no fim: にほんに いきたいです (quero ir ao Japão). たい fala da sua vontade, ou pergunta a de quem está com você (いきたいですか). Da vontade de outra pessoa, o japonês não fala assim, como se soubesse por dentro: isso vem no A2, com がる. A coisa que se quer pode vir com を ou com が: みずを のみたい e みずが のみたい dizem o mesmo (quero beber água). Com が, a coisa ganha destaque; を é o mais comum na conversa.',
   },
   datas: {
     pt: 'os meses e os dias do mês',
-    regra: 'O mês é o número com がつ: いちがつ (janeiro), しがつ (abril). Para perguntar a data: なんがつ なんにちですか. Os dez primeiros dias do mês têm nomes especiais, que você aprende aos poucos.',
+    regra: 'O mês é o número com がつ: いちがつ (janeiro), しがつ (abril). Para perguntar a data: なんがつ なんにちですか. Os dias 1 a 10 têm leitura especial: ついたち, ふつか, みっか, よっか, いつか, むいか, なのか, ようか, ここのか, とおか. O 14, o 20 e o 24 também: じゅうよっか, はつか, にじゅうよっか. Os outros dias são o número com にち: じゅういちにち (dia 11).',
   },
 
   /* Unidade 13 */
@@ -300,7 +300,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   },
   'mada-mou': {
     pt: 'ainda, já',
-    regra: 'もう é já: もう たべましたか (você já comeu?). まだ é ainda. Para responder que ainda não fez: まだです. Para experiência (〜たことが ありますか), a resposta é まだ ありません.',
+    regra: 'もう é já: もう たべましたか (você já comeu?). まだ é ainda. Para responder que ainda não fez: まだです. Para experiência (〜たことが ありますか), a resposta é まだ ありません. Para dizer que ainda não fez, use まだ com 〜ていません: まだ たべていません (ainda não comi). まだ たべませんでした soa errado. E もう com o negativo quer dizer não mais: もう たべない (não como mais), もう いません (não está mais aqui).',
   },
 
   /* Unidade 18 */

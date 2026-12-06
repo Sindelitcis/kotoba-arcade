@@ -169,3 +169,14 @@ describe('P3-C3: a causativa passiva curta está na regra e na aula', () => {
     expect(ex.join(' ')).not.toMatch(/わせられ/u);
   });
 });
+
+describe('P3-C4: abertos da rodada 3 do pilar 3 nas regras', () => {
+  it('たい com を ou が, まだ〜ていません e もう〜ない, e os dez primeiros dias do mês', () => {
+    expect(REGRAS.tai!.regra).toMatch(/を ou com が/u);
+    expect(REGRAS.tai!.regra).toMatch(/が のみたい/u);
+    expect(REGRAS['mada-mou']!.regra).toMatch(/まだ たべていません/u);
+    expect(REGRAS['mada-mou']!.regra).toMatch(/もう たべない/u);
+    for (const d of ['ついたち', 'ふつか', 'みっか', 'よっか', 'いつか', 'むいか', 'なのか', 'ようか', 'ここのか', 'とおか', 'はつか'])
+      expect(REGRAS.datas!.regra, d).toContain(d);
+  });
+});
