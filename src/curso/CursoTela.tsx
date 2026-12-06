@@ -1465,6 +1465,14 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
  * português, a pessoa escreve em kana. Lembrar sozinho, não só reconhecer entre 4. A primeira
  * resposta dá a nota (digitado vale "bom", ou "fácil" se veio rápido); errou, a palavra aparece.
  */
+/** O que se digita: a leitura do kanji no modo leitura, senão a palavra em kana. */
+const respostaDaEscrita = (e: EscritaDaRevisao): string => (e.modo === 'leitura' ? e.item.certa : e.item.kana);
+function enunciadoDaEscrita(e: EscritaDaRevisao): string {
+  if (e.modo === 'ditado') return 'Ouça a palavra e escreva em kana.';
+  if (e.modo === 'leitura') return e.item.jp === e.item.destaque ? `Como se lê ${e.item.destaque}? Escreva em kana.` : `Em ${e.item.jp}, como se lê ${e.item.destaque}? Escreva em kana.`;
+  return `Escreva em japonês, em kana: “${e.item.certa}”.`;
+}
+
 function EscreverDaRevisao({ itens, onFim, rotulo = 'Revisão · escrever' }: { itens: readonly EscritaDaRevisao[]; onFim: (acertos: number) => void; rotulo?: string }) {
   const [i, setI] = useState(0);
   const acertos = useRef(0);
@@ -1484,11 +1492,12 @@ function EscreverDaRevisao({ itens, onFim, rotulo = 'Revisão · escrever' }: { 
   const kana = lerRomaji(texto);
   const conferir = () => {
     if (!atual || conferido !== null || !texto.trim()) return;
-    const dada = lerRomaji(texto, (k) => confereKana(k, atual.item.kana));
-    const ok = confereKana(dada, atual.item.kana);
+    const certa = respostaDaEscrita(atual);
+    const dada = lerRomaji(texto, (k) => confereKana(k, certa));
+    const ok = confereKana(dada, certa);
     setConferido(ok);
-    const enunciado = atual.modo === 'ditado' ? 'Ouça a palavra e escreva em kana.' : `Escreva em japonês, em kana: “${atual.item.certa}”.`;
-    avaliar(app.data.cards, atual.item.carta, notaDaPratica(ok, Date.now() - inicio.current, 'digitado'), Date.now(), ok ? undefined : { exercicio: 'ditado', enunciado, dada, certa: atual.item.kana });
+    const enunciado = enunciadoDaEscrita(atual);
+    avaliar(app.data.cards, atual.item.carta, notaDaPratica(ok, Date.now() - inicio.current, 'digitado'), Date.now(), ok ? undefined : { exercicio: 'ditado', enunciado, dada, certa });
     commit();
     if (ok) {
       acertou(1);
@@ -1520,7 +1529,7 @@ function EscreverDaRevisao({ itens, onFim, rotulo = 'Revisão · escrever' }: { 
     <div class="koma lc-quadro" data-testid="cs-revisao-escrever" data-modo={atual.modo}>
       <div class="lc-conteudo">
         <span class="gr-tag">{rotulo} · {contador(i, itens.length, itens.length)}</span>
-        <p class="lc-enunciado">{atual.modo === 'ditado' ? 'Ouça a palavra e escreva em kana.' : <>Escreva em japonês, em kana: “{atual.item.certa}”.</>}</p>
+        <p class="lc-enunciado">{enunciadoDaEscrita(atual)}</p>
         <input
           ref={campo}
           class="cs-ditado-campo"
@@ -1544,7 +1553,7 @@ function EscreverDaRevisao({ itens, onFim, rotulo = 'Revisão · escrever' }: { 
         {conferido !== null && (
           <>
             <p class={conferido ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
-              {conferido ? 'Isso.' : 'Ainda não. A palavra é esta:'}
+              {conferido ? 'Isso.' : atual.modo === 'leitura' ? `Ainda não. Ali ${atual.item.destaque} se lê ${atual.item.certa}:` : 'Ainda não. A palavra é esta:'}
             </p>
             <p class="cs-ditado-kana certa" lang="ja">
               <Furigana texto={atual.item.jp} leitura={atual.item.kana} /> · {atual.item.certa}

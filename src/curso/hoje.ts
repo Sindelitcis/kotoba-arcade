@@ -312,29 +312,43 @@ export const tamanhoDaRodada = (r: Pick<RevisaoDeHoje, 'kana' | 'itens' | 'escre
  * palavra "firme" sem sair na hora de falar (auditoria de retenção, 03/12/2026).
  */
 export const MADURA_DIAS = 21;
-/** No máximo tantas perguntas de digitar por rodada (é mais lento que escolher). */
+/** Pelo menos tantas perguntas de digitar por rodada, quando há maduras para isso. */
 export const ESCRITAS_DE_HOJE = 4;
+/**
+ * E pelo menos esta parte das palavras e dos kanji maduros da rodada. Com o teto fixo de 4, quase toda
+ * a revisão era escolher entre alternativas (auditoria de retenção, B7 e M3).
+ */
+export const PARTE_DIGITADA = 0.25;
+/** Quantas maduras da rodada voltam digitadas. */
+export const escritasDaRodada = (maduras: number): number => Math.min(maduras, Math.max(ESCRITAS_DE_HOJE, Math.ceil(maduras * PARTE_DIGITADA)));
 
 export interface EscritaDaRevisao {
   item: ItemPratica;
-  /** Ditado: ouve a palavra e escreve em kana. Escrever: vê o sentido em português e escreve em kana. */
-  modo: 'ditado' | 'escrever';
+  /**
+   * Ditado: ouve a palavra e escreve em kana. Escrever: vê o sentido em português e escreve em kana.
+   * Leitura: vê a palavra com o kanji em destaque e escreve como ele se lê ali.
+   */
+  modo: 'ditado' | 'escrever' | 'leitura';
 }
 
+/** Carta madura: em revisão e aguentando `MADURA_DIAS`. */
+export const madura = (c: CardState | undefined): boolean => !!c && c.state === State.Review && c.stability >= MADURA_DIAS;
+
 /**
- * As palavras maduras da rodada que voltam digitadas, uma sim e uma não entre ditado e escrever.
- * Só palavra boa de produzir (curta, em kana, sem outra do curso com o mesmo som ou sentido), a
- * mesma regra da produção da prova (`boaParaProduzir`).
+ * As palavras e os kanji maduros da rodada que voltam digitados (`escritasDaRodada`). A palavra boa
+ * de produzir (curta, em kana, sem outra do curso com o mesmo som ou sentido, a regra da prova,
+ * `boaParaProduzir`) alterna entre escrever e ditado; a outra vai no ditado, que não depende do
+ * sentido; o kanji pede a leitura dele na palavra.
  */
 function escritasDe(itens: readonly ItemPratica[], cards: Cards, ate: number): EscritaDaRevisao[] {
   const conhecidas = itensAte(ate);
-  return itens
-    .filter((i) => {
-      const c = cards[i.carta];
-      return !!c && c.state === State.Review && c.stability >= MADURA_DIAS && boaParaProduzir(i, conhecidas);
-    })
-    .slice(0, ESCRITAS_DE_HOJE)
-    .map((item, n) => ({ item, modo: n % 2 === 0 ? 'escrever' : 'ditado' }));
+  const maduras = itens.filter((i) => madura(cards[i.carta]));
+  let n = 0;
+  return maduras.slice(0, escritasDaRodada(maduras.length)).map((item) => {
+    if (item.tipo === 'kanji') return { item, modo: 'leitura' };
+    if (!boaParaProduzir(item, conhecidas)) return { item, modo: 'ditado' };
+    return { item, modo: n++ % 2 === 0 ? 'escrever' : 'ditado' };
+  });
 }
 
 /** `pendente`: parte de unidade já vencida com algo que nunca foi apresentado (`partePendente`). */

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { apresentar, avaliar, notaDaPratica } from '../src/core/ensino';
 import { romajiToHiragana } from '../src/core/kana';
 import { newCard, State, type CardState } from '../src/core/srs';
-import { abaInicial, freio, FREIO_LIGA, FREIO_TRAVA, KANA_ESPERA, KANA_NO_MAXIMO, kanaDeHoje, FREIO_SOLTA, ITENS_DE_HOJE, ITENS_NO_MAXIMO, ESCRITAS_DE_HOJE, KANA_DE_HOJE, MADURA_DIAS, gramaticaDaRevisao, gramaticaDoPonto, PARTE_DO_NIVEL_ANTERIOR, PAUSA_DA_REVISAO, PONTOS_DE_HOJE, PONTOS_NO_MAXIMO, pontosDeHoje, proximoPasso, revisaoDeHoje, tetoDeHoje, venceuParaRevisao } from '../src/curso/hoje';
+import { abaInicial, freio, FREIO_LIGA, FREIO_TRAVA, KANA_ESPERA, KANA_NO_MAXIMO, kanaDeHoje, FREIO_SOLTA, ITENS_DE_HOJE, ITENS_NO_MAXIMO, ESCRITAS_DE_HOJE, PARTE_DIGITADA, KANA_DE_HOJE, MADURA_DIAS, gramaticaDaRevisao, gramaticaDoPonto, PARTE_DO_NIVEL_ANTERIOR, PAUSA_DA_REVISAO, PONTOS_DE_HOJE, PONTOS_NO_MAXIMO, pontosDeHoje, proximoPasso, revisaoDeHoje, tetoDeHoje, venceuParaRevisao } from '../src/curso/hoje';
 import { avaliarPonto, blocosDa, cartaDoPonto, registrarProva } from '../src/curso/motor';
 import { UNIDADES } from '../src/content/curso';
 import { kanaFeitos, LICOES_KANA, LOTES_DO_MODULO, perguntasDosKana } from '../src/curso/modulo0';
@@ -235,11 +235,15 @@ describe('o que o Continuar abre hoje', () => {
     });
     const rev = revisaoDeHoje(save, cards, depois);
     expect(rev.escrever.length).toBeGreaterThan(1);
-    expect(rev.escrever.length).toBeLessThanOrEqual(ESCRITAS_DE_HOJE);
-    expect(new Set(rev.escrever.map((e) => e.modo))).toEqual(new Set(['ditado', 'escrever']));
+    // P5-M3: pelo menos um quarto das maduras da rodada (antes, no máximo 4).
+    const maduras = [...rev.itens, ...rev.escrever.map((e) => e.item)].filter((i) => cards[i.carta]!.stability >= MADURA_DIAS);
+    expect(rev.escrever.length).toBe(Math.min(maduras.length, Math.max(ESCRITAS_DE_HOJE, Math.ceil(maduras.length * PARTE_DIGITADA))));
+    expect(rev.escrever.length).toBeGreaterThanOrEqual(maduras.length * PARTE_DIGITADA);
+    expect(rev.escrever.map((e) => e.modo)).toEqual(expect.arrayContaining(['ditado', 'escrever']));
     for (const e of rev.escrever) {
       expect(cards[e.item.carta]!.stability).toBeGreaterThanOrEqual(MADURA_DIAS);
-      expect(e.item.tipo).toBe('palavra');
+      // A palavra é escrita ou ditada; o kanji pede a leitura.
+      expect(e.modo === 'leitura').toBe(e.item.tipo === 'kanji');
       expect(rev.itens).not.toContain(e.item);
     }
     // A rodada continua do mesmo tamanho: as digitadas saem das de escolher.
@@ -249,7 +253,8 @@ describe('o que o Continuar abre hoje', () => {
     const digitado = avaliar({ ...cards }, e.item.carta, notaDaPratica(true, 6000, 'digitado'), depois);
     const escolhido = avaliar({ ...cards }, e.item.carta, notaDaPratica(true, undefined, 3), depois);
     expect(digitado.stability).toBeGreaterThan(escolhido.stability);
-    expect(confereKana(romajiToHiragana(e.item.kana, true), e.item.kana)).toBe(true);
+    const certa = e.modo === 'leitura' ? e.item.certa : e.item.kana;
+    expect(confereKana(romajiToHiragana(certa, true), certa)).toBe(true);
   });
 
   // Auditoria de retenção, 03/12/2026: 6 kana por rodada para 231 cartas; a fila de kana passava de

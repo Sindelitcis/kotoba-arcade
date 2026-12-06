@@ -9,6 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
+import { PARTE_DIGITADA } from '../src/curso/hoje';
 import { atrasadas, conferirRetencao, simularAluno } from './aluno-simulado';
 
 const ULTIMA = Math.max(...UNIDADES.map((u) => u.ordem));
@@ -25,5 +26,12 @@ describe('15 minutos por dia, todo dia, até o fim do A2', () => {
     // Quarta rodada (05/12/2026): todo dia conta, não só o último, e todo tipo de carta (a gramática
     // chegava a 21 dias de atraso); e nada de semanas sem parte nova.
     conferirRetencao(sim);
+    // P5-M3: todo dia, pelo menos um quarto das palavras e dos kanji maduros da revisão voltam
+    // digitados (antes, no máximo 4 por rodada), e a revisão cabe no dia.
+    const comMaduras = sim.dias.filter((d) => d.maduras > 0);
+    expect(comMaduras.length).toBeGreaterThan(300);
+    expect(comMaduras.filter((d) => d.madurasDigitadas < d.maduras * PARTE_DIGITADA).map((d) => d.dia)).toEqual([]);
+    const minutos = sim.dias.filter((d) => d.estudou).map((d) => d.minutosDeRevisao).sort((a, b) => a - b);
+    expect(minutos[Math.floor(minutos.length / 2)]!).toBeLessThan(15 * 0.6);
   }, 900_000);
 });

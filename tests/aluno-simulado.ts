@@ -10,7 +10,7 @@ import { UNIDADES } from '../src/content/curso';
 import { apresentar, avaliar, notaDaPratica } from '../src/core/ensino';
 import { seededRng, shuffle, type Rng } from '../src/core/rng';
 import { retrievability, State, type CardState } from '../src/core/srs';
-import { ateOndeFoi, freio, pontoVenceuParaRevisao, venceuParaRevisao, gramaticaDaRevisao, kanaDaRevisao, proximoPasso, revisaoDeHoje, revisouHaPouco, type RevisaoDeHoje } from '../src/curso/hoje';
+import { ateOndeFoi, freio, madura, pontoVenceuParaRevisao, venceuParaRevisao, gramaticaDaRevisao, kanaDaRevisao, proximoPasso, revisaoDeHoje, revisouHaPouco, type RevisaoDeHoje } from '../src/curso/hoje';
 import { kanaDoLote, LOTES_DO_MODULO, perguntasDoLote, perguntasDosKana } from '../src/curso/modulo0';
 import { aquecimentoDa, avaliarPonto, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, ensureCursoSave, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, leiturasVistas, proximaLicao, registrarBloco, registrarProva, soOVisto, type CursoSave, type ItemPratica } from '../src/curso/motor';
 import { Pratica } from '../src/curso/pratica';
@@ -24,6 +24,11 @@ export interface DiaSimulado {
   /** Vencidos (`revisaoDeHoje().vencidos`) no começo do dia. */
   vencidos: number;
   perguntasDeRevisao: number;
+  /** Minutos da revisão no dia: `MIN_POR_PERGUNTA` por pergunta de escolher, `MIN_DIGITADA` por digitada. */
+  minutosDeRevisao: number;
+  /** Palavras e kanji maduros (`madura`) nas rodadas do dia, e quantos deles voltaram digitados. */
+  maduras: number;
+  madurasDigitadas: number;
   freio: boolean;
   /** O freio das palavras (`save.freio`), sem contar a espera da lição de kana. */
   freioDasPalavras: boolean;
@@ -69,9 +74,27 @@ export interface PerfilDoAluno {
   minutosDoDia?: (dia: number, rng: Rng) => number;
 }
 
+/**
+ * Minutos de uma pergunta de escolher e de uma digitada. A digitada conta o mesmo tempo, como antes
+ * do P5-M3, para comparar o ritmo com as medidas anteriores. Com 0,35 min por digitada, o fim do A2 do
+ * perfil TDAH ia de 1683 para 1807 (calendário 42) e de 1701 para 1938 (calendário 7); com 0,2, para
+ * 1724 e 1738.
+ */
+export const MIN_POR_PERGUNTA = 0.2;
+export const MIN_DIGITADA = 0.2;
+
+export interface RodadaFeita {
+  perguntas: number;
+  minutos: number;
+  maduras: number;
+  madurasDigitadas: number;
+}
+
 /** A rodada de revisão como a tela faz (`RevisaoDeHojeTela`): kana, depois palavras e kanji, depois gramática. */
-export function fazerRevisao(rev: RevisaoDeHoje, save: CursoSave, cards: Record<string, CardState>, now: () => number, acerta: (carta: string, opcoes: number) => boolean, rng: Rng): number {
+export function fazerRevisao(rev: RevisaoDeHoje, save: CursoSave, cards: Record<string, CardState>, now: () => number, acerta: (carta: string, opcoes: number) => boolean, rng: Rng): RodadaFeita {
   let perguntas = 0;
+  let digitadas = 0;
+  const maduras = rev.itens.filter((i) => madura(cards[i.carta])).length + rev.escrever.length;
   for (const q of perguntasDosKana(rev.kana, kanaDaRevisao(save, cards), rng)) {
     const ok = acerta(q.kana.carta, q.opcoes.length);
     avaliar(cards, q.kana.carta, notaDaPratica(ok, undefined, q.opcoes.length), now());
@@ -82,6 +105,7 @@ export function fazerRevisao(rev: RevisaoDeHoje, save: CursoSave, cards: Record<
   for (const e of rev.escrever) {
     avaliar(cards, e.item.carta, notaDaPratica(acerta(e.item.carta, Infinity), 6000, 'digitado'), now());
     perguntas++;
+    digitadas++;
   }
   for (const g of gramaticaDaRevisao(rev.pontos, rng)) {
     // Digitar o trecho do ponto é lembrar sozinho, sem chute.
@@ -89,6 +113,7 @@ export function fazerRevisao(rev: RevisaoDeHoje, save: CursoSave, cards: Record<
     const ok = acerta(cartaDoPonto(g.ponto), opcoes);
     avaliarPonto(cards, g.ponto, ok, now());
     perguntas++;
+    if (g.tipo === 'digitar') digitadas++;
     // A forma errada volta uma vez no fim (FormasView).
     if (!ok && g.tipo === 'forma') {
       avaliarPonto(cards, g.ponto, acerta(cartaDoPonto(g.ponto), opcoes), now());
@@ -96,7 +121,7 @@ export function fazerRevisao(rev: RevisaoDeHoje, save: CursoSave, cards: Record<
     }
   }
   save.revisouEm = now();
-  return perguntas;
+  return { perguntas, minutos: (perguntas - digitadas) * MIN_POR_PERGUNTA + digitadas * MIN_DIGITADA, maduras, madurasDigitadas: rev.escrever.length };
 }
 
 /** Uma prática guiada (`Pratica`), errando e repetindo como a tela. Devolve quantas perguntas fez. */
@@ -140,11 +165,14 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
     const vencidos = revisaoDeHoje(save, cards, t).vencidos;
     const atraso = atrasoDoDia(save, cards, t);
     if (perfil.falta?.(dia)) {
-      dias.push({ dia, estudou: false, vencidos, perguntasDeRevisao: 0, freio: !!save.freio, freioDasPalavras: !!save.freio, partesDePalavras: 0, partesNovas: 0, ...atraso, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
+      dias.push({ dia, estudou: false, vencidos, perguntasDeRevisao: 0, minutosDeRevisao: 0, maduras: 0, madurasDigitadas: 0, freio: !!save.freio, freioDasPalavras: !!save.freio, partesDePalavras: 0, partesNovas: 0, ...atraso, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
       continue;
     }
     const orcamentoDoDia = perfil.minutosDoDia?.(dia, rng) ?? orcamento;
     let perguntasDeRevisao = 0;
+    let minutosDeRevisao = 0;
+    let maduras = 0;
+    let madurasDigitadas = 0;
     let freou = false;
     let provas = 0;
     let partesDePalavras = 0;
@@ -154,10 +182,13 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
       if (!passo) break;
       if (passo.tipo === 'revisao') {
         if (passo.revisao.freio) freou = true;
-        const n = fazerRevisao(passo.revisao, save, cards, now, acerta, rng);
-        if (n === 0) break;
-        perguntasDeRevisao += n;
-        minutos += n * 0.2;
+        const r = fazerRevisao(passo.revisao, save, cards, now, acerta, rng);
+        if (r.perguntas === 0) break;
+        perguntasDeRevisao += r.perguntas;
+        minutosDeRevisao += r.minutos;
+        maduras += r.maduras;
+        madurasDigitadas += r.madurasDigitadas;
+        minutos += r.minutos;
         continue;
       }
       if (passo.tipo === 'kana') {
@@ -238,7 +269,7 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
       registrarBloco(save, u, bloco);
       minutos += 5;
     }
-    dias.push({ dia, estudou: true, vencidos, perguntasDeRevisao, freio: freou || !!save.freio, freioDasPalavras: !!save.freio, partesDePalavras, partesNovas, ...atraso, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
+    dias.push({ dia, estudou: true, vencidos, perguntasDeRevisao, minutosDeRevisao, maduras, madurasDigitadas, freio: freou || !!save.freio, freioDasPalavras: !!save.freio, partesDePalavras, partesNovas, ...atraso, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
     if (!proximaLicao(save)) break;
   }
   return { dias, save, cards };
@@ -289,10 +320,10 @@ export function maiorSequenciaSemNovidade(sim: Simulacao, ultima: number): numbe
  * nenhuma carta de tipo nenhum fica mais de 30 dias vencida sem voltar, e nunca passa de uma semana
  * de dias de estudo seguidos sem parte nova.
  */
-export function conferirRetencao(sim: Simulacao): void {
+export function conferirRetencao(sim: Simulacao, limite = 30): void {
   expect(sim.dias.at(-1)!.ate).toBe(ULTIMA_ORDEM);
   const pior = sim.dias.reduce((a, b) => (b.piorAtraso > a.piorAtraso ? b : a));
-  expect(pior.piorAtraso, `${pior.cartaMaisAtrasada} no dia ${pior.dia}`).toBeLessThanOrEqual(30);
+  expect(pior.piorAtraso, `${pior.cartaMaisAtrasada} no dia ${pior.dia}`).toBeLessThanOrEqual(limite);
   expect(sim.dias.filter((d) => d.maisDe30 > 0).map((d) => d.dia)).toEqual([]);
   // Nada de semanas sem conteúdo novo: no máximo uma semana de dias de estudo seguidos sem parte nova.
   expect(maiorSequenciaSemNovidade(sim, ULTIMA_ORDEM)).toBeLessThanOrEqual(7);
