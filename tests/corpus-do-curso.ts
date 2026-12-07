@@ -8,9 +8,9 @@ import { UNIDADES, type Unidade } from '../src/content/curso';
 import { MODELOS } from '../src/content/curso/tarefas';
 import { dialogoDa, exemplosDaUnidade, leituraDa, montarLinha, usoDa, type Exemplo } from '../src/curso/exemplos';
 import { escutaDa, frasesDoContraste, leituraAplicadaDa } from '../src/curso/partes-novas';
-import { conversasDoSimulado, escutaDoSimulado, textosDoSimulado } from '../src/curso/leituras-do-simulado';
+import { conversasDoSimulado, escutaDoSimulado, leituraDaProva, textosDoSimulado } from '../src/curso/leituras-do-simulado';
 
-export type Fonte = 'exemplo' | 'uso' | 'dialogo' | 'escuta' | 'imediata' | 'leitura' | 'aplicada' | 'contraste' | 'modelo' | 'simulado' | 'simulado-escuta' | 'simulado-conversa' | 'simulado-imediata';
+export type Fonte = 'exemplo' | 'uso' | 'dialogo' | 'escuta' | 'imediata' | 'leitura' | 'aplicada' | 'contraste' | 'modelo' | 'simulado' | 'simulado-escuta' | 'simulado-conversa' | 'simulado-imediata' | 'prova-leitura';
 
 export interface FraseDoCurso {
   u: Unidade;
@@ -40,6 +40,8 @@ export function frasesDa(u: Unidade): FraseDoCurso[] {
   const sc = conversasDoSimulado(u);
   for (const t of sc.tarefas) for (const f of t.falas) add('simulado-conversa', f.quem, [f]);
   for (const i of sc.imediatas) add('simulado-imediata', i.quem, [i.fala, ...i.respostas]);
+  const pl = leituraDaProva(u);
+  if (pl) add('prova-leitura', pl.t.titulo, pl.t.frases);
   return out;
 }
 

@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { leituraDa } from '../src/curso/exemplos';
+import { leituraDaProva } from '../src/curso/leituras-do-simulado';
 import { corrigir, deFrase, deItem, deProducao, minimoDaSecao, montarProva, type Prova } from '../src/curso/prova';
 
 const CONTEUDO = UNIDADES.filter((u) => !u.revisao).sort((a, b) => a.ordem - b.ordem);
@@ -28,9 +29,10 @@ describe('a prova da unidade tem leitura', () => {
         for (const q of leitura) {
           expect(deFrase(q) && (q.tipo === 'texto' || q.tipo === 'compreensao'), `${u.id} ${q.tipo}`).toBe(true);
           if (!deFrase(q) || !q.texto) throw new Error(`${u.id}: questão de leitura sem texto`);
-          // O texto é da própria unidade ou de uma de antes (só o que já foi ensinado).
+          // O texto é da própria unidade ou de uma de antes (só o que já foi ensinado): o texto novo da
+          // prova (P4-M2) ou, sem ele, o da parte de leitura.
           const titulo = q.texto.titulo;
-          const dono = UNIDADES.find((x) => leituraDa(x)?.titulo === titulo);
+          const dono = UNIDADES.find((x) => (leituraDaProva(x)?.t ?? leituraDa(x))?.titulo === titulo);
           expect(dono && dono.ordem <= u.ordem, `${u.id}: ${titulo}`).toBe(true);
           expect(q.opcoes).toContain(q.certa);
           expect(new Set(q.opcoes).size, `${u.id} ${q.enunciado}`).toBe(q.opcoes.length);

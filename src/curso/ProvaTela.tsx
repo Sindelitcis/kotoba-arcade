@@ -595,6 +595,8 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
                           <Furigana texto={x.frase.jp} leitura={x.frase.kana} />{' '}
                         </span>
                       )}
+                      {/* Na leitura, a tradução da frase que responde só aparece aqui, depois de entregar. */}
+                      {deFrase(x) && x.texto && <span class="muted">“{x.frase.pt}” </span>}
                       → <RespostaCerta q={x} />
                       {explica && <span class="muted"> {explica}</span>}{' '}
                       <PorQueErrei erro={erroDaQuestao(x, marcada, unidade.id)} compacto />

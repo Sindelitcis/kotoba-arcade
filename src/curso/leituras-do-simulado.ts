@@ -4,6 +4,7 @@
  */
 import { UNIDADES, type Unidade } from '../content/curso';
 import { ESCUTAS_DO_SIMULADO, LEITURAS_DO_SIMULADO } from '../content/curso/leituras-simulado';
+import { LEITURAS_DA_PROVA } from '../content/curso/leituras-da-prova';
 import type { PerguntaDeCompreensao } from './compreensao';
 import { CONVERSAS_NOVAS_DO_SIMULADO, IMEDIATAS_NOVAS_DO_SIMULADO } from '../content/curso/escutas-do-simulado-novas';
 import { HATSUWA, IIKAE, YOUHOU } from '../content/curso/formatos-jlpt';
@@ -78,6 +79,23 @@ export function textosDoSimulado(u: Unidade): readonly TextoDoSimulado[] {
   }
   return x;
 }
+
+const daProva = new Map<string, TextoDoSimulado | null>();
+
+/**
+ * O texto novo da prova da unidade `u` (content/curso/leituras-da-prova.ts), que a prova lê no lugar
+ * do texto da parte de leitura: outra história, com as mesmas pessoas. Sem ele, `undefined`.
+ */
+export function leituraDaProva(u: Unidade): TextoDoSimulado | undefined {
+  if (!daProva.has(u.id)) {
+    const l = LEITURAS_DA_PROVA[u.id];
+    daProva.set(u.id, l ? { t: { titulo: l.titulo, frases: l.frases.map((f) => montarLinha(`prova-leitura:${u.id}`, u, f)) }, perguntas: l.perguntas.map((p) => ({ ...p })) } : null);
+  }
+  return daProva.get(u.id) ?? undefined;
+}
+
+/** Os textos novos das provas das unidades até `u`, na ordem do curso. */
+export const leiturasDaProvaAte = (u: Unidade): readonly TextoDoSimulado[] => UNIDADES.filter((y) => y.ordem <= u.ordem).flatMap((y) => leituraDaProva(y) ?? []);
 
 /** Os textos de todos os simulados até a unidade, na ordem do curso. */
 export const textosDoSimuladoAte = (u: Unidade): readonly TextoDoSimulado[] => UNIDADES.filter((y) => y.ordem <= u.ordem).flatMap(textosDoSimulado);

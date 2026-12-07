@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { COMPREENSAO } from '../src/curso/compreensao';
 import { leituraDa, type Leitura } from '../src/curso/exemplos';
-import { textosDoSimulado } from '../src/curso/leituras-do-simulado';
+import { leituraDaProva, textosDoSimulado } from '../src/curso/leituras-do-simulado';
 import type { PerguntaDeCompreensao } from '../src/curso/compreensao';
 
 const PEQUENAS = new Set(
@@ -46,7 +46,8 @@ const RESUMOS: ReadonlySet<string> = new Set(['Gente pondo vidro no dia errado']
 const textos: { nome: string; t: Leitura; ps: readonly PerguntaDeCompreensao[] }[] = UNIDADES.flatMap((u) => {
   const t = leituraDa(u);
   const ps = COMPREENSAO[u.id];
-  return [...(t && ps ? [{ nome: u.id, t, ps }] : []), ...textosDoSimulado(u).map((x, i) => ({ nome: `${u.id}, simulado ${i + 1}`, t: x.t, ps: x.perguntas }))];
+  const p = leituraDaProva(u);
+  return [...(t && ps ? [{ nome: u.id, t, ps }] : []), ...(p ? [{ nome: `${u.id}, prova`, t: p.t, ps: p.perguntas }] : []), ...textosDoSimulado(u).map((x, i) => ({ nome: `${u.id}, simulado ${i + 1}`, t: x.t, ps: x.perguntas }))];
 });
 
 describe('as perguntas de compreensão batem com o texto', () => {

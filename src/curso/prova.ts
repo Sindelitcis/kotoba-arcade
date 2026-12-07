@@ -27,7 +27,7 @@ import { cabeAli, classeDaPeca, confereKana, gramaticaAte, grupoDe, lacunaDo, pe
 import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { compreensaoDo, type PerguntaDeCompreensao } from './compreensao';
 import { ENUNCIADOS_JLPT } from '../content/curso/formatos-jlpt';
-import { conversasDoSimulado, formatosDoSimulado, type FormatosDoSimulado, escutaDoSimulado, escutaDoSimuladoAte, textosDoSimulado, textosDoSimuladoAte } from './leituras-do-simulado';
+import { conversasDoSimulado, formatosDoSimulado, type FormatosDoSimulado, escutaDoSimulado, escutaDoSimuladoAte, leituraDaProva, textosDoSimulado, textosDoSimuladoAte } from './leituras-do-simulado';
 import { escutaDa, type Escuta, type ImediataMontada } from './partes-novas';
 import { mudadasDaFrase, variantesDaFrase } from './variantes';
 import { algumSentidoEm, explicacaoDoErro, itemDoKanji, itensAte, parecenca, pistasDoUso, sentidosDe, temSentido, type ItemPratica } from './motor';
@@ -601,9 +601,11 @@ export function montarProva(u: Unidade, semente: string, planoPedido: Partial<Pl
     }
   }
 
-  // Leitura: o texto da unidade, com sorteio próprio (as outras seções saem como antes). Nenhuma
+  // Leitura: o texto novo da prova (outra história com as mesmas pessoas, leituras-da-prova.ts; sem
+  // ele, o da parte de leitura), com sorteio próprio (as outras seções saem como antes). Nenhuma
   // outra questão usa frase do texto, e a palavra do ditado e do escrever não aparece nele.
-  const texto = leituraDa(u);
+  const daProva = leituraDaProva(u);
+  const texto = daProva?.t ?? leituraDa(u);
   const noTexto = texto ? texto.frases.map((f) => f.jp) : [];
   const foraDoTexto = naoEstaEscrita(noTexto);
   const textoSem = semPontuacao(noTexto.join(''));
@@ -623,7 +625,7 @@ export function montarProva(u: Unidade, semente: string, planoPedido: Partial<Pl
   const extra = acumulado ? questoesDoAcumulado(u, rng, usadas, new Set(vocabulario.map((q) => q.item.id)), new Set(gramatica.map((q) => q.certa)), voltar, naoVistos, foraDoTexto) : [];
   // Sem furigana no texto, só o kanji cuja leitura a prova pergunta (senão o texto dava a resposta).
   const perguntados = [...vocabulario, ...revisao, ...extra].flatMap((q) => (deItem(q) && q.tipo === 'leitura' ? [...q.item.jp].filter((c) => /\p{Script=Han}/u.test(c)) : []));
-  const leitura = texto ? questoesDaLeituraDaUnidade(u, texto, seededRng(hashString(`${u.id}:${semente}:leitura`)), voltar, [...new Set(perguntados)]) : [];
+  const leitura = texto ? questoesDaLeituraDaUnidade(u, texto, daProva?.perguntas ?? compreensaoDo(u.id), seededRng(hashString(`${u.id}:${semente}:leitura`)), voltar, [...new Set(perguntados)]) : [];
   return { codigo, unidade: u, questoes: numerar([...vocabulario, ...revisao, ...gramatica, ...leitura, ...escuta, ...producao, ...extra]) };
 }
 
@@ -632,9 +634,9 @@ export function montarProva(u: Unidade, semente: string, planoPedido: Partial<Pl
  * "o que o texto diz", com as erradas feitas da própria frase (negada, com outra palavra), que só
  * quem lê descarta. A pergunta que errou da última vez vem primeiro.
  */
-function questoesDaLeituraDaUnidade(u: Unidade, t: Leitura, rng: Rng, voltar: ReadonlyMap<string, string>, sem: readonly string[]): QuestaoDeFrase[] {
+function questoesDaLeituraDaUnidade(u: Unidade, t: Leitura, perguntas: readonly PerguntaDeCompreensao[], rng: Rng, voltar: ReadonlyMap<string, string>, sem: readonly string[]): QuestaoDeFrase[] {
   const errou = (jp: string | undefined) => jp !== undefined && voltar.has(`f:${jp}`);
-  const ps = shuffle(rng, compreensaoDo(u.id));
+  const ps = shuffle(rng, perguntas);
   const out: QuestaoDeFrase[] = [...ps.filter((p) => errou(t.frases[p.apoio]?.jp)), ...ps.filter((p) => !errou(t.frases[p.apoio]?.jp))]
     .slice(0, LEITURA_DA_UNIDADE - 1)
     .map((p) => questaoDeCompreensao(t, p, rng, sem));
@@ -1932,6 +1934,15 @@ function praticaDaLeitura(u: Unidade, jp: string, rng: Rng): QuestaoDeFrase | nu
     const p = compreensaoDo(dono.id).find((x) => x.apoio === n);
     if (p) return questaoDeCompreensao(t, p, rng, sem);
     return questaoDoTextoDiz(dono, t, t.frases[n]!, rng, sem);
+  }
+  // Os textos novos das provas das unidades: a pergunta da frase, ou o que o texto diz.
+  for (const dono of UNIDADES.filter((x) => x.ordem <= u.ordem)) {
+    const x = leituraDaProva(dono);
+    const n = x?.t.frases.findIndex((f) => f.jp === jp) ?? -1;
+    if (!x || n < 0) continue;
+    const p = x.perguntas.find((y) => y.apoio === n);
+    if (p) return questaoDeCompreensao(x.t, p, rng, sem);
+    return questaoDoTextoDiz(dono, x.t, x.t.frases[n]!, rng, sem);
   }
   // Os textos novos do simulado: a pergunta da frase, ou outra do mesmo texto.
   for (const { t, perguntas } of textosDoSimuladoAte(u)) {
