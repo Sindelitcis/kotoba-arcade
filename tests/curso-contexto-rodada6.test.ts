@@ -180,3 +180,24 @@ describe('P3-C4: abertos da rodada 3 do pilar 3 nas regras', () => {
       expect(REGRAS.datas!.regra, d).toContain(d);
   });
 });
+
+describe('P2-M8: restaurante do lado da equipe e trem com atraso e baldeação', () => {
+  const cenas = () =>
+    UNIDADES.flatMap((u) => [
+      { u, contexto: dialogoDa(u)?.contexto ?? '', falas: dialogoDa(u)?.falas ?? [] },
+      { u, contexto: escutaDa(u)?.tarefa?.contexto ?? '', falas: escutaDa(u)?.tarefa?.falas ?? [] },
+    ]);
+
+  it('uma cena de restaurante tem falas da equipe entre si (para a cozinha), com nota', () => {
+    const c = cenas().find((x) => /restaurante|izakaya/iu.test(x.contexto) && x.falas.some((f) => /cozinha/u.test(f.pt) && f.nota));
+    expect(c).toBeDefined();
+  });
+
+  it('uma conversa de trem tem atraso e baldeação, com nota', () => {
+    const c = cenas().find((x) => {
+      const jp = x.falas.map((f) => f.jp).join('');
+      return /おくれて/u.test(jp) && /のりかえ/u.test(jp) && x.falas.some((f) => /のりかえ/u.test(f.jp) && f.nota);
+    });
+    expect(c).toBeDefined();
+  });
+});

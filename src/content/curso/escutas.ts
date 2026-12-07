@@ -485,7 +485,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
   },
   'a2-13': {
     tarefa: {
-      contexto: 'Depois do passeio, o Rafael e a amiga Yamada jantam num restaurante. O atendente fala no tom da loja.',
+      contexto: 'Depois do passeio, o Rafael e a amiga Yamada jantam num restaurante. O atendente fala no tom da loja com os clientes, e curto com a cozinha.',
       falas: [
         { quem: 'Atendente', pecas: ['いらっしゃいませ<いらっしゃる', '、', 'なんめいさま', 'です', 'か'], fim: '？', pt: 'Bem-vindos. Quantas pessoas?' },
         { quem: 'Rafael', pecas: ['二人=ふたり', 'です'], pt: 'Duas.' },
@@ -493,6 +493,8 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         { quem: 'Atendente', pecas: ['ごちゅうもん', 'は', 'おきまり', 'です', 'か'], fim: '？', pt: 'Já decidiram o pedido?' },
         { quem: 'Rafael', pecas: ['カレー', 'を', '二つ', 'おねがいします'], pt: 'Dois curries, por favor.' },
         { quem: 'Atendente', pecas: ['かしこまりました'], pt: 'Pois não.' },
+        { quem: 'Atendente', pecas: ['カレー', '二つ', 'おねがいします'], pt: 'Dois curries! (para a cozinha)', nota: 'Entre a equipe, o pedido vai para a cozinha numa frase curta, sem o tom da loja. Com o cliente, é かしこまりました e しょうしょうおまちください.' },
+        { quem: 'Cozinheiro', pecas: ['はい', '、', 'カレー', '二つ'], pt: 'Certo, dois curries. (da cozinha)' },
         { quem: 'Rafael', pecas: ['すみません', '、', 'お会計', 'を', 'おねがいします'], pt: 'Com licença, a conta, por favor.', nota: 'Em muitos restaurantes a conta se paga no caixa da entrada, e não na mesa.' },
       ],
       pergunta: { pt: 'O que o Rafael pede?', certa: 'Dois curries.', erradas: ['Um curry e um chá.', 'Duas sopas de missô.'], fala: 4 },
@@ -596,17 +598,19 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
   },
   'a2-16': {
     tarefa: {
-      contexto: 'O Rafael pergunta o caminho para a biblioteca.',
+      contexto: 'Na estação, o trem do Rafael está atrasado. Ele pergunta ao funcionário como chegar à fábrica a tempo.',
       falas: [
-        { quem: 'Rafael', pecas: ['すみません', '、', '図書館', 'へ', 'の', '道', 'を', '教えて=おしえて<教える', 'もらえます<もらう', 'か'], fim: '？', pt: 'Com licença, pode me ensinar o caminho até a biblioteca?' },
-        { quem: 'Mulher', pecas: ['この', '道', 'を', 'まっすぐ', '行って=いって<行く', '、', '二つ目', 'の', 'しんごう', 'を', '右', 'に', 'まがって<まがる', 'ください'], pt: 'Siga reto por esta rua e vire à direita no segundo semáforo.' },
-        { quem: 'Mulher', pecas: ['公園', 'の', 'となり', 'に', 'あります'], pt: 'Fica ao lado do parque.' },
-        { quem: 'Rafael', pecas: ['歩いて=あるいて<歩く', '行けます=いけます<行く', 'か'], fim: '？', pt: 'Dá para ir a pé?' },
-        { quem: 'Mulher', pecas: ['少し', 'とおい', 'です', 'よ'], pt: 'É um pouco longe.' },
-        { quem: 'Mulher', pecas: ['バス', 'で', '行く', 'とき', 'は', '、', 'あそこ', 'の', 'バスてい', 'から', 'のって<のる', 'ください'], pt: 'Se for de ônibus, pegue naquele ponto.' },
-        { quem: 'Rafael', pecas: ['バス', 'で', '行きます=いきます<行く'], pt: 'Vou de ônibus.' },
+        { quem: 'Funcionário da estação', pecas: ['すみません', '、', '電車', 'は', '三十分=さんじゅっぷん<三', 'おくれて<おくれる', 'います'], pt: 'Desculpem, o trem está trinta minutos atrasado.', nota: 'Com atraso, a estação pede desculpas. No alto-falante, a forma é mais formal ainda: もうしわけありません.' },
+        { quem: 'Rafael', pecas: ['九時', 'までに', '工場', 'に', '着かなければ=つかなければ<着く', 'ならない<なる', 'んです', 'が'], pt: 'É que eu preciso chegar à fábrica até as nove...' },
+        { quem: 'Funcionário da estação', pecas: ['それ', 'なら', '、', 'つぎ', 'の', '駅', 'で', 'ちかてつ', 'に', 'のりかえて<のりかえる', 'ください'], pt: 'Então, na próxima estação, faça baldeação para o metrô.', nota: 'のりかえる é trocar de trem ou de linha no meio do caminho. Quando uma linha atrasa, o funcionário costuma indicar outra.' },
+        { quem: 'Rafael', pecas: ['すみません', '、', 'もう一度', '言って=いって<言う', 'もらえます<もらう', 'か'], fim: '？', pt: 'Desculpe, pode dizer de novo?' },
+        { quem: 'Funcionário da estação', pecas: ['つぎ', 'の', '駅', 'で', 'ちかてつ', 'に', 'のりかえ', 'です'], pt: 'Na próxima estação, baldeação para o metrô.' },
+        { quem: 'Rafael', pecas: ['ちかてつ', 'は', 'おくれて<おくれる', 'いません<いる', 'か'], fim: '？', pt: 'O metrô não está atrasado?' },
+        { quem: 'Funcionário da estação', pecas: ['はい', '、', 'ちかてつ', 'は', 'だいじょうぶ', 'です'], pt: 'Não, o metrô está normal.', nota: 'Na pergunta negativa, はい confirma o que foi dito: "certo, não está atrasado". Por isso a tradução é "não".' },
+        { quem: 'Funcionário da estação', pecas: ['この', 'きっぷ', 'で', 'のれます<のる'], pt: 'Dá para ir com este bilhete.' },
+        { quem: 'Rafael', pecas: ['分かりました=わかりました<分かる', '、', 'ありがとうございます'], pt: 'Entendi, obrigado.' },
       ],
-      pergunta: { pt: 'Como o Rafael vai à biblioteca?', certa: 'De ônibus.', erradas: ['A pé.', 'De bicicleta.'], fala: 6 },
+      pergunta: { pt: 'O que o funcionário manda o Rafael fazer?', certa: 'Passar para o metrô na próxima estação.', erradas: ['Esperar o trem na mesma plataforma.', 'Pegar o ônibus na saída da estação.'], fala: 2 },
     },
     imediatas: [
       {
