@@ -177,7 +177,7 @@ export const LEITURAS_DO_SIMULADO: Readonly<Record<string, readonly TextoDoSimul
       ],
       perguntas: [
         { pergunta: 'Por que a pessoa faltou ao trabalho?', certa: 'Estava com dor de cabeça e febre', erradas: ['Tinha uma entrevista de emprego às dez', 'Precisava ir à prefeitura resolver papéis', 'Estava de férias'], apoio: 0 },
-        { pergunta: 'Como estava o hospital?', certa: 'Cheio, e ela esperou muito', erradas: ['Vazio, e ela foi atendida logo', 'Fechado', 'Longe de casa'], apoio: 2 },
+        { pergunta: 'Como estava o hospital?', certa: 'Cheio, e ela esperou muito', erradas: ['Vazio, e ela entrou logo', 'Fechado', 'Longe de casa'], apoio: 2 },
         { pergunta: 'Quando ela toma o remédio?', certa: 'Três vezes por dia, depois de comer', erradas: ['Uma vez por dia, de manhã', 'Antes de dormir', 'Só quando tem febre'], apoio: 5 },
       ],
     },

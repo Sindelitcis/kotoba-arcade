@@ -87,7 +87,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['やまだ', 'さん', 'も', '学生', 'です', 'か'], pt: 'A Yamada também é estudante?' },
     { pecas: ['たなか', 'さん', 'も', '日本人', 'です'], pt: 'O Tanaka também é japonês.' },
     { pecas: ['わたし', 'も', '学生', 'じゃありません'], pt: 'Eu também não sou estudante.' },
-    { pecas: ['ラファエル', 'さん', 'も', 'りゅうがくせい', 'です', 'か'], pt: 'O Rafael também é estudante de intercâmbio?' },
+    { pecas: ['ラファエル', 'さん', 'も', 'りゅうがくせい', 'です', 'か'], pt: 'Rafael também é estudante de intercâmbio?' },
   ],
   san: [
     { pecas: ['やまだ', 'さん', 'は', '日本人', 'です'], pt: 'A senhora Yamada é japonesa.' },
