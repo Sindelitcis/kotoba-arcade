@@ -97,7 +97,7 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
     numero: 12,
     titulo: 'Na cozinha',
     consigo: 'seguir uma receita e contar como faço as coisas',
-    gramatica: ['te-miru', 'kata', 'hajimeru-owaru', 'nagara'],
+    gramatica: ['te-miru', 'kata', 'hajimeru-owaru', 'nagara', 'ga-suru'],
     kanji: [
       { k: '料', leitura: 'りょう', em: '料理' },
       { k: '理', leitura: 'り', em: '料理' },

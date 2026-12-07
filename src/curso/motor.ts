@@ -52,6 +52,7 @@ import RETRATO_V13 from './retratos/partes-v13.json';
 import RETRATO_V14 from './retratos/partes-v14.json';
 import RETRATO_V15 from './retratos/partes-v15.json';
 import RETRATO_V16 from './retratos/partes-v16.json';
+import RETRATO_V17 from './retratos/partes-v17.json';
 import ESCRITA_ANTES_DA_V11 from './retratos/escrita-antes-da-v11.json';
 
 /* ───────── Blocos ───────── */
@@ -822,8 +823,10 @@ export interface CursoSave {
  * 17: a quarta rodada (05/12) trouxe com kanji as palavras que nunca saíam do kana (時々, 明日, 動物,
  *    水道, 大体...), com os cartões de leitura que faltavam (時 とき, 物 ぶつ, 道 どう...).
  *    Mesma migração, com o retrato da 16.
+ * 18: as melhorias de 05/12 puseram pontos novos (〜がする na a2-12, 〜させていただく na a2-19).
+ *    Mesma migração, com o retrato da 17.
  */
-export const VERSAO_DAS_PARTES = 17;
+export const VERSAO_DAS_PARTES = 18;
 
 /**
  * As chaves do retrato: o que cada parte apresenta ou exercita, como em `conteudoDo`, com a fala da
@@ -846,7 +849,7 @@ export function chavesDoRetrato(b: Bloco, antigas: Readonly<Record<string, strin
 const ESCRITA_ANTIGA: Readonly<Record<string, string>> = ESCRITA_ANTES_DA_V11;
 
 /** O retrato da ordem das partes numa versão antiga: unidade → partes → chaves. */
-const RETRATOS: Readonly<Record<number, Readonly<Record<string, string>>>> = { 8: RETRATO_V9, 9: RETRATO_V9, 10: RETRATO_V10, 11: RETRATO_V11, 12: RETRATO_V12, 13: RETRATO_V13, 14: RETRATO_V14, 15: RETRATO_V15, 16: RETRATO_V16 };
+const RETRATOS: Readonly<Record<number, Readonly<Record<string, string>>>> = { 8: RETRATO_V9, 9: RETRATO_V9, 10: RETRATO_V10, 11: RETRATO_V11, 12: RETRATO_V12, 13: RETRATO_V13, 14: RETRATO_V14, 15: RETRATO_V15, 16: RETRATO_V16, 17: RETRATO_V17 };
 export function partesDoRetrato(versao: number, unidade: string): string[][] | undefined {
   return RETRATOS[versao]?.[unidade]?.split(',').map((b) => b.split(' '));
 }

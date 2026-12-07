@@ -89,4 +89,6 @@ export const GRAMATICA_N4: Readonly<Record<string, string>> = {
   nakya: '〜なきゃ, 〜ないと: tenho de (na conversa)',
   'koto-ga-aru': '〜ことがある: às vezes acontece',
   'you-to-suru': '〜ようとする: tentar, estar para fazer',
+  'ga-suru': '〜がする: sentir cheiro, gosto, som',
+  'sasete-itadaku': '〜させていただく: fazer, com licença (pedido humilde)',
 };

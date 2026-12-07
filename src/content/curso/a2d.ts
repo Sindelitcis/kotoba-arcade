@@ -329,7 +329,7 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
     numero: 19,
     titulo: 'Olhar para trás',
     consigo: 'falar do que vivi, do que me arrependo e dar conselhos',
-    gramatica: ['shieki-ukemi', 'ba-yokatta', 'kana', 'tara-dou'],
+    gramatica: ['shieki-ukemi', 'ba-yokatta', 'kana', 'tara-dou', 'sasete-itadaku'],
     kanji: [
       { k: '去', leitura: 'きょ', em: '去年' },
       { k: '立', leitura: 'た', em: '立つ' },

@@ -267,7 +267,7 @@ export const ESCUTAS_DO_SIMULADO: Readonly<Record<string, readonly ExemploLinha[
       { pecas: ['ここ', 'で', 'しゃしん', 'を', 'とって<とる', 'も', 'いい', 'です', 'か'], fim: '？', pt: 'Posso tirar foto aqui?' },
       { pecas: ['いもうと', 'は', 'ギター', 'が', 'じょうず', 'です'], pt: 'Minha irmã toca violão bem.' },
       { pecas: ['日曜日', 'に', 'いっしょに', 'えいが', 'を', '見ませんか=みませんか<見る'], fim: '？', pt: 'Vamos ver um filme juntos no domingo?' },
-      { pecas: ['この', 'ぼうし', 'は', 'ちょっと', '大きい', 'です'], pt: 'Este boné é um pouco grande.' },
+      { pecas: ['この', 'ぼうし', 'は', 'あまり', '大きくない=おおきくない<大きい', 'です'], pt: 'Este boné não é muito grande.' },
       { pecas: ['のど', 'が', 'いたい', 'から', '、', '今日', 'は', '休みます=やすみます<休む'], pt: 'Estou com dor de garganta, então hoje vou faltar.' },
       { pecas: ['駅', 'から', '学校', 'まで', 'バス', 'で', '行きます=いきます<行く'], pt: 'Da estação até a escola, vou de ônibus.' },
       { pecas: ['へや', 'の', '電気', 'を', 'つけて<つける', 'ください'], pt: 'Acenda a luz do quarto, por favor.' },
@@ -276,7 +276,7 @@ export const ESCUTAS_DO_SIMULADO: Readonly<Record<string, readonly ExemploLinha[
   'a2-20': [
       { pecas: ['この', '薬', 'は', 'ご飯', 'の', 'あとで', '飲んで=のんで<飲む', 'ください'], pt: 'Tome este remédio depois da refeição.' },
       { pecas: ['電車', 'が', 'おくれて<おくれる', '、', '会社', 'に', 'ちこくしました<ちこくする'], pt: 'O trem atrasou, e cheguei atrasado à empresa.' },
-      { pecas: ['ゴミ', 'は', '火曜日', 'と', '金曜日', 'に', '出して=だして<出す', 'ください'], pt: 'Ponha o lixo na terça e na sexta.' },
+      { pecas: ['ゴミ', 'は', '日曜日', 'に', '出さないで=ださないで<出す', 'ください'], pt: 'Não ponha o lixo no domingo, por favor.' },
       { pecas: ['雨', 'が', 'ふりそう<ふる', 'です', 'から', '、', 'かさ', 'を', '持って=もって<持つ', '行きます=いきます<行く'], pt: 'Parece que vai chover, então vou levar guarda-chuva.' },
       { pecas: ['店長', 'に', '明日', '休んで=やすんで<休む', 'も', 'いい', 'か', '聞いて=きいて<聞く', 'みます<みる'], pt: 'Vou perguntar ao gerente se posso faltar amanhã.' },
       { pecas: ['日本', 'に', '来て=きて<来る', 'から', '、', 'もう', '一年', 'に', 'なります<なる'], pt: 'Já faz um ano que vim ao Japão.' },

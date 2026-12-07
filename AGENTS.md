@@ -34,8 +34,8 @@ valendo.
 - **Currículo** em `src/content/curso/`: as unidades, os kanji e as leituras, a gramática (com regra
   própria em `regras.ts`) e as notas, conferidas contra a fonte e checadas por `tests/curso.test.ts`.
   - O A1 cobre 655 das 697 palavras da lista de N5 e todos os kanji do N5.
-  - O A2 cobre 637 das 668 palavras da lista de N4, todos os kanji e os 79 pontos de gramática dele,
-    mais 6 de conversa (85 no `n4.ts`).
+  - O A2 cobre 637 das 668 palavras da lista de N4, todos os kanji e os 81 pontos de gramática dele,
+    mais 6 de conversa (87 no `n4.ts`).
   - Cada unidade tem `numero` (no nível) e `ordem` (no curso). O que depende do que já foi ensinado
     usa `ordem`.
   - Cada unidade tem no máximo 5 pontos de gramática.
@@ -53,7 +53,7 @@ valendo.
     ponto em Formas e uma frase de cada 3 de Palavras em uso digitada do português (`usoDigitado`):
     30% ou mais do caminho, e a frase traduzida do português 10% ou mais
     (`tests/curso-producao.test.ts`).
-  - As partes estão na versão 17. Uma mudança nelas pede versão nova, com retrato da anterior em
+  - As partes estão na versão 18. Uma mudança nelas pede versão nova, com retrato da anterior em
     `src/curso/retratos/` e migração conferida contra ele.
   - O Módulo 0 (onze lições, inclusive "Sons que o brasileiro troca") fica no alto do mapa e não
     tranca o A1.

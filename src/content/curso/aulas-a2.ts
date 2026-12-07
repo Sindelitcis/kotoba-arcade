@@ -99,6 +99,7 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'O jeito de fazer é a forma educada sem a ponta {ます}, mais {かた}: o jeito de ler, o jeito de preparar o chá.', tela: '読み方 · いれ方', ex: 'kata' },
     { fala: 'Do mesmo jeito, grudam no verbo {はじめる}, começar a, {おわる}, terminar de, e {つづける}, continuar a.', tela: '食べ始める · 読み終わる · ふりつづける', ex: 'hajimeru-owaru' },
     { fala: 'E {ながら} é fazer duas coisas ao mesmo tempo. A ação principal fica no fim: como, vendo televisão.', tela: '見ながら食べます。', ex: 'nagara' },
+    { fala: 'Para o cheiro, o gosto e o som que a gente sente sem querer, use a coisa, {が} e {する}: está com um cheiro bom; tem gosto doce.', tela: 'いいにおいがします · あまい味がします', ex: 'ga-suru' },
   ],
   'a2-13': [
     { fala: 'Unidade treze: o fim de semana. Para contar o que você faz no tempo livre, há jeitos de listar sem fechar a lista.' },
@@ -152,5 +153,6 @@ export const AULAS_A2: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'A forma {ば} mais {よかった} é lamento: se eu tivesse feito, teria sido bom. Ou seja, devia ter feito.', tela: '勉強すればよかった · 持ってくればよかった', ex: 'ba-yokatta' },
     { fala: 'No fim da frase, {かな} é falar sozinho em voz alta: será que? É da conversa entre amigos.', tela: '雨かな · まだあいているかな', ex: 'kana' },
     { fala: 'E a forma ta com {ら}, mais {どうですか}, é um conselho leve: que tal ir ao médico?', tela: '行ったらどうですか。', ex: 'tara-dou' },
+    { fala: 'No trabalho, para avisar que vai fazer algo com a licença do outro, use a causativa na forma te e {いただきます}: amanhã vou tirar folga, com sua licença. Para pedir, {いただけませんか}.', tela: '休ませていただきます · 使わせていただけませんか', ex: 'sasete-itadaku' },
   ],
 };

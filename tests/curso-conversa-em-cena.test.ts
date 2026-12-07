@@ -58,3 +58,24 @@ describe('gramática de conversa em cena', () => {
     }
   });
 });
+
+// Rodada 6 (P1-M3): 〜させていただく e 〜がする, das listas de N4 mais usadas, não tinham ponto nem
+// apareciam em cena. Cada um vira ponto do A2 e aparece em diálogo, escuta ou leitura de pelo menos
+// uma unidade, depois do ponto.
+const PONTOS_NOVOS: readonly { ponto: string; forma: string; re: RegExp }[] = [
+  { ponto: 'sasete-itadaku', forma: '〜させていただく', re: /[^見み]せていただ/u },
+  { ponto: 'ga-suru', forma: '〜がする', re: /(におい|味|こえ|音|気)が(する|します|した|しました|して)/u },
+];
+
+describe('〜させていただく e 〜がする', () => {
+  it('são pontos do A2 e aparecem em cena depois de ensinados', () => {
+    const todas = cenas();
+    const faltam: string[] = [];
+    for (const { ponto, forma, re } of PONTOS_NOVOS) {
+      const u = UNIDADES.find((x) => x.nivel === 'A2' && x.gramatica.includes(ponto));
+      if (!u) { faltam.push(`${forma}: sem ponto`); continue; }
+      if (!todas.some((c) => c.ordem >= u.ordem && re.test(c.jp))) faltam.push(`${forma}: sem cena`);
+    }
+    expect(faltam).toEqual([]);
+  });
+});

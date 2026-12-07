@@ -165,6 +165,8 @@ próxima parte; a tecla U mostra o mapa das unidades.
   Na versão 14 (segunda rodada dos 5 pilares, 04/12/2026) entraram os cartões das leituras que
   faltavam e palavras que voltam com kanji (ver "Leituras de kanji", no fim); a migração usa o
   retrato da 13 (`retratos/partes-v13.json`).
+  Na versão 18 (melhorias de 05/12/2026) entraram os pontos 〜がする (a2-12) e 〜させていただく
+  (a2-19), com cena no diálogo; a migração usa o retrato da 17 (`retratos/partes-v17.json`).
 - **Partes novas da versão 11** (`partes-novas.ts`, `PartesNovas.tsx`, conteúdo em `content/curso/`):
   - **Contraste** (`contrastes.ts`): a mesma frase e a partícula que dá o sentido pedido; o erro
     diz o porquê. に × へ × で no fim da unidade 8, は × が na 9 e と × ば × たら × なら na a2-16, antes do completar;
@@ -335,7 +337,7 @@ e しっています), palavras que já estão com お (お水) e palavras antig
 
 Feito na fase 6, no mesmo formato do A1. As unidades estão em `a2a.ts` a `a2d.ts` (cinco por
 arquivo), e o resto em arquivos irmãos dos do A1: `exemplos-a2.ts`, `aulas-a2.ts`,
-`leituras-a2.ts`, as tarefas em `tarefas.ts` e a gramática do N4 em `n4.ts` (84 pontos, cada um
+`leituras-a2.ts`, as tarefas em `tarefas.ts` e a gramática do N4 em `n4.ts` (87 pontos, cada um
 em exatamente uma unidade). São 951 palavras novas e 161 kanji, que fecham a lista do N4 (o que
 faltava dela já tinha entrado no A1 como extra). Os extras do A2 são 港, 働, 菜 e 園, além de 分
 ensinado de novo com outra leitura. Kanji fora das fichas do Aprofundar (que vão até o N3) traz o

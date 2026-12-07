@@ -522,6 +522,10 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
     pt: 'começar a, terminar de, continuar a',
     regra: 'Grudados no verbo sem ます: はじめる é começar a (たべはじめる); おわる é terminar de (よみおわる); つづける é continuar a (ふりつづける).',
   },
+  'ga-suru': {
+    pt: 'sentir cheiro, gosto, som',
+    regra: 'Para o que se sente sem querer, como cheiro, gosto, som ou voz: a coisa, が e する. いい においが します (está com um cheiro bom), あまい あじが します (tem gosto doce), こえが しました (ouvi uma voz). Quem sente não aparece na frase.',
+  },
   nagara: {
     regra: 'ながら é fazer duas coisas ao mesmo tempo. Gruda no verbo sem ます, e a ação principal fica no fim: テレビを みながら たべます (como vendo TV).',
   },
@@ -622,6 +626,10 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   },
   kana: {
     regra: 'かな no fim da frase é falar sozinho, será que?: あしたは あめかな. É da conversa entre amigos.',
+  },
+  'sasete-itadaku': {
+    pt: 'fazer, com sua licença',
+    regra: 'A causativa (させる, da unidade nove) na forma て mais いただく diz que você vai fazer algo com a licença do outro: é o jeito humilde de avisar ou pedir no trabalho. やすむ → やすませて いただきます (vou tirar folga, com sua licença); かえる → かえらせて いただきます. Para pedir, いただけませんか: つかわせて いただけませんか (posso usar?). Com amigo, não se usa.',
   },
   'tara-dou': {
     regra: 'A forma たら mais どうですか é um conselho leve: いったら どうですか (que tal ir?).',

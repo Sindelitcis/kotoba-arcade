@@ -49,6 +49,7 @@ import PARTES_V13 from './fixtures/partes-v13.json';
 import PARTES_V14 from './fixtures/partes-v14.json';
 import PARTES_V15 from './fixtures/partes-v15.json';
 import PARTES_V16 from './fixtures/partes-v16.json';
+import PARTES_V17 from './fixtures/partes-v17.json';
 import ESCRITA_ANTIGA from '../src/curso/retratos/escrita-antes-da-v11.json';
 // A palavra que perdeu o kanji (versão 11) é a mesma que a pessoa viu com kanji.
 const antiga = (x: string): string => (ESCRITA_ANTIGA as Record<string, string>)[x] ?? x;
@@ -538,7 +539,7 @@ describe('progresso e liberação', () => {
     ).join('|');
     let h = 0x811c9dc5;
     for (const c of texto) h = Math.imul(h ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
-    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 17, impressao: '20dd19ab' });
+    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 18, impressao: 'f530d3d1' });
   });
 
   // O aluno do zero, terceira rodada: na unidade 1, seis pontos de gramática seguidos, sem pausa, e
@@ -867,6 +868,43 @@ describe('progresso e liberação', () => {
     expect(iguais).toBeGreaterThan(500);
     const n = blocosDa(unidadePorId('a2-08')!).length;
     expect(ensureCursoSave({ curso: { feitos: { 'a2-08': fixa['a2-08']!.length }, concluidas: { 'a2-08': 1 }, partes: 16 } }).feitos['a2-08']).toBe(n);
+  });
+
+  // Versão 18 (melhorias de 05/12): pontos novos (〜がする na a2-12, 〜させていただく na a2-19). O retrato da 17 (tests/fixtures/partes-v17.json,
+  // gravado antes) diz o que já foi feito.
+  it('save da versão 17: quem estava no meio segue da primeira parte com algo que ainda não fez', () => {
+    const fixa = PARTES_V17 as Record<string, string[][]>;
+    const h = (t: string) => {
+      let x = 0x811c9dc5;
+      for (const c of t) x = Math.imul(x ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
+      return x.toString(16);
+    };
+    const chave = (b: Bloco): string[] =>
+      b.tipo === 'palavras' ? [...b.palavras.map((p) => `p:${p.jp}`), ...kanjiDoBloco(b).map((k) => `k:${k.k}${k.leitura}`)]
+      : b.tipo === 'kanji' ? b.kanji.map((k) => `k:${k.k}${k.leitura}`)
+      : b.tipo === 'aula' ? b.quadros.map((q) => `q:${h(q.fala)}`)
+      : b.tipo === 'gramatica' ? b.pontos.map((p) => `g:${p}`)
+      : b.tipo === 'formas' ? b.pontos.map((p) => `f:${p}`)
+      : b.tipo === 'frases' ? [...new Set(b.exemplos.map((e) => `m:${e.ponto}`))]
+      : b.tipo === 'uso' ? b.exemplos.map((e) => `u:${e.jp}`)
+      : [`b:${b.id}`];
+    let iguais = 0;
+    for (const u of UNIDADES) {
+      const antigos = fixa[u.id];
+      expect(antigos, u.id).toBeDefined();
+      const bs = blocosDa(u);
+      for (let f = 1; f < antigos!.length; f++) {
+        const feito = new Set(antigos!.slice(0, f).flat());
+        const migrado = ensureCursoSave({ curso: { feitos: { [u.id]: f }, partes: 17 } }).feitos[u.id] ?? 0;
+        for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(x), `${u.id} f=${f}: ${x} ficou para trás`).toBe(true);
+        expect(migrado, `${u.id} f=${f}`).toBeLessThan(bs.length);
+        if (migrado === f) iguais++;
+      }
+    }
+    // Unidade que não mudou não perde nada: a maioria das posições fica onde estava.
+    expect(iguais).toBeGreaterThan(500);
+    const n = blocosDa(unidadePorId('a2-08')!).length;
+    expect(ensureCursoSave({ curso: { feitos: { 'a2-08': fixa['a2-08']!.length }, concluidas: { 'a2-08': 1 }, partes: 17 } }).feitos['a2-08']).toBe(n);
   });
 
   it('save da versão 7: quem estava no meio segue da primeira parte com algo que ainda não fez', () => {

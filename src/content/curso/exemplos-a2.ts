@@ -385,6 +385,13 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['アルバイト', 'を', 'しながら<する', '日本語', 'を', 'べんきょうしています<べんきょうする'], pt: 'Estudo japonês enquanto trabalho meio período.' },
   ],
 
+  'ga-suru': [
+    { pecas: ['みそしる', 'の', 'いい', 'におい', 'が', 'します<する'], pt: 'Está com um cheiro bom de sopa de missô.' },
+    { pecas: ['この', 'お茶', 'は', 'あまい', '味', 'が', 'します<する'], pt: 'Este chá tem gosto doce.' },
+    { pecas: ['となり', 'の', 'へや', 'から', '子ども', 'の', 'こえ', 'が', 'しました<する'], pt: 'Veio uma voz de criança do quarto ao lado.' },
+    { pecas: ['魚', 'の', 'におい', 'が', 'します<する'], pt: 'Está com cheiro de peixe.' },
+  ],
+
   /* Unidade 13 */
   tari: [
     { pecas: ['日曜日', 'は', '映画', 'を', '見たり=みたり<見る', '、', '歌', 'を', '歌ったり=うたったり<歌う', 'します'], pt: 'No domingo, vejo filme, canto, coisas assim.' },
@@ -588,6 +595,13 @@ export const EXEMPLOS_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['先生', 'に', '聞いたら=きいたら<聞く', 'どう', 'です', 'か'], pt: 'Que tal perguntar ao professor?' },
     { pecas: ['この', '薬', 'を', '飲んだら=のんだら<飲む', 'どう', 'です', 'か'], pt: 'Que tal tomar este remédio?' },
     { pecas: ['もう', '少し', '待ったら=まったら<待つ', 'どう'], fim: '？', pt: 'E se você esperasse mais um pouco?' },
+  ],
+
+  'sasete-itadaku': [
+    { pecas: ['明日', 'は', '休ませて=やすませて<休む', 'いただきます<いただく'], pt: 'Amanhã vou tirar folga, com sua licença.' },
+    { pecas: ['今日', 'は', 'これ', 'で', '帰らせて=かえらせて<帰る', 'いただきます<いただく'], pt: 'Com sua licença, hoje eu vou embora por aqui.' },
+    { pecas: ['この', 'へや', 'を', '使わせて=つかわせて<使う', 'いただけません<いただく', 'か'], pt: 'Será que eu poderia usar esta sala?' },
+    { pecas: ['少し', '考えさせて=かんがえさせて<考える', 'いただけません<いただく', 'か'], pt: 'Posso pensar um pouco?' },
   ],
 
   /* Gramática de conversa (auditoria dos 5 pilares) */
