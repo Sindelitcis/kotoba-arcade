@@ -3,12 +3,17 @@
  * Terceira rodada da auditoria dos 5 pilares (04/12/2026), pilar 5, N3: o curso não dizia quanto
  * falta para o fim do nível nem que uma parte a mais por dia adianta. Agora o save conta as partes
  * novas por dia e o mapa mostra a previsão.
+ *
+ * Quinta rodada (05/12/2026, P5-M4): a conta pelas últimas duas semanas errava muito no perfil TDAH,
+ * não dizia quando o curso acaba e sugeria "uma parte a mais por dia", que a trava do freio não
+ * deixa. Agora o ritmo é desde o começo (`comecou`), com o peso das partes crescendo, e o mapa mostra
+ * o fim do A1 e do A2. O erro de verdade é medido nas simulações (tests/curso-semanas-tdah*.test.ts).
  */
 import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { emptySave } from '../src/core/save';
-import { blocosDa, ensureCursoSave, registrarBloco } from '../src/curso/motor';
-import { previsaoDoNivel, textoDaPrevisao } from '../src/curso/ritmo';
+import { blocosDa, ensureCursoSave, partesDoCursoFeitas, registrarBloco } from '../src/curso/motor';
+import { custoAte, DIAS_MINIMOS, previsaoDoNivel, textoDaPrevisao } from '../src/curso/ritmo';
 
 const DIA = 86_400_000;
 const T0 = new Date(2026, 11, 1, 10).getTime();
@@ -28,11 +33,12 @@ describe('previsão de fim do nível', () => {
     expect(Object.values(c.ritmo ?? {})).toEqual([2]);
   });
 
-  it('sem dias suficientes não prevê; com duas partes por dia, acha o fim do A1 pelas partes que faltam', () => {
+  it('sem dias suficientes não prevê; com duas partes por dia, acha o fim do A1 e o do A2', () => {
     const c = novo();
     const u = UNIDADES[0]!;
     registrarBloco(c, u, 0, T0);
-    expect(previsaoDoNivel(c, T0 + DIA)).toBeNull();
+    expect(c.comecou).toEqual({ dia: '2026-12-01', partes: 0 });
+    expect(previsaoDoNivel(c, T0 + (DIAS_MINIMOS - 2) * DIA)).toBeNull();
     let b = 1;
     for (let d = 0; d < 7; d++) {
       registrarBloco(c, u, b++, T0 + d * DIA);
@@ -42,13 +48,41 @@ describe('previsão de fim do nível', () => {
     expect(p.nivel).toBe('A1');
     expect(p.dias).toBe(7);
     expect(p.porDia).toBeCloseTo(14 / 7);
-    const total = UNIDADES.filter((x) => x.nivel === 'A1').reduce((s, x) => s + blocosDa(x).length + 1, 0);
-    expect(p.faltam).toBe(total - 14);
-    expect(p.fimComMais).toBeLessThan(p.fim);
-    expect(textoDaPrevisao(p)).toMatch(/^No seu ritmo dos últimos 7 dias \(2 partes por dia\), o A1 acaba por volta de [a-zç]+ de 20\d\d\. Com uma parte a mais por dia, acaba em [a-zç]+ de 20\d\d\.$/u);
+    const doA1 = UNIDADES.filter((x) => x.nivel === 'A1').reduce((s, x) => s + blocosDa(x).length + 1, 0);
+    const doA2 = UNIDADES.filter((x) => x.nivel === 'A2').reduce((s, x) => s + blocosDa(x).length + 1, 0);
+    expect(p.faltam).toBe(doA1 - 14);
+    expect(p.fim).toBe(p.fimDoA1);
+    // As partes que faltam pesam mais que as feitas: o fim fica depois da conta simples.
+    expect(p.fimDoA1!).toBeGreaterThan(T0 + 6 * DIA + ((doA1 - 14) / 2) * DIA);
+    // O A2 pesa mais que o A1: no mesmo ritmo, ele leva mais dias que o A1 levaria com as mesmas partes.
+    expect(p.fimDoA2 - p.fimDoA1!).toBeGreaterThan((doA2 / 2) * DIA);
+    expect(textoDaPrevisao(p)).toMatch(/^No seu ritmo desde o começo \(2 partes por dia\), o A1 acaba por volta de [a-zç]+ de 20\d\d e o A2, por volta de [a-zç]+ de 20\d\d\. O que mais adianta é manter a revisão em dia: com a fila grande, as partes novas esperam\.$/u);
   });
 
-  it('os dias parados contam: o ritmo é por dia de calendário', () => {
+  it('a frase não promete parte a mais por dia, que a trava do freio não deixa', () => {
+    const c = novo();
+    for (let d = 0; d < 10; d++) registrarBloco(c, UNIDADES[0]!, d, T0 + d * DIA);
+    expect(textoDaPrevisao(previsaoDoNivel(c, T0 + 10 * DIA)!)).not.toMatch(/a mais por dia/u);
+  });
+
+  it('no A2, a frase só fala do fim do A2', () => {
+    const c = novo();
+    registrarBloco(c, UNIDADES[0]!, 0, T0);
+    for (const u of UNIDADES.filter((x) => x.nivel === 'A1')) c.provas[u.id] = { melhor: 1, tentativas: 1, aprovada: true } as never;
+    const p = previsaoDoNivel(c, T0 + 30 * DIA)!;
+    expect(p.nivel).toBe('A2');
+    expect(p.fimDoA1).toBeUndefined();
+    expect(p.fim).toBe(p.fimDoA2);
+    expect(textoDaPrevisao(p)).toMatch(/, o A2 acaba por volta de [a-zç]+ de 20\d\d\. /u);
+  });
+
+  it('o peso da parte cresce no A1 e o A2 começa mais pesado', () => {
+    const doA1 = UNIDADES.filter((x) => x.nivel === 'A1').reduce((s, x) => s + blocosDa(x).length + 1, 0);
+    expect(custoAte(1) - custoAte(0)).toBeLessThan(custoAte(doA1) - custoAte(doA1 - 1));
+    expect(custoAte(doA1 + 1) - custoAte(doA1)).toBeGreaterThan(custoAte(doA1) - custoAte(doA1 - 1));
+  });
+
+  it('os dias parados contam: o ritmo é por dia de calendário desde o começo', () => {
     const c = novo();
     const u = UNIDADES[0]!;
     registrarBloco(c, u, 0, T0);
@@ -60,6 +94,23 @@ describe('previsão de fim do nível', () => {
     expect(textoDaPrevisao(p)).toMatch(/uma parte a cada 3 dias/);
   });
 
+  it('o save de antes ganha o começo pelo dia mais antigo do ritmo, com o que já estava feito antes', () => {
+    const c = novo();
+    const u = UNIDADES[0]!;
+    for (let b = 0; b < 5; b++) registrarBloco(c, u, b, T0 - 100 * DIA);
+    const velho = JSON.parse(JSON.stringify(c));
+    delete velho.comecou;
+    velho.ritmo = { '2026-11-20': 2, '2026-11-25': 1 };
+    const lido = ensureCursoSave({ curso: velho });
+    expect(lido.comecou).toEqual({ dia: '2026-11-20', partes: partesDoCursoFeitas(lido) - 3 });
+    expect(partesDoCursoFeitas(lido)).toBe(5);
+    const p = previsaoDoNivel(lido, T0)!;
+    expect(p.dias).toBe(12);
+    expect(p.porDia).toBeCloseTo(3 / 12);
+    expect(ensureCursoSave({ curso: { ...velho, ritmo: undefined } }).comecou).toBeUndefined();
+    expect(ensureCursoSave({ curso: { ...velho, comecou: { dia: 'lixo', partes: 1 } } }).comecou?.dia).toBe('2026-11-20');
+  });
+
   it('o save guarda o ritmo e só os últimos 28 dias', () => {
     const s = emptySave(0);
     const c = ensureCursoSave(s.games);
@@ -67,6 +118,9 @@ describe('previsão de fim do nível', () => {
     expect(Object.keys(c.ritmo!).length).toBe(28);
     const lido = ensureCursoSave({ curso: JSON.parse(JSON.stringify(c)) });
     expect(lido.ritmo).toEqual(c.ritmo);
+    // O começo fica, mesmo depois que o dia dele sai do ritmo.
+    expect(c.comecou).toEqual({ dia: '2026-12-01', partes: 0 });
+    expect(lido.comecou).toEqual(c.comecou);
     expect(ensureCursoSave({ curso: { ...c, ritmo: { lixo: 3, '2026-12-01': -1 } } }).ritmo).toBeUndefined();
   });
 });

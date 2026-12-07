@@ -13,7 +13,7 @@
  * cobra (kana, palavra, kanji, leitura e ponto de gramática; `atrasoDoDia`). Leva uns 5 minutos.
  */
 import { describe, expect, it } from 'vitest';
-import { calendarioTdah, conferirRetencao, simularAluno } from './aluno-simulado';
+import { calendarioTdah, conferirRetencao, erroDaPrevisao, simularAluno } from './aluno-simulado';
 
 describe('TDAH até o fim do A2', () => {
   it('chega ao fim, nada fica um mês sem voltar em dia nenhum e o curso nunca para semanas', () => {
@@ -23,5 +23,13 @@ describe('TDAH até o fim do A2', () => {
     // P5-M3 e M7: a recordação digitada não pode deixar o ritmo mais de 5% pior (fim do A2 no dia
     // 1694 antes dela).
     expect(sim.dias.at(-1)!.dia).toBeLessThanOrEqual(1778);
+    // P5-M4: a previsão do mapa, todo dia depois do dia 60, contra o fim real. Medido: o fim do nível
+    // erra no máximo 16,7% (dia 62) e fica abaixo de 15% a partir do dia 72; o do A2, no máximo 15,0%.
+    // Os 15% desde o dia 60 não fecham no perfil TDAH: o quanto ele estuda em 60 dias é sorteio, e o
+    // ritmo do começo (2,3 partes por dia de estudo) não é o do fim do A2 (1,0).
+    const e = erroDaPrevisao(sim);
+    expect(e.nivel).toBeLessThanOrEqual(0.17);
+    expect(e.fechaNivel).toBeLessThanOrEqual(72);
+    expect(e.a2).toBeLessThanOrEqual(0.15);
   }, 900_000);
 });

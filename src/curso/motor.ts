@@ -773,6 +773,11 @@ export interface CursoSave {
    * previsão de fim do nível (`ritmo.ts`) sai daqui.
    */
   ritmo?: Record<string, number>;
+  /**
+   * O primeiro dia (AAAA-MM-DD) com parte nova do A1 ou do A2 e quantas partes do curso já estavam
+   * feitas antes dele (`partesDoCursoFeitas`): a previsão (`ritmo.ts`) mede o ritmo desde aqui.
+   */
+  comecou?: { dia: string; partes: number };
   /** A ordem das partes com que `feitos` foi contado (VERSAO_DAS_PARTES). */
   partes?: number;
   /** A ordem dos lotes com que `modulo0` foi contado (VERSAO_DO_MODULO0). */
@@ -993,8 +998,20 @@ export function ensureCursoSave(games: Record<string, unknown>): CursoSave {
     for (const [k, v] of Object.entries(raw.ritmo).filter(([k]) => dia(k)).sort(([a], [b]) => a.localeCompare(b)).slice(-DIAS_DO_RITMO))
       if (typeof v === 'number' && Number.isFinite(v) && v > 0) ritmo[k] = Math.floor(v);
   const save: CursoSave = { feitos, concluidas, provas, ...(nome ? { nome } : {}), ...(m0 ? { modulo0: m0 } : {}), ...(teste ? { testeKana: teste } : {}), ...(raw?.pulouKana === true ? { pulouKana: true as const } : {}), ...(raw?.viuTeste === true ? { viuTeste: true as const } : {}), ...(revisouEm ? { revisouEm } : {}), ...(nivelouEm ? { nivelouEm } : {}), ...(semKanji.length > 0 ? { semKanji } : {}), ...(raw?.freio === true ? { freio: true as const } : {}), ...(freioDias.length > 0 ? { freioDias } : {}), ...(freioLiberou ? { freioLiberou } : {}), ...(Object.keys(ritmo).length ? { ritmo } : {}), partes: VERSAO_DAS_PARTES, modulo0Ordem: VERSAO_DO_MODULO0 };
+  const comecou = raw?.comecou;
+  if (comecou && dia(comecou.dia) && Number.isInteger(comecou.partes) && comecou.partes >= 0) save.comecou = { dia: comecou.dia, partes: comecou.partes };
+  // O save de antes guardava só os últimos dias do ritmo: o começo é o mais antigo deles, com o que
+  // já estava feito antes contado nas partes.
+  else if (save.ritmo) save.comecou = { dia: Object.keys(save.ritmo)[0]!, partes: Math.max(0, partesDoCursoFeitas(save) - Object.values(save.ritmo).reduce((a, b) => a + b, 0)) };
   games.curso = save;
   return save;
+}
+
+/** As partes do A1 e do A2 já feitas, com a prova vencida contando como uma: a previsão (`ritmo.ts`) conta por elas. */
+export function partesDoCursoFeitas(save: CursoSave): number {
+  let n = 0;
+  for (const u of UNIDADES) n += venceu(save, u.id) ? blocosDa(u).length + 1 : Math.min(blocosDa(u).length, save.feitos[u.id] ?? 0);
+  return n;
 }
 
 /** Quantos dias o ritmo guarda: a previsão olha as últimas duas semanas, com folga. */
@@ -1010,6 +1027,7 @@ const diaLocal = (ms: number): string => {
 export function contarNoRitmo(save: CursoSave, agora: number): void {
   const r = { ...(save.ritmo ?? {}) };
   const d = diaLocal(agora);
+  if (!save.comecou) save.comecou = { dia: d, partes: Math.max(0, partesDoCursoFeitas(save) - 1) };
   r[d] = (r[d] ?? 0) + 1;
   save.ritmo = Object.fromEntries(Object.entries(r).sort(([a], [b]) => a.localeCompare(b)).slice(-DIAS_DO_RITMO));
 }

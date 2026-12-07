@@ -14,6 +14,7 @@ import { ateOndeFoi, freio, madura, pontoVenceuParaRevisao, venceuParaRevisao, g
 import { kanaDoLote, LOTES_DO_MODULO, perguntasDoLote, perguntasDosKana } from '../src/curso/modulo0';
 import { aquecimentoDa, avaliarPonto, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, ensureCursoSave, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, leiturasVistas, proximaLicao, registrarBloco, registrarProva, soOVisto, type CursoSave, type ItemPratica } from '../src/curso/motor';
 import { Pratica } from '../src/curso/pratica';
+import { previsaoDoNivel } from '../src/curso/ritmo';
 
 const DIA = 86_400_000;
 const MIN = 60_000;
@@ -46,6 +47,8 @@ export interface DiaSimulado {
   maisDe30: number;
   /** Ordem da unidade mais adiantada já começada. */
   ate: number;
+  /** O dia (contado do começo da simulação) em que a previsão do mapa diz que o A1 e o A2 acabam, no fim do dia. */
+  previsao?: { a1?: number; a2: number };
   modulo0: number;
 }
 
@@ -163,7 +166,7 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
     const vencidos = revisaoDeHoje(save, cards, t).vencidos;
     const atraso = atrasoDoDia(save, cards, t);
     if (perfil.falta?.(dia)) {
-      dias.push({ dia, estudou: false, vencidos, perguntasDeRevisao: 0, minutosDeRevisao: 0, maduras: 0, madurasDigitadas: 0, freio: !!save.freio, freioDasPalavras: !!save.freio, partesDePalavras: 0, partesNovas: 0, ...atraso, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
+      dias.push({ dia, estudou: false, vencidos, perguntasDeRevisao: 0, minutosDeRevisao: 0, maduras: 0, madurasDigitadas: 0, freio: !!save.freio, freioDasPalavras: !!save.freio, partesDePalavras: 0, partesNovas: 0, ...atraso, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0, ...previsaoDoDia(save, now(), T0) });
       continue;
     }
     const orcamentoDoDia = perfil.minutosDoDia?.(dia, rng) ?? orcamento;
@@ -264,10 +267,10 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
           break;
       }
       if (bloco >= (save.feitos[u.id] ?? 0)) partesNovas++;
-      registrarBloco(save, u, bloco);
+      registrarBloco(save, u, bloco, now());
       minutos += 5;
     }
-    dias.push({ dia, estudou: true, vencidos, perguntasDeRevisao, minutosDeRevisao, maduras, madurasDigitadas, freio: freou || !!save.freio, freioDasPalavras: !!save.freio, partesDePalavras, partesNovas, ...atraso, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0 });
+    dias.push({ dia, estudou: true, vencidos, perguntasDeRevisao, minutosDeRevisao, maduras, madurasDigitadas, freio: freou || !!save.freio, freioDasPalavras: !!save.freio, partesDePalavras, partesNovas, ...atraso, ate: ateOndeFoi(save), modulo0: save.modulo0 ?? 0, ...previsaoDoDia(save, now(), T0) });
     if (!proximaLicao(save)) break;
   }
   return { dias, save, cards };
@@ -334,6 +337,59 @@ export const unidadeDaOrdem = (ordem: number) => UNIDADES.find((u) => u.ordem ==
 
 /** O começo das simulações e o dia seguinte ao último dia simulado. */
 export const INICIO_DA_SIMULACAO = Date.UTC(2027, 0, 4, 20);
+
+const diaLocal = (ms: number): number => {
+  const d = new Date(ms);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+};
+
+/** A previsão do mapa no fim do dia, em dias contados do começo da simulação. */
+function previsaoDoDia(save: CursoSave, agora: number, t0: number): Pick<DiaSimulado, 'previsao'> {
+  const p = previsaoDoNivel(save, agora);
+  if (!p) return {};
+  const dia = (ms: number) => Math.round((ms - diaLocal(t0)) / DIA);
+  return { previsao: { ...(p.fimDoA1 !== undefined ? { a1: dia(p.fimDoA1) } : {}), a2: dia(p.fimDoA2) } };
+}
+
+export interface ErroDaPrevisao {
+  /** O maior erro da previsão do nível de agora (o que o mapa diz primeiro), de `desde` em diante. */
+  nivel: number;
+  diaDoPiorNivel: number;
+  /** A partir de que dia o erro do nível fica sempre em `teto` ou menos. */
+  fechaNivel: number;
+  /** O mesmo para a previsão do fim do A2 (o fim do curso). */
+  a2: number;
+  fechaA2: number;
+}
+
+/**
+ * O erro da previsão do mapa contra o fim real (P5-M4): |previsto − real| / real, com os dias contados
+ * do começo da simulação, olhando todo dia de `desde` até o fim do A2.
+ */
+export function erroDaPrevisao(sim: Simulacao, desde = 60, teto = 0.15): ErroDaPrevisao {
+  // O A1 acaba no dia em que a previsão deixa de ter o fim dele (a última prova do A1 vencida).
+  const fimDoA1 = sim.dias.find((d) => d.previsao && d.previsao.a1 === undefined)?.dia ?? Infinity;
+  const fimDoA2 = sim.dias.at(-1)!.dia;
+  const out: ErroDaPrevisao = { nivel: 0, diaDoPiorNivel: desde, fechaNivel: desde, a2: 0, fechaA2: desde };
+  for (const d of sim.dias) {
+    if (d.dia < desde || d.dia >= fimDoA2) continue;
+    if (!d.previsao) {
+      out.nivel = out.a2 = Infinity;
+      continue;
+    }
+    const noA1 = d.dia < fimDoA1;
+    const eN = noA1 ? Math.abs((d.previsao.a1 ?? Infinity) - fimDoA1) / fimDoA1 : Math.abs(d.previsao.a2 - fimDoA2) / fimDoA2;
+    const eA = Math.abs(d.previsao.a2 - fimDoA2) / fimDoA2;
+    if (eN > out.nivel) {
+      out.nivel = eN;
+      out.diaDoPiorNivel = d.dia;
+    }
+    out.a2 = Math.max(out.a2, eA);
+    if (eN > teto) out.fechaNivel = d.dia + 1;
+    if (eA > teto) out.fechaA2 = d.dia + 1;
+  }
+  return out;
+}
 export const depoisDoFim = (sim: Simulacao): number => INICIO_DA_SIMULACAO + ((sim.dias.at(-1)?.dia ?? 0) + 1) * DIA;
 
 /** As palavras e os kanji formados que, no fim, venceram há mais de `dias` dias e não voltaram. */
