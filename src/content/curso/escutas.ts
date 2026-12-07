@@ -204,7 +204,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         respostas: [
           { pecas: ['切手', 'なら', '、', 'あそこ', 'の', 'まどぐち', 'です', 'よ'], pt: 'Se é selo, é naquele guichê.' },
           { pecas: ['切手', 'を', 'あげました<あげる'], pt: 'Dei os selos.' },
-          { pecas: ['切手', 'を', 'もらいました<もらう'], pt: 'Ganhei selos.' },
+          { pecas: ['友だち', 'から', '切手', 'を', 'たくさん', 'もらいました<もらう'], pt: 'Ganhei muitos selos de um amigo.' },
         ],
         porque: 'なら pega o assunto que a pessoa trouxe (selo) e responde a partir dele.',
       },
@@ -250,7 +250,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         fala: { pecas: ['新しい', 'のに', '、', 'もう', 'こわれました<こわれる'], pt: 'É novo e já quebrou!' },
         respostas: [
           { pecas: ['店', 'で', 'こうかんして<こうかんする', 'もらいましょう<もらう'], pt: 'Vamos pedir para trocar na loja.' },
-          { pecas: ['新しい', 'です', 'ね'], pt: 'É novo, né.' },
+          { pecas: ['ほんとう', 'です', 'か', '、', 'それ', 'は', 'とても', 'よかった<いい', 'です', 'ね'], pt: 'Sério? Que ótimo, hein.' },
           { pecas: ['もう', '買いました=かいました<買う'], pt: 'Já comprei.' },
         ],
         porque: 'のに traz a queixa: uma coisa nova quebrou. A resposta útil propõe a troca.',
@@ -279,7 +279,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         fala: { pecas: ['どうして', 'ここ', 'で', '働きたい=はたらきたい<働く', 'んです', 'か'], fim: '？', pt: 'Por que você quer trabalhar aqui?' },
         respostas: [
           { pecas: ['日本語', 'の', 'れんしゅう', 'の', 'ため', 'です'], pt: 'É para treinar o japonês.' },
-          { pecas: ['ここ', 'で', '働きました=はたらきました<働く'], pt: 'Trabalhei aqui.' },
+          { pecas: ['きょねん', 'の', '三月=さんがつ<三', 'まで', 'ここ', 'で', '働きました=はたらきました<働く'], pt: 'Trabalhei aqui até março do ano passado.' },
           { pecas: ['はい', '、', '働きます=はたらきます<働く'], pt: 'Sim, vou trabalhar.' },
         ],
         porque: 'どうして pergunta o motivo; 〜ためです responde com o objetivo.',
@@ -503,7 +503,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         fala: { pecas: ['日曜日', 'は', '何', 'を', 'しました<する', 'か'], fim: '？', pt: 'O que você fez no domingo?' },
         respostas: [
           { pecas: ['映画', 'を', '見たり=みたり<見る', '、', 'ゲーム', 'を', 'したり<する', 'しました<する'], pt: 'Vi filme, joguei videogame...' },
-          { pecas: ['映画', 'を', '見ましょう=みましょう<見る'], pt: 'Vamos ver um filme.' },
+          { pecas: ['日曜日', 'は', 'いっしょに', '映画', 'を', '見ましょう=みましょう<見る', 'か'], fim: '？', pt: 'No domingo, vamos ver um filme juntos?' },
           { pecas: ['日曜日', 'に', 'します'], pt: 'Vou deixar para domingo.' },
         ],
         porque: 'A pergunta é sobre o passado: 〜たり〜たりしました conta algumas coisas que você fez.',
@@ -578,7 +578,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         respostas: [
           { pecas: ['犬', 'が', '死んで=しんで<死ぬ', 'しまった<しまう', 'んです'], pt: 'É que meu cachorro morreu.' },
           { pecas: ['犬', 'を', 'しかりました<しかる'], pt: 'Dei bronca no cachorro.' },
-          { pecas: ['かなしい', 'です', 'か'], fim: '？', pt: 'Está triste?' },
+          { pecas: ['犬', 'と', 'いっしょに', 'たくさん', 'あそびました<あそぶ'], pt: 'Brinquei muito com o cachorro.' },
         ],
         porque: 'どうしたんですか é o que se diz a quem parece mal: pergunta o que houve, e 〜んです explica.',
       },
@@ -652,7 +652,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         respostas: [
           { pecas: ['今', '昼ご飯', 'を', '食べている=たべている<食べる', 'ところ', 'です'], pt: 'Estou almoçando.' },
           { pecas: ['昼ご飯', 'を', '食べましょう=たべましょう<食べる'], pt: 'Vamos almoçar.' },
-          { pecas: ['はい', '、', 'して<する', 'います'], pt: 'Sim, estou fazendo.' },
+          { pecas: ['はい', '、', '毎日', 'ここ', 'で', '昼ご飯', 'を', '食べて=たべて<食べる', 'います'], pt: 'Sim, almoço aqui todo dia.' },
         ],
         porque: 'A pergunta é o que você está fazendo agora: 〜ているところです diz que você está no meio da ação. Com 何 na pergunta, はい não responde nada.',
       },
@@ -737,7 +737,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         respostas: [
           { pecas: ['こちらこそ', '、', 'おせわになりました'], pt: 'Eu é que agradeço por tudo.' },
           { pecas: ['おせわになります'], pt: 'Conto com você desde já.' },
-          { pecas: ['はじめまして'], pt: 'Muito prazer.' },
+          { pecas: ['はじめまして', '、', 'どうぞ', 'よろしくおねがいします'], pt: 'Muito prazer, conto com você.' },
         ],
         porque: 'Na despedida, devolve-se o agradecimento: こちらこそ、おせわになりました. おせわになります é para o começo.',
       },
@@ -782,7 +782,7 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         fala: { pecas: ['よろしくおねがいします'], pt: 'Conto com você.' },
         respostas: [
           { pecas: ['こちらこそ', '、', 'よろしくおねがいします'], pt: 'Eu é que conto com você.' },
-          { pecas: ['はい', '、', '学生', 'です'], pt: 'Sim, sou estudante.' },
+          { pecas: ['いいえ', '、', 'わたし', 'は', 'ブラジル人', 'の', '学生', 'です'], pt: 'Não, sou um estudante brasileiro.' },
           { pecas: ['どうぞ'], pt: 'Fique à vontade.' },
         ],
         porque: 'よろしくおねがいします se devolve: こちらこそ、よろしくおねがいします.',
