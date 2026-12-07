@@ -3,6 +3,7 @@ import type { ExemploLinha } from './exemplos';
 
 export const FRASES_DE_USO_A2: Readonly<Record<string, readonly ExemploLinha[]>> = {
   'a2-01': [
+    { pecas: ['その', 'かばん', '、', 'いい', 'じゃん'], pt: 'Essa bolsa é legal, hein!' },
     { pecas: ['来年', '、', '日本', 'を', '旅行', 'しよう<する', 'と', '思います=おもいます<思う'], pt: 'No ano que vem, penso em viajar pelo Japão.' },
     { pecas: ['旅行', 'の', '計画', 'を', '考えて=かんがえて<考える', 'います'], pt: 'Estou pensando no plano da viagem.' },
     { pecas: ['出発', 'は', 'あした', 'の', 'あさ', 'です'], pt: 'A partida é amanhã de manhã.' },
@@ -424,6 +425,7 @@ export const FRASES_DE_USO_A2: Readonly<Record<string, readonly ExemploLinha[]>>
     { pecas: ['気分', 'が', '悪い', 'です'], pt: 'Estou me sentindo mal.' },
     { pecas: ['はいしゃ', 'に', '行きます=いきます<行く'], pt: 'Vou ao dentista.' },
     { pecas: ['けが', 'は', 'ありません<あります', 'か'], fim: '？', pt: 'Não se machucou?' },
+    { pecas: ['ねつ', 'が', 'ある<あります', 'ので', '、', 'また今度', 'おねがいします'], pt: 'Estou com febre, então fica para a próxima.' },
     { pecas: ['足', 'を', 'けがしました<けがする'], pt: 'Machuquei o pé.' },
     { pecas: ['ちゅうしゃ', 'は', 'いや', 'です'], pt: 'Não quero injeção.', nota: 'いや é recusa forte, de criança ou entre próximos. Com o médico, o jeito é perguntar: ちゅうしゃじゃなくてもいいですか.' },
     { pecas: ['しんさつ', 'は', '九時', 'から', 'です'], pt: 'A consulta é a partir das nove.' },

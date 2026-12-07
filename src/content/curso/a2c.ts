@@ -81,6 +81,8 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       '多分|たぶん|talvez, provavelmente|Na unidade 19, em kana; agora com o kanji.',
       '足りる|たりる|bastar, ser suficiente|Na unidade 6 do A2, em kana; agora com o kanji.',
       '足す|たす|somar, acrescentar|Na unidade 5 do A2, em kana; agora com o kanji.',
+      'お大事に|おだいじに|melhoras|Para quem está doente. Na farmácia e no hospital, quem atende diz お大事にどうぞ; entre amigos, お大事にね.',
+      'また今度|またこんど|fica para a próxima|O jeito gentil de recusar um convite sem dizer いいえ. Entre amigos, また今度ね.',
     ],
     notas: [
       {

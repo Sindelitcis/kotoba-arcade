@@ -166,7 +166,11 @@ próxima parte; a tecla U mostra o mapa das unidades.
   faltavam e palavras que voltam com kanji (ver "Leituras de kanji", no fim); a migração usa o
   retrato da 13 (`retratos/partes-v13.json`).
   Na versão 18 (melhorias de 05/12/2026) entraram os pontos 〜がする (a2-12) e 〜させていただく
-  (a2-19), com cena no diálogo; a migração usa o retrato da 17 (`retratos/partes-v17.json`).
+  (a2-19), com cena no diálogo, e os cartões das reações e frases curtas da conversa: えっと (a1-02),
+  あのう (a1-04), どういたしまして (a1-08), へえ e そうなんですか (a1-19), じゃん (a2-01), お大事に e
+  また今度 (a2-11); よね entrou na regra de よ e ね. Cada uma aparece em cena em 2 unidades ou mais,
+  com nota e no registro certo (`tests/curso-contexto-rodada6.test.ts`, P2-M7). A migração usa o
+  retrato da 17 (`retratos/partes-v17.json`).
 - **Partes novas da versão 11** (`partes-novas.ts`, `PartesNovas.tsx`, conteúdo em `content/curso/`):
   - **Contraste** (`contrastes.ts`): a mesma frase e a partícula que dá o sentido pedido; o erro
     diz o porquê. に × へ × で no fim da unidade 8, は × が na 9 e と × ば × たら × なら na a2-16, antes do completar;

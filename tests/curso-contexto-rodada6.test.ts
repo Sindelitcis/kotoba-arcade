@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { UNIDADES } from '../src/content/curso';
+import { palavrasDa, UNIDADES } from '../src/content/curso';
 import { AULAS_DO_CURSO } from '../src/content/curso/aulas';
 import { CONTRASTES } from '../src/content/curso/contrastes';
 import { REGRAS } from '../src/content/curso/regras';
@@ -199,5 +199,62 @@ describe('P2-M8: restaurante do lado da equipe e trem com atraso e baldeação',
       return /おくれて/u.test(jp) && /のりかえ/u.test(jp) && x.falas.some((f) => /のりかえ/u.test(f.jp) && f.nota);
     });
     expect(c).toBeDefined();
+  });
+});
+
+// P2-M7: よね, じゃん, へえ, そうなんですか, えっと, あのう, また今度, どういたしまして e お大事に não
+// apareciam em cena nenhuma. Cada uma é ensinada (palavra com cartão, ou よね na regra de よ e ね),
+// aparece em diálogo, escuta ou leitura de pelo menos 2 unidades depois disso, com nota onde entra
+// primeiro, e no registro certo: じゃん só entre amigos, sem です/ます; nada disso na boca de quem
+// atende, a não ser お大事に.
+describe('P2-M7: reações e frases curtas da conversa em cena', () => {
+  const REACOES: readonly { forma: string; re: RegExp; ponto?: string }[] = [
+    { forma: 'よね', re: /よね/u, ponto: 'yo-ne' },
+    { forma: 'じゃん', re: /じゃん/u },
+    { forma: 'へえ', re: /へえ/u },
+    { forma: 'そうなんですか', re: /そうなんですか/u },
+    { forma: 'えっと', re: /えっと/u },
+    { forma: 'あのう', re: /あのう/u },
+    { forma: 'また今度', re: /また今度/u },
+    { forma: 'どういたしまして', re: /どういたしまして/u },
+    { forma: 'お大事に', re: /お大事に/u },
+  ];
+  const LOJA = /Atendente|Funcion|Farmac|Médic|Recepcion|Cozinheir/u;
+  const AMIGOS = /Yamada|Amig/u;
+  const cenas = () =>
+    UNIDADES.flatMap((u) => [
+      ...(dialogoDa(u)?.falas ?? []).map((f) => ({ u, quem: f.quem ?? '', jp: f.jp, nota: f.nota })),
+      ...(escutaDa(u)?.tarefa?.falas ?? []).map((f) => ({ u, quem: f.quem ?? '', jp: f.jp, nota: f.nota })),
+      ...(leituraDa(u)?.frases ?? []).map((f) => ({ u, quem: '', jp: f.jp, nota: f.nota })),
+    ]);
+  const ensinadaEm = (r: (typeof REACOES)[number]) =>
+    r.ponto ? UNIDADES.find((u) => u.gramatica.includes(r.ponto!)) : UNIDADES.find((u) => palavrasDa(u).some((p) => p.jp === r.forma));
+
+  it('cada uma é ensinada e aparece em cena em 2 unidades ou mais, nunca antes', () => {
+    const faltam: string[] = [];
+    for (const r of REACOES) {
+      const u = ensinadaEm(r);
+      if (!u) { faltam.push(`${r.forma}: não é ensinada`); continue; }
+      const achadas = cenas().filter((c) => r.re.test(c.jp));
+      const antes = achadas.filter((c) => c.u.ordem < u.ordem);
+      if (antes.length) faltam.push(`${r.forma}: antes de ${u.id} em ${antes.map((c) => c.u.id).join(', ')}`);
+      const unidades = new Set(achadas.filter((c) => c.u.ordem >= u.ordem).map((c) => c.u.id));
+      if (unidades.size < 2) faltam.push(`${r.forma}: ${unidades.size} unidade(s)`);
+      if (!achadas.some((c) => c.nota)) faltam.push(`${r.forma}: sem nota em cena`);
+    }
+    expect(faltam).toEqual([]);
+  });
+
+  it('a regra de よ e ね ensina よね', () => {
+    expect(REGRAS['yo-ne']!.regra).toMatch(/よね/u);
+  });
+
+  it('registro: じゃん só entre amigos e no casual; ninguém que atende usa as reações', () => {
+    const erros: string[] = [];
+    for (const c of cenas()) {
+      if (/じゃん/u.test(c.jp) && (!AMIGOS.test(c.quem) && c.quem !== 'Rafael' || /です|ます/u.test(c.jp))) erros.push(`${c.u.id} ${c.quem}: ${c.jp}`);
+      if (LOJA.test(c.quem) && REACOES.some((r) => r.forma !== 'お大事に' && r.re.test(c.jp))) erros.push(`${c.u.id} ${c.quem}: ${c.jp}`);
+    }
+    expect(erros).toEqual([]);
   });
 });

@@ -169,6 +169,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'キロ|キロ|quilo; quilômetro',
       'グラム|グラム|grama',
       'メートル|メートル|metro',
+      'えっと|えっと|hum…, deixa eu ver|O som de quem pensa antes de responder. Ganha tempo sem deixar a conversa em silêncio.',
     ],
     notas: [
       {
@@ -323,6 +324,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'おいしい|おいしい|gostoso',
       '一本|いっぽん|um (coisa comprida: garrafa, caneta)|本 (ほん) conta coisa comprida, e o som muda: いっぽん, にほん, さんぼん, ろっぽん, はっぽん, じゅっぽん.',
       '三本|さんぼん|três (coisas compridas)',
+      'あのう|あのう|hã…, com licença (para chamar)|Chama a atenção com jeito, antes de perguntar ou pedir algo. Não é o あの de "aquele": o う fica puxado.',
     ],
     notas: [
       {
@@ -614,6 +616,7 @@ export const A1: readonly UnidadeEscrita[] = [
       'かぎ|かぎ|chave',
       'テーブル|テーブル|mesa',
       'ベッド|ベッド|cama',
+      'どういたしまして|どういたしまして|de nada|A resposta ao obrigado. Soa um pouco formal: no dia a dia, muita gente responde só いいえ.',
     ],
     notas: [],
   },
@@ -1395,6 +1398,8 @@ export const A1: readonly UnidadeEscrita[] = [
       'たぶん|たぶん|talvez, provavelmente',
       'だんだん|だんだん|aos poucos',
       'おもう|おもう|achar, pensar (opinião)|Na forma educada: おもいます.',
+      'へえ|へえ|nossa!; é mesmo?|Reação a uma novidade. Com o tom subindo, mostra surpresa e interesse.',
+      'そうなんですか|そうなんですか|ah, é mesmo?|Reação educada ao que o outro conta: mostra que você ouviu e achou interessante. Entre amigos, そうなんだ.',
     ],
     notas: [
       {

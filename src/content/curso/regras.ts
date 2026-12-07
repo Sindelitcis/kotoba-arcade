@@ -273,7 +273,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
   },
   'yo-ne': {
     pt: 'né? e viu?',
-    regra: 'ね no fim pede concordância, como né?: おいしいですね (é gostoso, né?). よ traz uma informação nova para quem ouve, como viu?: やすいですよ (é barato, viu?). Por enquanto, vêm depois de です; na fala casual, entram direto: おいしいね, やすみだよ.',
+    regra: 'ね no fim pede concordância, como né?: おいしいですね (é gostoso, né?). よ traz uma informação nova para quem ouve, como viu?: やすいですよ (é barato, viu?). Juntos, よね confirma o que você acha que já sabe, como …, né?: これは百円ですよね (isto custa cem ienes, né?). Por enquanto, vêm depois de です; na fala casual, entram direto: おいしいね, やすみだよ.',
   },
   'ga-contraste': {
     regra: 'が depois de uma frase inteira quer dizer mas: たかいですが、おいしいです (é caro, mas é gostoso). É diferente do が que marca o que existe.',

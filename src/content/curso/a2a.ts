@@ -91,6 +91,7 @@ export const A2_1_5: readonly UnidadeEscrita[] = [
       'さらいげつ|さらいげつ|daqui a dois meses',
       'かえり|かえり|a volta',
       '時計|とけい|relógio|Na unidade 15, em kana; agora com o kanji. Leitura especial: os dois kanji juntos se leem とけい, e 時 aqui não é じ nem とき.',
+      'じゃん|じゃん|não é que…!; né? (casual)|Só entre amigos, no casual: mostra que a coisa é melhor do que se esperava, ou pede que o outro concorde. Nunca com professor, cliente ou chefe.',
     ],
     notas: [
       {

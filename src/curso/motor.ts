@@ -823,7 +823,9 @@ export interface CursoSave {
  * 17: a quarta rodada (05/12) trouxe com kanji as palavras que nunca saíam do kana (時々, 明日, 動物,
  *    水道, 大体...), com os cartões de leitura que faltavam (時 とき, 物 ぶつ, 道 どう...).
  *    Mesma migração, com o retrato da 16.
- * 18: as melhorias de 05/12 puseram pontos novos (〜がする na a2-12, 〜させていただく na a2-19).
+ * 18: as melhorias de 05/12 puseram pontos novos (〜がする na a2-12, 〜させていただく na a2-19) e
+ *    cartões das reações e frases curtas da conversa (えっと, あのう, どういたしまして, へえ,
+ *    そうなんですか, じゃん, お大事に, また今度).
  *    Mesma migração, com o retrato da 17.
  */
 export const VERSAO_DAS_PARTES = 18;

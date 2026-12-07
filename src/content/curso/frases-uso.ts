@@ -178,6 +178,7 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['東', 'から', '西', 'へ', 'あるきます<あるく'], pt: 'Ando de leste para oeste.' },
   ],
   'a1-08': [
+    { pecas: ['いいえ', '、', 'どういたしまして'], pt: 'De nada.' },
     { pecas: ['ここ', 'に', 'いす', 'が', 'あります'], pt: 'Aqui tem uma cadeira.' },
     { pecas: ['そこ', 'に', 'だれ', 'が', 'います', 'か'], fim: '？', pt: 'Quem está aí?' },
     { pecas: ['外', 'に', 'いぬ', 'が', 'います'], pt: 'Tem um cachorro lá fora.' },
