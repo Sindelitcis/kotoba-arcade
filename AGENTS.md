@@ -72,7 +72,9 @@ valendo.
     - A escuta nunca usa frase escrita na mesma prova. As erradas da escuta e do "o que o texto diz"
       são a certa mudada em quadrado (negada, com outra palavra, com as duas), e a certa não é a opção
       mais parecida com as outras (`tests/curso-escuta-centro.test.ts`).
-    - Seção de leitura: o texto da unidade com 3 perguntas (2 de compreensão e "o que o texto diz",
+    - Seção de leitura: no A1, um texto só da prova, outra história com as mesmas pessoas
+      (`leituras-da-prova.ts`, `tests/curso-prova-leitura-nova.test.ts`; no A2, ainda o da parte de
+      leitura); a tradução só aparece no resultado. São 3 perguntas (2 de compreensão e "o que o texto diz",
       com erradas feitas das frases dele e de frases das aulas da unidade que ele não diz), mínimo de
       2/3 e nenhuma outra questão tirada do texto (`tests/curso-prova-leitura.test.ts`). Nenhuma
       opção se destaca pelo assunto da unidade nem pelo tamanho (`tests/curso-leitura-assunto.test.ts`,
