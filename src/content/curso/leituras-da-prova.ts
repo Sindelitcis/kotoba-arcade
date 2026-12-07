@@ -289,4 +289,276 @@ const DA_PROVA_A1: Readonly<Record<string, TextoDoSimuladoLinhas>> = {
   },
 };
 
-export const LEITURAS_DA_PROVA: Readonly<Record<string, TextoDoSimuladoLinhas>> = { ...DA_PROVA_A1 };
+
+const DA_PROVA_A2: Readonly<Record<string, TextoDoSimuladoLinhas>> = {
+  'a2-01': {
+    titulo: 'A folga da Yamada',
+    frases: [
+      { pecas: ['やまだ', 'さん', 'は', '来週', 'の', '休み', 'に', '山', 'へ', '行く', 'つもり', 'です'], pt: 'Na folga da semana que vem, a Yamada pretende ir à montanha.' },
+      { pecas: ['山', 'で', 'しゃしん', 'を', 'とろう<とる', 'と', '思っています=おもっています<思う'], pt: 'Ela está pensando em tirar fotos na montanha.' },
+      { pecas: ['電車', 'は', 'あさ', '七時=しちじ<七', 'に', '出る=でる<出る', 'よてい', 'です'], pt: 'O trem está marcado para sair às sete da manhã.' },
+      { pecas: ['ラファエル', 'も', 'いっしょに', '行こう=いこう<行く', 'と', '思いました=おもいました<思う'], pt: 'O Rafael também pensou em ir junto.' },
+      { pecas: ['でも', '、', '来週', 'は', 'テスト', 'が', 'あります'], pt: 'Mas na semana que vem ele tem prova.' },
+      { pecas: ['ラファエル', 'は', 'うち', 'で', 'べんきょうする', 'つもり', 'です'], pt: 'O Rafael pretende estudar em casa.' },
+    ],
+    perguntas: [
+      { pergunta: 'A que horas sai o trem?', certa: 'Às sete da manhã', erradas: ['Às nove da manhã', 'Às sete da noite', 'Ao meio-dia'], apoio: 2 },
+      { pergunta: 'Por que o Rafael não vai junto?', certa: 'Tem prova na semana que vem', erradas: ['Tem trabalho na semana que vem', 'Está doente', 'Não tem dinheiro'], apoio: 4 },
+    ],
+  },
+  'a2-02': {
+    titulo: 'O quarto da Yamada',
+    frases: [
+      { pecas: ['やまだ', 'さん', 'の', 'へや', 'は', '学校', 'から', 'とおい', 'です'], pt: 'O quarto da Yamada fica longe da escola.' },
+      { pecas: ['毎日', 'バス', 'で', '一時間=いちじかん<時間', 'かかります<かかる'], pt: 'Todo dia leva uma hora de ônibus.' },
+      { pecas: ['へや', 'は', 'せまい', 'です', 'が', '、', 'きれい', 'です'], pt: 'O quarto é apertado, mas é limpo.' },
+      { pecas: ['でも', '、', 'まど', 'が', '小さすぎます=ちいさすぎます<小さい'], pt: 'Mas a janela é pequena demais.' },
+      { pecas: ['やまだ', 'さん', 'は', 'あたらしい', 'へや', 'を', 'さがしています<さがす'], pt: 'A Yamada está procurando um quarto novo.' },
+      { pecas: ['安くて=やすくて<安い', '、', '大きい', 'へや', 'が', 'ほしい', 'です'], pt: 'Ela quer um quarto barato e grande.' },
+    ],
+    perguntas: [
+      { pergunta: 'Quanto tempo a Yamada leva até a escola?', certa: 'Uma hora de ônibus', erradas: ['Trinta minutos a pé', 'Uma hora de trem', 'Dez minutos de bicicleta'], apoio: 1 },
+      { pergunta: 'Qual é o problema do quarto?', certa: 'A janela é pequena demais', erradas: ['O quarto é sujo', 'O aluguel é caro', 'Não bate sol'], apoio: 3 },
+    ],
+  },
+  'a2-03': {
+    titulo: 'A vizinha',
+    frases: [
+      { pecas: ['となり', 'の', 'きむら', 'さん', 'は', 'やさしい', '人', 'です'], pt: 'A vizinha, a senhora Kimura, é uma pessoa gentil.' },
+      { pecas: ['きのう', '、', 'きむら', 'さん', 'に', 'くだもの', 'を', 'もらいました<もらう'], pt: 'Ontem o Rafael ganhou frutas da senhora Kimura.' },
+      { pecas: ['ラファエル', 'は', 'きむら', 'さん', 'に', 'ブラジル', 'の', 'コーヒー', 'を', 'あげました<あげる'], pt: 'O Rafael deu café do Brasil para a senhora Kimura.' },
+      { pecas: ['日曜日', 'に', 'は', 'いっしょに', 'ばんごはん', 'を', '食べます=たべます<食べる'], pt: 'No domingo, eles vão jantar juntos.' },
+      { pecas: ['ラファエル', 'は', 'おさけ', 'を', 'かって<かう', 'おきます<おく'], pt: 'O Rafael vai comprar saquê antes.' },
+    ],
+    perguntas: [
+      { pergunta: 'O que o Rafael ganhou da Kimura?', certa: 'Frutas', erradas: ['Café do Brasil', 'Doces japoneses', 'Saquê'], apoio: 1 },
+      { pergunta: 'O que eles vão fazer no domingo?', certa: 'Jantar juntos', erradas: ['Almoçar juntos', 'Fazer a mudança', 'Ir ao mercado'], apoio: 3 },
+    ],
+  },
+  'a2-04': {
+    titulo: 'O livro de kanji',
+    frases: [
+      { pecas: ['ラファエル', 'は', 'ひらがな', 'と', 'カタカナ', 'が', '読めます=よめます<読む'], pt: 'O Rafael consegue ler hiragana e katakana.' },
+      { pecas: ['でも', '、', 'かんじ', 'は', 'まだ', 'あまり', '読めません=よめません<読む'], pt: 'Mas kanji ele ainda quase não consegue ler.' },
+      { pecas: ['日本語', 'で', '電話', 'を', 'かける', 'こと', 'が', 'できます<できる'], pt: 'Ele consegue telefonar em japonês.' },
+      { pecas: ['あした', 'の', 'テスト', 'が', 'できる', 'かどうか', '分かりません=わかりません<分かる'], pt: 'Ele não sabe se vai conseguir fazer a prova de amanhã.' },
+      { pecas: ['たなか', '先生', 'は', 'ラファエル', 'に', 'かんじ', 'の', '本', 'を', '貸して=かして<貸す', 'くれました<くれる'], pt: 'O professor Tanaka emprestou um livro de kanji ao Rafael.' },
+    ],
+    perguntas: [
+      { pergunta: 'O que o Rafael consegue ler?', certa: 'Hiragana e katakana', erradas: ['Muitos kanji', 'Só hiragana', 'Livros em japonês'], apoio: 0 },
+      { pergunta: 'O que o Tanaka fez?', certa: 'Emprestou um livro de kanji', erradas: ['Deu um livro de kanji', 'Corrigiu a prova', 'Ensinou katakana a turma toda'], apoio: 4 },
+    ],
+  },
+  'a2-05': {
+    titulo: 'A encomenda da mãe',
+    frases: [
+      { pecas: ['ブラジル', 'の', '母', 'から', 'にもつ', 'が', '来ました=きました<来る'], pt: 'Chegou uma encomenda da mãe, do Brasil.' },
+      { pecas: ['中', 'に', 'は', 'コーヒー', 'と', 'おかし', 'が', 'ありました<あります'], pt: 'Dentro tinha café e doces.' },
+      { pecas: ['ラファエル', 'は', 'すぐに', '母', 'に', '電話', 'を', 'かけました<かける'], pt: 'O Rafael ligou logo para a mãe.' },
+      { pecas: ['さむく<さむい', 'なったら<なる', '、', '母', 'は', 'セーター', 'も', '送る=おくる<送る', 'つもり', 'です'], pt: 'Quando esfriar, a mãe pretende mandar um suéter também.' },
+      { pecas: ['コーヒー', 'なら', '、', '日本', 'で', 'も', 'かえます<かう'], pt: 'Café, dá para comprar no Japão também.' },
+    ],
+    perguntas: [
+      { pergunta: 'O que tinha na encomenda?', certa: 'Café e doces', erradas: ['Um suéter', 'Roupas e livros', 'Café e uma carta'], apoio: 1 },
+      { pergunta: 'Quando a mãe vai mandar o suéter?', certa: 'Quando esfriar', erradas: ['No mês que vem', 'No Natal', 'Depois do Natal'], apoio: 3 },
+    ],
+  },
+  'a2-06': {
+    titulo: 'Os sapatos caros',
+    frases: [
+      { pecas: ['やまだ', 'さん', 'は', 'くつ', 'が', 'ほしかった<ほしい', 'です'], pt: 'A Yamada queria uns sapatos.' },
+      { pecas: ['でも', '、', 'その', 'くつ', 'は', '高すぎました=たかすぎました<高い'], pt: 'Mas aqueles sapatos eram caros demais.' },
+      { pecas: ['さいふ', 'に', 'は', '五百円=ごひゃくえん<百円', 'しか', 'ありませんでした<あります'], pt: 'Na carteira, ela só tinha quinhentos ienes.' },
+      { pecas: ['やまだ', 'さん', 'は', '何', 'も', 'かいませんでした<かう'], pt: 'A Yamada não comprou nada.' },
+      { pecas: ['あした', 'は', '時間', 'が', 'ある<あります', 'ので', '、', 'また', '見に=みに<見る', '行きます=いきます<行く'], pt: 'Amanhã ela tem tempo, então vai olhar de novo.' },
+    ],
+    perguntas: [
+      { pergunta: 'Por que a Yamada não comprou os sapatos?', certa: 'Eram caros demais', erradas: ['Eram pequenos demais', 'Não gostou da cor', 'A loja estava fechada'], apoio: 1 },
+      { pergunta: 'Quanto dinheiro ela tinha?', certa: 'Só quinhentos ienes', erradas: ['Mil ienes', 'Três mil e quinhentos ienes', 'Nenhum dinheiro'], apoio: 2 },
+    ],
+  },
+  'a2-07': {
+    titulo: 'O bico da Yamada',
+    frases: [
+      { pecas: ['やまだ', 'さん', 'も', 'アルバイト', 'を', 'する', 'こと', 'に', 'しました<する'], pt: 'A Yamada também decidiu arrumar um bico.' },
+      { pecas: ['旅行', 'の', 'ため', 'に', 'お金', 'を', 'ためたい<ためる', 'です'], pt: 'Ela quer juntar dinheiro para viajar.' },
+      { pecas: ['学校', 'の', '近く', 'の', 'レストラン', 'に', 'きめました<きめる'], pt: 'Escolheu um restaurante perto da escola.' },
+      { pecas: ['仕事', 'は', '土曜日', 'と', '日曜日', 'です'], pt: 'O trabalho é no sábado e no domingo.' },
+      { pecas: ['土曜日', 'は', 'ごご', '五時=ごじ<五', 'から', '十時=じゅうじ<十', 'まで', 'です'], pt: 'No sábado, é das cinco da tarde às dez.' },
+    ],
+    perguntas: [
+      { pergunta: 'Por que a Yamada quer um bico?', certa: 'Para viajar', erradas: ['Para pagar o aluguel', 'Para comprar roupas', 'Para ajudar a mãe'], apoio: 1 },
+      { pergunta: 'Em que dias ela trabalha?', certa: 'Sábado e domingo', erradas: ['De segunda a sexta', 'Só no sábado', 'Todos os dias'], apoio: 3 },
+    ],
+  },
+  'a2-08': {
+    titulo: 'Na sala do professor',
+    frases: [
+      { pecas: ['ラファエル', 'は', 'たなか', '先生', 'の', 'へや', 'へ', '行きました=いきました<行く'], pt: 'O Rafael foi à sala do professor Tanaka.' },
+      { pecas: ['先生', 'は', 'コーヒー', 'を', 'めしあがって<めしあがる', 'いました<います'], pt: 'O professor estava tomando café.' },
+      { pecas: ['ラファエル', 'は', '先生', 'に', 'しゅくだい', 'を', '見て=みて<見る', 'もらいました<もらう'], pt: 'O professor olhou a lição de casa do Rafael.' },
+      { pecas: ['まちがい', 'が', '三つ', 'ありました<あります'], pt: 'Tinha três erros.' },
+      { pecas: ['ラファエル', 'は', '先生', 'に', 'おれい', 'を', '言いました=いいました<言う'], pt: 'O Rafael agradeceu ao professor.' },
+    ],
+    perguntas: [
+      { pergunta: 'O que o professor estava fazendo?', certa: 'Tomando café', erradas: ['Lendo o jornal', 'Corrigindo provas', 'Almoçando'], apoio: 1 },
+      { pergunta: 'Quantos erros tinha?', certa: 'Três', erradas: ['Um', 'Dois', 'Cinco'], apoio: 3 },
+    ],
+  },
+  'a2-09': {
+    titulo: 'Um dia corrido',
+    frases: [
+      { pecas: ['けさ', '、', 'ラファエル', 'は', '電車', 'に', 'のりおくれて<のりおくれる', 'しまいました<しまう'], pt: 'Hoje de manhã, o Rafael perdeu o trem.' },
+      { pecas: ['店', 'に', 'ちょっと', 'おくれて<おくれる', '着きました=つきました<着く'], pt: 'Chegou à loja um pouco atrasado.' },
+      { pecas: ['店長', 'は', 'ラファエル', 'に', 'レジ', 'の', '仕事', 'を', 'させました<させる'], pt: 'O gerente pôs o Rafael para trabalhar no caixa.' },
+      { pecas: ['ごご', 'は', '人', 'が', '多くて=おおくて<多い', '、', 'とても', 'いそがしかった<いそがしい', 'です'], pt: 'À tarde, tinha muita gente e foi muito corrido.' },
+      { pecas: ['仕事', 'が', '終わって=おわって<終わる', 'から', '、', 'ラファエル', 'は', 'すぐに', 'ねて<ねる', 'しまいました<しまう'], pt: 'Depois do trabalho, o Rafael acabou dormindo logo.' },
+    ],
+    perguntas: [
+      { pergunta: 'O que aconteceu de manhã?', certa: 'O Rafael perdeu o trem', erradas: ['O Rafael caiu', 'O trem parou', 'O Rafael acordou cedo'], apoio: 0 },
+      { pergunta: 'O que o gerente pôs o Rafael para fazer?', certa: 'Trabalhar no caixa', erradas: ['Limpar a loja', 'Arrumar os produtos', 'Fazer café para os clientes'], apoio: 2 },
+    ],
+  },
+  'a2-10': {
+    titulo: 'O horário da konbini',
+    frases: [
+      { pecas: ['コンビニ', 'で', 'は', 'いろいろ', 'な', 'こと', 'を', 'おぼえなければ<おぼえる', 'なりません<なる'], pt: 'Na konbini, é preciso aprender várias coisas.' },
+      { pecas: ['店長', 'は', 'ラファエル', 'に', '早く=はやく<早い', '来る=くる<来る', 'ように', '言いました=いいました<言う'], pt: 'O gerente disse ao Rafael para chegar cedo.' },
+      { pecas: ['仕事', 'は', '九時', 'から', 'です'], pt: 'O trabalho começa às nove.' },
+      { pecas: ['ラファエル', 'は', '八時=はちじ<八', 'はん', 'に', '家', 'を', '出ました=でました<出る'], pt: 'O Rafael saiu de casa às oito e meia.' },
+      { pecas: ['もう', '店', 'に', '着いた=ついた<着く', 'はず', 'です'], pt: 'Ele já deve ter chegado à loja.' },
+    ],
+    perguntas: [
+      { pergunta: 'O que o gerente pediu?', certa: 'Chegar cedo', erradas: ['Falar mais alto', 'Usar uniforme', 'Chegar às nove'], apoio: 1 },
+      { pergunta: 'A que horas o Rafael saiu de casa?', certa: 'Às oito e meia', erradas: ['Às nove e quinze', 'Às oito', 'Às sete e meia'], apoio: 3 },
+    ],
+  },
+  'a2-11': {
+    titulo: 'O professor faltou',
+    frases: [
+      { pecas: ['今日', '、', 'たなか', '先生', 'は', '学校', 'を', '休みました=やすみました<休む'], pt: 'Hoje o professor Tanaka faltou à escola.' },
+      { pecas: ['かぜ', 'を', 'ひいた<ひく', 'そうです'], pt: 'Dizem que ele pegou um resfriado.' },
+      { pecas: ['ねつ', 'も', 'ある<あります', 'らしい', 'です'], pt: 'Parece que ele também está com febre.' },
+      { pecas: ['あした', 'も', '来ない=こない<来る', 'かもしれません'], pt: 'Pode ser que ele não venha amanhã também.' },
+      { pecas: ['みんな', 'で', '先生', 'に', '手紙', 'を', '書きました=かきました<書く'], pt: 'Todos escreveram uma carta para o professor.' },
+    ],
+    perguntas: [
+      { pergunta: 'Por que o Tanaka faltou?', certa: 'Pegou um resfriado', erradas: ['Quebrou a perna', 'Foi viajar com a família', 'Pegou uma gripe forte'], apoio: 1 },
+      { pergunta: 'O que a turma fez?', certa: 'Escreveu uma carta', erradas: ['Foi visitar o professor', 'Ligou para o professor', 'Levou remédio para o professor'], apoio: 4 },
+    ],
+  },
+  'a2-12': {
+    titulo: 'O primeiro bentô',
+    frases: [
+      { pecas: ['やまだ', 'さん', 'は', 'ラファエル', 'に', 'おべんとう', 'の', '作り方=つくりかた<作る', 'を', 'おしえました<おしえる'], pt: 'A Yamada ensinou o Rafael a fazer bentô.' },
+      { pecas: ['ラファエル', 'は', 'はじめて', 'おべんとう', 'を', '作って=つくって<作る', 'みました<みる'], pt: 'O Rafael fez um bentô pela primeira vez.' },
+      { pecas: ['やまだ', 'さん', 'と', '話しながら=はなしながら<話す', '作りました=つくりました<作る'], pt: 'Fez conversando com a Yamada.' },
+      { pecas: ['たまご', 'が', 'ちょっと', 'かたく<かたい', 'なりました'], pt: 'O ovo ficou um pouco duro.' },
+      { pecas: ['でも', '、', 'とても', 'おいしかった<おいしい', 'です'], pt: 'Mas ficou muito gostoso.' },
+    ],
+    perguntas: [
+      { pergunta: 'O que a Yamada ensinou?', certa: 'A fazer bentô', erradas: ['A fazer curry', 'A usar o hashi', 'A fazer sushi'], apoio: 0 },
+      { pergunta: 'O que deu errado?', certa: 'O ovo ficou duro', erradas: ['O arroz ficou duro', 'O ovo caiu no chão', 'Ficou salgado demais'], apoio: 3 },
+    ],
+  },
+  'a2-13': {
+    titulo: 'Sábado de chuva',
+    frases: [
+      { pecas: ['土曜日', 'は', '雨', 'でした'], pt: 'No sábado estava chovendo.' },
+      { pecas: ['ラファエル', 'は', 'うち', 'で', '本', 'を', '読んだり=よんだり<読む', '、', 'テレビ', 'を', '見たり=みたり<見る', 'しました<する'], pt: 'O Rafael leu livros e viu TV em casa.' },
+      { pecas: ['ラファエル', 'は', '本', 'を', '読む', 'の', 'が', '好き', 'です'], pt: 'O Rafael gosta de ler livros.' },
+      { pecas: ['ばん', 'に', 'やまだ', 'さん', 'から', '電話', 'が', 'ありました<あります'], pt: 'À noite, a Yamada ligou.' },
+      { pecas: ['あした', 'は', 'いっしょに', '何か', '食べに=たべに<食べる', '行きます=いきます<行く'], pt: 'Amanhã os dois vão comer alguma coisa juntos.' },
+    ],
+    perguntas: [
+      { pergunta: 'O que o Rafael fez no sábado?', certa: 'Leu livros e viu TV', erradas: ['Foi ao karaokê', 'Saiu com a Yamada', 'Jogou futebol'], apoio: 1 },
+      { pergunta: 'O que eles vão fazer amanhã?', certa: 'Comer alguma coisa juntos', erradas: ['Ver um filme no cinema juntos', 'Estudar juntos', 'Ir ao karaokê'], apoio: 4 },
+    ],
+  },
+  'a2-14': {
+    titulo: 'A turma do Tanaka',
+    frases: [
+      { pecas: ['たなか', '先生', 'の', 'クラス', 'で', 'は', '毎週', 'テスト', 'が', 'あります'], pt: 'Na turma do professor Tanaka, tem prova toda semana.' },
+      { pecas: ['先生', 'は', 'やさしい', 'です', 'が', '、', 'きびしい', 'です'], pt: 'O professor é gentil, mas rigoroso.' },
+      { pecas: ['ラファエル', 'は', '日本', 'の', 'ニュース', 'が', '少し', '分かる=わかる<分かる', 'ように', 'なりました'], pt: 'O Rafael passou a entender um pouco do noticiário japonês.' },
+      { pecas: ['じゅぎょう', 'に', 'おくれた<おくれる', 'こと', 'は', 'ありません<あります'], pt: 'Ele nunca chegou atrasado à aula.' },
+      { pecas: ['でも', '、', 'しゅくだい', 'を', 'わすれる', 'こと', 'が', 'あります'], pt: 'Mas às vezes ele esquece a lição de casa.' },
+    ],
+    perguntas: [
+      { pergunta: 'O que tem toda semana na turma do Tanaka?', certa: 'Prova', erradas: ['Redação', 'Excursão', 'Ditado'], apoio: 0 },
+      { pergunta: 'O que às vezes o Rafael esquece?', certa: 'A lição de casa', erradas: ['O livro', 'O caderno de kanji', 'O dinheiro do almoço'], apoio: 4 },
+    ],
+  },
+  'a2-15': {
+    titulo: 'A mãe do Rafael',
+    frases: [
+      { pecas: ['ラファエル', 'の', '母', 'は', 'ブラジル', 'で', '先生', 'を', 'しています'], pt: 'A mãe do Rafael é professora no Brasil.' },
+      { pecas: ['ラファエル', 'は', '前', 'は', 'よく', '母', 'に', 'しかられました<しかる'], pt: 'Antigamente, o Rafael levava muita bronca da mãe.' },
+      { pecas: ['でも', '、', '今', 'は', '毎週', '母', 'と', '電話', 'で', '話します=はなします<話す'], pt: 'Mas agora ele fala com a mãe por telefone toda semana.' },
+      { pecas: ['母', 'は', 'ラファエル', 'に', '早く=はやく<早い', '帰って=かえって<帰る', '来て=きて<来る', 'ほしい', 'です'], pt: 'A mãe quer que o Rafael volte logo.' },
+      { pecas: ['でも', '、', 'ラファエル', 'は', 'もう', '少し', '日本', 'に', 'いたい<います', 'です'], pt: 'Mas o Rafael quer ficar mais um pouco no Japão.' },
+    ],
+    perguntas: [
+      { pergunta: 'O que a mãe do Rafael faz?', certa: 'É professora', erradas: ['É médica', 'Tem uma padaria', 'É dona de casa'], apoio: 0 },
+      { pergunta: 'O que a mãe quer?', certa: 'Que o Rafael volte logo', erradas: ['Que o Rafael ligue mais', 'Visitar o Japão', 'Que o Rafael fique no Japão'], apoio: 3 },
+    ],
+  },
+  'a2-16': {
+    titulo: 'A Yamada se perdeu',
+    frases: [
+      { pecas: ['日曜日', '、', 'やまだ', 'さん', 'が', 'ラファエル', 'の', '店', 'へ', '来ました=きました<来る'], pt: 'No domingo, a Yamada foi à loja do Rafael.' },
+      { pecas: ['駅', 'を', '出て=でて<出る', '、', '右', 'へ', 'まがる', 'と', '、', '店', 'が', 'あります'], pt: 'Saindo da estação e virando à direita, fica a loja.' },
+      { pecas: ['でも', '、', 'やまだ', 'さん', 'は', '左', 'へ', 'まがって<まがる', 'しまいました<しまう'], pt: 'Mas a Yamada virou à esquerda.' },
+      { pecas: ['やまだ', 'さん', 'は', 'ラファエル', 'に', '電話', 'を', 'かけました<かける'], pt: 'A Yamada ligou para o Rafael.' },
+      { pecas: ['ラファエル', 'は', '駅', 'まで', 'むかえに<むかえる', '行きました=いきました<行く'], pt: 'O Rafael foi buscar a Yamada na estação.' },
+    ],
+    perguntas: [
+      { pergunta: 'Onde fica a loja?', certa: 'Saindo da estação, à direita', erradas: ['Saindo da estação, à esquerda', 'Em frente ao parque', 'Ao lado do banco, perto do correio'], apoio: 1 },
+      { pergunta: 'O que o Rafael fez?', certa: 'Buscou a Yamada na estação', erradas: ['Ligou para a Yamada', 'Esperou na loja', 'Mandou um mapa'], apoio: 4 },
+    ],
+  },
+  'a2-17': {
+    titulo: 'A janela aberta',
+    frases: [
+      { pecas: ['きのう', 'は', 'とても', 'さむかった<さむい', 'です'], pt: 'Ontem estava muito frio.' },
+      { pecas: ['ラファエル', 'は', 'まど', 'を', '開けた=あけた<開ける', 'まま', 'ねて<ねる', 'しまいました<しまう'], pt: 'O Rafael dormiu com a janela aberta.' },
+      { pecas: ['けさ', '、', 'かぜ', 'を', 'ひいて<ひく', 'しまいました<しまう'], pt: 'Hoje cedo, ele pegou um resfriado.' },
+      { pecas: ['だから', '、', '今日', 'は', '学校', 'に', '行かないで=いかないで<行く', '、', 'うち', 'で', 'ねて<ねる', 'います'], pt: 'Por isso, hoje não foi à escola e está deitado em casa.' },
+      { pecas: ['ラファエル', 'が', 'ねて<ねる', 'いる<います', 'あいだ', 'に', '、', 'やまだ', 'さん', 'から', '電話', 'が', 'ありました<あります'], pt: 'Enquanto o Rafael dormia, a Yamada ligou.' },
+    ],
+    perguntas: [
+      { pergunta: 'Por que o Rafael ficou resfriado?', certa: 'Dormiu com a janela aberta', erradas: ['Saiu na chuva', 'Dormiu sem cobertor', 'Tomou sorvete'], apoio: 1 },
+      { pergunta: 'O que o Rafael fez hoje?', certa: 'Está deitado em casa', erradas: ['Foi à escola', 'Foi ao médico perto da estação', 'Saiu com a Yamada'], apoio: 3 },
+    ],
+  },
+  'a2-18': {
+    titulo: 'O tufão',
+    frases: [
+      { pecas: ['テレビ', 'で', '、', 'あした', '台風', 'が', '来る=くる<来る', 'と', '言っていました=いっていました<言う'], pt: 'Na TV, disseram que amanhã vem um tufão.' },
+      { pecas: ['やまだ', 'さん', 'によると', '、', 'あした', 'は', '学校', 'が', '休み', 'です'], pt: 'Segundo a Yamada, amanhã não tem aula.' },
+      { pecas: ['でも', '、', 'コンビニ', 'は', '休み', 'じゃありません'], pt: 'Mas a konbini não fecha.' },
+      { pecas: ['ラファエル', 'は', '少し', 'しんぱい', 'です'], pt: 'O Rafael está um pouco preocupado.' },
+      { pecas: ['でも', '、', 'この', '台風', 'は', 'きょねん', 'の', '台風', 'ほど', '大きくない=おおきくない<大きい', 'そうです'], pt: 'Mas dizem que este tufão não é tão grande quanto o do ano passado.' },
+    ],
+    perguntas: [
+      { pergunta: 'O que disseram na TV?', certa: 'Amanhã vem um tufão', erradas: ['Vem um terremoto', 'Amanhã vai nevar', 'Hoje vem um tufão'], apoio: 0 },
+      { pergunta: 'Como é este tufão?', certa: 'Não é tão grande quanto o do ano passado', erradas: ['Muito mais forte que o tufão do ano passado', 'Igual ao do ano passado', 'O maior dos últimos anos'], apoio: 4 },
+    ],
+  },
+  'a2-19': {
+    titulo: 'O fim do curso',
+    frases: [
+      { pecas: ['もう', 'すぐに', 'たなか', '先生', 'の', 'クラス', 'が', '終わります=おわります<終わる'], pt: 'A turma do professor Tanaka já vai acabar.' },
+      { pecas: ['さいしょ', 'の', 'じゅぎょう', 'で', '、', 'ラファエル', 'は', 'みんな', 'の', '前', 'で', '歌', 'を', '歌わされました=うたわされました<歌う'], pt: 'Na primeira aula, o Rafael foi obrigado a cantar na frente de todos.' },
+      { pecas: ['とても', 'はずかしかった<はずかしい', 'です'], pt: 'Ele ficou com muita vergonha.' },
+      { pecas: ['でも', '、', 'その', 'じゅぎょう', 'で', 'やまだ', 'さん', 'と', '友だち', 'に', 'なりました'], pt: 'Mas nessa aula ficou amigo da Yamada.' },
+      { pecas: ['もっと', '写真', 'を', 'とれば<とる', 'よかった<いい'], pt: 'Ele devia ter tirado mais fotos.' },
+    ],
+    perguntas: [
+      { pergunta: 'O que o Rafael teve de fazer na primeira aula?', certa: 'Cantar na frente de todos', erradas: ['Se apresentar em japonês', 'Ler um texto', 'Cantar sozinho em casa'], apoio: 1 },
+      { pergunta: 'Com quem ele ficou amigo?', certa: 'Com a Yamada', erradas: ['Com o professor Tanaka', 'Com a Kimura', 'Com o gerente'], apoio: 3 },
+    ],
+  },
+};
+
+export const LEITURAS_DA_PROVA: Readonly<Record<string, TextoDoSimuladoLinhas>> = { ...DA_PROVA_A1, ...DA_PROVA_A2 };

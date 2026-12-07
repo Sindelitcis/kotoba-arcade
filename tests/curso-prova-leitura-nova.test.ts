@@ -22,8 +22,8 @@ import { deFrase, montarProva, type QuestaoDeFrase } from '../src/curso/prova';
 
 vi.setConfig({ testTimeout: 400_000 });
 
-/** Os níveis que já têm os textos novos (o A2 entra na segunda parte do P4-M2). */
-const NIVEIS = new Set(['A1']);
+/** Os níveis que já têm os textos novos (todos). */
+const NIVEIS = new Set(['A1', 'A2']);
 const CONTEUDO = UNIDADES.filter((u) => !u.revisao && NIVEIS.has(u.nivel));
 const SEMENTES = Array.from({ length: 12 }, (_, i) => `L${i}Q${i * 7}`);
 
