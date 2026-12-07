@@ -4,7 +4,7 @@ import { seededRng } from '../src/core/rng';
 import { emptySave } from '../src/core/save';
 import { DAY, review, newCard, type CardState } from '../src/core/srs';
 import { KANJI, WORDS } from '../src/content';
-import { foiApresentado } from '../src/core/ensino';
+import { foiApresentado, OPCOES_PRIMEIRA } from '../src/core/ensino';
 
 import {
   buildMap,
@@ -164,7 +164,7 @@ describe('cartas e perguntas', () => {
     expect(ask?.t).toBe('ask');
     expect(run.phase).toBe('question');
     expect(run.question!.apoio).toBe(true);
-    expect(run.question!.choices).toHaveLength(2);
+    expect(run.question!.choices).toHaveLength(OPCOES_PRIMEIRA);
     const key = run.question!.card;
     expect(parseCardKey(key).itemId).toBe(card.itemId);
     const events = run.answer(run.question!.answer, 800);

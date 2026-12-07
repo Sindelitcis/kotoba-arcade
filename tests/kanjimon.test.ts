@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cardKey, KANJI, WORDS } from '../src/content';
 import { seededRng } from '../src/core/rng';
-import { foiApresentado } from '../src/core/ensino';
+import { foiApresentado, OPCOES_PRIMEIRA } from '../src/core/ensino';
 import { apoiar } from '../src/core/questions';
 import { emptySave } from '../src/core/save';
 import { DAY, review, type CardState, newCard } from '../src/core/srs';
@@ -104,7 +104,8 @@ describe('perguntas', () => {
     cards[q.card] = newCard(T0);
     const pratica = apoiar(q, cards);
     expect(pratica.apoio).toBe(true);
-    expect(pratica.choices).toHaveLength(2);
+    expect(pratica.choices).toHaveLength(Math.min(OPCOES_PRIMEIRA, q.choices.length));
+    expect(pratica.choices.length).toBeLessThan(q.choices.length);
     expect(pratica.choices).toContain(q.answer);
     firmarTudo(cards);
     expect(apoiar(q, cards)).toMatchObject({ apoio: false, choices: q.choices });
@@ -140,13 +141,13 @@ describe('caçada', () => {
     expect(foiApresentado(data.cards, hunt.question.card)).toBe(true);
   });
 
-  it('a primeira pergunta é prática: duas alternativas, dica e nada de digitar', () => {
+  it('a primeira pergunta é prática: menos alternativas, dica e nada de digitar', () => {
     const { hunt } = setup();
     hunt.start();
     hunt.apresentou();
     expect(hunt.question.kind).toBe('kanji-meaning');
     expect(hunt.question.apoio).toBe(true);
-    expect(hunt.question.choices).toHaveLength(2);
+    expect(hunt.question.choices).toHaveLength(OPCOES_PRIMEIRA);
     expect(hunt.question.choices).toContain(hunt.question.answer);
     expect(hunt.question.dica.length).toBeGreaterThan(0);
     expect(hunt.question.typing).toBe(false);
