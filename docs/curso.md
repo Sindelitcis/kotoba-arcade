@@ -522,6 +522,13 @@ Tudo sai dos mesmos dados da lição, então o papel nunca fica diferente do sit
   parte, outra rodada. Antes, a trava não deixava passar nada, e o perfil TDAH ficava de 12 a 53 dias
   de estudo seguidos só revisando (quarta rodada da auditoria). Como as partes vêm em ordem, o que vem
   depois da parte de palavras também espera, e a tela diz isso.
+- **Frases do contraste e das notas:** cada item de contraste e cada nota das partes feitas ganha carta
+  (`frases-da-revisao.ts`, `f:con:` e `f:nota:`), nascendo vencendo do dia seguinte em diante, até 20
+  por dia (`sabida.ts`). No fim da rodada voltam 3 delas (até 8 quando vencidas há mais de 10 dias),
+  como lacuna de partícula (contraste) ou "lembrei" (nota). Não contam na fila nem no freio. A resposta
+  imediata da escuta não entra: com ela o tdah2 passou de 7 dias seguidos sem parte nova. O custo, medido
+  em P5-M8: o fim do A2 do perfil TDAH foi de 1694 a 1810 dias e o do tdah2, de 1701 a 1994 (decisão do
+  usuário: ensinar bem vale mais que a data). `tests/curso-frases-revisao.test.ts`.
 - **O que venceu há mais tempo:** um quinto de cada rodada (palavras, kanji e também os pontos de
   gramática) vai para o que venceu há mais tempo (`comAtrasados`), e o que venceu há mais de 10
   dias (`ATRASO_URGENTE`) passa na frente de tudo, até a rodada inteira, venha de onde vier na fila.

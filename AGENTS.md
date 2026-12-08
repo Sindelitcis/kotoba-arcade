@@ -142,6 +142,12 @@ valendo.
     - o Continuar traz antes a parte de unidade vencida com palavra, kanji ou ponto sem carta;
     - o ponto que vem assim vence uma hora depois do cartão.
   - **Leituras:** uma carta por par kanji e leitura (`leituras-por-par.ts`).
+  - **Frases do contraste e das notas** (`curso/frases-da-revisao.ts`): cada item de contraste e cada nota
+    das partes feitas vira carta e volta no fim da rodada, 3 por vez (até 8 quando vencidas há mais de
+    10 dias), sem entrar na fila nem no freio. A resposta imediata da escuta não volta: medida, ela
+    quebrava a guarda dos 7 dias sem parte nova. Isso encareceu a revisão (o fim do A2 do TDAH foi de
+    1694 para 1810 e do tdah2, de 1701 para 1994), por decisão do Rafael: ensinar bem vale mais que a
+    data em que o curso acaba.
   - **Testes de simulação:** os `curso-semanas` de `tests/` simulam o curso inteiro com
     `tests/aluno-simulado.ts`, inclusive com memória 6% pior que a do FSRS (perfil TDAH, dois
     calendários). Olham todos os dias (`conferirRetencao`): nada de tipo nenhum passa de 30 dias

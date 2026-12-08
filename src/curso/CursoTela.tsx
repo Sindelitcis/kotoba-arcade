@@ -62,6 +62,8 @@ import { contador } from './contador';
 import { minitesteDa } from './escrever';
 import { Pratica } from './pratica';
 import { AplicadaView, BlocoNovo, FraseDigitada } from './PartesNovas';
+import { FrasesDaRevisao } from './FrasesDaRevisao';
+import { semearFrases } from './frases-da-revisao';
 import type { LeituraAplicada } from './partes-novas';
 import './curso.css';
 
@@ -1361,10 +1363,10 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
   const digitar = gramatica.flatMap((g) => (g.tipo === 'digitar' ? [g] : []));
   // O cartão de reforço da carta que escapou muitas vezes (hoje.ts, `reforco`), antes das perguntas.
   const reforco = rev.reforco.flatMap((i) => cartaoDoItem(i, null, UNIDADES[0]!) ?? []);
-  type Fase = 'kana' | 'reforco' | 'itens' | 'escrever' | 'gramatica' | 'formas' | 'digitar' | 'montar' | 'fim';
+  type Fase = 'kana' | 'reforco' | 'itens' | 'escrever' | 'gramatica' | 'formas' | 'digitar' | 'montar' | 'frases' | 'fim';
   const depoisDe = (f: Fase): Fase => {
-    const ordem: Fase[] = ['kana', 'reforco', 'itens', 'escrever', 'gramatica', 'formas', 'digitar', 'montar', 'fim'];
-    const tem: Record<Fase, boolean> = { kana: rev.kana.length > 0, reforco: reforco.length > 0, itens: rev.itens.length > 0, escrever: rev.escrever.length > 0, gramatica: lacunas.length > 0, formas: formas.length > 0, digitar: digitar.length > 0, montar: montar.length > 0, fim: true };
+    const ordem: Fase[] = ['kana', 'reforco', 'itens', 'escrever', 'gramatica', 'formas', 'digitar', 'montar', 'frases', 'fim'];
+    const tem: Record<Fase, boolean> = { kana: rev.kana.length > 0, reforco: reforco.length > 0, itens: rev.itens.length > 0, escrever: rev.escrever.length > 0, gramatica: lacunas.length > 0, formas: formas.length > 0, digitar: digitar.length > 0, montar: montar.length > 0, frases: rev.frases.length > 0, fim: true };
     return ordem.slice(ordem.indexOf(f) + 1).find((x) => tem[x]) ?? 'fim';
   };
   const [fase, setFaseCru] = useState<Fase>(() => (rev.kana.length > 0 ? 'kana' : depoisDe('kana')));
@@ -1372,6 +1374,8 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
   // leva à lição. Gravado na hora, não num efeito: o Continuar pode vir no mesmo aperto de tecla.
   const marcarRevisada = () => {
     cursoSave().revisouEm = Date.now();
+    // As frases das partes feitas desde a última rodada ganham carta (frases-da-revisao.ts).
+    semearFrases(cursoSave(), app.data.cards, Date.now());
     commit();
   };
   const setFase = (f: Fase) => {
@@ -1436,7 +1440,8 @@ function RevisaoDeHojeTela({ onSair }: { onSair: () => void }) {
   if (fase === 'gramatica') return <CompletarView lacunas={lacunas} rotulo="Revisão de gramática" onFim={() => setFase(depoisDe('gramatica'))} />;
   if (fase === 'formas') return <FormasView unidade={UNIDADES.find((u) => u.ordem === ateOndeFoi(cursoSave())) ?? UNIDADES[0]!} pontos={[]} perguntas={formas} onFim={() => setFase(depoisDe('formas'))} />;
   if (fase === 'digitar') return <DigitarDaRevisao itens={digitar} onFim={() => setFase(depoisDe('digitar'))} />;
-  if (fase === 'montar') return <MontarDaRevisao itens={montar} onFim={() => setFase('fim')} />;
+  if (fase === 'montar') return <MontarDaRevisao itens={montar} onFim={() => setFase(depoisDe('montar'))} />;
+  if (fase === 'frases') return <FrasesDaRevisao frases={rev.frases} onFim={() => setFase('fim')} />;
   return (
     <div class="koma lc-quadro" data-testid="cs-revisao-fim">
       <div class="lc-conteudo">

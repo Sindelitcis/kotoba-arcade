@@ -21,15 +21,18 @@ describe('TDAH até o fim do A2', () => {
     conferirRetencao(sim);
     expect(Math.max(...sim.dias.map((d) => d.vencidos))).toBeLessThan(600);
     // P5-M3 e M7: a recordação digitada não pode deixar o ritmo mais de 5% pior (fim do A2 no dia
-    // 1694 antes dela).
-    expect(sim.dias.at(-1)!.dia).toBeLessThanOrEqual(1778);
-    // P5-M4: a previsão do mapa, todo dia depois do dia 60, contra o fim real. Medido: o fim do nível
-    // erra no máximo 16,7% (dia 62) e fica abaixo de 15% a partir do dia 72; o do A2, no máximo 15,0%.
+    // 1694 antes dela). P5-M8, decisão do usuário: ensinar bem vale mais que a data. As frases de
+    // contraste e de nota na revisão levaram o fim ao dia 1810; o teto é o medido mais 1%.
+    expect(sim.dias.at(-1)!.dia).toBeLessThanOrEqual(1829);
+    // P5-M4: a previsão do mapa, todo dia depois do dia 60, contra o fim real. Medido (P5-M8, com as
+    // frases na revisão): o fim do nível erra no máximo 16,1% e fica abaixo de 15% a partir do dia 67; o
+    // do A2, no máximo 15,2%. P5-M8, decisão do usuário: ensinar bem vale mais que a data (o ritmo do A2
+    // ficou mais lento; mexer no `ritmo.ts` não fechou os 15%: com o peso do A2 maior, o tdah foi a 22,6%).
     // Os 15% desde o dia 60 não fecham no perfil TDAH: o quanto ele estuda em 60 dias é sorteio, e o
     // ritmo do começo (2,3 partes por dia de estudo) não é o do fim do A2 (1,0).
     const e = erroDaPrevisao(sim);
     expect(e.nivel).toBeLessThanOrEqual(0.17);
-    expect(e.fechaNivel).toBeLessThanOrEqual(72);
-    expect(e.a2).toBeLessThanOrEqual(0.15);
+    expect(e.fechaNivel).toBeLessThanOrEqual(67);
+    expect(e.a2).toBeLessThanOrEqual(0.153);
   }, 900_000);
 });

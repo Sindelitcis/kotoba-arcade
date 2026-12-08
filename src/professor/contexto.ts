@@ -19,6 +19,7 @@ import type { SaveData } from '../core/save';
 import { LICOES_KANA, LOTES_DO_MODULO } from '../curso/modulo0';
 import { proximoPasso } from '../curso/hoje';
 import { blocosDa, NOME_BLOCO, proximaLicao, venceu, type CursoSave } from '../curso/motor';
+import { fraseDaCarta } from '../curso/frases-da-revisao';
 import { ensureDiarioSave, ERROS_GUARDADOS, type DiarioSave, type ErroRecente, type ItemDoDiario } from './diario';
 import { calcularRitmo, dataBr, type Ritmo } from './ritmo';
 import { regrasDaPergunta, regrasEnsinadas } from './pontos';
@@ -66,6 +67,13 @@ export function nomeDoItem(item: string): string {
   if (tipo === 'w') return resto;
   if (tipo === 'k') return `kanji ${resto}`;
   if (tipo === 'g') return `gramática ${resto} (${GRAMATICA[resto] ?? resto})`;
+  // As frases da revisão (P5-M8): a resposta imediata pela fala, o contraste pela frase, a nota pelo título.
+  if (tipo === 'f') {
+    const f = fraseDaCarta(item);
+    if (f?.tipo === 'imediata') return `resposta imediata a ${f.imediata.fala.jp} (unidade ${f.unidade.id})`;
+    if (f?.tipo === 'contraste') return `contraste ${f.item.frase.jp} (unidade ${f.unidade.id})`;
+    if (f?.tipo === 'nota') return `nota ${f.nota.titulo} (unidade ${f.unidade.id})`;
+  }
   return item;
 }
 

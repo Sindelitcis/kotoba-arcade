@@ -28,6 +28,7 @@ import { perguntasDeForma, type PerguntaDeForma } from './formas';
 import { seededRng, shuffle, type Rng } from '../core/rng';
 import { diaDe } from './tentativas';
 import { ehPendente, partePendente } from './pendentes';
+import { FRASES_DE_HOJE, frasesFeitas, type FraseDaRevisao } from './frases-da-revisao';
 
 /**
  * Kana por rodada: de 6 a 24, a metade do que venceu (`kanaDeHoje`). Cada pergunta de kana leva
@@ -117,7 +118,17 @@ export interface RevisaoDeHoje {
    * (`LAPSOS_DE_REFORCO`): a tela mostra o cartão de ensino deles antes das perguntas, com um aviso.
    */
   reforco: ItemPratica[];
+  /**
+   * As frases de escuta, de contraste e as notas vencidas (`frases-da-revisao.ts`), até
+   * `FRASES_DE_HOJE` (ou todas as urgentes, até `FRASES_URGENTES`). Vão no fim da rodada e não contam
+   * em `vencidos`, em `faltam` nem no tamanho da rodada: sozinhas, não chamam a revisão, e o freio é
+   * das palavras e dos kanji.
+   */
+  frases: FraseDaRevisao[];
 }
+
+/** Com frases vencidas há mais de `ATRASO_URGENTE`, a rodada leva todas elas, até isto. */
+export const FRASES_URGENTES = 8;
 
 /**
  * Esquecida tantas vezes ou mais (lapsos do FSRS), a carta ganha reforço: o cartão de ensino volta
@@ -298,9 +309,12 @@ export function revisaoDeHoje(save: CursoSave, cards: Cards, now: number): Revis
     escrever,
     pontos: comNivelAnterior(comAtrasados(pontos, np, (p) => cards[cartaDoPonto(p)]!.due, urgente), np, (p) => antes.pontos.has(p)),
   };
+  const vencidas = ate > 0 ? vencidos(frasesFeitas(save), (f) => f.carta, cards, now) : [];
+  const nf = Math.min(FRASES_URGENTES, Math.max(FRASES_DE_HOJE, vencidas.filter((f) => cards[f.carta]!.due < urgente).length));
+  const frases = comAtrasados(vencidas, nf, (f) => cards[f.carta]!.due, urgente).slice(0, nf);
   const total = kana.length + itens.length + pontos.length;
   const reforco = [...rodada.itens, ...escrever.map((e) => e.item)].filter((i) => (cards[i.carta]?.lapses ?? 0) >= LAPSOS_DE_REFORCO);
-  return { ...rodada, reforco, vencidos: total, vencidosKana: kana.length, faltam: total - tamanhoDaRodada(rodada), urgentes, urgentesKana, ...(volta ? { volta: true as const } : {}) };
+  return { ...rodada, reforco, frases, vencidos: total, vencidosKana: kana.length, faltam: total - tamanhoDaRodada(rodada), urgentes, urgentesKana, ...(volta ? { volta: true as const } : {}) };
 }
 
 /** Quantas perguntas a rodada tem. */

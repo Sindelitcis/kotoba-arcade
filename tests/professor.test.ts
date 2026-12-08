@@ -6,6 +6,7 @@ import { dayKey } from '../src/core/progress';
 import { emptySave } from '../src/core/save';
 import { blocosDa, ensureCursoSave } from '../src/curso/motor';
 import { LOTES_DO_MODULO } from '../src/curso/modulo0';
+import { frasesDaUnidade } from '../src/curso/frases-da-revisao';
 import { anotarPassos, anotarResposta, ensureDiarioSave, PAUSA_MAX_MS } from '../src/professor/diario';
 import { calcularRitmo, passosFeitos, passosTotais } from '../src/professor/ritmo';
 import { dominio, estruturaDoCurso, nomeDoItem, retratoDoAluno } from '../src/professor/contexto';
@@ -131,6 +132,18 @@ describe('contexto', () => {
     expect(nomeDoItem('w:名前')).toBe('名前');
     expect(nomeDoItem('k:山')).toBe('kanji 山');
     expect(nomeDoItem('g:desu')).toMatch(/^gramática desu/);
+  });
+
+  it('as frases da revisão (P5-M8) têm nome: a fala da resposta imediata, a frase do contraste, o título da nota', () => {
+    const todas = UNIDADES.flatMap(frasesDaUnidade);
+    for (const tipo of ['imediata', 'contraste', 'nota'] as const) expect(todas.some((f) => f.tipo === tipo)).toBe(true);
+    for (const f of todas) {
+      const nome = nomeDoItem(f.carta);
+      expect(nome).not.toBe(f.carta);
+      expect(nome).toContain(f.tipo === 'imediata' ? f.imediata.fala.jp : f.tipo === 'contraste' ? f.item.frase.jp : f.nota.titulo);
+      expect(nome).toContain(f.unidade.id);
+    }
+    expect(nomeDoItem('f:esc:nada:0')).toBe('f:esc:nada:0');
   });
 });
 

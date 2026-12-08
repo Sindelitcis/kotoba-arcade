@@ -4,14 +4,16 @@
  * Este teste trava o que o curso mede hoje, para não piorar: o pior atraso de cada calendário e a
  * maior sequência de dias de estudo sem parte nova. Leva uns 20 minutos cada.
  *
- * Medido em 07/12/2026 (com a revisão digitada de 15% e o resto da frente de retenção):
- * - calendário 42: pior atraso 33 dias (w:いらっしゃいませ, dia 2835), 12 dias de estudo sem parte nova,
- *   fim do A2 no dia 3118;
- * - calendário 7: pior atraso 29 dias (w:東口, dia 2264), 14 dias de estudo sem parte nova, fim do A2
- *   no dia 3283.
+ * Medido em 07/12/2026 (com a revisão digitada de 15%, o resto da frente de retenção e as frases do
+ * contraste e das notas na revisão, P5-M8):
+ * - calendário 42: pior atraso 35 dias, 15 dias de estudo sem parte nova, fim do A2 no dia 3223;
+ * - calendário 7: pior atraso 27 dias, 23 dias de estudo sem parte nova, fim do A2 no dia 3346.
+ * (Antes do P5-M8: 33 d e 12 dias; 29 d e 14 dias.) P5-M8, decisão do usuário: ensinar bem vale mais
+ * que a data; as frases novas na revisão tiram tempo das partes novas, e este perfil, que já não
+ * cabia, pagou o preço.
  *
  * O alvo da auditoria (nada acima de 25 dias, nunca mais de 7 dias sem parte nova) fica em aberto.
- * Nenhuma das três tentativas chegou lá: a urgência em 7 dias para tudo, só pôr na frente da rodada
+ * Nenhuma das quatro tentativas chegou lá (a última, de P5-M1 depois do P5-M8: pôr na frente da rodada o que venceu há 7 dias, com a rodada crescendo até 40, baixou o pior atraso a 30 e 25 dias, mas deixou 17 e 21 dias sem parte nova e 12 no tdah2, acima da guarda de 7): a urgência em 7 dias para tudo, só pôr na frente da rodada
  * o que venceu há 7 dias, e uma rodada maior para os vencidos há 7+ dias. Com memória 0,88 e 10 a 20
  * minutos por dia, a fila passa da capacidade das rodadas, e o que a encurta tira tempo das partes
  * novas: a melhor tentativa deu 30 dias e fez o perfil 0,94 (tdah2) passar do teto do fim do A2.
@@ -33,9 +35,9 @@ function conferir(sim: Simulacao, piorAtraso: number, semParteNova: number): voi
 
 describe('TDAH com memória 0,88 até o fim do A2', () => {
   it('calendário 42: o pior atraso e os dias sem parte nova não pioram', () => {
-    conferir(simularAluno({ dias: 3600, semente: 11, memoria: 0.88, ...calendarioTdah(42) }), 33, 12);
+    conferir(simularAluno({ dias: 3600, semente: 11, memoria: 0.88, ...calendarioTdah(42) }), 35, 15);
   }, 3_600_000);
   it('calendário 7: o pior atraso e os dias sem parte nova não pioram', () => {
-    conferir(simularAluno({ dias: 3600, semente: 5, memoria: 0.88, ...calendarioTdah(7) }), 29, 14);
+    conferir(simularAluno({ dias: 3600, semente: 5, memoria: 0.88, ...calendarioTdah(7) }), 27, 23);
   }, 3_600_000);
 });

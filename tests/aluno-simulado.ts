@@ -15,6 +15,7 @@ import { kanaDoLote, LOTES_DO_MODULO, perguntasDoLote, perguntasDosKana } from '
 import { aquecimentoDa, avaliarPonto, blocosDa, cartaDaPalavra, cartaDoPonto, cartasDoKanji, ensureCursoSave, itensAte, itensDaRevisao, itensDoBloco, itensDoMiniteste, leiturasVistas, proximaLicao, registrarBloco, registrarProva, soOVisto, type CursoSave, type ItemPratica } from '../src/curso/motor';
 import { Pratica } from '../src/curso/pratica';
 import { previsaoDoNivel } from '../src/curso/ritmo';
+import { avaliarFrase, formatoDaFrase, frasesFeitas, semearFrases } from '../src/curso/frases-da-revisao';
 
 const DIA = 86_400_000;
 const MIN = 60_000;
@@ -121,7 +122,17 @@ export function fazerRevisao(rev: RevisaoDeHoje, save: CursoSave, cards: Record<
       perguntas++;
     }
   }
+  // As frases de escuta, de contraste e as notas: ouvir ou ler a frase leva o tempo da digitada.
+  for (const f of rev.frases) {
+    const formato = formatoDaFrase(f);
+    avaliarFrase(cards, f, acerta(f.carta, formato === 'digitado' ? Infinity : formato), now());
+    perguntas++;
+    // O contraste é a lacuna de partícula, como a da gramática: conta como pergunta de escolher.
+    if (f.tipo !== 'contraste') digitadas++;
+  }
   save.revisouEm = now();
+  // O fim da rodada dá carta às frases das partes feitas desde a última (a tela faz o mesmo).
+  semearFrases(save, cards, now());
   return { perguntas, minutos: (perguntas - digitadas) * MIN_POR_PERGUNTA + digitadas * MIN_DIGITADA, maduras, madurasDigitadas: rev.escrever.length };
 }
 
@@ -300,6 +311,7 @@ export function atrasoDoDia(save: CursoSave, cards: Record<string, CardState>, n
   if (ate > 0) {
     for (const i of itensAte(ate)) olhar(i.carta, venceuParaRevisao);
     for (const u of UNIDADES) if (u.ordem <= ate) for (const g of u.gramatica) olhar(cartaDoPonto(g), pontoVenceuParaRevisao);
+    for (const f of frasesFeitas(save)) olhar(f.carta, venceuParaRevisao);
   }
   return { piorAtraso, cartaMaisAtrasada, maisDe30 };
 }
