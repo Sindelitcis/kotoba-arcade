@@ -657,10 +657,19 @@ test('gramática com a tabela de formas e o exercício de transformar', async ({
   await page.keyboard.press('Enter');
   for (let i = 1; i <= n; i++) {
     await expect(formas).toHaveAttribute('data-i', String(i));
-    marcas = await page.getByTestId('cs-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
-    await page.keyboard.press(String(marcas.indexOf(true) + 1));
+    const campo = page.getByTestId('cs-formas-texto');
+    const digitada = (await campo.count()) > 0;
+    if (digitada) {
+      // O item digitado de cada ponto: escreve a forma certa e confere.
+      await campo.fill((await campo.getAttribute('data-certa')) ?? '');
+      await page.getByTestId('cs-conferir').click();
+    } else {
+      marcas = await page.getByTestId('cs-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
+      await page.keyboard.press(String(marcas.indexOf(true) + 1));
+    }
     await expect(page.getByTestId('cs-retorno')).toContainText('Isso');
-    await page.keyboard.press('Enter');
+    if (digitada) await page.getByTestId('cs-seguir').click();
+    else await page.keyboard.press('Enter');
   }
   await expect(page.getByTestId('cs-intervalo')).toBeVisible();
 });

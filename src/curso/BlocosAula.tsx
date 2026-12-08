@@ -363,6 +363,7 @@ export function FormasView({ unidade, pontos, perguntas, onFim }: { unidade: Uni
               spellcheck={false}
               autoComplete="off"
               data-testid="cs-formas-texto"
+              data-certa={q.para.kana}
             />
             <p class="cs-ditado-kana" lang="ja">
               {texto.trim() ? lerRomaji(texto.trim()) : ' '}

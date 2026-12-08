@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './base';
-import { chavesDosKanji, firmarCartas, passarApresentacao, seguir } from './apoio';
+import { OPCOES_PRIMEIRA, chavesDosKanji, firmarCartas, passarApresentacao, seguir } from './apoio';
 
 // O jogo inteiro: com o curso aprovado, o fliperama não recorta pelo que o curso ensinou.
 test.use({ cursoFeito: true });
@@ -92,12 +92,12 @@ test('do fliperama para o primeiro combate com uma tecla: antes, as cartas novas
   await expect(page.getByTestId('rg-hp')).toContainText('40/40');
 });
 
-test('carta em prática pergunta com dica e duas opções, e acertar solta o efeito forte', async ({ page }) => {
+test('carta em prática pergunta com dica e as opções da primeira vez, e acertar solta o efeito forte', async ({ page }) => {
   await open(page);
   const before = await enemyHp(page);
   await page.locator('.rg-card.e-attack').first().click();
   await expect(page.getByTestId('rg-pratica')).toBeVisible();
-  await expect(page.locator('.choice')).toHaveCount(2);
+  await expect(page.locator('.choice')).toHaveCount(OPCOES_PRIMEIRA);
   await page.locator('[data-answer="yes"]').click();
   await expect(page.getByTestId('rg-echo')).toContainText('Golpe: 9 de dano');
   await seguir(page);

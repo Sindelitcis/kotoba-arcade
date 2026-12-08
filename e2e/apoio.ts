@@ -7,6 +7,9 @@ import { join } from 'node:path';
 import { expect, type Page } from '@playwright/test';
 import { KANA_TABLE } from '../src/core/kana';
 
+/** Quantas opções a primeira pergunta de uma coisa nova mostra, lida do código (core/ensino.ts importa json, que o Playwright não abre). */
+export const OPCOES_PRIMEIRA = Number(/export const OPCOES_PRIMEIRA = (\d+);/.exec(readFileSync(join(process.cwd(), 'src', 'core', 'ensino.ts'), 'utf8'))?.[1]);
+
 const SAVE_KEY = 'kotoba-arcade:save';
 /** A versão do save, lida do código (save.ts usa import.meta.env e não abre fora do Vite). */
 const SAVE_VERSION = Number(/export const SAVE_VERSION = (\d+);/.exec(readFileSync(join(process.cwd(), 'src', 'core', 'save.ts'), 'utf8'))?.[1]);

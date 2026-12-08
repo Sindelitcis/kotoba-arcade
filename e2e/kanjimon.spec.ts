@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './base';
-import { chavesDosKanji, firmarCartas, passarApresentacao, seguir } from './apoio';
+import { OPCOES_PRIMEIRA, chavesDosKanji, firmarCartas, passarApresentacao, seguir } from './apoio';
 
 // O jogo inteiro: com o curso aprovado, o fliperama não recorta pelo que o curso ensinou.
 test.use({ cursoFeito: true });
@@ -66,7 +66,7 @@ test('do fliperama para a caçada com uma tecla: primeiro os kanji novos são ap
   // Prática: dica, duas opções, sem digitar.
   await expect(page.getByTestId('km-pratica')).toBeVisible();
   await expect(page.getByTestId('km-dica')).not.toBeEmpty();
-  await expect(page.locator('.choice')).toHaveCount(2);
+  await expect(page.locator('.choice')).toHaveCount(OPCOES_PRIMEIRA);
   await expect(page.getByTestId('hearts').locator('.heart.on')).toHaveCount(5);
 });
 
