@@ -562,7 +562,7 @@ export const REGRAS: Readonly<Record<string, RegraDoPonto>> = {
     regra: 'A voz passiva diz que a ação aconteceu com alguém. Grupo 1: o último som passa para o som em a, mais れる: しかる → しかられる. Grupo 2: troque る por られる: ほめる → ほめられる. する → される. Quem fez vem com に. Também serve para algo que aconteceu contra a sua vontade: おとうとに ケーキを たべられました (meu irmão comeu o meu bolo, e eu fiquei no prejuízo).',
   },
   'te-hoshii': {
-    regra: 'A forma て mais ほしい é querer que alguém faça. A pessoa vem com に: あにに きて ほしいです (quero que meu irmão venha).',
+    regra: 'A forma て mais ほしい é querer que alguém faça. A pessoa vem com に: あにに きて ほしいです (quero que meu irmão venha). Como com たい, isso fala da sua vontade. Da vontade de outra pessoa, o japonês não fala como se soubesse por dentro: diz de fora, com がる (はは は わたしに かえって きて ほしがって います), com と思っています ou com そうです (ouvi dizer).',
   },
   garu: {
     regra: 'がる é só para sentimento, sensação e vontade de outra pessoa: de fora, você vê os sinais, e não o que ela sente por dentro. O adjetivo perde o い e ganha がる: さむい → さむがる, こわい → こわがる, ほしい → ほしがる. O mesmo vale para たい: したい → したがる. Na frase, quase sempre em がっています: いもうとは ねこを ほしがっています. Adjetivo que não é sentimento, como たかい, não ganha がる.',
