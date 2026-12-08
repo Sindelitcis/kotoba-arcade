@@ -825,7 +825,8 @@ export interface CursoSave {
  *    Mesma migração, com o retrato da 16.
  * 18: as melhorias de 05/12 puseram pontos novos (〜がする na a2-12, 〜させていただく na a2-19) e
  *    cartões das reações e frases curtas da conversa (えっと, あのう, どういたしまして, へえ,
- *    そうなんですか, じゃん, お大事に, また今度).
+ *    そうなんですか, じゃん, お大事に, また今度); a a1-01 ficou com 6 pontos (o の foi para a
+ *    a1-02) e o cartão de 人 = ひと foi para a a1-04.
  *    Mesma migração, com o retrato da 17.
  */
 export const VERSAO_DAS_PARTES = 18;

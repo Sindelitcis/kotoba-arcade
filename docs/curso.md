@@ -169,7 +169,8 @@ próxima parte; a tecla U mostra o mapa das unidades.
   (a2-19), com cena no diálogo, e os cartões das reações e frases curtas da conversa: えっと (a1-02),
   あのう (a1-04), どういたしまして (a1-08), へえ e そうなんですか (a1-19), じゃん (a2-01), お大事に e
   また今度 (a2-11); よね entrou na regra de よ e ね. Cada uma aparece em cena em 2 unidades ou mais,
-  com nota e no registro certo (`tests/curso-contexto-rodada6.test.ts`, P2-M7). A migração usa o
+  com nota e no registro certo (`tests/curso-contexto-rodada6.test.ts`, P2-M7). Na mesma versão, a
+  a1-01 ficou com 6 pontos: o の foi para a a1-02, e 人 (ひと), para a a1-04 (P1-M4). A migração usa o
   retrato da 17 (`retratos/partes-v17.json`).
 - **Partes novas da versão 11** (`partes-novas.ts`, `PartesNovas.tsx`, conteúdo em `content/curso/`):
   - **Contraste** (`contrastes.ts`): a mesma frase e a partícula que dá o sentido pedido; o erro
@@ -878,8 +879,11 @@ progressão e nas dúvidas (`tests/curso-cinco-pilares.test.ts`):
   kanji, e pede cartão para cada leitura até a unidade; ficam de fora, com o motivo no teste, as
   leituras de número e de dia do mês, 来 こ das formas de 来る, 何 なん na a1-01 (a nota de 何
   explica) e as palavras de leitura especial (大人, 一日, 時計, 上手...).
-- **Carga:** a a2-16 tinha 6 pontos; `aida` foi para a a2-17. Nenhuma unidade passa de 5 (a a1-01
-  tem 7, mas um deles é a lista de cumprimentos).
+- **Carga:** a a2-16 tinha 6 pontos; `aida` foi para a a2-17. Nenhuma unidade passa de 5, fora a
+  a1-01, com 6: o の foi para a a1-02, com えいご, だいがく e かた, as palavras que pedem の, e 人 (ひと)
+  foi para a a1-04, com あの人. Os outros pontos da a1-01 não saem sem estragar a unidade: です, は, か
+  e さん estão em toda frase de apresentação, os cumprimentos são do primeiro dia, e sem じゃありません
+  a prova da a1-01 fica sem lacuna de 4 opções (`tests/curso-carga.test.ts`).
 - **Gramática de conversa:** `kedo` (けど, a1-16), `te-kuremasenka` (〜てくれませんか e
   〜てもらえますか, a2-07), `chau` (〜ちゃう) e `o-kudasai` (お〜ください) na a2-09, `nakya` (なきゃ e
   ないと, a2-10), `koto-ga-aru` (às vezes, a2-14) e `you-to-suru` (〜ようとする, a2-15). O teste da

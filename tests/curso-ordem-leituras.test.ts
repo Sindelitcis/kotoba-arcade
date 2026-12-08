@@ -88,7 +88,7 @@ describe('cartão do kanji em duas camadas', () => {
     expect(historiaDoKanji(doKanji('a1-01', '生'))).toMatch(/plantinha/);
     expect(textoDoKanji(doKanji('a1-01', '生')).explicacao).toMatch(/plantinha/);
     // 人 = ひと é a segunda vez do 人: a história já veio no primeiro cartão.
-    expect(historiaDoKanji(doKanji('a1-01', '人', 'ひと'))).toBeUndefined();
+    expect(historiaDoKanji(doKanji('a1-04', '人', 'ひと'))).toBeUndefined();
     for (const u of UNIDADES)
       for (const k of u.kanji) {
         const h = historiaDoKanji(k);

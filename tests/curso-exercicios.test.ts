@@ -106,10 +106,12 @@ describe('completar', () => {
   });
 
   it('a primeira unidade só usa o que ela apresenta', () => {
-    // Re-revisão de 02/12: も passou para a unidade 2 (a 1 tinha 7 pontos).
+    // も e の ficam na unidade 2 (a 1 tinha 7 pontos).
     expect(gramaticaAte(1).has('も')).toBe(false);
     expect(gramaticaAte(2).has('も')).toBe(true);
-    expect([...gramaticaAte(1)].sort()).toEqual(['か', 'じゃありません', 'ではありません', 'です', 'の', 'は'].sort());
+    expect(gramaticaAte(1).has('の')).toBe(false);
+    expect(gramaticaAte(2).has('の')).toBe(true);
+    expect([...gramaticaAte(1)].sort()).toEqual(['か', 'じゃありません', 'ではありません', 'です', 'は'].sort());
   });
 
   it('frase sem peça de gramática para apagar não vira lacuna', () => {

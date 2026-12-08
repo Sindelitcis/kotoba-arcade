@@ -68,7 +68,7 @@ describe('a peça de gramática e o ponto que a ensina', () => {
 describe('leitura de kanji ainda não vista', () => {
   // 人 = ひと entra numa parte depois de 人 = じん: antes ひと já aparecia como alternativa errada.
   it('a leitura só vira alternativa depois da parte que a apresenta', () => {
-    const u = unidade('a1-01');
+    const u = unidade('a1-04');
     const hito = u.kanji.find((k) => k.k === '人' && k.leitura === 'ひと');
     expect(hito).toBeDefined();
     const id = itemDoKanji(hito!).id;
@@ -81,7 +81,7 @@ describe('leitura de kanji ainda não vista', () => {
     const depois = leiturasVistas(ensureCursoSave({}), { unidade: u, bloco: onde });
     expect(depois.has(id)).toBe(true);
     // Unidade aprovada na prova (sem pular os kanji): todas as leituras dela contam como vistas.
-    const aprovada = ensureCursoSave({ curso: { provas: { 'a1-01': { melhor: 1, aprovada: true, tentativas: 1 } } } });
+    const aprovada = ensureCursoSave({ curso: { provas: { 'a1-04': { melhor: 1, aprovada: true, tentativas: 1 } } } });
     expect(leiturasVistas(aprovada).has(id)).toBe(true);
   });
 });

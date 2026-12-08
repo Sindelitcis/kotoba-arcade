@@ -13,15 +13,14 @@ const DA_PROVA_A1: Readonly<Record<string, TextoDoSimuladoLinhas>> = {
   'a1-01': {
     titulo: 'O professor se apresenta',
     frases: [
-      { pecas: ['はじめまして'], pt: 'Muito prazer.' },
+      { pecas: ['みなさん', '、', 'はじめまして'], pt: 'Muito prazer, pessoal.' },
       { pecas: ['わたし', 'は', 'たなか', 'です'], pt: 'Eu sou o Tanaka.' },
       { pecas: ['日本人', 'です'], pt: 'Sou japonês.' },
-      { pecas: ['日本語', 'の', '先生', 'です'], pt: 'Sou professor de japonês.' },
-      { pecas: ['ブラジル人', 'じゃありません'], pt: 'Não sou brasileiro.' },
+      { pecas: ['先生', 'です'], pt: 'Sou professor.' },
       { pecas: ['よろしくおねがいします'], pt: 'Conto com vocês.' },
     ],
     perguntas: [
-      { pergunta: 'O que o Tanaka faz?', certa: 'É professor de japonês', erradas: ['É estudante de japonês', 'É funcionário de empresa', 'É estudante'], apoio: 3 },
+      { pergunta: 'O que o Tanaka faz?', certa: 'É professor', erradas: ['É estudante', 'É funcionário de empresa', 'É estudante de intercâmbio'], apoio: 3 },
       { pergunta: 'Qual é a nacionalidade do Tanaka?', certa: 'Japonês', erradas: ['Brasileiro', 'Chinês', 'Coreano'], apoio: 2 },
     ],
   },

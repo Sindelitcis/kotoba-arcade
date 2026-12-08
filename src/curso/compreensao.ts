@@ -14,7 +14,7 @@ export interface PerguntaDeCompreensao {
 export const COMPREENSAO: Readonly<Record<string, readonly PerguntaDeCompreensao[]>> = {
   'a1-01': [
     { pergunta: 'De onde o Rafael é?', certa: 'Do Brasil', erradas: ['Do Japão', 'Do Peru', 'Da China'], apoio: 2 },
-    { pergunta: 'O que o Rafael estuda?', certa: 'Japonês', erradas: ['Inglês, na universidade', 'Português', 'Chinês'], apoio: 3 },
+    { pergunta: 'O que o Rafael é?', certa: 'Estudante de intercâmbio', erradas: ['Professor', 'Funcionário de empresa', 'Médico'], apoio: 3 },
   ],
   'a1-02': [
     { pergunta: 'O que o senhor Tanaka faz?', certa: 'É professor de japonês', erradas: ['É estudante', 'É médico', 'É funcionário'], apoio: 0 },

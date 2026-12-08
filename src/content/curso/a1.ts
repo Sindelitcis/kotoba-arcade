@@ -18,17 +18,11 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 1,
     titulo: 'Prazer em conhecer',
     consigo: 'me apresentar: dizer meu nome, de onde sou e o que faço',
-    gramatica: ['desu', 'san', 'wa', 'ka', 'ja-arimasen', 'no', 'aisatsu'],
+    gramatica: ['desu', 'san', 'wa', 'ka', 'ja-arimasen', 'aisatsu'],
     kanji: [
       { k: '日', leitura: 'に', em: '日本' },
       { k: '本', leitura: 'ほん', em: '日本' },
       { k: '人', leitura: 'じん', em: '日本人' },
-      {
-        k: '人',
-        leitura: 'ひと',
-        em: '人',
-        muda: 'Quase todo kanji tem duas leituras. A chinesa (おんよみ, on\'yomi) aparece mais em palavras de vários kanji, como 日本人. A japonesa (くんよみ, kun\'yomi) é a palavra antiga do japonês: sozinho, 人 é ひと. Na maioria das vezes: kanji sozinho, leitura japonesa; em grupo, a chinesa.',
-      },
       { k: '国', leitura: 'くに', em: '国' },
       { k: '何', leitura: 'なに', em: '何人' },
       { k: '名', leitura: 'な', em: '名前' },
@@ -51,7 +45,6 @@ export const A1: readonly UnidadeEscrita[] = [
       'ブラジル|ブラジル|Brasil',
       'ブラジル人|ブラジルじん|brasileiro, brasileira',
       '国|くに|país',
-      '人|ひと|pessoa',
       '何人|なにじん|de que nacionalidade',
       '学生|がくせい|estudante',
       '先生|せんせい|professor, professora|Também é como se chama médico, advogado e qualquer mestre.',
@@ -64,7 +57,6 @@ export const A1: readonly UnidadeEscrita[] = [
       'よろしくおねがいします|よろしくおねがいします|conto com você|Não tem tradução direta: é pedir uma boa convivência daqui para frente.',
       'こちらこそ|こちらこそ|eu é que digo',
       '何|なに|o quê|Antes de som de t, d ou n, e em contas, vira なん: なんじ (que horas). O 何人 desta unidade é なにじん, "de que país"; contando pessoas, o mesmo 何人 se lê なんにん (unidade 9).',
-      'かた|かた|pessoa (educado)|Mais respeitoso que 人: あのかた é "aquela pessoa", falando de alguém de fora.',
       'おはようございます|おはようございます|bom dia|Até umas dez da manhã. Com amigos e família, só おはよう. No trabalho de meio período, é como se cumprimenta ao chegar, a qualquer hora.',
       'こんにちは|こんにちは|olá, boa tarde|Do fim da manhã ao fim da tarde, com quem não é da família nem do trabalho: o vizinho, o atendente. O は do fim se fala わ: é a partícula do assunto.',
       'こんばんは|こんばんは|boa noite (ao encontrar)|De noite, ao encontrar alguém. O は do fim se fala わ, como em こんにちは.',
@@ -74,8 +66,6 @@ export const A1: readonly UnidadeEscrita[] = [
       'すみません|すみません|com licença; desculpe|Chama alguém (o atendente, um desconhecido na rua), pede licença, pede desculpa por algo pequeno e agradece quando a pessoa teve trabalho por você.',
       'どなた|どなた|quem (educado)',
       'みなさん|みなさん|todos (vocês), pessoal',
-      'えいご|えいご|língua inglesa',
-      'だいがく|だいがく|universidade',
       'りゅうがくせい|りゅうがくせい|estudante de intercâmbio',
       'ええ|ええ|sim (jeito mais solto)',
       'どうぞ|どうぞ|por favor, fique à vontade (ao oferecer)',
@@ -108,7 +98,7 @@ export const A1: readonly UnidadeEscrita[] = [
     numero: 2,
     titulo: 'Números',
     consigo: 'dizer números, minha idade e meu telefone',
-    gramatica: ['numeros', 'nansai', 'mo'],
+    gramatica: ['numeros', 'nansai', 'mo', 'no'],
     kanji: [
       { k: '一', leitura: 'いち', em: '一' },
       { k: '二', leitura: 'に', em: '二' },
@@ -170,6 +160,9 @@ export const A1: readonly UnidadeEscrita[] = [
       'グラム|グラム|grama',
       'メートル|メートル|metro',
       'えっと|えっと|hum…, deixa eu ver|O som de quem pensa antes de responder. Ganha tempo sem deixar a conversa em silêncio.',
+      'かた|かた|pessoa (educado)|Mais respeitoso que ひと: りゅうがくせいのかた é "o estudante de intercâmbio", dito com respeito.',
+      'えいご|えいご|língua inglesa',
+      'だいがく|だいがく|universidade',
     ],
     notas: [
       {
@@ -285,6 +278,12 @@ export const A1: readonly UnidadeEscrita[] = [
       },
       { k: '高', leitura: 'たか', em: '高い' },
       { k: '安', leitura: 'やす', em: '安い', extra: true },
+      {
+        k: '人',
+        leitura: 'ひと',
+        em: '人',
+        muda: 'Quase todo kanji tem duas leituras. A chinesa (おんよみ, on\'yomi) aparece mais em palavras de vários kanji, como 日本人. A japonesa (くんよみ, kun\'yomi) é a palavra antiga do japonês: sozinho, 人 é ひと. Na maioria das vezes: kanji sozinho, leitura japonesa; em grupo, a chinesa.',
+      },
     ],
     palavras: [
       'いらっしゃいませ|いらっしゃいませ|seja bem-vindo (quem atende diz)|O funcionário diz quando o cliente entra; o cliente não responde.',
@@ -325,6 +324,7 @@ export const A1: readonly UnidadeEscrita[] = [
       '一本|いっぽん|um (coisa comprida: garrafa, caneta)|本 (ほん) conta coisa comprida, e o som muda: いっぽん, にほん, さんぼん, ろっぽん, はっぽん, じゅっぽん.',
       '三本|さんぼん|três (coisas compridas)',
       'あのう|あのう|hã…, com licença (para chamar)|Chama a atenção com jeito, antes de perguntar ou pedir algo. Não é o あの de "aquele": o う fica puxado.',
+      '人|ひと|pessoa',
     ],
     notas: [
       {

@@ -58,6 +58,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['たなか', 'さん', 'は', '先生', 'です'], pt: 'O senhor Tanaka é professor.' },
     { pecas: ['やまだ', 'さん', 'は', '会社員', 'です'], pt: 'A senhora Yamada é funcionária de empresa.' },
     { pecas: ['たなか', 'さん', 'は', '会社員', 'です'], pt: 'O senhor Tanaka é funcionário de empresa.' },
+    { pecas: ['たなか', 'さん', 'は'], fim: '？', pt: 'E o Tanaka?', nota: 'Só o assunto com は e o tom de pergunta: "e o Tanaka?". Serve para devolver a pergunta.' },
     { pecas: ['あなた', 'は', '先生', 'です'], pt: 'Você é professor.', nota: 'あなた existe, mas quase não se usa com quem você sabe o nome: o japonês chama a pessoa pelo nome (ラファエルさんは) ou tira o sujeito. Ele aparece em formulário, em pergunta de livro, e às vezes da esposa para o marido.' },
   ],
   ka: [
@@ -94,6 +95,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['はい', '、', 'ラファエル', 'です'], pt: 'Sim, sou o Rafael.', nota: 'Sem さん: é o próprio nome.' },
     { pecas: ['たなか', 'さん', 'は', '学生', 'です'], pt: 'O Tanaka é estudante.' },
     { pecas: ['やまだ', 'さん', 'は', '先生', 'です'], pt: 'A senhora Yamada é professora.' },
+    { pecas: ['やまだ', 'さん', 'は'], fim: '？', pt: 'E você, Yamada?', nota: 'Para devolver a pergunta, o japonês usa o nome com さん, e não あなた.' },
     { pecas: ['ラファエル', 'さん', 'は', 'ブラジル人', 'です'], pt: 'O Rafael é brasileiro.', nota: 'Falando de outra pessoa, o nome ganha さん.' },
   ],
 
@@ -104,6 +106,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['みなさん', '、', 'さようなら'], pt: 'Tchau, pessoal.' },
     { pecas: ['おやすみなさい', '、', '先生'], pt: 'Boa noite, professor.', nota: 'É o boa noite de quem vai dormir ou de quem se despede tarde da noite.' },
     { pecas: ['すみません', '、', 'ありがとうございます'], pt: 'Desculpe o incômodo, obrigado.' },
+    { pecas: ['すみません', '、', 'たなか', 'さん', 'は'], fim: '？', pt: 'Com licença, e o Tanaka?', nota: 'Quem chega e procura alguém diz só o nome com は: o resto fica no ar.' },
   ],
 
   /* Unidade 2 */

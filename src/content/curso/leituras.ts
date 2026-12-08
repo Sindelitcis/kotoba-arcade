@@ -20,7 +20,7 @@ const LEITURAS_A1: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['はじめまして'], pt: 'Muito prazer.' },
       { pecas: ['わたし', 'は', 'ラファエル', 'です'], pt: 'Eu sou o Rafael.' },
       { pecas: ['ブラジル人', 'です'], pt: 'Sou brasileiro.' },
-      { pecas: ['日本語', 'の', '学生', 'です'], pt: 'Sou estudante de japonês.' },
+      { pecas: ['りゅうがくせい', 'です'], pt: 'Sou estudante de intercâmbio.' },
       { pecas: ['よろしくおねがいします'], pt: 'Conto com você.' },
     ],
   },
