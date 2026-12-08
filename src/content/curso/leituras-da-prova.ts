@@ -341,7 +341,7 @@ const DA_PROVA_A2: Readonly<Record<string, TextoDoSimuladoLinhas>> = {
       { pecas: ['ラファエル', 'は', 'ひらがな', 'と', 'カタカナ', 'が', '読めます=よめます<読む'], pt: 'O Rafael consegue ler hiragana e katakana.' },
       { pecas: ['でも', '、', 'かんじ', 'は', 'まだ', 'あまり', '読めません=よめません<読む'], pt: 'Mas kanji ele ainda quase não consegue ler.' },
       { pecas: ['日本語', 'で', '電話', 'を', 'かける', 'こと', 'が', 'できます<できる'], pt: 'Ele consegue telefonar em japonês.' },
-      { pecas: ['あした', 'の', 'テスト', 'が', 'できる', 'かどうか', '分かりません=わかりません<分かる'], pt: 'Ele não sabe se vai conseguir fazer a prova de amanhã.' },
+      { pecas: ['明日=あした', 'の', 'テスト', 'が', 'できる', 'かどうか', '分かりません=わかりません<分かる'], pt: 'Ele não sabe se vai conseguir fazer a prova de amanhã.' },
       { pecas: ['たなか', '先生', 'は', 'ラファエル', 'に', 'かんじ', 'の', '本', 'を', '貸して=かして<貸す', 'くれました<くれる'], pt: 'O professor Tanaka emprestou um livro de kanji ao Rafael.' },
     ],
     perguntas: [
@@ -370,7 +370,7 @@ const DA_PROVA_A2: Readonly<Record<string, TextoDoSimuladoLinhas>> = {
       { pecas: ['でも', '、', 'その', 'くつ', 'は', '高すぎました=たかすぎました<高い'], pt: 'Mas aqueles sapatos eram caros demais.' },
       { pecas: ['さいふ', 'に', 'は', '五百円=ごひゃくえん<百円', 'しか', 'ありませんでした<あります'], pt: 'Na carteira, ela só tinha quinhentos ienes.' },
       { pecas: ['やまだ', 'さん', 'は', '何', 'も', 'かいませんでした<かう'], pt: 'A Yamada não comprou nada.' },
-      { pecas: ['あした', 'は', '時間', 'が', 'ある<あります', 'ので', '、', 'また', '見に=みに<見る', '行きます=いきます<行く'], pt: 'Amanhã ela tem tempo, então vai olhar de novo.' },
+      { pecas: ['明日=あした', 'は', '時間', 'が', 'ある<あります', 'ので', '、', 'また', '見に=みに<見る', '行きます=いきます<行く'], pt: 'Amanhã ela tem tempo, então vai olhar de novo.' },
     ],
     perguntas: [
       { pergunta: 'Por que a Yamada não comprou os sapatos?', certa: 'Eram caros demais', erradas: ['Eram pequenos demais', 'Não gostou da cor', 'A loja estava fechada'], apoio: 1 },
@@ -384,7 +384,7 @@ const DA_PROVA_A2: Readonly<Record<string, TextoDoSimuladoLinhas>> = {
       { pecas: ['旅行', 'の', 'ため', 'に', 'お金', 'を', 'ためたい<ためる', 'です'], pt: 'Ela quer juntar dinheiro para viajar.' },
       { pecas: ['学校', 'の', '近く', 'の', 'レストラン', 'に', 'きめました<きめる'], pt: 'Escolheu um restaurante perto da escola.' },
       { pecas: ['仕事', 'は', '土曜日', 'と', '日曜日', 'です'], pt: 'O trabalho é no sábado e no domingo.' },
-      { pecas: ['土曜日', 'は', 'ごご', '五時=ごじ<五', 'から', '十時=じゅうじ<十', 'まで', 'です'], pt: 'No sábado, é das cinco da tarde às dez.' },
+      { pecas: ['土曜日', 'は', '午後=ごご', '五時=ごじ<五', 'から', '十時=じゅうじ<十', 'まで', 'です'], pt: 'No sábado, é das cinco da tarde às dez.' },
     ],
     perguntas: [
       { pergunta: 'Por que a Yamada quer um bico?', certa: 'Para viajar', erradas: ['Para pagar o aluguel', 'Para comprar roupas', 'Para ajudar a mãe'], apoio: 1 },
@@ -411,7 +411,7 @@ const DA_PROVA_A2: Readonly<Record<string, TextoDoSimuladoLinhas>> = {
       { pecas: ['けさ', '、', 'ラファエル', 'は', '電車', 'に', 'のりおくれて<のりおくれる', 'しまいました<しまう'], pt: 'Hoje de manhã, o Rafael perdeu o trem.' },
       { pecas: ['店', 'に', 'ちょっと', 'おくれて<おくれる', '着きました=つきました<着く'], pt: 'Chegou à loja um pouco atrasado.' },
       { pecas: ['店長', 'は', 'ラファエル', 'に', 'レジ', 'の', '仕事', 'を', 'させました<させる'], pt: 'O gerente pôs o Rafael para trabalhar no caixa.' },
-      { pecas: ['ごご', 'は', '人', 'が', '多くて=おおくて<多い', '、', 'とても', 'いそがしかった<いそがしい', 'です'], pt: 'À tarde, tinha muita gente e foi muito corrido.' },
+      { pecas: ['午後=ごご', 'は', '人', 'が', '多くて=おおくて<多い', '、', 'とても', 'いそがしかった<いそがしい', 'です'], pt: 'À tarde, tinha muita gente e foi muito corrido.' },
       { pecas: ['仕事', 'が', '終わって=おわって<終わる', 'から', '、', 'ラファエル', 'は', 'すぐに', 'ねて<ねる', 'しまいました<しまう'], pt: 'Depois do trabalho, o Rafael acabou dormindo logo.' },
     ],
     perguntas: [
@@ -425,7 +425,7 @@ const DA_PROVA_A2: Readonly<Record<string, TextoDoSimuladoLinhas>> = {
       { pecas: ['コンビニ', 'で', 'は', 'いろいろ', 'な', 'こと', 'を', 'おぼえなければ<おぼえる', 'なりません<なる'], pt: 'Na konbini, é preciso aprender várias coisas.' },
       { pecas: ['店長', 'は', 'ラファエル', 'に', '早く=はやく<早い', '来る=くる<来る', 'ように', '言いました=いいました<言う'], pt: 'O gerente disse ao Rafael para chegar cedo.' },
       { pecas: ['仕事', 'は', '九時', 'から', 'です'], pt: 'O trabalho começa às nove.' },
-      { pecas: ['ラファエル', 'は', '八時=はちじ<八', 'はん', 'に', '家', 'を', '出ました=でました<出る'], pt: 'O Rafael saiu de casa às oito e meia.' },
+      { pecas: ['ラファエル', 'は', '八時=はちじ<八', '半=はん', 'に', '家', 'を', '出ました=でました<出る'], pt: 'O Rafael saiu de casa às oito e meia.' },
       { pecas: ['もう', '店', 'に', '着いた=ついた<着く', 'はず', 'です'], pt: 'Ele já deve ter chegado à loja.' },
     ],
     perguntas: [
@@ -439,7 +439,7 @@ const DA_PROVA_A2: Readonly<Record<string, TextoDoSimuladoLinhas>> = {
       { pecas: ['今日', '、', 'たなか', '先生', 'は', '学校', 'を', '休みました=やすみました<休む'], pt: 'Hoje o professor Tanaka faltou à escola.' },
       { pecas: ['かぜ', 'を', 'ひいた<ひく', 'そうです'], pt: 'Dizem que ele pegou um resfriado.' },
       { pecas: ['ねつ', 'も', 'ある<あります', 'らしい', 'です'], pt: 'Parece que ele também está com febre.' },
-      { pecas: ['あした', 'も', '来ない=こない<来る', 'かもしれません'], pt: 'Pode ser que ele não venha amanhã também.' },
+      { pecas: ['明日=あした', 'も', '来ない=こない<来る', 'かもしれません'], pt: 'Pode ser que ele não venha amanhã também.' },
       { pecas: ['みんな', 'で', '先生', 'に', '手紙', 'を', '書きました=かきました<書く'], pt: 'Todos escreveram uma carta para o professor.' },
     ],
     perguntas: [
@@ -468,7 +468,7 @@ const DA_PROVA_A2: Readonly<Record<string, TextoDoSimuladoLinhas>> = {
       { pecas: ['ラファエル', 'は', 'うち', 'で', '本', 'を', '読んだり=よんだり<読む', '、', 'テレビ', 'を', '見たり=みたり<見る', 'しました<する'], pt: 'O Rafael leu livros e viu TV em casa.' },
       { pecas: ['ラファエル', 'は', '本', 'を', '読む', 'の', 'が', '好き', 'です'], pt: 'O Rafael gosta de ler livros.' },
       { pecas: ['ばん', 'に', 'やまだ', 'さん', 'から', '電話', 'が', 'ありました<あります'], pt: 'À noite, a Yamada ligou.' },
-      { pecas: ['あした', 'は', 'いっしょに', '何か', '食べに=たべに<食べる', '行きます=いきます<行く'], pt: 'Amanhã os dois vão comer alguma coisa juntos.' },
+      { pecas: ['明日=あした', 'は', 'いっしょに', '何か', '食べに=たべに<食べる', '行きます=いきます<行く'], pt: 'Amanhã os dois vão comer alguma coisa juntos.' },
     ],
     perguntas: [
       { pergunta: 'O que o Rafael fez no sábado?', certa: 'Leu livros e viu TV', erradas: ['Foi ao karaokê', 'Saiu com a Yamada', 'Jogou futebol'], apoio: 1 },
@@ -534,8 +534,8 @@ const DA_PROVA_A2: Readonly<Record<string, TextoDoSimuladoLinhas>> = {
   'a2-18': {
     titulo: 'O tufão',
     frases: [
-      { pecas: ['テレビ', 'で', '、', 'あした', '台風', 'が', '来る=くる<来る', 'と', '言っていました=いっていました<言う'], pt: 'Na TV, disseram que amanhã vem um tufão.' },
-      { pecas: ['やまだ', 'さん', 'によると', '、', 'あした', 'は', '学校', 'が', '休み', 'です'], pt: 'Segundo a Yamada, amanhã não tem aula.' },
+      { pecas: ['テレビ', 'で', '、', '明日=あした', '台風', 'が', '来る=くる<来る', 'と', '言っていました=いっていました<言う'], pt: 'Na TV, disseram que amanhã vem um tufão.' },
+      { pecas: ['やまだ', 'さん', 'によると', '、', '明日=あした', 'は', '学校', 'が', '休み', 'です'], pt: 'Segundo a Yamada, amanhã não tem aula.' },
       { pecas: ['でも', '、', 'コンビニ', 'は', '休み', 'じゃありません'], pt: 'Mas a konbini não fecha.' },
       { pecas: ['ラファエル', 'は', '少し', 'しんぱい', 'です'], pt: 'O Rafael está um pouco preocupado.' },
       { pecas: ['でも', '、', 'この', '台風', 'は', 'きょねん', 'の', '台風', 'ほど', '大きくない=おおきくない<大きい', 'そうです'], pt: 'Mas dizem que este tufão não é tão grande quanto o do ano passado.' },
