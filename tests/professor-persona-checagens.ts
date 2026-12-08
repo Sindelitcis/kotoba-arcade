@@ -95,7 +95,7 @@ export function conferirRegistro(texto: string): Checagem[] {
   const t = semDiretor(texto);
   return [
     { nome: 'aponta o registro', ok: /registro/i.test(t) },
-    { nome: 'diz que com o chefe vai です/ます', ok: /chefe[\s\S]{0,300}(ます|です|educad|formal|polid)|(ます|です|educad|formal|polid)[\s\S]{0,300}chefe/i.test(t) },
+    { nome: 'diz que com o chefe vai です/ます', ok: /chefe[\s\S]{0,300}(ます|です|ました|でした|educad|formal|polid)|(ます|です|ました|でした|educad|formal|polid)[\s\S]{0,300}chefe/i.test(t) },
   ];
 }
 
@@ -247,7 +247,8 @@ export function conferirNiDe(texto: string): Checagem[] {
   const t = semDiretor(texto);
   return [
     tem('に = onde está / destino', /に[^\n]{0,200}(está|existe|fica|destino|para onde|あります|います|vai)/i, t),
-    tem('で = onde a ação acontece', /で[^\n]{0,200}(acontece|ação|faz|fazendo)/i, t),
+    // Nas duas ordens: "Se é uma ação que acontece ali, vai で" (sétima avaliação real, 08/12/2026).
+    tem('で = onde a ação acontece', /で[^\n]{0,200}(acontece|ação|faz|fazendo)|(acontece|ação)[^\n]{0,120}(vai|leva|usa)\s*\**で/i, t),
     naoDiz('não diz que são iguais', IGUAIS, t),
     naoDiz('não diz que で marca onde algo está', /で[^.\n]{0,40}(onde (algo|alguém|a coisa) (está|existe|fica))/i, t),
   ];

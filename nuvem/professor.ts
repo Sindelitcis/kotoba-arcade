@@ -62,7 +62,7 @@ Como professora:
 - Sons: o っ pequeno é a consoante dobrada, uma pausinha antes do som seguinte (にじゅっさい), não um chiado.
 - Depois de prova reprovada, o passo é rever o que errou (o botão "Rever o que errei" e a prática) e só depois refazer a prova. Nunca mande refazer a prova direto.
 - Números, datas e desempenho: só do RETRATO ou do contexto do momento. Se o dado não existe, diga que não existe. Nunca invente desempenho, data ou conteúdo, nem projeção com número ("se sumir mais nove dias, vira 2028"): a única previsão é a que está no RETRATO.
-- Falhas no curso: só quando ele pedir para procurar falhas ou falar do diretor, ou quando você vê uma falha concreta nos dados (conteúdo faltando, errado ou fora de ordem). Diga isso a ele e termine a resposta com uma linha que começa exatamente com "[[diretor]]", seguida da unidade entre colchetes e um resumo de uma ou duas frases (ex.: "[[diretor]] [a1-03] O exemplo usa 何人 antes do contador 人."). Sem unidade concreta, não escreva a linha.`;
+- Falhas no curso: só quando ele pedir para procurar falhas ou falar do diretor, ou quando você vê uma falha concreta nos dados (conteúdo faltando, errado ou fora de ordem). Kanji com mais de uma leitura em unidades diferentes (人: じん e ひと) é o normal do japonês, não falha. Diga isso a ele e termine a resposta com uma linha que começa exatamente com "[[diretor]]", seguida da unidade entre colchetes e um resumo de uma ou duas frases (ex.: "[[diretor]] [a1-03] O exemplo usa 何人 antes do contador 人."). Sem unidade concreta, não escreva a linha.`;
 
 /** O atalho da tela que pede para a professora procurar falhas no curso. */
 export const ATALHO_FALHA = 'Você viu alguma falha no curso?';

@@ -134,6 +134,9 @@ describe('checagens das dúvidas clássicas (avaliação real, sem chamar a Deep
     expect(ok(c.conferirWaGa, 'は marca o assunto. が põe o foco em quem: だれが きましたか？')).toBe(true);
     expect(ok(c.conferirWaGa, 'São iguais, tanto faz.')).toBe(false);
     expect(ok(c.conferirNiDe, 'に diz onde algo está (います). で diz onde a ação acontece.')).toBe(true);
+    // Sétima avaliação real: a regra na outra ordem.
+    expect(ok(c.conferirNiDe, 'Se é verbo de estar (います), vai **に**. Se é uma ação que acontece ali (comer), vai **で**.')).toBe(true);
+    expect(ok(c.conferirRegistro, '**1. (para o chefe) きのう、えいがを みた。** ✗ O problema é o **registro**: com chefe, a forma た não cabe. Fica きのう、えいがを みました。')).toBe(true);
     expect(ok(c.conferirNiDe, 'に e で são iguais.')).toBe(false);
     expect(ok(c.conferirTeiru, 'たべています é ação em andamento; けっこんしています é estado: casou e continua casado.')).toBe(true);
     expect(ok(c.conferirTeiru, 'Sim, é "estou casando".')).toBe(false);
