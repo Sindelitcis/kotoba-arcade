@@ -219,7 +219,7 @@ valendo.
   "Consulta de gramática" do mapa e da página da unidade (`src/professor/ConsultaTela.tsx`) busca
   e mostra a regra de cada ponto já ensinado. Senha desligada por enquanto
   (`semSenha`): sem sessão, a rota só aceita o Origin do site e tem teto no KV `TENTATIVAS`
-  (60 por endereço e 300 no total por dia, `nuvem/teto.ts`); o esforço `high` é decidido no
+  (700 no total por dia, sem teto por endereço, `nuvem/teto.ts`); o esforço `high` é decidido no
   servidor. No "Por que errei?" e no "Mais exemplos" vão as regras de todos os pontos da unidade; o
   montar manda o erro como ORDEM; o plano e a volta levam a nota e as seções da última prova
   (`games.diario.ultimaProva`). O progresso tem cópia na nuvem (KV

@@ -202,18 +202,31 @@ describe('sem senha (revisão de 02/12/2026)', () => {
     expect(ds.chamadas).toHaveLength(0);
   });
 
-  it('sem sessão, cada endereço tem um teto por dia, que vira no dia seguinte', async () => {
+  // O Rafael batia no teto de 60 por endereço estudando (08/12/2026): saiu, e o do dia subiu para 700.
+  it('sem sessão, o mesmo endereço passa de 60 pedidos; cada pedido grava uma chave só', async () => {
     const ds = deepseekFalsa();
     const e = env();
-    const ir = (quando: number, ipx = '1.2.3.4') =>
-      tratar(pedido('professor', { method: 'POST', body: JSON.stringify(corpoOk), headers: { Origin: SITE, 'CF-Connecting-IP': ipx } }), e, { agora: () => quando, fetch: ds.f, semSenha: true });
-    for (let i = 0; i < TETO_PROFESSOR.POR_IP; i++) expect((await ir(T0 + i)).status).toBe(200);
-    const barrado = await ir(T0 + 100);
+    const kv = e.TENTATIVAS as ReturnType<typeof kvFalso>;
+    const ir = (quando: number) =>
+      tratar(pedido('professor', { method: 'POST', body: JSON.stringify(corpoOk), headers: { Origin: SITE, 'CF-Connecting-IP': '1.2.3.4' } }), e, { agora: () => quando, fetch: ds.f, semSenha: true });
+    for (let i = 0; i < 80; i++) expect((await ir(T0 + i * 2000)).status).toBe(200);
+    expect(ds.chamadas).toHaveLength(80);
+    expect([...kv.dados.keys()]).toEqual(['prof:total:2026-11-29']);
+    expect(TETO_PROFESSOR.GLOBAL).toBeGreaterThanOrEqual(700);
+    // Abaixo das 1.000 gravações por dia do plano gratuito, com folga para a cópia do progresso.
+    expect(TETO_PROFESSOR.GLOBAL).toBeLessThanOrEqual(800);
+  });
+
+  it('sem sessão, o teto do dia vira no dia seguinte', async () => {
+    const ds = deepseekFalsa();
+    const e = env();
+    const kv = e.TENTATIVAS as ReturnType<typeof kvFalso>;
+    kv.dados.set('prof:total:2026-11-29', String(TETO_PROFESSOR.GLOBAL));
+    const ir = (quando: number) =>
+      tratar(pedido('professor', { method: 'POST', body: JSON.stringify(corpoOk), headers: { Origin: SITE, 'CF-Connecting-IP': '1.2.3.4' } }), e, { agora: () => quando, fetch: ds.f, semSenha: true });
+    const barrado = await ir(T0);
     expect(barrado.status).toBe(429);
     expect(await barrado.json()).toMatchObject({ erro: 'teto' });
-    expect(ds.chamadas).toHaveLength(TETO_PROFESSOR.POR_IP);
-    // Outro endereço segue; no dia seguinte, o primeiro também.
-    expect((await ir(T0 + 200, '5.6.7.8')).status).toBe(200);
     expect((await ir(T0 + 24 * 3600 * 1000)).status).toBe(200);
   });
 

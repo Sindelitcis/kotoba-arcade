@@ -192,7 +192,8 @@ no console.
 - O professor e a cópia do progresso ficam atrás da mesma senha da Conversa (cookie de sessão).
 - Senha desligada por enquanto (`semSenha` em `functions/api/[[rota]].ts`): a professora abre sem
   sessão, mas aí só aceita pedido com `Origin` do próprio site (ou de `ORIGENS`) e conta no KV
-  `TENTATIVAS` (`nuvem/teto.ts`): 60 pedidos por endereço por dia e 300 no total por dia (UTC).
+  `TENTATIVAS` (`nuvem/teto.ts`): 700 pedidos no total por dia (UTC), uma gravação no KV por pedido. O
+  teto por endereço saiu, porque o Rafael batia nele estudando.
   Passou do teto, 429 `{ erro: 'teto' }` e a tela avisa que ela volta amanhã. Pedido inválido não
   conta. Com sessão, não há teto. A cópia do progresso continua pedindo sessão.
 - O navegador só manda mensagens `user` e `assistant`; a persona (`PERSONA`) é do servidor.
