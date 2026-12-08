@@ -19,10 +19,14 @@ describe('TDAH, outro calendário, até o fim do A2', () => {
     // frases na revisão): o fim do nível erra no máximo 20,7% e fica abaixo de 15% a partir do dia 167;
     // o do A2, no máximo 27,5%, a partir do dia 251 (P5-M8, decisão do usuário: ensinar bem vale mais
     // que a data; por que 15% não fecha: curso-semanas-tdah.test.ts).
+    // Depois de juntar as frentes (Formas e Palavras em uso digitadas, escrita livre, a v18) o fim do
+    // A2 ficou no dia 1964 (melhor que 1994), mas o ritmo do começo diverge mais do ritmo do fim: o
+    // nível erra no máximo 23,3% (a partir do dia 174) e o A2, 31,0% (a partir do dia 258). Tetos: o
+    // medido mais 1%, pela mesma decisão do usuário. Pior atraso 26 d, 7 dias sem parte nova.
     const e = erroDaPrevisao(sim);
-    expect(e.nivel).toBeLessThanOrEqual(0.21);
-    expect(e.fechaNivel).toBeLessThanOrEqual(167);
-    expect(e.a2).toBeLessThanOrEqual(0.276);
-    expect(e.fechaA2).toBeLessThanOrEqual(251);
+    expect(e.nivel).toBeLessThanOrEqual(0.235);
+    expect(e.fechaNivel).toBeLessThanOrEqual(176);
+    expect(e.a2).toBeLessThanOrEqual(0.313);
+    expect(e.fechaA2).toBeLessThanOrEqual(261);
   }, 900_000);
 });

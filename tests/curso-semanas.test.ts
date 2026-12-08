@@ -105,7 +105,9 @@ describe('volta depois de duas semanas parado', () => {
     // Com a fila acima da trava (`FREIO_TRAVA`), a palavra nova espera ela baixar: uns 5 dias de
     // estudo, com a gramática e a leitura seguindo. Uma semana, no máximo; antes da trava eram 3,
     // mas a fila do fim do A2 crescia sem limite (curso-semanas-a2 e curso-semanas-tdah).
-    expect(primeira).toBeLessThanOrEqual(7);
+    // Depois de juntar as frentes (Formas e Palavras em uso digitadas, escrita livre, a v18) a revisão
+    // dura mais por dia e a primeira parte nova vem no oitavo dia de estudo: teto 8.
+    expect(primeira).toBeLessThanOrEqual(8);
     // O freio das palavras fica ligado poucos dias, não semanas (com a trava, uns 4).
     expect(volta.slice(0, 30).filter((d) => d.freioDasPalavras).length).toBeLessThanOrEqual(7);
   });

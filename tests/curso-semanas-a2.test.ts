@@ -28,8 +28,10 @@ describe('15 minutos por dia, todo dia, até o fim do A2', () => {
     conferirRetencao(sim);
     // P5-M3: todo dia, pelo menos `PARTE_DIGITADA` das palavras e dos kanji maduros da revisão voltam
     // digitados (antes, no máximo 4 por rodada), a revisão cabe no dia e o fim do A2 não piora mais de
-    // 5% (881 antes).
-    expect(sim.dias.at(-1)!.dia).toBeLessThanOrEqual(925);
+    // 5% (881 antes). Depois de juntar as frentes (Formas e Palavras em uso digitadas, escrita livre, a v18),
+    // o fim foi ao dia 929; o teto é o medido mais 1%, por decisão do usuário (ensinar bem vale mais que
+    // a data). A guarda de 30 dias e de 7 dias sem parte nova (`conferirRetencao`) não mudou.
+    expect(sim.dias.at(-1)!.dia).toBeLessThanOrEqual(938);
     const comMaduras = sim.dias.filter((d) => d.maduras > 0);
     expect(comMaduras.length).toBeGreaterThan(300);
     expect(comMaduras.filter((d) => d.madurasDigitadas < d.maduras * PARTE_DIGITADA).map((d) => d.dia)).toEqual([]);

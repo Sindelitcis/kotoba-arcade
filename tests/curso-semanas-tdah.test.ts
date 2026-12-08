@@ -22,8 +22,11 @@ describe('TDAH até o fim do A2', () => {
     expect(Math.max(...sim.dias.map((d) => d.vencidos))).toBeLessThan(600);
     // P5-M3 e M7: a recordação digitada não pode deixar o ritmo mais de 5% pior (fim do A2 no dia
     // 1694 antes dela). P5-M8, decisão do usuário: ensinar bem vale mais que a data. As frases de
-    // contraste e de nota na revisão levaram o fim ao dia 1810; o teto é o medido mais 1%.
-    expect(sim.dias.at(-1)!.dia).toBeLessThanOrEqual(1829);
+    // contraste e de nota na revisão levaram o fim ao dia 1810; o teto era o medido mais 1%.
+    // Depois de juntar as frentes (Formas e Palavras em uso digitadas, escrita livre, a v18) o fim foi
+    // ao dia 1849; o teto é de novo o medido mais 1%, pela mesma decisão. Pior atraso 27 d, 5 dias sem
+    // parte nova, previsão (15%) como antes.
+    expect(sim.dias.at(-1)!.dia).toBeLessThanOrEqual(1867);
     // P5-M4: a previsão do mapa, todo dia depois do dia 60, contra o fim real. Medido (P5-M8, com as
     // frases na revisão): o fim do nível erra no máximo 16,1% e fica abaixo de 15% a partir do dia 67; o
     // do A2, no máximo 15,2%. P5-M8, decisão do usuário: ensinar bem vale mais que a data (o ritmo do A2
