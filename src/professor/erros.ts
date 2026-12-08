@@ -125,6 +125,7 @@ export function unidadeDoItem(item: string): Unidade | undefined {
   const resto = item.slice(i + 1);
   // O texto da leitura da unidade (g:leitura:a1-04), na seção de leitura da prova.
   if (tipo === 'g' && resto.startsWith('escuta:')) return UNIDADES.find((u) => u.id === resto.slice('escuta:'.length));
+  if (tipo === 'g' && resto.startsWith('prova-leitura:')) return UNIDADES.find((u) => u.id === resto.slice('prova-leitura:'.length));
   if (tipo === 'g' && resto.startsWith('leitura:')) return UNIDADES.find((u) => u.id === resto.slice('leitura:'.length));
   if (tipo === 'g') return UNIDADES.find((u) => u.gramatica.includes(resto));
   if (tipo === 'k') {

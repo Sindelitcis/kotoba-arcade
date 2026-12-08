@@ -79,11 +79,14 @@ describe('conferência da resposta: as respostas reais guardadas', () => {
       }
     }
     // Antes: 5 longas (r3: 158 e 154; r6: 178, 154 e 152) e 3 com kanji de fora (新幹線 na r5 e na
-    // r6, com 予約 e 席; 形 na r5).
-    expect(antes).toBe(8);
+    // r6, com 予約 e 席; 形 na r5). O P1-M4 mudou os kanji de unidade: 名前 (cinco respostas) e 千百
+    // (duas) já não estão ensinados nas sondas do início do A1, então essas 9 respostas reais passaram
+    // a contar como kanji de fora (o conteúdo das respostas guardadas não mudou).
+    expect(antes).toBe(17);
     // A de 新幹線(しんかんせん) da r6 sai só com a troca por kana; as outras 7 pedem a reescrita (a da
-    // r5 escreveu 新幹線 sem leitura); nenhuma resposta boa pede.
-    expect(semReescrita).toBe(RESPOSTAS.length - 7);
+    // r5 escreveu 新幹線 sem leitura); nenhuma resposta boa pede. Das 9 novas
+    // (名前, 千百), a troca por kana resolve 7, e só 2 pedem a reescrita: 9 no total, não 7.
+    expect(semReescrita).toBe(RESPOSTAS.length - 9);
   });
 
   it('新幹線(しんかんせん), 予約(よやく) e 席(せき) viram kana sem pedido novo, inclusive em 席を予約する', async () => {
