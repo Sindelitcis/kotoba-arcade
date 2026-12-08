@@ -57,9 +57,8 @@ describe('nenhum texto volta a um dia que já passou', () => {
     ...Object.entries(LEITURAS_DA_PROVA).map(([id, l]) => [`prova ${id}`, l.frases] as [string, typeof l.frases]),
     ...Object.entries(LEITURAS_DO_SIMULADO).flatMap(([id, ls]) => ls.map((l, i) => [`simulado ${id} ${i}`, l.frases] as [string, typeof l.frases])),
   ];
-  // O texto longo do simulado do N4 é da frente prova (leituras-simulado.ts): fica aqui até ela pôr o
-  // sábado antes do domingo, e o segundo teste cobra tirar daqui quando estiver em ordem.
-  const ESPERA_FRENTE_PROVA = new Set(['simulado a2-20 5']);
+  // Textos que ainda esperam ordem certa (nenhum hoje); o segundo teste cobra tirar daqui quando entrar em ordem.
+  const ESPERA_FRENTE_PROVA = new Set<string>();
   const voltas = (frases: readonly { pecas: readonly string[] }[]) => {
     const problemas: string[] = [];
     let ultimo = -1;
