@@ -33,7 +33,7 @@ const primeiraPalavra = (pt: string) => {
   while (i < ws.length - 1 && PULA.has(ws[i]!)) i++;
   return ws[i]!;
 };
-const NOMES = /^(o|no|do|meu|seu|isso|isto|aquilo|tudo|muito|pouco|cada|este|esse|aquele|ano|dinheiro|mundo|quarto|trabalho|carro|tempo|livro|dia|como|quando|ônibus|pão|filho|irmão|amigo|caminho|vento|banho|correio|vizinho|preço|metrô|médico|avô|pássaro|ladrão|hashi|são|quanto|obrigado|sério|lixo|terno|mesmo|aprovado|seguindo|apertando|outro)$/u;
+const NOMES = /^(o|no|do|meu|seu|isso|isto|aquilo|tudo|muito|pouco|cada|este|esse|aquele|ano|dinheiro|mundo|quarto|trabalho|carro|tempo|livro|dia|como|quando|ônibus|pão|filho|irmão|amigo|caminho|vento|banho|correio|vizinho|preço|metrô|médico|avô|pássaro|ladrão|hashi|são|quanto|obrigado|sério|lixo|terno|mesmo|aprovado|seguindo|apertando|outro|claro)$/u;
 const daAuditoria = (pt: string) => {
   const w = primeiraPalavra(pt);
   return /^(sou|estou|estava|fui|vou|tenho|tive|quero|gosto|posso|sei|acho|moro|preciso|eu)$/u.test(w) || (/ei$/u.test(w) && w.length > 3) || (/[^a]o$/u.test(w) && !NOMES.test(w));
@@ -115,4 +115,34 @@ describe('わたしの com meu/minha', () => {
     const recusas = meu.filter(({ e }) => !avisoDasFaladas(conferirFrase(`わたしの${semPontos(e.kana)}`, e)).includes('わたしは pode sair')).map(({ e }) => e.pt);
     expect(recusas).toEqual([]);
   });
+});
+
+/**
+ * Reauditoria do pilar 4 (rodada 8): a régua de cima copiava a lista do código e deixava passar a
+ * cauda. Lista fixa, escrita à mão: a palavra de tempo na frente ("Semana passada", "No dia 2", "De
+ * manhã", "Às vezes"), trabalho/como como verbo e o "eu" no meio são 1ª pessoa; "Foi ontem à noite.",
+ * "Claro." e a 3ª pessoa não são.
+ */
+describe('primeiraPessoa: lista fixa da reauditoria', () => {
+  const sim = [
+    'Trabalho num banco.', 'Trabalho meio período numa konbini.', 'Às vezes trabalho também no domingo.',
+    'Não como muito peixe.', 'Semana passada vi um filme.', 'Mês passado fui ao Japão.',
+    'Ano passado nadei no mar.', 'Ano passado eu fui ao Japão.', 'No dia 2 estou livre.',
+    'No dia 4 estou ocupado.', 'De manhã acordo e tomo banho.', 'De manhã tomo café.',
+    'Semana que vem não tenho compromisso.', 'Chapéu eu não quero.', 'Sou brasileiro.',
+    'Hoje estou ocupado.', 'Moro em Tóquio.', 'Ontem comi sushi.', 'Eu cozinho.', 'Me mudo mês que vem.',
+    'Todo dia estudo japonês.', 'À noite leio um livro.', 'Depois de tomar café, trabalho.',
+    'Desculpe, essa pessoa eu não conheço.', 'Em janeiro volto ao Brasil.', 'Toda manhã acordo às sete.',
+  ];
+  const nao = [
+    'Foi ontem à noite.', 'Claro.', 'Ele é professor.', 'Você é estudante?', 'Vamos comer.',
+    'Me empreste a caneta.', 'O trabalho é difícil.', 'Como vai?', 'O livro é caro.', 'Semana que vem ele vem.',
+    'A loja abre às nove.', 'Ela trabalha num banco.', 'Tanaka mora em Osaka.', 'Está frio hoje.',
+    'A konbini fica pertinho da estação.', 'No outono, o ar é limpo.', 'Você se importa se eu fumar?',
+    'Minha mãe sempre diz para eu comer verdura.', 'O japonês não é tão difícil quanto eu pensava.', 'trabalho',
+    'No meio do quarto tem uma mesa.', 'Vem comigo.', 'Ele e eu somos amigos.', 'dia primeiro (do mês)',
+    'como eu pensava, no fim das contas',
+  ];
+  it.each(sim)('%s é 1ª pessoa', (pt) => expect(primeiraPessoa(pt)).toBe(true));
+  it.each(nao)('%s não é 1ª pessoa', (pt) => expect(primeiraPessoa(pt)).toBe(false));
 });

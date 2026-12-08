@@ -117,6 +117,7 @@ valendo.
     e na prova (`tests/curso-romaji-n.test.ts`).
   - Recusa o kanji de outro sentido (`GRAFIAS_DE_OUTRA`, `HOMOFONOS`, `semGrafiaDeOutroSentido`).
   - Katakana digitado em hiragana vale, com aviso.
+  - わたしは na frente vale quando o português fala da própria pessoa (`primeiraPessoa`).
   - Avisa quando a frase está no casual e o pedido era polido.
 - **Memória** (FSRS).
   - **Nota pelo formato:** 2 ou 3 opções conta como difícil, em todo lugar. Nos passos de
