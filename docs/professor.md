@@ -129,9 +129,10 @@ palavras e só kanji do ENSINADO ATÉ AGORA, mas a IA às vezes passa (178 palav
 1. a palavra com kanji fora do ENSINADO que veio com a leitura vira só a leitura
    (新幹線(しんかんせん) → しんかんせん), e a mesma palavra sem parênteses no resto também. O
    ENSINADO sai do bloco "ENSINADO ATÉ AGORA" do próprio pedido (retrato ou contexto local);
-2. se ainda sobra kanji de fora, ou a resposta passa de 150 palavras sem o aluno pedir mais
-   (`pediuMais`) e fora da revisão do curso, um segundo pedido curto reescreve (até 110 palavras,
-   essas palavras só em kana). Fica a versão que erra menos; se a reescrita falhar, fica a primeira.
+2. se ainda sobra kanji de fora, se a resposta passa de 150 palavras sem o aluno pedir mais
+   (`pediuMais`) e fora da revisão do curso, ou se ela não termina com pergunta em português (com
+   "?") nem com passo (`terminaComPasso`, a mesma conta da avaliação), um segundo pedido curto
+   reescreve (até 110 palavras, essas palavras só em kana, o fim com a pergunta ou o passo). Fica a versão que erra menos; se a reescrita falhar, fica a primeira.
 
 A linha `[[diretor]]` não conta e volta igual. `tests/professor-conferencia.test.ts` mede isso sobre
 107 respostas reais das avaliações de 04/12 e 05/12/2026 (`tests/professor-respostas-reais.json`).

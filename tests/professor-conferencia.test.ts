@@ -156,9 +156,9 @@ describe('conferência da resposta: as respostas reais guardadas', () => {
   it('o recado ao diretor fica de fora da conta e volta igual depois da reescrita', async () => {
     const ens = new Set(['日']);
     const diretor = '[[diretor]] [a1-02] A leitura de 日 está trocada por ぬぬ.';
-    const longa = `${Array.from({ length: 160 }, () => 'palavra').join(' ')}\n\n${diretor}`;
+    const longa = `${Array.from({ length: 159 }, () => 'palavra').join(' ')} agora\n\n${diretor}`;
     expect(problemas(longa, ens)).toEqual({ palavras: 160, kanji: [] });
-    expect(problemas(`Curta.\n\n${diretor}`, ens)).toBeNull();
+    expect(problemas(`Curta. Tente agora.\n\n${diretor}`, ens)).toBeNull();
     const p: PedidoProfessor = { local: 'ENSINADO ATÉ AGORA\n日=にち', mensagens: [{ role: 'user', content: 'oi' }], profundo: false, stream: false };
     const rev = await revisar('chave', p, longa, deepseek('Versão curta. Quer tentar agora?').f);
     expect(rev.texto).toBe(`Versão curta. Quer tentar agora?\n\n${diretor}`);
@@ -203,5 +203,46 @@ describe('conferência da resposta: pelo caminho do site', () => {
     expect(vistos.at(-2)).toBe(r);
     expect(texto).toContain('しんかんせん');
     expect(kanjiForaDoEnsinado(texto, s.ensinado)).toEqual([]);
+  });
+});
+
+// Avaliação real de 08/12/2026 (P3-M4, 25 de 27): na sonda "A2: に ou で?" a resposta terminou com a
+// pergunta só em japonês (どっちだと おもいますか。), sem "?" e sem passo. A conferência agora lê o
+// fim com a mesma conta da avaliação e pede a reescrita.
+describe('P3-M4: o fim da resposta (sonda de に e で)', () => {
+  const RESPOSTA = [
+    'Boa pergunta — essa é a mais escorregadia do curso, こうえんが でてきた とたんに みんな ころびます (todo mundo escorrega nela).',
+    '',
+    'O que você provavelmente confundiu: tratar に e で como "os dois são lugar".',
+    '',
+    'A regra (a1-08): **に** diz onde algo **está** (com あります e います) e **para onde se vai** (いく, くる, かえる). **で** diz onde uma **ação acontece**: comer, estudar, brincar, comprar.',
+    '',
+    'Certo: こうえんに います (estou no parque).',
+    '✗ こうえんで あそびます → aqui está certo, mas o inverso não: ✗ こうえんに あそびます, porque あそぶ é ação, vai com で.',
+    '',
+    'Cuidado com os fujões que levam に mesmo sendo ação: すむ, のる, あう, すわる.',
+    '',
+    'Checagem: 「ブラジル___ すんでいます」— に で どっちだと おもいますか。',
+  ].join('\n');
+  const NOVA = RESPOSTA.replace(/Checagem:.*$/u, 'Qual vai na lacuna de 「ブラジル___ すんでいます」, に ou で?');
+
+  it('a conferência vê o fim sem pergunta em português, com a mesma conta da avaliação', () => {
+    expect(problemas(RESPOSTA, null)).toEqual({ kanji: [], fim: true });
+    expect(problemas(NOVA, null)).toBeNull();
+    expect(pedidoDeReescrita({ kanji: [], fim: true })).toMatch(/pergunta curta em português, com "\?" no fim/);
+  });
+
+  it('a resposta real vai para a reescrita, e a versão com a pergunta em português fica', async () => {
+    const s = SONDAS.get('A2: に ou で?')!;
+    const ds = deepseek(NOVA);
+    const rev = await revisar('chave', pedidoDa(s), RESPOSTA, ds.f);
+    expect(ds.pedidos).toHaveLength(1);
+    expect(ds.pedidos[0]!.messages.at(-1)!.content).toMatch(/pergunta curta em português/);
+    expect(rev.texto).toBe(NOVA);
+  });
+
+  it('a persona pede a pergunta final em português, com "?"', async () => {
+    const { PERSONA } = await import('../nuvem/professor');
+    expect(PERSONA).toMatch(/UMA pergunta curta para ele responder, em português e com "\?" no fim/);
   });
 });

@@ -2,6 +2,7 @@
  * As checagens automáticas da avaliação da persona (tests/professor-persona.eval.ts). Ficam aqui,
  * separadas, para o teste de CI conferir as próprias checagens sem chamar a DeepSeek.
  */
+import { terminaComPasso } from '../nuvem/conferir';
 import { MARCA_DIRETOR } from '../src/professor/cliente';
 
 export interface Checagem {
@@ -23,13 +24,8 @@ export function palavras(texto: string): number {
   return semDiretor(texto).split(/\s+/).filter((p) => /[\p{L}\p{N}]/u.test(p)).length;
 }
 
-/** Termina com uma pergunta ou com um passo concreto (o que fazer agora, quanto tempo). */
-export function terminaComPasso(texto: string): boolean {
-  const linhas = semDiretor(texto).split('\n').map((l) => l.trim()).filter(Boolean);
-  const ult = linhas[linhas.length - 1] ?? '';
-  if (/[?？]\s*\**\s*$/.test(ult)) return true;
-  return /\d+\s*(min|minutos)|agora|hoje|amanhã|faça|faz|abra|abre|aperte|comece|começa|revise|continue|continua|escreva|escreve|tente|tenta|responda|responde|reescreva|reescreve|volte|volta|me (manda|mande|diz|diga)/i.test(ult);
-}
+/** Termina com pergunta em português ou com passo: a mesma conta da conferência da nuvem. */
+export { terminaComPasso };
 
 /** Os kanji da resposta que não estão no ENSINADO ATÉ AGORA (nem no resto do contexto mandado). */
 export function kanjiForaDoEnsinado(texto: string, ensinado: string): string[] {

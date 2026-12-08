@@ -107,6 +107,18 @@ export function trocarPorKana(texto: string, ensinados: Set<string> | null): str
   return diretor ? `${novo}\n\n${diretor}` : novo;
 }
 
+/**
+ * Termina com uma pergunta em português (com "?") ou com um passo concreto (o que fazer agora, quanto
+ * tempo). A pergunta só em japonês (どっちだと おもいますか。) não conta: o iniciante pode não ler
+ * que é com ele (avaliação real de 08/12/2026, sonda de に e で). A avaliação usa esta mesma função.
+ */
+export function terminaComPasso(texto: string): boolean {
+  const linhas = separarDiretor(texto).corpo.split('\n').map((l) => l.trim()).filter(Boolean);
+  const ult = linhas[linhas.length - 1] ?? '';
+  if (/[?？]\s*\**\s*$/.test(ult)) return true;
+  return /\d+\s*(min|minutos)|agora|hoje|amanhã|faça|faz|abra|abre|aperte|comece|começa|revise|estude|estuda|pratique|pratica|continue|continua|escreva|escreve|tente|tenta|responda|responde|reescreva|reescreve|volte|volta|me (manda|mande|diz|diga)/i.test(ult);
+}
+
 /** O aluno pediu uma resposta mais longa: aí o teto de palavras não vale. */
 export const pediuMais = (pergunta: string): boolean => /mais (detalhe|detalhes|longo|longa|complet)|detalhad|aprofund|explica(r)? melhor|com calma|passo a passo/i.test(pergunta);
 
@@ -114,23 +126,28 @@ export interface Problemas {
   /** Palavras, quando passa do teto. */
   palavras?: number;
   kanji: string[];
+  /** Não termina com pergunta em português nem com passo. */
+  fim?: true;
 }
 
 export function problemas(texto: string, ensinados: Set<string> | null, semTeto = false): Problemas | null {
   const n = contarPalavras(texto);
   const kanji = kanjiDeFora(texto, ensinados);
   const longa = !semTeto && n > TETO_PALAVRAS;
-  if (!longa && !kanji.length) return null;
-  return { ...(longa ? { palavras: n } : {}), kanji };
+  const fim = !terminaComPasso(texto);
+  if (!longa && !kanji.length && !fim) return null;
+  return { ...(longa ? { palavras: n } : {}), kanji, ...(fim ? { fim: true as const } : {}) };
 }
 
-/** Quanto a resposta erra: kanji de fora pesa mais que palavra a mais. */
-export const peso = (p: Problemas | null): number => (p ? p.kanji.length * 1_000 + Math.max(0, (p.palavras ?? 0) - TETO_PALAVRAS) : 0);
+/** Quanto a resposta erra: kanji de fora pesa mais que palavra a mais, e o fim sem pergunta fica no meio. */
+export const peso = (p: Problemas | null): number => (p ? p.kanji.length * 1_000 + (p.fim ? 100 : 0) + Math.max(0, (p.palavras ?? 0) - TETO_PALAVRAS) : 0);
 
 /** O pedido de reescrita, mandado depois da resposta (o aluno não vê). */
 export function pedidoDeReescrita(p: Problemas): string {
   const o: string[] = [];
   if (p.palavras) o.push(`em até ${ALVO_PALAVRAS} palavras (a sua tem ${p.palavras}): corte o que ele não perguntou e junte frases, sem perder a correção nem o exemplo principal`);
   if (p.kanji.length) o.push(`sem estes kanji, que ele ainda não aprendeu: ${p.kanji.join(' ')}. Escreva essas palavras só em kana, sem o kanji e sem parênteses (termo de gramática também: forma た, nunca た形)`);
-  return `(Aviso do site, não do aluno.) Reescreva a sua última resposta ${o.join('; e ')}. Mantenha o mesmo tom e o mesmo fim (o passo concreto ou a pergunta). Responda só com a nova versão, sem comentar a troca e sem a linha [[diretor]].`;
+  if (p.fim) o.push('terminando com UMA pergunta curta em português, com "?" no fim (a frase em japonês do exercício vai dentro dela), ou com UM passo concreto do que fazer agora');
+  const fim = p.fim ? '' : ' e o mesmo fim (o passo concreto ou a pergunta)';
+  return `(Aviso do site, não do aluno.) Reescreva a sua última resposta ${o.join('; e ')}. Mantenha o mesmo tom${fim}. Responda só com a nova versão, sem comentar a troca e sem a linha [[diretor]].`;
 }
