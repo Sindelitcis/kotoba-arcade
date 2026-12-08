@@ -24,10 +24,10 @@ real (situações de quem mora e trabalha no Japão) cruzado com o JLPT. O curso
 sons), o A1 (N5) e o A2 (N4), 20 unidades em cada nível. O plano e o detalhe de tudo estão em
 [docs/curso.md](docs/curso.md).
 
-**Objetivo agora:** a auditoria dos 5 pilares respondeu SIM em 05/12/2026: o curso é completo, do zero
-ao N4, sem precisar de fonte externa, e nenhum pilar tem bloqueante. As notas ficaram em 9 (1), 9 (2),
-8 (3), 8,5 (4) e 8,5 (5). O que sobra são as melhorias anotadas nos relatórios de
-`D:\Rafael\Documents\Rafael\auditoria-5-pilares-2026-12-05-rodada5`, `-rodada6` e `-rodada7`. Qualquer mudança
+**Objetivo agora:** as melhorias das rodadas 5 a 7 foram feitas (`D:\Rafael\Documents\Rafael\melhorias-2026-12-05\relatorio.md`),
+e a auditoria da rodada 8 respondeu SIM em 08/12/2026: o curso é completo, do zero ao N4, sem precisar de
+fonte externa, e nenhum pilar tem bloqueante. As notas ficaram em 9,5 (1), 9 (2), 8,5 (3), 9 (4) e 9 (5).
+O que sobra são as melhorias baixas anotadas em `D:\Rafael\Documents\Rafael\auditoria-5-pilares-2026-12-08-rodada8`. Qualquer mudança
 grande no curso pede nova auditoria pelo método de "Regras de trabalho", "Auditorias", para o SIM continuar
 valendo.
 
