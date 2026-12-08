@@ -213,8 +213,80 @@ const OUTRAS_RESPOSTAS: Readonly<Record<string, readonly (readonly string[])[]>>
   '質問はございますか。': [['ご質問=ごしつもん', 'は', 'ございます', 'か']],
 };
 
+/** Palavras do começo do português que não dizem quem faz (Hoje estou..., Não tenho..., E aí, não fui). */
+const ABRE_PT = new Set(['não', 'sim', 'amanhã', 'hoje', 'ontem', 'já', 'agora', 'depois', 'antes', 'sempre', 'também', 'talvez', 'provavelmente', 'finalmente', 'só', 'jamais', 'nunca', 'aí', 'e', 'mas', 'então', 'ainda', 'logo', 'claro']);
+/** Verbos na 1ª pessoa que o fim não entrega (sou, vou, fiz, vi). */
+const EU_PT = new Set(['sou', 'estou', 'vou', 'tenho', 'sei', 'dou', 'posso', 'quero', 'faço', 'digo', 'ouço', 'peço', 'vejo', 'leio', 'durmo', 'consigo', 'venho', 'vim', 'fui', 'fiz', 'tive', 'estive', 'pude', 'quis', 'pus', 'vi', 'li', 'trago', 'perco', 'meço', 'sigo', 'sinto', 'subo', 'saio', 'caio', 'ando', 'mando', 'entendo', 'compreendo', 'pretendo', 'aprendo', 'respondo', 'recomendo', 'acendo', 'prendo', 'vendo']);
+/** Palavras com o fim de verbo na 1ª pessoa (-o, -i, -ei) que não são verbo (ou não na 1ª pessoa). */
+const NAO_VERBO_PT = /^(o|no|do|ao|meu|seu|teu|isso|isto|aquilo|disso|nisso|daquilo|tudo|muito|pouco|cada|este|esse|aquele|mesmo|outro|todo|ano|quando|quanto|como|sério|terno|lixo|dinheiro|mundo|quarto|carro|tempo|livro|dia|filho|amigo|caminho|vento|banho|correio|vizinho|preço|metrô|médico|avô|pássaro|obrigado|aqui|ali|daqui|senhor|hashi|tipo|cheiro|trabalho|bom|que)$/u;
+
+/**
+ * O português está na 1ª pessoa do singular ("Sou brasileiro.", "Hoje estou ocupado.", "Me mudo mês
+ * que vem.", "Eu cozinho.")? Então o sujeito que o japonês deixou de fora é "eu", e わたしは na frente
+ * continua certo. "Ele é...", "Você é...", "Vamos..." e o pedido ("Me empreste...") não são.
+ */
+export function primeiraPessoa(pt: string): boolean {
+  // Cada trecho entre vírgulas: "Mesmo caro, eu compro." e "Outro dia, fui à embaixada." também são.
+  return pt.split(/[,;]/u).some(trechoNaPrimeira);
+}
+
+function trechoNaPrimeira(pt: string): boolean {
+  const ws = pt.toLowerCase().replace(/[.!?¿¡:"“”]/gu, ' ').split(/\s+/u).filter(Boolean);
+  let i = 0;
+  while (i < ws.length - 1 && ABRE_PT.has(ws[i]!)) i++;
+  if (ws[i] === 'eu') return true;
+  if (ws[i] === 'me') i++;
+  const w = ws[i];
+  if (!w) return false;
+  if (EU_PT.has(w)) return true;
+  // -ndo é o gerúndio (seguindo, apertando); -ai, -ói e -ui são a 3ª pessoa (sai, dói, possui).
+  if (NAO_VERBO_PT.test(w) || /(ão|ndo|ado|ido|ai|ói|ui)$/u.test(w)) return false;
+  // Presente (moro, trabalho, gosto), passado (comprei, machuquei, comi, dormi), futuro (irei).
+  return /[^e]ei$/u.test(w) || /^\p{L}{2,}[oi]$/u.test(w);
+}
+
+/** O português começa por meu/minha (Meu pai é..., Minha boca dói): わたしの na frente vale. */
+const deMeu = (pt: string) => /^(meu|minha|meus|minhas)\s/iu.test(pt.trim());
+
+/** Abertura antes de quem fala: はい、わたしは... e それで、わたしは... */
+const ABRE_JP = new Set(['はい', 'いいえ', 'ええ', 'うん', 'ううん', 'それで', 'だから', 'ですから', 'でも', 'それから', 'そして', 'それに', 'じゃあ', 'じゃ', 'では', 'しかし', 'あのう', 'あの', 'すみません']);
+
+const WATASHI: Peca = { t: 'わたし', kana: 'わたし' };
+const PECA_WA: Peca = { t: 'は', kana: 'は' };
+const PECA_NO: Peca = { t: 'の', kana: 'の' };
+
+/**
+ * Com o português na 1ª pessoa, a frase com わたしは que o modelo não tem: no começo, depois de はい、,
+ * いいえ、 ou de uma conjunção, ou depois da palavra de tempo do começo (きのうわたしは...). Com meu/minha,
+ * わたしの antes do primeiro nome (わたしの父は...). Antes só valia tirar o わたしは do modelo, nunca pôr
+ * (oitava rodada da auditoria, pilar 4, B1).
+ */
+function comQuemFala(ps: readonly Peca[], e: Exemplo): Peca[][] {
+  if (ps.some((p) => QUEM.has(p.t) || p.t === 'ぼく')) return [];
+  const out: Peca[][] = [];
+  if (primeiraPessoa(e.pt)) {
+    const lugares = [0];
+    if (ps[0] && (ABRE_JP.has(ps[0].t) || TEMPO_SEM_PARTICULA.has(ps[0].t))) lugares.push(1);
+    for (const k of lugares) out.push([...ps.slice(0, k), WATASHI, PECA_WA, ...ps.slice(k)]);
+  }
+  if (deMeu(e.pt)) out.push([WATASHI, PECA_NO, ...ps]);
+  return out;
+}
+
 /** Os moldes que valem para a frase: cada ordem certa, com e sem わたしは (ou あなたは). */
 export function moldesDaFrase(e: Exemplo): Molde[] {
+  return moldesComQuem(e).map((m) => m.molde);
+}
+
+/** Os moldes, cada um dizendo se pôs o わたしは (ou わたしの) que o modelo não tem, para o aviso. */
+function moldesComQuem(e: Exemplo): { molde: Molde; posto: boolean }[] {
+  const out: { molde: Molde; posto: boolean }[] = [];
+  for (const m of moldesBase(e)) out.push({ molde: m, posto: false });
+  for (const ordem of ordensAceitas(e)) for (const ps of comQuemFala(pecasNaOrdem(e, ordem), e)) out.push({ molde: vagasDe(ps, e), posto: true });
+  return out;
+}
+
+function moldesBase(e: Exemplo): Molde[] {
   const out: Molde[] = [];
   for (const outra of OUTRAS_RESPOSTAS[e.jp] ?? [])
     out.push(
@@ -238,11 +310,11 @@ export function moldesDaFrase(e: Exemplo): Molde[] {
 
 /** A frase digitada vale? `null` se não; se sim, com as partículas escritas como se fala. */
 export function conferirFrase(digitado: string, e: Exemplo): Conferencia | null {
-  for (const m of moldesDaFrase(e)) {
-    const c = casar(digitado, m);
+  for (const { molde, posto } of moldesComQuem(e)) {
+    const c = casar(digitado, molde);
     if (!c) continue;
     const k = katakanaEmHiragana(digitado, e.pecas);
-    return k.length > 0 ? { ...c, katakana: k } : c;
+    return { ...c, ...(k.length > 0 ? { katakana: k } : {}), ...(posto ? { quemFala: true } : {}) };
   }
   return null;
 }

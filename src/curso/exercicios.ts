@@ -314,6 +314,8 @@ export interface Conferencia {
   faladas: string[];
   /** As palavras em katakana que vieram em hiragana (こーひー por コーヒー): valem, com aviso. */
   katakana?: string[];
+  /** Veio com わたしは (ou わたしの) que o modelo deixa de fora: vale, com aviso. */
+  quemFala?: boolean;
 }
 
 /**
@@ -382,5 +384,6 @@ export function avisoDasFaladas(c: Conferencia | null): string {
   if (ps.length > 0) out += ` Só um detalhe: a partícula se escreve ${ps.map((p) => `${p} (soa ${SOM_DA_PARTICULA[p]})`).join(' e ')}.`;
   const k = c.katakana ?? [];
   if (k.length > 0) out += ` ${k.join(' e ')} se ${k.length > 1 ? 'escrevem' : 'escreve'} em katakana.`;
+  if (c.quemFala) out += ' わたしは pode sair: em japonês quase sempre se deixa de fora.';
   return out;
 }

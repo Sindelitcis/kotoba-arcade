@@ -632,10 +632,14 @@ function EscreverView({ unidade, onFim }: { unidade: Unidade; onFim: Fim }) {
  */
 export function FraseDigitada({ e, respondida, onResposta }: { e: Exemplo; respondida: boolean; onResposta: (ok: boolean, dada: string) => void }) {
   const [texto, setTexto] = useState('');
+  const [aviso, setAviso] = useState('');
   const kana = lerRomaji(texto, (k) => conferirFrase(k, e) !== null);
   const conferir = () => {
     if (respondida || !texto.trim()) return;
-    onResposta(conferirFrase(kana, e) !== null, kana);
+    const c = conferirFrase(kana, e);
+    // O certo com detalhe (わたしは que pode sair, katakana, partícula como se fala) ganha o aviso.
+    setAviso(avisoDasFaladas(c).trim());
+    onResposta(c !== null, kana);
   };
   return (
     <div class="cs-uso-digitar">
@@ -667,6 +671,11 @@ export function FraseDigitada({ e, respondida, onResposta }: { e: Exemplo; respo
         <button class="primary" disabled={!texto.trim()} onClick={conferir} data-testid="cs-conferir">
           Conferir <kbd>Enter</kbd>
         </button>
+      )}
+      {respondida && aviso && (
+        <p class="lc-enunciado" data-testid="cs-uso-aviso">
+          {aviso}
+        </p>
       )}
     </div>
   );
