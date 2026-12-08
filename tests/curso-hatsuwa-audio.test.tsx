@@ -48,7 +48,10 @@ describe('a 発話表現 tem áudio', () => {
       expect(document.querySelectorAll('[data-testid=pv-opcao]')).toHaveLength(3);
       expect(document.querySelectorAll('[data-testid=pv-ouvir-opcao]')).toHaveLength(3);
       for (const o of q.opcoes) expect(texto()).not.toContain(o);
+      // Rodada 8, M2: com a prova aberta, marcar uma resposta (que ainda pode ser trocada) não mostra o texto.
       render(<OpcoesDeHatsuwa q={q} valor={q.opcoes[0]} onResposta={() => {}} testid="pv" />, document.body);
+      for (const o of q.opcoes) expect(texto()).not.toContain(o);
+      render(<OpcoesDeHatsuwa q={q} valor={q.opcoes[0]} onResposta={() => {}} testid="pv" mostrarCerta />, document.body);
       for (const o of q.opcoes) expect(texto().replace(/[\s]/g, '')).toContain(o.replace(/\s/g, ''));
     });
 

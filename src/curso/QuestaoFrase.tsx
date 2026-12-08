@@ -80,10 +80,11 @@ export function OpcaoDeFrase({ q, o }: { q: QuestaoDeFrase; o: string }) {
 
 /**
  * As três falas do 発話表現: cada alternativa é um botão com o número e um botão que toca a fala dela.
- * O texto (com furigana) só aparece depois de responder; antes, só se ouve, como no JLPT.
+ * O texto (com furigana) só aparece quando a certa é mostrada (a prática depois de responder);
+ * com a prova aberta, mesmo com resposta marcada (que ainda pode ser trocada), só se ouve, como no JLPT.
  */
 export function OpcoesDeHatsuwa({ q, valor, onResposta, testid, mostrarCerta }: { q: QuestaoDeFrase; valor: string | undefined; onResposta: (r: string) => void; testid: string; mostrarCerta?: boolean }) {
-  const aparece = valor !== undefined || !!mostrarCerta;
+  const aparece = !!mostrarCerta;
   return (
     <div class="lc-opcoes">
       {q.opcoes.map((o, n) => (
