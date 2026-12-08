@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { palavrasDa, UNIDADES } from '../src/content/curso';
 import { corpus } from './corpus-do-curso';
 
-const FALTAM_NO_MAXIMO = 148;
+const FALTAM_NO_MAXIMO = 96;
 const KANJI = /\p{Script=Han}/u;
 
 describe('P1-M8: palavra com kanji em pelo menos 3 frases', () => {
