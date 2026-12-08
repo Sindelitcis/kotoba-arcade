@@ -547,11 +547,11 @@ const DA_PROVA_A2: Readonly<Record<string, TextoDoSimuladoLinhas>> = {
   'a2-19': {
     titulo: 'O fim do curso',
     frases: [
-      { pecas: ['もう', 'すぐに', 'たなか', '先生', 'の', 'クラス', 'が', '終わります=おわります<終わる'], pt: 'A turma do professor Tanaka já vai acabar.' },
+      { pecas: ['もうすぐ', 'たなか', '先生', 'の', 'クラス', 'が', '終わります=おわります<終わる'], pt: 'A turma do professor Tanaka já vai acabar.' },
       { pecas: ['さいしょ', 'の', 'じゅぎょう', 'で', '、', 'ラファエル', 'は', 'みんな', 'の', '前', 'で', '歌', 'を', '歌わされました=うたわされました<歌う'], pt: 'Na primeira aula, o Rafael foi obrigado a cantar na frente de todos.' },
       { pecas: ['とても', 'はずかしかった<はずかしい', 'です'], pt: 'Ele ficou com muita vergonha.' },
       { pecas: ['でも', '、', 'その', 'じゅぎょう', 'で', 'やまだ', 'さん', 'と', '友だち', 'に', 'なりました'], pt: 'Mas nessa aula ficou amigo da Yamada.' },
-      { pecas: ['もっと', '写真', 'を', 'とれば<とる', 'よかった<いい'], pt: 'Ele devia ter tirado mais fotos.' },
+      { pecas: ['もっと', '写真', 'を', 'とれば<とる', 'よかった<いい', 'と', '言っています=いっています<言う'], pt: 'Ele diz que devia ter tirado mais fotos.' },
     ],
     perguntas: [
       { pergunta: 'O que o Rafael teve de fazer na primeira aula?', certa: 'Cantar na frente de todos', erradas: ['Se apresentar em japonês', 'Ler um texto', 'Cantar sozinho em casa'], apoio: 1 },
