@@ -144,7 +144,9 @@ describe('a rodada leva os que venceram há mais tempo', () => {
     const { u, save } = cenario();
     const agora = T0 + 400 * DIA;
     const pontos = UNIDADES.filter((x) => x.ordem < u.ordem).flatMap((x) => x.gramatica);
-    expect(pontos.length).toBeGreaterThan(30);
+    // O cenário começa onde a fila passa de 2 vezes a trava; com palavras em kana antes do kanji
+    // (P1-M4), isso chega uma unidade antes, com 27 pontos.
+    expect(pontos.length).toBeGreaterThan(25);
     const firme = cartaDoPonto(pontos[0]!);
     const fracos = vistas(pontos.slice(1).map(cartaDoPonto), agora - 3 * DIA);
     const cards: Record<string, CardState> = { ...fracos, ...vistas([firme], T0) };

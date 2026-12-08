@@ -105,9 +105,6 @@ export const A1: readonly UnidadeEscrita[] = [
       { k: '八', leitura: 'はち', em: '八' },
       { k: '九', leitura: 'きゅう', em: '九' },
       { k: '十', leitura: 'じゅう', em: '十' },
-      { k: '百', leitura: 'ひゃく', em: '百', historia: 'Um traço (一) em cima de uma forma que dava o som da palavra. O traço marcou a conta: cem.' },
-      { k: '千', leitura: 'せん', em: '千' },
-      { k: '万', leitura: 'まん', em: '一万' },
       {
         k: '何',
         leitura: 'なん',
@@ -128,9 +125,9 @@ export const A1: readonly UnidadeEscrita[] = [
       '九|きゅう|nove|Também existe く.',
       '十|じゅう|dez',
       '二十|にじゅう|vinte',
-      '百|ひゃく|cem',
-      '千|せん|mil',
-      '一万|いちまん|dez mil|O japonês conta de dez mil em dez mil: 100 000 é 十万 (dez "dez mil").',
+      'ひゃく|ひゃく|cem',
+      'せん|せん|mil',
+      'いちまん|いちまん|dez mil|O japonês conta de dez mil em dez mil: 100 000 é じゅうまん (dez "dez mil").',
       '何さい|なんさい|quantos anos',
       'いくつ|いくつ|quantos, quantos anos',
       'でんわばんごう|でんわばんごう|número de telefone',
@@ -258,6 +255,9 @@ export const A1: readonly UnidadeEscrita[] = [
     consigo: 'comprar numa loja de conveniência: perguntar o preço, pedir e pagar',
     gramatica: ['kosoado', 'kono-sono', 'ikura', 'wo-kudasai', 'yo-ne'],
     kanji: [
+      { k: '百', leitura: 'ひゃく', em: '百', historia: 'Um traço (一) em cima de uma forma que dava o som da palavra. O traço marcou a conta: cem.' },
+      { k: '千', leitura: 'せん', em: '千' },
+      { k: '万', leitura: 'まん', em: '一万' },
       { k: '円', leitura: 'えん', em: '百円' },
       {
         k: '金',
@@ -281,6 +281,9 @@ export const A1: readonly UnidadeEscrita[] = [
       },
     ],
     palavras: [
+      '百|ひゃく|cem|Na unidade 2, em kana; agora com o kanji.',
+      '千|せん|mil|Na unidade 2, em kana; agora com o kanji.',
+      '一万|いちまん|dez mil|Na unidade 2, em kana; agora com o kanji. 100 000 é 十万.',
       'いらっしゃいませ|いらっしゃいませ|seja bem-vindo (quem atende diz)|O funcionário diz quando o cliente entra; o cliente não responde.',
       'これ|これ|isto (perto de mim)',
       'それ|それ|isso (perto de você)',

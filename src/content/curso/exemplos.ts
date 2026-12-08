@@ -115,7 +115,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['いくつ', 'です', 'か'], pt: 'Quantos são?', nota: 'Também serve para perguntar a idade.' },
     { pecas: ['十', 'です'], pt: 'São dez.' },
     { pecas: ['一', 'じゃありません', '、', '四', 'です'], pt: 'Não é um, é quatro.' },
-    { pecas: ['千', 'じゃありません', '、', '百', 'です'], pt: 'Não é mil, é cem.' },
+    { pecas: ['せん', 'じゃありません', '、', 'ひゃく', 'です'], pt: 'Não é mil, é cem.' },
   ],
   nansai: [
     { pecas: ['何さい', 'です', 'か'], pt: 'Quantos anos você tem?' },

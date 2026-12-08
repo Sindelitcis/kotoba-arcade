@@ -542,7 +542,7 @@ describe('progresso e liberação', () => {
     ).join('|');
     let h = 0x811c9dc5;
     for (const c of texto) h = Math.imul(h ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
-    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 18, impressao: 'bbe7122e' });
+    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 18, impressao: '1b38e84b' });
   });
 
   // O aluno do zero, terceira rodada: na unidade 1, seis pontos de gramática seguidos, sem pausa, e
@@ -715,6 +715,7 @@ describe('progresso e liberação', () => {
       : b.tipo === 'uso' ? b.exemplos.map((e) => `u:${e.jp}`)
       : [`b:${b.id}`];
     let iguais = 0;
+    let certas = 0;
     for (const u of UNIDADES) {
       const antigos = fixa[u.id];
       expect(antigos, u.id).toBeDefined();
@@ -724,11 +725,17 @@ describe('progresso e liberação', () => {
         const migrado = ensureCursoSave({ curso: { feitos: { [u.id]: f }, partes: 12 } }).feitos[u.id] ?? 0;
         for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(x), `${u.id} f=${f}: ${x} ficou para trás`).toBe(true);
         expect(migrado, `${u.id} f=${f}`).toBeLessThan(bs.length);
+        // Se tudo até a posição f ficou igual, a pessoa fica onde estava.
+        const prefixoIgual = JSON.stringify(antigos!.slice(0, f)) === JSON.stringify(bs.slice(0, f).map(chave));
+        if (prefixoIgual) expect(migrado, `${u.id}: nada mudou até a posição ${f}, e ela foi perdida`).toBe(f);
+        if (prefixoIgual) certas++;
         if (migrado === f) iguais++;
       }
     }
-    // Unidade que não mudou não perde nada: a maioria das posições fica onde estava.
-    expect(iguais).toBeGreaterThan(500);
+    // O que não mudou não perde nada: toda posição com as partes de antes iguais fica onde estava.
+    // (antes, só mais de 500 posições iguais no total: cada unidade que mudava gastava a folga.)
+    expect(certas).toBeGreaterThan(300);
+    expect(iguais).toBeGreaterThanOrEqual(certas);
     const n = blocosDa(unidadePorId('a2-08')!).length;
     expect(ensureCursoSave({ curso: { feitos: { 'a2-08': fixa['a2-08']!.length }, concluidas: { 'a2-08': 1 }, partes: 12 } }).feitos['a2-08']).toBe(n);
   });
@@ -752,6 +759,7 @@ describe('progresso e liberação', () => {
       : b.tipo === 'uso' ? b.exemplos.map((e) => `u:${e.jp}`)
       : [`b:${b.id}`];
     let iguais = 0;
+    let certas = 0;
     for (const u of UNIDADES) {
       const antigos = fixa[u.id];
       expect(antigos, u.id).toBeDefined();
@@ -761,11 +769,17 @@ describe('progresso e liberação', () => {
         const migrado = ensureCursoSave({ curso: { feitos: { [u.id]: f }, partes: 13 } }).feitos[u.id] ?? 0;
         for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(x), `${u.id} f=${f}: ${x} ficou para trás`).toBe(true);
         expect(migrado, `${u.id} f=${f}`).toBeLessThan(bs.length);
+        // Se tudo até a posição f ficou igual, a pessoa fica onde estava.
+        const prefixoIgual = JSON.stringify(antigos!.slice(0, f)) === JSON.stringify(bs.slice(0, f).map(chave));
+        if (prefixoIgual) expect(migrado, `${u.id}: nada mudou até a posição ${f}, e ela foi perdida`).toBe(f);
+        if (prefixoIgual) certas++;
         if (migrado === f) iguais++;
       }
     }
-    // Unidade que não mudou não perde nada: a maioria das posições fica onde estava.
-    expect(iguais).toBeGreaterThan(500);
+    // O que não mudou não perde nada: toda posição com as partes de antes iguais fica onde estava.
+    // (antes, só mais de 500 posições iguais no total: cada unidade que mudava gastava a folga.)
+    expect(certas).toBeGreaterThan(300);
+    expect(iguais).toBeGreaterThanOrEqual(certas);
     const n = blocosDa(unidadePorId('a2-08')!).length;
     expect(ensureCursoSave({ curso: { feitos: { 'a2-08': fixa['a2-08']!.length }, concluidas: { 'a2-08': 1 }, partes: 13 } }).feitos['a2-08']).toBe(n);
   });
@@ -789,6 +803,7 @@ describe('progresso e liberação', () => {
       : b.tipo === 'uso' ? b.exemplos.map((e) => `u:${e.jp}`)
       : [`b:${b.id}`];
     let iguais = 0;
+    let certas = 0;
     for (const u of UNIDADES) {
       const antigos = fixa[u.id];
       expect(antigos, u.id).toBeDefined();
@@ -798,11 +813,17 @@ describe('progresso e liberação', () => {
         const migrado = ensureCursoSave({ curso: { feitos: { [u.id]: f }, partes: 14 } }).feitos[u.id] ?? 0;
         for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(x), `${u.id} f=${f}: ${x} ficou para trás`).toBe(true);
         expect(migrado, `${u.id} f=${f}`).toBeLessThan(bs.length);
+        // Se tudo até a posição f ficou igual, a pessoa fica onde estava.
+        const prefixoIgual = JSON.stringify(antigos!.slice(0, f)) === JSON.stringify(bs.slice(0, f).map(chave));
+        if (prefixoIgual) expect(migrado, `${u.id}: nada mudou até a posição ${f}, e ela foi perdida`).toBe(f);
+        if (prefixoIgual) certas++;
         if (migrado === f) iguais++;
       }
     }
-    // Unidade que não mudou não perde nada: a maioria das posições fica onde estava.
-    expect(iguais).toBeGreaterThan(500);
+    // O que não mudou não perde nada: toda posição com as partes de antes iguais fica onde estava.
+    // (antes, só mais de 500 posições iguais no total: cada unidade que mudava gastava a folga.)
+    expect(certas).toBeGreaterThan(300);
+    expect(iguais).toBeGreaterThanOrEqual(certas);
     const n = blocosDa(unidadePorId('a2-08')!).length;
     expect(ensureCursoSave({ curso: { feitos: { 'a2-08': fixa['a2-08']!.length }, concluidas: { 'a2-08': 1 }, partes: 14 } }).feitos['a2-08']).toBe(n);
   });
@@ -826,6 +847,7 @@ describe('progresso e liberação', () => {
       : b.tipo === 'uso' ? b.exemplos.map((e) => `u:${e.jp}`)
       : [`b:${b.id}`];
     let iguais = 0;
+    let certas = 0;
     for (const u of UNIDADES) {
       const antigos = fixa[u.id];
       expect(antigos, u.id).toBeDefined();
@@ -835,11 +857,17 @@ describe('progresso e liberação', () => {
         const migrado = ensureCursoSave({ curso: { feitos: { [u.id]: f }, partes: 15 } }).feitos[u.id] ?? 0;
         for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(x), `${u.id} f=${f}: ${x} ficou para trás`).toBe(true);
         expect(migrado, `${u.id} f=${f}`).toBeLessThan(bs.length);
+        // Se tudo até a posição f ficou igual, a pessoa fica onde estava.
+        const prefixoIgual = JSON.stringify(antigos!.slice(0, f)) === JSON.stringify(bs.slice(0, f).map(chave));
+        if (prefixoIgual) expect(migrado, `${u.id}: nada mudou até a posição ${f}, e ela foi perdida`).toBe(f);
+        if (prefixoIgual) certas++;
         if (migrado === f) iguais++;
       }
     }
-    // Unidade que não mudou não perde nada: a maioria das posições fica onde estava.
-    expect(iguais).toBeGreaterThan(500);
+    // O que não mudou não perde nada: toda posição com as partes de antes iguais fica onde estava.
+    // (antes, só mais de 500 posições iguais no total: cada unidade que mudava gastava a folga.)
+    expect(certas).toBeGreaterThan(300);
+    expect(iguais).toBeGreaterThanOrEqual(certas);
     const n = blocosDa(unidadePorId('a2-08')!).length;
     expect(ensureCursoSave({ curso: { feitos: { 'a2-08': fixa['a2-08']!.length }, concluidas: { 'a2-08': 1 }, partes: 15 } }).feitos['a2-08']).toBe(n);
   });
@@ -863,6 +891,7 @@ describe('progresso e liberação', () => {
       : b.tipo === 'uso' ? b.exemplos.map((e) => `u:${e.jp}`)
       : [`b:${b.id}`];
     let iguais = 0;
+    let certas = 0;
     for (const u of UNIDADES) {
       const antigos = fixa[u.id];
       expect(antigos, u.id).toBeDefined();
@@ -872,11 +901,17 @@ describe('progresso e liberação', () => {
         const migrado = ensureCursoSave({ curso: { feitos: { [u.id]: f }, partes: 16 } }).feitos[u.id] ?? 0;
         for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(x), `${u.id} f=${f}: ${x} ficou para trás`).toBe(true);
         expect(migrado, `${u.id} f=${f}`).toBeLessThan(bs.length);
+        // Se tudo até a posição f ficou igual, a pessoa fica onde estava.
+        const prefixoIgual = JSON.stringify(antigos!.slice(0, f)) === JSON.stringify(bs.slice(0, f).map(chave));
+        if (prefixoIgual) expect(migrado, `${u.id}: nada mudou até a posição ${f}, e ela foi perdida`).toBe(f);
+        if (prefixoIgual) certas++;
         if (migrado === f) iguais++;
       }
     }
-    // Unidade que não mudou não perde nada: a maioria das posições fica onde estava.
-    expect(iguais).toBeGreaterThan(500);
+    // O que não mudou não perde nada: toda posição com as partes de antes iguais fica onde estava.
+    // (antes, só mais de 500 posições iguais no total: cada unidade que mudava gastava a folga.)
+    expect(certas).toBeGreaterThan(300);
+    expect(iguais).toBeGreaterThanOrEqual(certas);
     const n = blocosDa(unidadePorId('a2-08')!).length;
     expect(ensureCursoSave({ curso: { feitos: { 'a2-08': fixa['a2-08']!.length }, concluidas: { 'a2-08': 1 }, partes: 16 } }).feitos['a2-08']).toBe(n);
   });
@@ -900,6 +935,7 @@ describe('progresso e liberação', () => {
       : b.tipo === 'uso' ? b.exemplos.map((e) => `u:${e.jp}`)
       : [`b:${b.id}`];
     let iguais = 0;
+    let certas = 0;
     for (const u of UNIDADES) {
       const antigos = fixa[u.id];
       expect(antigos, u.id).toBeDefined();
@@ -909,11 +945,17 @@ describe('progresso e liberação', () => {
         const migrado = ensureCursoSave({ curso: { feitos: { [u.id]: f }, partes: 17 } }).feitos[u.id] ?? 0;
         for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(x), `${u.id} f=${f}: ${x} ficou para trás`).toBe(true);
         expect(migrado, `${u.id} f=${f}`).toBeLessThan(bs.length);
+        // Se tudo até a posição f ficou igual, a pessoa fica onde estava.
+        const prefixoIgual = JSON.stringify(antigos!.slice(0, f)) === JSON.stringify(bs.slice(0, f).map(chave));
+        if (prefixoIgual) expect(migrado, `${u.id}: nada mudou até a posição ${f}, e ela foi perdida`).toBe(f);
+        if (prefixoIgual) certas++;
         if (migrado === f) iguais++;
       }
     }
-    // Unidade que não mudou não perde nada: a maioria das posições fica onde estava.
-    expect(iguais).toBeGreaterThan(500);
+    // O que não mudou não perde nada: toda posição com as partes de antes iguais fica onde estava.
+    // (antes, só mais de 500 posições iguais no total: cada unidade que mudava gastava a folga.)
+    expect(certas).toBeGreaterThan(300);
+    expect(iguais).toBeGreaterThanOrEqual(certas);
     const n = blocosDa(unidadePorId('a2-08')!).length;
     expect(ensureCursoSave({ curso: { feitos: { 'a2-08': fixa['a2-08']!.length }, concluidas: { 'a2-08': 1 }, partes: 17 } }).feitos['a2-08']).toBe(n);
   });
