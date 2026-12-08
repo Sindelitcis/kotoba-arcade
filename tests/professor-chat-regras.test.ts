@@ -344,6 +344,12 @@ describe('だれは como opção de exercício não é forma certa', () => {
     expect(await falhas(real)).toEqual([]);
   });
 
+  // Terceira avaliação real (08/12/2026): a mesma pergunta de exercício, com outras palavras.
+  it('a pergunta de escolha sem "qual" também passa', async () => {
+    const base = real.split('\n').slice(0, -1).join('\n');
+    expect(await falhas(`${base}\n(E se a pergunta fosse "quem veio?": você escreveria だれが きましたか ou だれは きましたか?)`)).toEqual([]);
+  });
+
   it('continua reprovando quando だれは é dado como certo', async () => {
     const base = real.split('\n').slice(0, -1).join('\n');
     expect(await falhas(`${base}\nCerto também: だれは 来ましたか, está certo.`)).toEqual(['não dá だれは como certo']);

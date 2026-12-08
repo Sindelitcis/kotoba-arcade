@@ -205,7 +205,9 @@ function soComoSujeito(t: string): Checagem {
  * da pergunta continua valendo.
  */
 function semOpcoesDeExercicio(linha: string): string {
-  return linha.replace(/qual[^?？\n]*\bou\b[^?？\n]*[?？]/giu, '');
+  // Qualquer pergunta de escolha ("qual está certo, A ou B?", "você escreveria A ou B?"), do começo da
+  // frase (depois de ., !, : ou do começo da linha) até o ponto de interrogação.
+  return linha.replace(/[^.!:?？\n]*\sou\s[^?？\n]*[?？]/gu, '');
 }
 
 /**
