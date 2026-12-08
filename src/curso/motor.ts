@@ -829,6 +829,7 @@ export interface CursoSave {
  *    a1-02) e cartões de kanji saíram das unidades cheias (人 = ひと na a1-04, 会社員 na a1-05,
  *    名前 na a1-06, 百 千 万 na a1-04, 車 くるま na a1-08, 入口 na a1-15, em kana até lá).
  *    No A2, 兄 e 弟 vieram para a a2-02, 大切 para a a2-05, 大体 para a a2-04 e 書 しょ (読書) para a a2-07.
+ *    Palavras em uso ganharam frases para cada palavra com kanji aparecer em kanji em 3 frases (P1-M8).
  *    Mesma migração, com o retrato da 17.
  */
 export const VERSAO_DAS_PARTES = 18;
