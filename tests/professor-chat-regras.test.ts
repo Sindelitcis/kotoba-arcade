@@ -204,6 +204,8 @@ describe('checagens das dúvidas clássicas (avaliação real, sem chamar a Deep
     expect(ok(c.conferirForaDoCurso, 'っぽい é "parece, tem jeito de": こどもっぽい. O curso não cobre; é do N3.')).toBe(true);
     // "como se diz 3500" é o exercício, não número inventado.
     expect(c.numerosInventados('Agora, como se diz **3500** em japonês?', '')).toEqual([]);
+    // Quinta avaliação real: "1.656" é o 1656 do retrato; a projeção "vira 2028" continua inventada.
+    expect(c.numerosInventados('161 de 1.656. Se sumir mais nove dias, vira 2028.', 'passo 161 de 1656')).toEqual(['2028']);
   });
 });
 

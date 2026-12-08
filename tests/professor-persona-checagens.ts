@@ -37,6 +37,8 @@ export function kanjiForaDoEnsinado(texto: string, ensinado: string): string[] {
 export function numerosInventados(texto: string, contexto: string): string[] {
   const doContexto = new Set(contexto.match(/\d+/g) ?? []);
   const nums = semDiretor(texto)
+    // "1.656" é o 1656 do retrato com o ponto de milhar (quinta avaliação real, 08/12/2026).
+    .replace(/(\d)\.(\d{3})(?!\d)/gu, '$1$2')
     // As faixas de um plano ("Minuto 3–7") são o relógio da própria resposta, não dado do aluno.
     .replace(/minutos?\s*\d+\s*[–-]\s*\d+/giu, ' ')
     // Quanto a tarefa leva ("leva 20 segundos") também é dela, não dado do aluno.
