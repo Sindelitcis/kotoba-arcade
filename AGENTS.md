@@ -159,8 +159,11 @@ valendo.
     `tests/aluno-simulado.ts`, inclusive com memória 6% pior que a do FSRS (perfil TDAH, dois
     calendários). Olham todos os dias (`conferirRetencao`): nada de tipo nenhum passa de 30 dias
     vencido, e nunca mais de 7 dias de estudo seguidos sem parte nova.
-  - **Previsão:** o mapa diz quando o A1 e o A2 acabam no ritmo desde a primeira parte (`comecou` no
-    save), com o peso da parte crescendo (`curso/ritmo.ts`); as simulações TDAH medem o erro.
+  - **Previsão:** o mapa mostra uma faixa de meses ("o A2 termina entre março e julho de 2028"), não
+    uma data. O ritmo é o desde a primeira parte (`comecou` no save), com o peso da parte crescendo
+    (`curso/ritmo.ts`). A faixa estreita com o avanço, com a largura tirada do erro medido nas
+    simulações TDAH (`FAIXA_DO_A1`, `FAIXA_DO_A2`, no máximo ±40%), e os três `curso-semanas` conferem
+    que o fim real cai nela em 90% dos dias depois do dia 60 (`coberturaDaFaixa`).
 - **Contexto de uso** (docs/curso.md, "Contexto de uso"; `tests/curso-contexto.test.ts`).
   - **Registro:** a `nota` da fala diz quem fala e o registro. Atendente fala como atendente, sem
     あなた na conversa e com reações curtas.

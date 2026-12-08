@@ -930,12 +930,16 @@ progressão e nas dúvidas (`tests/curso-cinco-pilares.test.ts`):
   começo da palavra (`tests/professor-consulta-busca.test.tsx`).
 - **Previsão de fim do curso:** o save guarda o primeiro dia com parte do A1 (`comecou`, com as
   partes que já estavam feitas antes, para o save que veio de antes dele) e o mapa mostra quando o A1
-  e o A2 acabam no ritmo desde esse dia, contando os dias parados (`ritmo.ts`,
+  e o A2 acabam no ritmo desde esse dia, contando os dias parados, como uma faixa de meses e não uma
+  data (`ritmo.ts`,
   `tests/curso-ritmo.test.ts`). A parte não pesa igual (`custoAte`): no A1, a última pesa 50% mais
   que a primeira, e o A2 começa 60% mais pesado e cresce mais 60%, porque a revisão cresce com o
   curso. A frase não promete "uma parte a mais por dia", que a trava do freio não deixa: diz que o
   que adianta é a revisão em dia. O erro é medido todo dia nas simulações TDAH
-  (`erroDaPrevisao` em `tests/aluno-simulado.ts`).
+  (`erroDaPrevisao` em `tests/aluno-simulado.ts`) e dá a largura da faixa: até 37% para o fim do A2
+  quando a pessoa está no começo do curso, 23% para o fim do A1, e cada uma estreita com a fração já
+  feita (tabelas `FAIXA_DO_A1` e `FAIXA_DO_A2`, com o teto de ±40%). Os três `curso-semanas` conferem
+  que o fim real cai na faixa em 90% dos dias depois do dia 60 (`coberturaDaFaixa`).
 
 ### Quarta rodada (05/12/2026), conteúdo
 

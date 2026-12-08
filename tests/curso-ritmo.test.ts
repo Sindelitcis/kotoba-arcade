@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { emptySave } from '../src/core/save';
 import { blocosDa, ensureCursoSave, partesDoCursoFeitas, registrarBloco } from '../src/curso/motor';
-import { custoAte, DIAS_MINIMOS, previsaoDoNivel, textoDaPrevisao } from '../src/curso/ritmo';
+import { custoAte, DIAS_MINIMOS, FAIXA_DO_A1, FAIXA_DO_A2, FAIXA_MAXIMA, larguraDaFaixa, previsaoDoNivel, textoDaPrevisao } from '../src/curso/ritmo';
 
 const DIA = 86_400_000;
 const T0 = new Date(2026, 11, 1, 10).getTime();
@@ -56,7 +56,7 @@ describe('previsão de fim do nível', () => {
     expect(p.fimDoA1!).toBeGreaterThan(T0 + 6 * DIA + ((doA1 - 14) / 2) * DIA);
     // O A2 pesa mais que o A1: no mesmo ritmo, ele leva mais dias que o A1 levaria com as mesmas partes.
     expect(p.fimDoA2 - p.fimDoA1!).toBeGreaterThan((doA2 / 2) * DIA);
-    expect(textoDaPrevisao(p)).toMatch(/^No seu ritmo desde o começo \(2 partes por dia\), o A1 acaba por volta de [a-zç]+ de 20\d\d e o A2, por volta de [a-zç]+ de 20\d\d\. O que mais adianta é manter a revisão em dia: com a fila grande, as partes novas esperam\.$/u);
+    expect(textoDaPrevisao(p)).toMatch(/^No seu ritmo, o A1 termina (entre [a-zç]+( de 20\d\d)? e|por volta de) [a-zç]+ de 20\d\d e o A2, (entre [a-zç]+( de 20\d\d)? e|por volta de) [a-zç]+ de 20\d\d\. A faixa estreita conforme você avança\. O que mais adianta é manter a revisão em dia: com a fila grande, as partes novas esperam\.$/u);
   });
 
   it('a frase não promete parte a mais por dia, que a trava do freio não deixa', () => {
@@ -73,7 +73,25 @@ describe('previsão de fim do nível', () => {
     expect(p.nivel).toBe('A2');
     expect(p.fimDoA1).toBeUndefined();
     expect(p.fim).toBe(p.fimDoA2);
-    expect(textoDaPrevisao(p)).toMatch(/, o A2 acaba por volta de [a-zç]+ de 20\d\d\. /u);
+    expect(textoDaPrevisao(p)).toMatch(/^No seu ritmo, o A2 termina (entre|por volta de) /u);
+  });
+
+  it('a faixa estreita com o avanço, nunca passa de 40% e guarda o ponto dentro dela', () => {
+    for (const t of [FAIXA_DO_A1, FAIXA_DO_A2]) {
+      let antes = Infinity;
+      for (let f = 0; f <= 1.0001; f += 0.05) {
+        const w = larguraDaFaixa(t, f);
+        expect(w).toBeLessThanOrEqual(FAIXA_MAXIMA);
+        expect(w).toBeLessThanOrEqual(antes + 1e-9);
+        antes = w;
+      }
+    }
+    expect(larguraDaFaixa([[0, 0.9]], 0)).toBe(FAIXA_MAXIMA);
+    const c = novo();
+    for (let d = 0; d < 10; d++) registrarBloco(c, UNIDADES[0]!, d, T0 + d * DIA);
+    const p = previsaoDoNivel(c, T0 + 10 * DIA)!;
+    expect(p.faixa.cedo).toBeLessThanOrEqual(p.fim);
+    expect(p.faixa.tarde).toBeGreaterThanOrEqual(p.fim);
   });
 
   it('o peso da parte cresce no A1 e o A2 começa mais pesado', () => {
@@ -91,7 +109,8 @@ describe('previsão de fim do nível', () => {
     const p = previsaoDoNivel(c, T0 + 9 * DIA)!;
     expect(p.dias).toBe(10);
     expect(p.porDia).toBeCloseTo(0.3);
-    expect(textoDaPrevisao(p)).toMatch(/uma parte a cada 3 dias/);
+    expect(p.faixaDoA2.cedo).toBeLessThanOrEqual(p.fimDoA2);
+    expect(p.faixaDoA2.tarde).toBeGreaterThanOrEqual(p.fimDoA2);
   });
 
   it('o save de antes ganha o começo pelo dia mais antigo do ritmo, com o que já estava feito antes', () => {

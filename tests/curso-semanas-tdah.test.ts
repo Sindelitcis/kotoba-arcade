@@ -13,7 +13,7 @@
  * cobra (kana, palavra, kanji, leitura e ponto de gramática; `atrasoDoDia`). Leva uns 5 minutos.
  */
 import { describe, expect, it } from 'vitest';
-import { calendarioTdah, conferirRetencao, erroDaPrevisao, simularAluno } from './aluno-simulado';
+import { calendarioTdah, coberturaDaFaixa, conferirRetencao, erroDaPrevisao, simularAluno } from './aluno-simulado';
 
 describe('TDAH até o fim do A2', () => {
   it('chega ao fim, nada fica um mês sem voltar em dia nenhum e o curso nunca para semanas', () => {
@@ -38,5 +38,10 @@ describe('TDAH até o fim do A2', () => {
     // P1-M8: ~360 frases de uso a mais, decisão do usuário: o a2 medido foi 0,1639; teto 0,166 (+1%).
     expect(e.fechaNivel).toBeLessThanOrEqual(67);
     expect(e.a2).toBeLessThanOrEqual(0.166);
+    // P5-M4 (faixa): o mapa mostra uma faixa de meses; o fim real cai nela em pelo menos 90% dos dias
+    // depois do dia 60, e a faixa nunca passa de ±40%.
+    const cob = coberturaDaFaixa(sim);
+    expect(cob.dentro / cob.dias).toBeGreaterThanOrEqual(0.9);
+    expect(cob.larguraMaxima).toBeLessThanOrEqual(0.4 + 0.01);
   }, 900_000);
 });

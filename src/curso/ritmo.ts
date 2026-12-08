@@ -25,6 +25,31 @@ export const CRESCE_NO_A2 = 0.6;
 
 const DIA = 86_400_000;
 
+/** A faixa nunca passa de 40% para cada lado. */
+export const FAIXA_MAXIMA = 0.4;
+/**
+ * A largura da faixa: o erro relativo máximo da previsão, medido dia a dia nas três simulações do perfil
+ * TDAH (`curso-semanas-tdah`, `-tdah2` e `-a2`), por fração do que se prevê já feita. Cada ponto é
+ * [fração, erro]; entre dois pontos a conta é linear. A do A1 usa a fração do A1; a do A2 usa a do curso
+ * inteiro. Cada valor é o maior erro medido de dia 60 em diante, em fatias de 5% da fração, mais 1 ponto, e nunca menor que o das fatias de depois (a faixa só estreita). Medido em 08/12/2026 (base 108e2b78); a conferência é `coberturaDaFaixa` nos três `curso-semanas-*`.
+ */
+export const FAIXA_DO_A1: readonly (readonly [number, number])[] = [[0, 0.23], [0.4, 0.23], [0.45, 0.15], [0.5, 0.14], [0.55, 0.09], [0.65, 0.08], [0.85, 0.08], [0.9, 0.05], [0.95, 0.03], [1, 0.03]];
+export const FAIXA_DO_A2: readonly (readonly [number, number])[] = [[0, 0.37], [0.1, 0.37], [0.15, 0.36], [0.2, 0.36], [0.25, 0.31], [0.3, 0.29], [0.35, 0.26], [0.4, 0.25], [0.45, 0.23], [0.5, 0.22], [0.55, 0.19], [0.6, 0.17], [0.65, 0.15], [0.7, 0.12], [0.75, 0.11], [0.85, 0.11], [0.9, 0.08], [0.95, 0.07], [1, 0.04]];
+
+export function larguraDaFaixa(tabela: readonly (readonly [number, number])[], fracao: number): number {
+  const f = Math.min(1, Math.max(0, fracao));
+  let w = tabela[tabela.length - 1]![1];
+  for (let i = 0; i < tabela.length; i++) {
+    const [x, y] = tabela[i]!;
+    if (f <= x) {
+      const [x0, y0] = tabela[i - 1] ?? [x, y];
+      w = x === x0 ? y : y0 + ((y - y0) * (f - x0)) / (x - x0);
+      break;
+    }
+  }
+  return Math.min(FAIXA_MAXIMA, w);
+}
+
 export interface Previsao {
   nivel: Unidade['nivel'];
   /** Partes que faltam no nível, com uma prova por unidade não vencida. */
@@ -39,6 +64,13 @@ export interface Previsao {
   fimDoA1?: number;
   /** Quando o A2 (o fim do curso) acaba. */
   fimDoA2: number;
+  /** O fim do nível de agora, do mais cedo ao mais tarde (ms). */
+  faixa: { cedo: number; tarde: number };
+  faixaDoA1?: { cedo: number; tarde: number };
+  faixaDoA2: { cedo: number; tarde: number };
+  /** Fração do A1 e do curso inteiro já feita. */
+  feitoDoA1: number;
+  feitoDoCurso: number;
 }
 
 const inicioDoDia = (ms: number): number => {
@@ -87,6 +119,17 @@ export function previsaoDoNivel(save: CursoSave, agora: number): Previsao | null
   const quando = (k: number) => hoje + Math.ceil(Math.max(0, custoAte(k) - agoraPeso) / pesoPorDia) * DIA;
   const fimDoA2 = quando(total);
   const fimDoA1 = nivel === 'A1' ? quando(doA1) : undefined;
+  const faixaDe = (fim: number, tabela: typeof FAIXA_DO_A1, fracao: number) => {
+    // O erro é relativo ao tempo desde o começo: real ∈ [prev/(1+w), prev/(1−w)].
+    const c = deDia(save.comecou!.dia);
+    const w = larguraDaFaixa(tabela, fracao);
+    const t = Math.max(0, fim - c);
+    return { cedo: Math.max(hoje, c + Math.round(t / (1 + w) / DIA) * DIA), tarde: c + Math.round(t / (1 - w) / DIA) * DIA };
+  };
+  const feitoDoA1 = Math.min(1, feitas / doA1);
+  const feitoDoCurso = feitas / total;
+  const faixaDoA2 = faixaDe(fimDoA2, FAIXA_DO_A2, feitoDoCurso);
+  const faixaDoA1 = fimDoA1 !== undefined ? faixaDe(fimDoA1, FAIXA_DO_A1, feitoDoA1) : undefined;
   return {
     nivel,
     faltam: (nivel === 'A1' ? doA1 : total) - feitas,
@@ -95,22 +138,30 @@ export function previsaoDoNivel(save: CursoSave, agora: number): Previsao | null
     fim: fimDoA1 ?? fimDoA2,
     ...(fimDoA1 !== undefined ? { fimDoA1 } : {}),
     fimDoA2,
+    faixa: faixaDoA1 ?? faixaDoA2,
+    ...(faixaDoA1 ? { faixaDoA1 } : {}),
+    faixaDoA2,
+    feitoDoA1,
+    feitoDoCurso,
   };
 }
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 /**
- * A frase do mapa: o ritmo, o fim do A1 (enquanto está nele) e o do A2. O que adianta é o que a trava
- * do freio diz (`hoje.ts`): com a revisão acumulada, a parte nova espera, então a frase fala da
- * revisão, não de fazer mais partes.
+ * A frase do mapa: uma faixa de meses para o fim do A1 (enquanto está nele) e do A2, sem data certa,
+ * porque o ritmo de quem tem dias parados muda; a faixa estreita conforme o nível avança. O que adianta
+ * é o que a trava do freio diz (`hoje.ts`): com a revisão acumulada, a parte nova espera, então a frase
+ * fala da revisão, não de fazer mais partes.
  */
 export function textoDaPrevisao(p: Previsao): string {
-  const quando = (ms: number) => {
-    const d = new Date(ms);
-    return `${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+  const mes = (ms: number) => new Date(ms).getMonth();
+  const ano = (ms: number) => new Date(ms).getFullYear();
+  const faixa = (f: { cedo: number; tarde: number }) => {
+    if (mes(f.cedo) === mes(f.tarde) && ano(f.cedo) === ano(f.tarde)) return `por volta de ${MESES[mes(f.tarde)]} de ${ano(f.tarde)}`;
+    const de = ano(f.cedo) === ano(f.tarde) ? MESES[mes(f.cedo)] : `${MESES[mes(f.cedo)]} de ${ano(f.cedo)}`;
+    return `entre ${de} e ${MESES[mes(f.tarde)]} de ${ano(f.tarde)}`;
   };
-  const ritmo = p.porDia >= 1 ? `${p.porDia.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} partes por dia` : `uma parte a cada ${Math.round(1 / p.porDia)} dias`;
-  const fins = p.fimDoA1 !== undefined ? `o A1 acaba por volta de ${quando(p.fimDoA1)} e o A2, por volta de ${quando(p.fimDoA2)}` : `o A2 acaba por volta de ${quando(p.fimDoA2)}`;
-  return `No seu ritmo desde o começo (${ritmo}), ${fins}. O que mais adianta é manter a revisão em dia: com a fila grande, as partes novas esperam.`;
+  const fins = p.faixaDoA1 ? `o A1 termina ${faixa(p.faixaDoA1)} e o A2, ${faixa(p.faixaDoA2)}` : `o A2 termina ${faixa(p.faixaDoA2)}`;
+  return `No seu ritmo, ${fins}. A faixa estreita conforme você avança. O que mais adianta é manter a revisão em dia: com a fila grande, as partes novas esperam.`;
 }

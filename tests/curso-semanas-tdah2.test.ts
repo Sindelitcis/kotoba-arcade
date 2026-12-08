@@ -5,7 +5,7 @@
  * `curso-semanas-tdah.test.ts`, olhando todos os dias. Leva uns 5 minutos.
  */
 import { describe, expect, it } from 'vitest';
-import { calendarioTdah, conferirRetencao, erroDaPrevisao, simularAluno } from './aluno-simulado';
+import { calendarioTdah, coberturaDaFaixa, conferirRetencao, erroDaPrevisao, simularAluno } from './aluno-simulado';
 
 describe('TDAH, outro calendário, até o fim do A2', () => {
   it('nada fica um mês sem voltar em dia nenhum e o curso nunca para semanas', () => {
@@ -30,5 +30,10 @@ describe('TDAH, outro calendário, até o fim do A2', () => {
     expect(e.fechaNivel).toBeLessThanOrEqual(646);
     expect(e.a2).toBeLessThanOrEqual(0.352);
     expect(e.fechaA2).toBeLessThanOrEqual(646);
+    // P5-M4 (faixa): o mapa mostra uma faixa de meses; o fim real cai nela em pelo menos 90% dos dias
+    // depois do dia 60, e a faixa nunca passa de ±40%.
+    const cob = coberturaDaFaixa(sim);
+    expect(cob.dentro / cob.dias).toBeGreaterThanOrEqual(0.9);
+    expect(cob.larguraMaxima).toBeLessThanOrEqual(0.4 + 0.01);
   }, 900_000);
 });

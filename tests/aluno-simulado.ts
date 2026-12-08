@@ -49,7 +49,7 @@ export interface DiaSimulado {
   /** Ordem da unidade mais adiantada já começada. */
   ate: number;
   /** O dia (contado do começo da simulação) em que a previsão do mapa diz que o A1 e o A2 acabam, no fim do dia. */
-  previsao?: { a1?: number; a2: number };
+  previsao?: { a1?: number; a2: number; faixaA1?: [number, number]; faixaA2: [number, number]; feitoDoA1: number; feitoDoCurso: number };
   modulo0: number;
 }
 
@@ -360,7 +360,16 @@ function previsaoDoDia(save: CursoSave, agora: number, t0: number): Pick<DiaSimu
   const p = previsaoDoNivel(save, agora);
   if (!p) return {};
   const dia = (ms: number) => Math.round((ms - diaLocal(t0)) / DIA);
-  return { previsao: { ...(p.fimDoA1 !== undefined ? { a1: dia(p.fimDoA1) } : {}), a2: dia(p.fimDoA2) } };
+  const f = (x: { cedo: number; tarde: number }): [number, number] => [dia(x.cedo), dia(x.tarde)];
+  return {
+    previsao: {
+      ...(p.fimDoA1 !== undefined ? { a1: dia(p.fimDoA1), faixaA1: f(p.faixaDoA1!) } : {}),
+      a2: dia(p.fimDoA2),
+      faixaA2: f(p.faixaDoA2),
+      feitoDoA1: p.feitoDoA1,
+      feitoDoCurso: p.feitoDoCurso,
+    },
+  };
 }
 
 export interface ErroDaPrevisao {
@@ -428,4 +437,27 @@ export function calendarioTdah(semente: number): Pick<PerfilDoAluno, 'falta' | '
     }
   }
   return { falta: (d) => parado.has(d), minutosDoDia: (_d, rng) => 10 + Math.floor(rng() * 11) };
+}
+
+/**
+ * Onde o fim real cai em relação à faixa que o mapa mostrou, todo dia de `desde` até o fim do A2
+ * (P5-M4, faixa): quantos dias o fim do nível ficou dentro dela, e a maior largura (± fração).
+ */
+export function coberturaDaFaixa(sim: Simulacao, desde = 60): { dias: number; dentro: number; larguraMaxima: number } {
+  const fimDoA1 = sim.dias.find((d) => d.previsao && d.previsao.a1 === undefined)?.dia ?? Infinity;
+  const fimDoA2 = sim.dias.at(-1)!.dia;
+  let dias = 0;
+  let dentro = 0;
+  let larguraMaxima = 0;
+  for (const d of sim.dias) {
+    if (d.dia < desde || d.dia >= fimDoA2 || !d.previsao) continue;
+    const noA1 = d.dia < fimDoA1;
+    const [cedo, tarde] = noA1 ? d.previsao.faixaA1! : d.previsao.faixaA2;
+    const real = noA1 ? fimDoA1 : fimDoA2;
+    const prev = noA1 ? d.previsao.a1! : d.previsao.a2;
+    dias++;
+    if (real >= cedo && real <= tarde) dentro++;
+    larguraMaxima = Math.max(larguraMaxima, Math.abs(tarde - prev) / Math.max(1, prev), Math.abs(prev - cedo) / Math.max(1, prev));
+  }
+  return { dias, dentro, larguraMaxima };
 }

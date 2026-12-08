@@ -10,7 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { PARTE_DIGITADA } from '../src/curso/hoje';
-import { atrasadas, conferirRetencao, simularAluno } from './aluno-simulado';
+import { atrasadas, coberturaDaFaixa, conferirRetencao, simularAluno } from './aluno-simulado';
 
 const ULTIMA = Math.max(...UNIDADES.map((u) => u.ordem));
 
@@ -38,5 +38,10 @@ describe('15 minutos por dia, todo dia, até o fim do A2', () => {
     expect(comMaduras.filter((d) => d.madurasDigitadas < d.maduras * PARTE_DIGITADA).map((d) => d.dia)).toEqual([]);
     const minutos = sim.dias.filter((d) => d.estudou).map((d) => d.minutosDeRevisao).sort((a, b) => a - b);
     expect(minutos[Math.floor(minutos.length / 2)]!).toBeLessThan(15 * 0.6);
+    // P5-M4 (faixa): o mapa mostra uma faixa de meses; o fim real cai nela em pelo menos 90% dos dias
+    // depois do dia 60, e a faixa nunca passa de ±40%.
+    const cob = coberturaDaFaixa(sim);
+    expect(cob.dentro / cob.dias).toBeGreaterThanOrEqual(0.9);
+    expect(cob.larguraMaxima).toBeLessThanOrEqual(0.4 + 0.01);
   }, 900_000);
 });
