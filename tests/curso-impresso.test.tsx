@@ -49,7 +49,9 @@ describe('material impresso', () => {
       return c?.textContent ?? '';
     };
     // No montar, o gabarito dá os números das peças e a frase inteira.
-    prova.questoes.forEach((q, i) => expect(semLeitura(respostas[i])).toContain(q.tipo === 'montar' ? q.certa.replaceAll(' ', '') : q.certa));
+    // O gabarito mostra a frase com a pontuação dela; as peças do montar não têm a vírgula (、), e o 。 fica de fora da comparação.
+    const semPontuacao = (t: string) => t.replace(/[、。\s]/g, '');
+    prova.questoes.forEach((q, i) => expect(semPontuacao(semLeitura(respostas[i]))).toContain(semPontuacao(q.certa)));
     const montar = prova.questoes.findIndex((q) => q.tipo === 'montar');
     const q = prova.questoes[montar]!;
     if (deProducao(q) && q.pecas) expect(respostas[montar]!.textContent).toContain(numerosDasPecas(q.pecas, q.certa).join(' '));
@@ -114,7 +116,11 @@ describe('material impresso', () => {
       if (!deItem(q) && q.tipo === 'escuta') expect(questoes[i]!.textContent).not.toContain(q.frase.jp);
     });
     abrir({ tipo: 'escuta', codigo: p.codigo });
-    expect(document.querySelectorAll('[data-testid=im-ouvir]').length).toBe(p.questoes.filter((q) => q.secao === 'escuta' || q.tipo === 'ditado').length);
+    // A 発話表現 (hatsuwa) é lida na folha, a situação vem escrita: não tem áudio. Todo o resto da escuta e o ditado têm um botão.
+    const lidas = p.questoes.filter((q) => q.tipo === 'hatsuwa');
+    expect(lidas.length).toBeGreaterThan(0);
+    expect(lidas.every((q) => q.secao === 'escuta')).toBe(true);
+    expect(document.querySelectorAll('[data-testid=im-ouvir]').length).toBe(p.questoes.filter((q) => (q.secao === 'escuta' && q.tipo !== 'hatsuwa') || q.tipo === 'ditado').length);
     abrir({ tipo: 'gabarito', codigo: p.codigo });
     expect(document.querySelectorAll('[data-testid=im-resposta]').length).toBe(p.questoes.length);
   });
