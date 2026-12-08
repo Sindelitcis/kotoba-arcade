@@ -1084,8 +1084,18 @@ export const ESCUTAS: Readonly<Record<string, EscutaLinhas>> = {
         porque: 'Falando da própria mãe com alguém de fora, diz-se 母. お母さん é a mãe dos outros.',
       },
       {
+        quem: 'Mãe',
+        fala: { pecas: ['いってきます'], pt: 'Já vou! (a mãe sai para o trabalho; você fica em casa)', nota: 'いってきます: quem sai de casa, ou do trabalho, e vai voltar. Diz-se na porta.' },
+        respostas: [
+          { pecas: ['はい', '、', 'いってらっしゃい'], pt: 'Tá, vai com cuidado.', nota: 'いってらっしゃい: a resposta de quem fica em casa. Na volta, a dupla é ただいま e おかえりなさい.' },
+          { pecas: ['おかえりなさい'], pt: 'Bem-vinda de volta.' },
+          { pecas: ['ただいま'], pt: 'Cheguei.' },
+        ],
+        porque: 'Quem sai diz いってきます, e quem fica responde いってらっしゃい. おかえりなさい e ただいま são da volta.',
+      },
+      {
         quem: 'Yamada',
-        fala: { pecas: ['ただいま'], pt: 'Cheguei! (a Yamada entra em casa, com o Rafael)' },
+        fala: { pecas: ['ただいま'], pt: 'Cheguei! (a Yamada chega na casa dela; você está em casa, de visita)' },
         respostas: [
           { pecas: ['おかえりなさい'], pt: 'Bem-vinda de volta.' },
           { pecas: ['いってらっしゃい'], pt: 'Vai com cuidado.' },

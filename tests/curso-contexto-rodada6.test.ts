@@ -258,3 +258,25 @@ describe('P2-M7: reações e frases curtas da conversa em cena', () => {
     expect(erros).toEqual([]);
   });
 });
+
+describe('P2-M3: いってきます e いってらっしゃい como fala certa', () => {
+  it('as duas aparecem numa cena de saída de casa (só falas e respostas certas), com nota de quando cabem', () => {
+    const cenas = UNIDADES.flatMap((u) => [
+      ...(dialogoDa(u)?.falas ?? []).map((f) => [f]),
+      ...(escutaDa(u)?.tarefa ? [escutaDa(u)!.tarefa!.falas] : []),
+      ...(escutaDa(u)?.imediatas ?? []).map((i) => [i.fala, i.respostas[0]!]),
+    ]);
+    const cena = cenas.find((fs) => fs.some((f) => f.jp.startsWith('いってきます')) && fs.some((f) => f.jp.includes('いってらっしゃい')));
+    expect(cena).toBeDefined();
+    const notas = cena!.map((f) => f.nota ?? '').join(' ');
+    expect(notas).toMatch(/いってきます/u);
+    expect(notas).toMatch(/いってらっしゃい/u);
+  });
+
+  it('a legenda da imediata do ただいま diz onde o Rafael está', () => {
+    const u = UNIDADES.find((x) => x.id === 'a1-09')!;
+    const i = escutaDa(u)!.imediatas!.find((x) => x.fala.jp.startsWith('ただいま'))!;
+    expect(i.fala.pt).not.toMatch(/com o Rafael/u);
+    expect(i.fala.pt).toMatch(/você (está|estava) em casa/u);
+  });
+});
