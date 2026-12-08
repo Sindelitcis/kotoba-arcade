@@ -34,8 +34,9 @@ function conferir(sim: Simulacao, piorAtraso: number, semParteNova: number): voi
 }
 
 describe('TDAH com memória 0,88 até o fim do A2', () => {
+    // P1-M8: ~360 frases de uso a mais, decisão do usuário: 19 dias sem parte nova medidos (15 antes), teto 20 (+1%, arredondado para cima).
   it('calendário 42: o pior atraso e os dias sem parte nova não pioram', () => {
-    conferir(simularAluno({ dias: 3600, semente: 11, memoria: 0.88, ...calendarioTdah(42) }), 35, 15);
+    conferir(simularAluno({ dias: 3600, semente: 11, memoria: 0.88, ...calendarioTdah(42) }), 35, 20);
   }, 3_600_000);
   it('calendário 7: o pior atraso e os dias sem parte nova não pioram', () => {
     conferir(simularAluno({ dias: 3600, semente: 5, memoria: 0.88, ...calendarioTdah(7) }), 27, 23);

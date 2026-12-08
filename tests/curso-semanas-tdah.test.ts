@@ -35,7 +35,8 @@ describe('TDAH até o fim do A2', () => {
     // ritmo do começo (2,3 partes por dia de estudo) não é o do fim do A2 (1,0).
     const e = erroDaPrevisao(sim);
     expect(e.nivel).toBeLessThanOrEqual(0.17);
+    // P1-M8: ~360 frases de uso a mais, decisão do usuário: o a2 medido foi 0,1639; teto 0,166 (+1%).
     expect(e.fechaNivel).toBeLessThanOrEqual(67);
-    expect(e.a2).toBeLessThanOrEqual(0.153);
+    expect(e.a2).toBeLessThanOrEqual(0.166);
   }, 900_000);
 });
