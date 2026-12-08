@@ -161,7 +161,9 @@ function EnunciadoImpresso({ q }: { q: Questao }) {
             ? `Ouça a conversa desta questão pelo código no alto da folha. ${q.enunciado}`
             : q.tipo === 'imediata'
               ? 'Ouça a fala desta questão pelo código no alto da folha. Qual é a resposta certa?'
-              : q.enunciado}
+              : q.tipo === 'hatsuwa'
+                ? 'Ouça as três falas desta questão pelo código no alto da folha (na ordem das alternativas). O que se diz nesta situação?'
+                : q.enunciado}
         <FraseDaQuestao q={q} />
       </>
     );
@@ -237,7 +239,7 @@ function ProvaImpressa({ prova }: { prova: Prova }) {
               <ul class="im-opcoes">
                 {q.opcoes.map((o, i) => (
                   <li key={o}>
-                    <span class="im-bola">{LETRA[i]}</span> <OpcaoTexto q={q} o={o} />
+                    <span class="im-bola">{LETRA[i]}</span> {q.tipo === 'hatsuwa' ? <span>Fala {i + 1}</span> : <OpcaoTexto q={q} o={o} />}
                   </li>
                 ))}
               </ul>

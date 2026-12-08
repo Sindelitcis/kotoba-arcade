@@ -1023,6 +1023,8 @@ input[type='text'], input:not([type]) { color: var(--text); }
 .lc-ex-nota { display: block; color: var(--text-2); font-size: 0.9rem; font-style: italic; }
 .lc-enunciado { font-size: 1.15rem; font-weight: 800; }
 .lc-opcoes { display: grid; gap: 10px; width: 100%; }
+.lc-opcao-ouvir { display: flex; gap: 8px; align-items: stretch; }
+.lc-opcao-ouvir .lc-opcao { flex: 1; }
 .lc-opcao { text-align: left; font-size: 1.12rem; display: flex; align-items: center; gap: 10px; border-radius: var(--r-m); }
 .lc-opcao kbd { margin-left: 0; }
 /* Alternativa só de kana: 2rem, para ぬ e め, ろ e る não se confundirem (src/curso/opcao.ts). */

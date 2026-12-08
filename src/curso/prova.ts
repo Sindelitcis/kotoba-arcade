@@ -126,6 +126,8 @@ export interface QuestaoDeFrase extends QuestaoBase {
   texto?: Leitura;
   /** Completar sem a tradução embaixo: as erradas são partículas que ali não cabem (lacunaSemTraducao). */
   semTraducao?: true;
+  /** No 発話表現: a fala de cada alternativa (pelo texto dela); as três tocam e nenhuma aparece escrita antes de responder. */
+  faladasDasOpcoes?: Readonly<Record<string, Exemplo>>;
   /** Na escuta, a frase de cada alternativa errada. */
   origemFrase?: Readonly<Record<string, Exemplo>>;
   /** No simulado, os kanji que ficam sem furigana (os já ensinados, como no JLPT). */
@@ -161,9 +163,10 @@ export type Questao = QuestaoDeItem | QuestaoDeFrase | QuestaoDeForma | QuestaoD
 export const deItem = (q: Questao): q is QuestaoDeItem => 'item' in q;
 export const deFrase = (q: Questao): q is QuestaoDeFrase => q.tipo === 'completar' || q.tipo === 'texto' || q.tipo === 'compreensao' || q.tipo === 'escuta' || q.tipo === 'conversa' || q.tipo === 'imediata' || q.tipo === 'iikae' || q.tipo === 'youhou' || q.tipo === 'hatsuwa';
 /** Questão que só se ouve (a frase, a conversa ou a fala da resposta imediata). */
-export const deOuvir = (q: Questao): q is QuestaoDeFrase => q.tipo === 'escuta' || q.tipo === 'conversa' || q.tipo === 'imediata';
+export const deOuvir = (q: Questao): q is QuestaoDeFrase => q.tipo === 'escuta' || q.tipo === 'conversa' || q.tipo === 'imediata' || q.tipo === 'hatsuwa';
 /** O que toca na questão de ouvir: a frase, a fala ou as falas da conversa. */
-export const audioDaQuestao = (q: Questao): readonly Exemplo[] => (deOuvir(q) ? (q.tipo === 'conversa' && q.falas ? q.falas : [q.frase]) : []);
+export const audioDaQuestao = (q: Questao): readonly Exemplo[] =>
+  !deOuvir(q) ? [] : q.tipo === 'hatsuwa' && q.faladasDasOpcoes ? q.opcoes.map((o) => q.faladasDasOpcoes![o]!) : q.tipo === 'conversa' && q.falas ? q.falas : [q.frase];
 export const deForma = (q: Questao): q is QuestaoDeForma => q.tipo === 'forma';
 export const deProducao = (q: Questao): q is QuestaoDeProducao => q.tipo === 'ditado' || q.tipo === 'escrever' || q.tipo === 'montar';
 /** A resposta é digitada (ditado e escrever). */
@@ -1609,7 +1612,7 @@ function questaoDeYouhou(x: FormatosDoSimulado['youhou'][number], rng: Rng, sem:
 }
 
 function questaoDeHatsuwa(x: FormatosDoSimulado['hatsuwa'][number], rng: Rng): QuestaoDeFrase {
-  return { n: 0, secao: 'escuta', tipo: 'hatsuwa', enunciado: 'O que se diz nesta situação?', contexto: x.situacao, frase: x.opcoes[0]!, opcoes: shuffle(rng, x.opcoes.map((o) => o.jp)), leituras: kanaDas(x.opcoes), certa: x.opcoes[0]!.jp };
+  return { n: 0, secao: 'escuta', tipo: 'hatsuwa', enunciado: 'O que se diz nesta situação?', contexto: x.situacao, frase: x.opcoes[0]!, opcoes: shuffle(rng, x.opcoes.map((o) => o.jp)), leituras: kanaDas(x.opcoes), faladasDasOpcoes: Object.fromEntries(x.opcoes.map((o) => [o.jp, o])), certa: x.opcoes[0]!.jp };
 }
 
 /** O 言い換え, o 用法 ou o 発話表現 de novo, na prática do que errou (pela frase da chave). */

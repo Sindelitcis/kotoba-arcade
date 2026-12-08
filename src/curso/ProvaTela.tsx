@@ -70,7 +70,7 @@ import {
   type Resultado,
   type Secao,
 } from './prova';
-import { falasDaQuestao, FraseDaQuestao, OpcaoDeFrase } from './QuestaoFrase';
+import { falasDaQuestao, FraseDaQuestao, OpcaoDeFrase, OpcoesDeHatsuwa } from './QuestaoFrase';
 import { tocarSequencia } from '../core/sequencia';
 import { falaDoExemplo, montarLinha } from './exemplos';
 import { falaDaPalavra } from './cartoes';
@@ -240,6 +240,7 @@ function Resposta({ q, valor, onResposta, testid, mostrarCerta, onEnter }: { q: 
       </>
     );
   }
+  if (q.tipo === 'hatsuwa' && q.faladasDasOpcoes) return <OpcoesDeHatsuwa q={q} valor={valor} onResposta={onResposta} testid={testid} mostrarCerta={mostrarCerta} />;
   return (
     <div class="lc-opcoes">
       {q.opcoes.map((o, n) => (

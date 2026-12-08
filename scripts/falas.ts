@@ -36,7 +36,7 @@ import { LUGARES } from '../src/games/cena/lugares';
 import { falasDaFicha, fichaDe, todosOsAlvos } from '../src/content/aprofundar/fichas';
 import { falasDoCurso } from '../src/curso/cartoes';
 import { dialogoDa, exemplosDaUnidade, leituraDa, partesDaFala, usoDa, type Exemplo } from '../src/curso/exemplos';
-import { escutaDoSimulado, frasesDasConversasDoSimulado } from '../src/curso/leituras-do-simulado';
+import { escutaDoSimulado, formatosDoSimulado, frasesDasConversasDoSimulado } from '../src/curso/leituras-do-simulado';
 import { AULAS_DO_CURSO } from '../src/content/curso/aulas';
 import { UNIDADES } from '../src/content/curso';
 import { LICOES_KANA } from '../src/curso/modulo0';
@@ -389,6 +389,8 @@ function exemplosDoCurso(): Fala[] {
     ...frasesDasPartesNovas(u).map((e) => falaDoExemploDoCurso(e, `curso/${u.id}/partes-novas`)),
     ...escutaDoSimulado(u).map((e) => falaDoExemploDoCurso(e, `curso/${u.id}/escuta-do-simulado`)),
     ...frasesDasConversasDoSimulado(u).map((e) => falaDoExemploDoCurso(e, `curso/${u.id}/conversa-do-simulado`)),
+    // As três falas de cada 発話表現 tocam na escuta do simulado.
+    ...formatosDoSimulado(u).hatsuwa.flatMap((q) => q.opcoes).map((e) => falaDoExemploDoCurso(e, `curso/${u.id}/hatsuwa-do-simulado`)),
   ]);
 }
 

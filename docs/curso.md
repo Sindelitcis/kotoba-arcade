@@ -444,7 +444,7 @@ está em `src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
   compreensão em cada um de quatro textos entre seis novos, que nenhuma unidade mostra, em
   `leituras-simulado.ts`; o mais longo do nível entra sempre, e o do N4, "Viagem de fim de semana",
   tem mais de 400 caracteres, do tamanho do 中文; sem eles, a leitura graduada com `compreensao.ts`),
-  escuta (聴解, 10, mais 2 de 発話表現 (a situação e três falas): 3 perguntas sobre conversa, com as falas tocadas uma depois da outra; 3 de resposta imediata
+  escuta (聴解, 10, mais 2 de 発話表現 (a situação escrita e três falas que só se ouvem, um botão para cada; o texto aparece depois de responder, e no impresso as falas tocam pelo QR): 3 perguntas sobre conversa, com as falas tocadas uma depois da outra; 3 de resposta imediata
   (即時応答), a fala e três respostas em japonês, uma do simulado do A1 no do A2; as conversas e as
   imediatas são só do simulado (`escutas-do-simulado-novas.ts`), nunca as escutas das unidades; e 4 frases soltas, primeiro as novas de
   `ESCUTAS_DO_SIMULADO`) e produção (4). Quarta rodada da auditoria, pilar 1

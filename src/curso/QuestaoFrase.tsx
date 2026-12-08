@@ -4,7 +4,8 @@
  * nada escrito (a frase só aparece no gabarito).
  */
 import { Furigana } from '../core/Furigana';
-import type { Trecho } from '../core/sequencia';
+import { tocarSequencia, type Trecho } from '../core/sequencia';
+import { Icone } from '../core/Icone';
 import { falaDoExemplo } from './exemplos';
 import { audioDaQuestao, type Questao, type QuestaoDeFrase } from './prova';
 
@@ -75,4 +76,32 @@ export function OpcaoDeFrase({ q, o }: { q: QuestaoDeFrase; o: string }) {
       </span>
     );
   return <span>{o}</span>;
+}
+
+/**
+ * As três falas do 発話表現: cada alternativa é um botão com o número e um botão que toca a fala dela.
+ * O texto (com furigana) só aparece depois de responder; antes, só se ouve, como no JLPT.
+ */
+export function OpcoesDeHatsuwa({ q, valor, onResposta, testid, mostrarCerta }: { q: QuestaoDeFrase; valor: string | undefined; onResposta: (r: string) => void; testid: string; mostrarCerta?: boolean }) {
+  const aparece = valor !== undefined || !!mostrarCerta;
+  return (
+    <div class="lc-opcoes">
+      {q.opcoes.map((o, n) => (
+        <div key={o} class="lc-opcao-ouvir">
+          <button
+            class={`lc-opcao${valor === o ? ' escolhida' : ''}${mostrarCerta && o === q.certa ? ' certa' : ''}`}
+            aria-pressed={valor === o}
+            onClick={() => onResposta(o)}
+            data-testid={`${testid}-opcao`}
+            data-certa={o === q.certa ? '1' : undefined}
+          >
+            <kbd>{n + 1}</kbd> {aparece ? <OpcaoDeFrase q={q} o={o} /> : <span>Fala {n + 1}</span>}
+          </button>
+          <button class="ghost" aria-label={`Ouvir a fala ${n + 1}`} onClick={() => void tocarSequencia([falaDoExemplo(q.faladasDasOpcoes![o]!)])} data-testid={`${testid}-ouvir-opcao`}>
+            <Icone nome="volume-2" />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
 }

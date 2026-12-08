@@ -91,7 +91,8 @@ valendo.
     - Escuta com 3 perguntas de conversa e 3 de resposta imediata (即時応答), próprias do simulado e
       nunca as das unidades (`escutas-do-simulado-novas.ts`, `tests/curso-simulado-escutas-novas.test.ts`).
     - Formatos do JLPT: 表記 (grafias falsas feitas de kanji ensinados), 言い換え, 用法 (N4) e 発話表現
-      (`formatos-jlpt.ts`), e o enunciado do JLPT em japonês, com a tradução, em cada questão
+      (`formatos-jlpt.ts`; na escuta, a situação e três botões que tocam as falas, escritas só depois de
+      responder e no papel só pelo QR), e o enunciado do JLPT em japonês, com a tradução, em cada questão
       (`tests/curso-simulado-formatos-jlpt.test.ts`).
     - Mini-simulado nas unidades 5, 10 e 15. No A2, um quarto vem do A1.
   - **Retentativa:**

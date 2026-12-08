@@ -116,11 +116,9 @@ describe('material impresso', () => {
       if (!deItem(q) && q.tipo === 'escuta') expect(questoes[i]!.textContent).not.toContain(q.frase.jp);
     });
     abrir({ tipo: 'escuta', codigo: p.codigo });
-    // A 発話表現 (hatsuwa) é lida na folha, a situação vem escrita: não tem áudio. Todo o resto da escuta e o ditado têm um botão.
-    const lidas = p.questoes.filter((q) => q.tipo === 'hatsuwa');
-    expect(lidas.length).toBeGreaterThan(0);
-    expect(lidas.every((q) => q.secao === 'escuta')).toBe(true);
-    expect(document.querySelectorAll('[data-testid=im-ouvir]').length).toBe(p.questoes.filter((q) => (q.secao === 'escuta' && q.tipo !== 'hatsuwa') || q.tipo === 'ditado').length);
+    // Todo o resto da escuta, a 発話表現 (hatsuwa, as três falas) inclusive, e o ditado têm um botão.
+    expect(p.questoes.some((q) => q.tipo === 'hatsuwa')).toBe(true);
+    expect(document.querySelectorAll('[data-testid=im-ouvir]').length).toBe(p.questoes.filter((q) => q.secao === 'escuta' || q.tipo === 'ditado').length);
     abrir({ tipo: 'gabarito', codigo: p.codigo });
     expect(document.querySelectorAll('[data-testid=im-resposta]').length).toBe(p.questoes.length);
   });
