@@ -123,7 +123,7 @@ const f = (pt: string, ...pecas: string[]): ExemploLinha => (pecas[pecas.length 
  */
 export const MODELOS: Readonly<Record<string, readonly (readonly ExemploLinha[] | null)[]>> = {
   'a1-01': [
-    [f('Eu sou o Rafael.', 'わたし', 'は', 'ラファエル', 'です'), f('Sou brasileiro.', 'ブラジル人', 'です'), f('Sou funcionário de empresa.', '会社員', 'です')],
+    [f('Eu sou o Rafael.', 'わたし', 'は', 'ラファエル', 'です'), f('Sou brasileiro.', 'ブラジル人', 'です'), f('Sou funcionário de empresa.', 'かいしゃいん', 'です')],
     [f('Muito prazer.', 'はじめまして'), f('Sou o Rafael.', 'ラファエル', 'です'), f('Prazer em conhecer.', 'よろしくおねがいします')],
   ],
   'a1-02': [

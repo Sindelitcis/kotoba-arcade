@@ -36,7 +36,7 @@ const AULAS_A1: Readonly<Record<string, readonly QuadroAula[]>> = {
     { fala: 'Alguns números têm duas leituras. O quatro pode ser {よん}, ou então {し}. O sete, {なな}, ou então {しち}. O nove, {きゅう}, ou então {く}. Para contar, use a primeira de cada par. Mas as horas e os meses têm forma fixa: quatro horas é {よじ}, sete horas é {しちじ}, nove horas é {くじ}; abril é {しがつ}, julho é {しちがつ} e setembro é {くがつ}.', tela: 'よん / し · なな / しち · きゅう / く · horas: よじ, しちじ, くじ · meses: しがつ, しちがつ, くがつ' },
     { fala: 'Para a idade, o número ganha {さい} no fim. Alguns números mudam o som antes dele: um ano é {いっさい}, oito é {はっさい}, dez é {じゅっさい}, e trinta, {さんじゅっさい}. Vinte anos tem nome próprio: {はたち}. Para perguntar a idade, diga {なんさいですか}, ou, com mais cuidado, {おいくつですか}.', tela: 'いっさい · はっさい · じゅっさい · はたち (20) · 何さいですか。 · おいくつですか。', ex: 'nansai' },
     { fala: 'A partícula {も} quer dizer também. Ela entra no lugar da partícula do assunto, e não junto com ela.', tela: 'わたしは → わたしも', ex: 'mo' },
-    { fala: 'A partícula {の} liga duas palavras, como o nosso de. Mas a ordem é a contrária: primeiro o dono, depois a coisa. Meu nome fica assim: {わたしのなまえ}.', tela: 'わたしの名前 = "o nome de mim" = meu nome.', ex: 'no' },
+    { fala: 'A partícula {の} liga duas palavras, como o nosso de. Mas a ordem é a contrária: primeiro o dono, depois a coisa. Meu nome fica assim: {わたしのなまえ}.', tela: 'わたしのなまえ = "o nome de mim" = meu nome.', ex: 'no' },
   ],
   'a1-03': [
     { fala: 'Unidade três: horas e dias. Aqui aparece mais uma troca de leitura, como a de {なに} e {なん}: o mesmo kanji lido de jeitos diferentes conforme a palavra.' },

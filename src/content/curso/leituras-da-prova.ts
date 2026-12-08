@@ -28,9 +28,9 @@ const DA_PROVA_A1: Readonly<Record<string, TextoDoSimuladoLinhas>> = {
     titulo: 'A Kimura e o Suzuki',
     frases: [
       { pecas: ['きむら', 'さん', 'は', '日本人', 'です'], pt: 'A senhora Kimura é japonesa.' },
-      { pecas: ['きむら', 'さん', 'は', '会社員', 'です'], pt: 'A senhora Kimura é funcionária de empresa.' },
+      { pecas: ['きむら', 'さん', 'は', 'かいしゃいん', 'です'], pt: 'A senhora Kimura é funcionária de empresa.' },
       { pecas: ['きむら', 'さん', 'は', '四十さい=よんじゅっさい<四', 'です'], pt: 'A senhora Kimura tem quarenta anos.' },
-      { pecas: ['すずき', 'さん', 'も', '会社員', 'です'], pt: 'O senhor Suzuki também é funcionário de empresa.' },
+      { pecas: ['すずき', 'さん', 'も', 'かいしゃいん', 'です'], pt: 'O senhor Suzuki também é funcionário de empresa.' },
       { pecas: ['すずき', 'さん', 'は', '三十九さい=さんじゅうきゅうさい<九', 'です'], pt: 'O senhor Suzuki tem trinta e nove anos.' },
     ],
     perguntas: [

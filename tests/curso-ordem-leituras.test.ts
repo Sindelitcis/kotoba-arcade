@@ -113,8 +113,8 @@ describe('cartão do kanji em duas camadas', () => {
 
   // O aluno do zero, segunda rodada: a historinha inteira sumia porque citava uma peça ainda não vista.
   it('peça ainda não ensinada sai do parêntese, e a historinha fica', () => {
-    for (const k of ['本', '名', '前', '学', '語', '会']) {
-      const h = historiaDoKanji(doKanji('a1-01', k));
+    for (const [u, k] of [['a1-01', '本'], ['a1-06', '名'], ['a1-06', '前'], ['a1-01', '学'], ['a1-01', '語'], ['a1-05', '会']] as const) {
+      const h = historiaDoKanji(doKanji(u, k));
       expect(h, k).toBeTruthy();
       expect(h, k).not.toMatch(/\(\s*\)|\s{2}/);
     }

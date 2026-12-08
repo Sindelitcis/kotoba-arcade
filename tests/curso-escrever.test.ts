@@ -77,7 +77,7 @@ describe('Escrever, no fim da unidade', () => {
     expect(t.modelo.length).toBeGreaterThan(0);
     const c = comparaComModelo('わたしはらふぁえるです。ぶらじるじんです', t.modelo);
     expect(c.usou.map((p) => p.t)).toContain('ブラジル人');
-    expect(c.faltou.map((p) => p.t)).toContain('会社員');
+    expect(c.faltou.map((p) => p.t)).toContain('かいしゃいん');
     // Peça de gramática não conta como palavra do modelo.
     expect([...c.usou, ...c.faltou].some((p) => p.t === 'は' || p.t === 'です')).toBe(false);
   });

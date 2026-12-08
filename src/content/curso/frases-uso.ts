@@ -21,7 +21,7 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['お国=おくに<国', 'は', '日本', 'です', 'か'], fim: '？', pt: 'O seu país é o Japão?', nota: 'O país dos outros leva お, como お名前.' },
     { pecas: ['日本語', 'です', 'か'], fim: '？', pt: 'É em japonês?' },
     { pecas: ['すずき', 'さん', 'は', '日本人', 'です', 'か'], fim: '？', pt: 'O Suzuki é japonês?' },
-    { pecas: ['お名前=おなまえ<名前', 'は', '何=なん', 'です', 'か'], fim: '？', pt: 'Qual é o seu nome?', nota: 'O nome dos outros leva お: お名前. O seu, não.' },
+    { pecas: ['おなまえ<なまえ', 'は', '何=なん', 'です', 'か'], fim: '？', pt: 'Qual é o seu nome?', nota: 'O nome dos outros leva お: おなまえ. O seu, não.' },
     { pecas: ['やまだ', 'さん', 'は', '先生', 'です', 'か'], fim: '？', pt: 'A Yamada é professora?' },
     { pecas: ['ラファエル', 'さん', 'は', 'りゅうがくせい', 'です'], pt: 'O Rafael é estudante de intercâmbio.' },
     { pecas: ['みなさん', '、', 'はじめまして'], pt: 'Muito prazer, pessoal.' },
@@ -33,7 +33,7 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['はじめまして', '、', 'ラファエル', 'です'], pt: 'Muito prazer, sou o Rafael.' },
     { pecas: ['いいえ', '、', 'たなか', 'です'], pt: 'Não, sou o Tanaka.' },
     { pecas: ['わたし', 'は', '先生', 'です'], pt: 'Eu sou professor.' },
-    { pecas: ['会社員', 'です'], pt: 'Sou funcionário de empresa.', nota: 'Quem fala de si também tira o わたし quando o assunto já está claro.' },
+    { pecas: ['かいしゃいん', 'です'], pt: 'Sou funcionário de empresa.', nota: 'Quem fala de si também tira o わたし quando o assunto já está claro.' },
   ],
   'a1-02': [
     { pecas: ['りゅうがくせい', 'の', 'かた', 'は', 'どなた', 'です', 'か'], fim: '？', pt: 'Quem é o estudante de intercâmbio?' },
@@ -112,6 +112,7 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['ふくろ', 'は', '百円', 'です'], pt: 'A sacola custa cem ienes.' },
   ],
   'a1-05': [
+    { pecas: ['すずき', 'さん', 'は', '会社員', 'です'], pt: 'O Suzuki é funcionário de empresa.' },
     { pecas: ['ひるごはん', 'を', '食べます=たべます<食べる'], pt: 'Vou almoçar.' },
     { pecas: ['ばんごはん', 'は', 'カレー', 'です'], pt: 'O jantar é curry.' },
     { pecas: ['この', 'パン', 'は', 'おいしい', 'です'], pt: 'Este pão é gostoso.' },
