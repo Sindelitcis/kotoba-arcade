@@ -3,14 +3,11 @@
  * kanji numa frase só. Toda palavra ensinada com kanji aparece em kanji em pelo menos 3 frases do
  * corpus (exemplos, uso, diálogos, escutas, leituras, contrastes, modelos, provas e simulados), fora o
  * cartão. Conta a forma da palavra e as conjugadas (a peça com a palavra como base).
- *
- * Feito em lotes: FALTAM_NO_MAXIMO só desce, até 0.
  */
 import { describe, expect, it } from 'vitest';
 import { palavrasDa, UNIDADES } from '../src/content/curso';
 import { corpus } from './corpus-do-curso';
 
-const FALTAM_NO_MAXIMO = 96;
 const KANJI = /\p{Script=Han}/u;
 
 describe('P1-M8: palavra com kanji em pelo menos 3 frases', () => {
@@ -30,6 +27,6 @@ describe('P1-M8: palavra com kanji em pelo menos 3 frases', () => {
         const n = frases.get(w.jp)?.size ?? 0;
         if (n < 3) faltam.push(`${u.id} ${w.jp} (${n})`);
       }
-    expect(faltam.length, faltam.join(', ')).toBeLessThanOrEqual(FALTAM_NO_MAXIMO);
+    expect(faltam).toEqual([]);
   });
 });
