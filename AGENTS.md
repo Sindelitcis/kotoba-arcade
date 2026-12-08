@@ -128,8 +128,11 @@ valendo.
       mais de 10 dias (`ATRASO_URGENTE`) passa na frente de tudo, faz a revisão voltar logo e segura
       qualquer parte nova na regra da trava;
     - a revisão de gramática cobra o próprio ponto (`gramaticaDaRevisao`), de 3 a 8 por rodada, com
-      a mesma fatia de atrasados;
-    - a palavra madura (21+ dias) volta digitada (até 4 por rodada);
+      a mesma fatia de atrasados: pela forma (ponto com tabela), pela peça, digitando o trecho do
+      ponto na frase (`trechoDoPonto`) ou, só no ponto de ordem (`PONTOS_DE_ORDEM`), montando;
+    - pelo menos 15% das palavras e dos kanji maduros (21+ dias) da rodada volta digitado
+      (`PARTE_DIGITADA`, nunca menos de 4; o kanji pede a leitura). No simulador a digitada leva
+      0,35 min;
     - no A2, um quarto vem do A1.
   - **Freio** (`hoje.ts`): com fila grande, segura parte nova de palavras e kanji.
     - Trava: com mais de 150 vencidos sem kana (`FREIO_TRAVA`), uma parte nova de palavras a cada 3
@@ -137,6 +140,10 @@ valendo.
     - Na volta de 3+ dias, a primeira rodada é curta.
   - **Kana:** rodada de 6 a 24. A lição do Módulo 0 espera com mais de 30 kana vencidos, e o kana não
     conta no freio.
+  - **Reforço:** a carta com 4 lapsos ou mais (`LAPSOS_DE_REFORCO`) volta na revisão primeiro com o
+    cartão de ensino e um aviso (`tests/curso-reforco.test.ts`).
+  - **O que está fraco:** o fim da revisão lista até 8 palavras e kanji com mais lapsos e mais atraso
+    (`curso/fracos.ts`).
   - **Unidade pulada** entra na revisão (`curso/sabida.ts`).
   - **Partes que ficaram para trás** (`curso/pendentes.ts`):
     - o Continuar traz antes a parte de unidade vencida com palavra, kanji ou ponto sem carta;
@@ -152,7 +159,8 @@ valendo.
     `tests/aluno-simulado.ts`, inclusive com memória 6% pior que a do FSRS (perfil TDAH, dois
     calendários). Olham todos os dias (`conferirRetencao`): nada de tipo nenhum passa de 30 dias
     vencido, e nunca mais de 7 dias de estudo seguidos sem parte nova.
-  - **Previsão:** o mapa diz quando o nível acaba no ritmo das últimas duas semanas (`curso/ritmo.ts`).
+  - **Previsão:** o mapa diz quando o A1 e o A2 acabam no ritmo desde a primeira parte (`comecou` no
+    save), com o peso da parte crescendo (`curso/ritmo.ts`); as simulações TDAH medem o erro.
 - **Contexto de uso** (docs/curso.md, "Contexto de uso"; `tests/curso-contexto.test.ts`).
   - **Registro:** a `nota` da fala diz quem fala e o registro. Atendente fala como atendente, sem
     あなた na conversa e com reações curtas.

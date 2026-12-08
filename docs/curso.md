@@ -541,11 +541,20 @@ Tudo sai dos mesmos dados da lição, então o papel nunca fica diferente do sit
   5 minutos cada) e olham todos os dias (`conferirRetencao` em `tests/aluno-simulado.ts`): nenhuma
   carta de tipo nenhum (kana, palavra, kanji, leitura, ponto) passa de 30 dias vencida sem voltar, e
   nunca há mais de 7 dias de estudo seguidos sem parte nova.
+- **Reforço da carta que escapa:** a palavra ou o kanji da rodada com `LAPSOS_DE_REFORCO` lapsos ou
+  mais volta primeiro com o cartão de ensino (etiqueta "Reforço") e um aviso de que errar a mesma
+  coisa várias vezes é normal; depois vêm as perguntas de sempre (`reforco` em `hoje.ts`).
+- **O que está fraco:** o fim da rodada de revisão lista até `FRACOS_NA_LISTA` palavras e kanji já
+  vistos, os que mais escaparam da memória e, no empate, os que venceram há mais tempo
+  (`fracos.ts`, `cs-revisao-fracos`).
 - **Aquecimento da unidade:** as palavras de menor chance de lembrar agora, de qualquer unidade
   anterior (`aquecimentoDa`). Antes era só a unidade anterior.
 - **Leitura de kanji por par:** cada par kanji e leitura tem a própria carta (`k:人:ひと#reading`).
   Os saves de antes ganham a carta do par com o progresso da carta do kanji (`leituras-por-par.ts`,
-  ao abrir o site), e cada resposta do par também vale para a carta do kanji, que os jogos usam. A
+  ao abrir o site); no kanji de várias leituras, cada par guarda a firmeza do kanji e vence espalhado
+  até o vencimento dele. Cada resposta do par também vale para a carta do kanji, que os jogos usam,
+  menos no kanji de várias leituras quando derrubaria a carta (o erro numa leitura com outra firme)
+  ou contaria antes da hora (o acerto antes de ela vencer). A
   carta `#meaning` do kanji não é mais criada: nada a cobrava. A migração nunca cria a carta de
   leitura que entrou depois das cartas por par (`LEITURAS_DEPOIS_DO_PAR`) nem a de kanji que já tem
   carta de algum par: essas são leituras novas, e vêm pela parte pendente. A cópia que ela fazia
@@ -902,9 +911,14 @@ progressão e nas dúvidas (`tests/curso-cinco-pilares.test.ts`):
 - **Consulta de gramática:** sinônimos em português (obrigação, proibição, experiência, transitivo,
   relativa, comparação, parece...), kanji lido em kana (と思います), ない igual a ません e busca pelo
   começo da palavra (`tests/professor-consulta-busca.test.tsx`).
-- **Previsão de fim do nível:** o save conta as partes novas por dia (`ritmo`, últimos 28 dias) e o
-  mapa mostra quando o nível acaba no ritmo das últimas duas semanas e com uma parte a mais por dia
-  (`ritmo.ts`, `tests/curso-ritmo.test.ts`).
+- **Previsão de fim do curso:** o save guarda o primeiro dia com parte do A1 (`comecou`, com as
+  partes que já estavam feitas antes, para o save que veio de antes dele) e o mapa mostra quando o A1
+  e o A2 acabam no ritmo desde esse dia, contando os dias parados (`ritmo.ts`,
+  `tests/curso-ritmo.test.ts`). A parte não pesa igual (`custoAte`): no A1, a última pesa 50% mais
+  que a primeira, e o A2 começa 60% mais pesado e cresce mais 60%, porque a revisão cresce com o
+  curso. A frase não promete "uma parte a mais por dia", que a trava do freio não deixa: diz que o
+  que adianta é a revisão em dia. O erro é medido todo dia nas simulações TDAH
+  (`erroDaPrevisao` em `tests/aluno-simulado.ts`).
 
 ### Quarta rodada (05/12/2026), conteúdo
 
