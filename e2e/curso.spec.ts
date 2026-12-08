@@ -647,14 +647,23 @@ test('gramática com a tabela de formas e o exercício de transformar', async ({
   // Errar a primeira: a forma certa e a regra aparecem, e a pergunta volta no fim.
   await page.keyboard.press('Enter');
   await expect(formas).toHaveAttribute('data-i', '0');
-  let marcas = await page.getByTestId('cs-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
-  await page.keyboard.press(String(marcas.indexOf(false) + 1));
+  // A primeira pode ser a digitada (o sorteio escolhe qual item de cada ponto se digita).
+  const primeiraDigitada = (await page.getByTestId('cs-formas-texto').count()) > 0;
+  let marcas: boolean[] = [];
+  if (primeiraDigitada) {
+    await page.getByTestId('cs-formas-texto').fill('ぜんぜんちがう');
+    await page.getByTestId('cs-conferir').click();
+  } else {
+    marcas = await page.getByTestId('cs-opcao').evaluateAll((els) => els.map((e) => e.hasAttribute('data-certa')));
+    await page.keyboard.press(String(marcas.indexOf(false) + 1));
+  }
   await expect(page.getByTestId('cs-retorno')).toContainText('Esta volta no fim');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/curso-formas-erro.png` });
   // O total não cresce no erro (soava como castigo): a que volta aparece à parte.
   expect(await total()).toBe(n);
   await expect(formas.locator('.gr-tag')).toContainText('+1 para rever');
-  await page.keyboard.press('Enter');
+  if (primeiraDigitada) await page.getByTestId('cs-seguir').click();
+  else await page.keyboard.press('Enter');
   for (let i = 1; i <= n; i++) {
     await expect(formas).toHaveAttribute('data-i', String(i));
     const campo = page.getByTestId('cs-formas-texto');

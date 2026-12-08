@@ -216,7 +216,7 @@ const OUTRAS_RESPOSTAS: Readonly<Record<string, readonly (readonly string[])[]>>
 /** Palavras do começo do português que não dizem quem faz (Hoje estou..., Não tenho..., E aí, não fui). */
 const ABRE_PT = new Set(['não', 'sim', 'amanhã', 'hoje', 'ontem', 'já', 'agora', 'depois', 'antes', 'sempre', 'também', 'talvez', 'provavelmente', 'finalmente', 'só', 'jamais', 'nunca', 'aí', 'e', 'mas', 'então', 'ainda', 'logo', 'claro']);
 /** Verbos na 1ª pessoa que o fim não entrega (sou, vou, fiz, vi). */
-const EU_PT = new Set(['sou', 'estou', 'vou', 'tenho', 'sei', 'dou', 'posso', 'quero', 'faço', 'digo', 'ouço', 'peço', 'vejo', 'leio', 'durmo', 'consigo', 'venho', 'vim', 'fui', 'fiz', 'tive', 'estive', 'pude', 'quis', 'pus', 'vi', 'li', 'trago', 'perco', 'meço', 'sigo', 'sinto', 'subo', 'saio', 'caio', 'ando', 'mando', 'entendo', 'compreendo', 'pretendo', 'aprendo', 'respondo', 'recomendo', 'acendo', 'prendo', 'vendo']);
+const EU_PT = new Set(['sou', 'estou', 'vou', 'tenho', 'sei', 'dou', 'posso', 'quero', 'faço', 'digo', 'ouço', 'peço', 'vejo', 'leio', 'durmo', 'consigo', 'venho', 'vim', 'fui', 'fiz', 'tive', 'estive', 'pude', 'quis', 'pus', 'vi', 'li', 'trago', 'perco', 'meço', 'sigo', 'sinto', 'subo', 'saio', 'caio', 'ando', 'mando', 'entendo', 'compreendo', 'pretendo', 'aprendo', 'respondo', 'recomendo', 'acendo', 'prendo', 'vendo', 'queria', 'gostaria']);
 /** Palavras com o fim de verbo na 1ª pessoa (-o, -i, -ei) que não são verbo (ou não na 1ª pessoa). */
 const NAO_VERBO_PT = /^(o|no|do|ao|meu|seu|teu|isso|isto|aquilo|disso|nisso|daquilo|tudo|muito|pouco|cada|este|esse|aquele|mesmo|outro|todo|ano|quando|quanto|como|sério|terno|lixo|dinheiro|mundo|quarto|carro|tempo|livro|dia|filho|amigo|caminho|vento|banho|correio|vizinho|preço|metrô|médico|avô|pássaro|obrigado|aqui|ali|daqui|senhor|hashi|tipo|cheiro|trabalho|bom|que|foi|primeiro)$/u;
 
@@ -234,7 +234,7 @@ export function primeiraPessoa(pt: string): boolean {
 /** O miolo das palavras de tempo que abrem a frase (Semana passada vi..., No dia 2 estou..., De manhã tomo...). */
 const TEMPO_PT = new Set(['semana', 'passada', 'passado', 'mês', 'ano', 'próximo', 'próxima', 'dia', 'manhã', 'tarde', 'noite', 'madrugada', 'fim', 'começo', 'vezes', 'domingo', 'sábado', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']);
 /** Só pulam antes do miolo de tempo: "No dia 2", "De manhã", "Às vezes", "Toda manhã" (não "A konbini", "No outono"). */
-const ANTES_DO_TEMPO = new Set(['no', 'na', 'de', 'à', 'às', 'em', 'todo', 'toda', 'todos', 'todas']);
+const ANTES_DO_TEMPO = new Set(['no', 'na', 'de', 'à', 'às', 'em', 'todo', 'toda', 'todos', 'todas', 'este', 'esta', 'neste', 'nesta', 'nessa', 'nesse']);
 /** Trabalho e como: verbo na 1ª pessoa, a não ser que abram a pergunta (Como vai?) ou sejam o sujeito (Trabalho é...). */
 const VERBO_OU_NOME = new Set(['trabalho', 'como']);
 const DEPOIS_DO_NOME = new Set(['é', 'está', 'foi', 'era', 'fica', 'ficou', 'vai', 'tem', 'de', 'do', 'da', 'dele', 'dela']);
@@ -246,7 +246,9 @@ function trechoNaPrimeira(pt: string, sozinho: boolean): boolean {
   // "Chapéu eu não quero." e "Ano passado eu fui...": o eu depois do assunto também diz, mas não "ele e
   // eu", "diz para eu comer" nem "se eu fumar".
   const k = ws.indexOf('eu');
-  if (k >= 0 && ws[k + 1] !== 'e' && !ws.slice(0, k).some((w) => EU_DE_OUTRA.has(w))) return true;
+  // "A que horas eu devo ir?": o que de "que horas" não muda o sujeito.
+  const deOutra = (j: number) => EU_DE_OUTRA.has(ws[j]!) && !(ws[j] === 'que' && /^horas?$/u.test(ws[j + 1] ?? ''));
+  if (k >= 0 && ws[k + 1] !== 'e' && !ws.slice(0, k).some((_, j) => deOutra(j))) return true;
   let i = 0;
   const tempo = (j: number) => TEMPO_PT.has(ws[j] ?? '') || /^\d+$/u.test(ws[j] ?? '') || /-feira$/u.test(ws[j] ?? '');
   const pula = (j: number) => {
@@ -257,12 +259,13 @@ function trechoNaPrimeira(pt: string, sozinho: boolean): boolean {
     return (w === 'que' && ws[j + 1] === 'vem' && j > 0) || (w === 'vem' && ws[j - 1] === 'que' && j > 1);
   };
   while (i < ws.length - 1 && pula(i)) i++;
-  if (ws[i] === 'me') i++;
+  if (ws[i] === 'me' || ws[i] === 'te') i++;
   const w = ws[i];
   if (!w || ABRE_PT.has(w) || tempo(i)) return false;
   if (EU_PT.has(w)) return true;
   // Sozinho ("trabalho") é a palavra; depois da vírgula ("Depois de tomar café, trabalho.") é o verbo.
-  if (VERBO_OU_NOME.has(w)) return !(w === 'como' && i === 0) && !(sozinho && ws.length === 1) && !DEPOIS_DO_NOME.has(ws[i + 1] ?? '');
+  // Como no começo só é a pergunta com ? (Como vai?); "Como pão toda manhã." é o verbo.
+  if (VERBO_OU_NOME.has(w)) return !(w === 'como' && i === 0 && (pt.includes('?') || ws[1] === 'eu')) && !(sozinho && ws.length === 1) && !DEPOIS_DO_NOME.has(ws[i + 1] ?? '');
   // -ndo é o gerúndio (seguindo, apertando); -ai, -ói e -ui são a 3ª pessoa (sai, dói, possui).
   if (NAO_VERBO_PT.test(w) || /(ão|ndo|ado|ido|ai|ói|ui)$/u.test(w)) return false;
   // Presente (moro, trabalho, gosto), passado (comprei, machuquei, comi, dormi), futuro (irei).

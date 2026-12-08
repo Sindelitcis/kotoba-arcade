@@ -133,6 +133,8 @@ describe('primeiraPessoa: lista fixa da reauditoria', () => {
     'Hoje estou ocupado.', 'Moro em Tóquio.', 'Ontem comi sushi.', 'Eu cozinho.', 'Me mudo mês que vem.',
     'Todo dia estudo japonês.', 'À noite leio um livro.', 'Depois de tomar café, trabalho.',
     'Desculpe, essa pessoa eu não conheço.', 'Em janeiro volto ao Brasil.', 'Toda manhã acordo às sete.',
+    'Este mês estou livre.', 'Este mês estou ocupado.', 'Esta semana estou ocupado.', 'Como pão toda manhã.',
+    'Te dou este doce.', 'Se eu tivesse dinheiro, queria viajar.', 'Até que horas eu tenho de ir?', 'A que horas eu devo ir?',
   ];
   const nao = [
     'Foi ontem à noite.', 'Claro.', 'Ele é professor.', 'Você é estudante?', 'Vamos comer.',
