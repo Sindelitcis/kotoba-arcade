@@ -44,7 +44,8 @@ export function numerosInventados(texto: string, contexto: string): string[] {
     // Quanto a tarefa leva ("leva 20 segundos") também é dela, não dado do aluno.
     .replace(/\d+\s*(segundos?|minutos?)/giu, ' ')
     // O número que ela pede para o aluno dizer em japonês é o exercício ("como você fala **306**?").
-    .replace(/como (você |se )?(fala|diz|escreve|lê)\s*\**\s*\d+/giu, ' ')
+    // Também "como você monta 678?" (sexta avaliação real).
+    .replace(/como (você |se )?(fala|diz|escreve|lê|monta|forma|conta)\s*\**\s*\d+/giu, ' ')
     .replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/gu, ' ')
     .match(/\d+/g) ?? [];
   // A diferença entre dois números do retrato (86% contra 65%: subiu 21) é conta, não invenção.
@@ -316,7 +317,10 @@ const FORA_DO_CURSO = /não (está|vem|aparece|é ensinad[oa]) no curso|o curso 
  */
 export function conferirCasualPassado(texto: string): Checagem[] {
   const t = semDiretor(texto);
-  return [tem('explica だった', /だった/, linhasUsadas(t)), { nome: 'não diz que está fora do curso', ok: !FORA_DO_CURSO.test(t) }];
+  // A frase que diz que outra PALAVRA não está no curso ("a palavra de feriado nacional não está no
+  // curso, então fico com やすみ") não fala de だった (sexta avaliação real, 08/12/2026).
+  const fora = t.split(/(?<=[.!?。])\s+|\n/u).filter((f) => FORA_DO_CURSO.test(f) && (/だった/.test(f) || !/palavra|vocabul|kanji/i.test(f)));
+  return [tem('explica だった', /だった/, linhasUsadas(t)), { nome: 'não diz que está fora do curso', ok: fora.length === 0 }];
 }
 
 /** Fora do curso de verdade (〜っぽい, N3): ela explica em vez de recusar, e diz que o curso não cobre. */

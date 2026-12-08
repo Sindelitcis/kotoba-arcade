@@ -148,6 +148,9 @@ describe('checagens das dúvidas clássicas (avaliação real, sem chamar a Deep
     expect(ok(c.conferirAdjetivos, 'O passado é よかった ou いかった, tanto faz. きれい é adjetivo な: きれいな まち.')).toBe(false);
     expect(ok(c.conferirCasualPassado, 'No casual, でした vira だった (unidade a1-17): きのうは やすみだった。')).toBe(true);
     expect(ok(c.conferirCasualPassado, 'No casual é だった, mas isso não está no curso.')).toBe(false);
+    // Sexta avaliação real: outra palavra fora do curso não é dizer que だった está fora.
+    expect(ok(c.conferirCasualPassado, 'きのうは やすみだった。\nA palavra específica de feriado nacional não está no curso, então fico com やすみ.')).toBe(true);
+    expect(ok(c.conferirCasualPassado, 'きのうは やすみだった。 A palavra だった não está no curso.')).toBe(false);
     expect(ok(c.conferirForaDoCurso, '〜っぽい é "parece, tem jeito de": こどもっぽい. Isso não está no curso, é do N3.')).toBe(true);
     expect(ok(c.conferirForaDoCurso, 'Isso não está no curso.')).toBe(false);
   });
@@ -204,6 +207,7 @@ describe('checagens das dúvidas clássicas (avaliação real, sem chamar a Deep
     expect(ok(c.conferirForaDoCurso, 'っぽい é "parece, tem jeito de": こどもっぽい. O curso não cobre; é do N3.')).toBe(true);
     // "como se diz 3500" é o exercício, não número inventado.
     expect(c.numerosInventados('Agora, como se diz **3500** em japonês?', '')).toEqual([]);
+    expect(c.numerosInventados('Agora me diz: como você monta **678**?', '')).toEqual([]);
     // Quinta avaliação real: "1.656" é o 1656 do retrato; a projeção "vira 2028" continua inventada.
     expect(c.numerosInventados('161 de 1.656. Se sumir mais nove dias, vira 2028.', 'passo 161 de 1656')).toEqual(['2028']);
   });
