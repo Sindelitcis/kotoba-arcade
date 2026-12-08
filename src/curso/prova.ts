@@ -946,6 +946,9 @@ function distanciaEmPalavras(a: readonly string[], b: readonly string[]): number
   return antes[b.length]!;
 }
 
+const tamanhoDe = (s: string) => [...s].length;
+const TAMANHO_SORTEADO = 400;
+
 /**
  * As erradas de uma questão de frase (escuta, "o que o texto diz"), escolhidas juntas entre as
  * `candidatas`, para que nenhum jeito de olhar só as opções ache a certa:
@@ -960,7 +963,7 @@ function distanciaEmPalavras(a: readonly string[], b: readonly string[]): number
  * - no máximo uma palavra trocada por questão (a mesma pode vir com e sem a negação);
  * - nenhuma é a certa com um pedaço a menos e a mesma negação, que também seria verdade.
  */
-function erradasSemCentro(e: Exemplo, candidatas: readonly Candidata[], pistas: readonly string[], rng: Rng, comUnidade: boolean, pesoDaGramatica = 150, assunto?: ReadonlySet<string>): Candidata[] | undefined {
+function erradasSemCentro(e: Exemplo, candidatas: readonly Candidata[], pistas: readonly string[], rng: Rng, comUnidade: boolean, pesoDaGramatica = 300, assunto?: ReadonlySet<string>): Candidata[] | undefined {
   // Nem a certa encurtada ("Tomei o café da manhã." para a que diz às sete): também é verdade.
   const daCerta = palavrasDoPt(e.pt);
   const encurtada = (pt: string) => {
@@ -974,7 +977,11 @@ function erradasSemCentro(e: Exemplo, candidatas: readonly Candidata[], pistas: 
   const sem = ws.map((w) => w.filter((x) => x !== 'não').join(' '));
   const comNao = ws.map((w) => w.includes('não'));
   const conjuntos = ws.map((w) => new Set(w));
-  const curtas = Math.floor(rng() * OPCOES_PROVA);
+  // Quantas erradas são mais curtas que a certa. A mais longa quase nunca cabe (as erradas feitas da
+  // própria frase são mais curtas), então ela sai um pouco mais no sorteio, para as do meio não
+  // acertarem mais que o acaso.
+  const sorteio = rng();
+  const curtas = sorteio < 0.25 ? 0 : sorteio < 0.43 ? 1 : sorteio < 0.62 ? 2 : 3;
   const cobre = pool.map((c) => new Set(pistas.filter((s) => temSentido(c.pt, s))));
   const trocas = pool.map((c) => c.mudancas.filter((m) => /^substantivo:/u.test(m)));
   const deGramatica = pool.map((c) => c.mudancas.some((m) => m === 'negacao' || m === 'tempo'));
@@ -1015,7 +1022,10 @@ function erradasSemCentro(e: Exemplo, candidatas: readonly Candidata[], pistas: 
         v -= 200 * Math.abs((comuns[0] === cMax ? 1 / comuns.filter((x) => x === cMax).length : 0) - 0.25);
         v -= 200 * Math.abs((comuns[0] === cMin ? 1 / comuns.filter((x) => x === cMin).length : 0) - 0.25);
         v -= 600 * pistas.filter((s) => !t.some((i) => cobre[i]!.has(s))).length;
-        v -= 25 * Math.abs(t.filter((i) => pool[i]!.pt.length < e.pt.length).length - curtas);
+        // Quantas são mais curtas que a certa é o que se sorteou (o empate conta meio): senão a 2ª mais
+        // curta ou a 2ª mais longa acertava de 35% a 49% (acaso 25%, rodada 8, M3).
+        const menores = t.filter((i) => tamanhoDe(pool[i]!.pt) < tamanhoDe(e.pt)).length + t.filter((i) => tamanhoDe(pool[i]!.pt) === tamanhoDe(e.pt)).length / 2;
+        v -= TAMANHO_SORTEADO * Math.abs(menores - curtas);
         if (t.some((i) => deGramatica[i])) v += pesoDaGramatica;
         if (comUnidade && t.filter((i) => pool[i]!.daUnidade).length < 2) v -= 40;
         v += t.reduce((x, i) => x + sorte[i]!, 0);
