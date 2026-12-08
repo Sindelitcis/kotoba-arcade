@@ -69,7 +69,7 @@ describe('formato da gramática na revisão', () => {
 
   it('a tela da revisão tem a fase de digitar, que dá a nota do ponto', () => {
     const tela = readFileSync('src/curso/CursoTela.tsx', 'utf8');
-    expect(tela).toMatch(/'formas', 'digitar', 'montar', 'fim'/);
+    expect(tela).toMatch(/'formas', 'digitar', 'montar', 'frases', 'fim'/);
     expect(tela).toMatch(/function DigitarDaRevisao[\s\S]*?avaliarPonto\(app\.data\.cards, atual\.ponto, ok/);
   });
 });
