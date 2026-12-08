@@ -32,7 +32,9 @@ export function useTeclado(fn: Teclado): void {
  */
 export function focoDeTeclado(alvo: EventTarget | null): boolean {
   if (!(alvo instanceof HTMLElement)) return false;
-  if (alvo.closest('input, textarea, select')) return true;
+  // Campo desligado (a frase digitada já conferida) não usa o Enter: ele é do "Seguir".
+  const campo = alvo.closest('input, textarea, select');
+  if (campo) return !(campo as HTMLInputElement).disabled;
   const botao = alvo.closest('button, a[href]');
   if (!botao) return false;
   // Botão desligado não faz nada com o Enter. A peça do montar vira botão desligado ao ser posta e

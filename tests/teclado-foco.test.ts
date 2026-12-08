@@ -21,4 +21,14 @@ describe('foco de teclado', () => {
     expect(focoDeTeclado(i)).toBe(true);
     i.remove();
   });
+
+  // Palavras em uso: a frase digitada, depois de conferida, desliga o campo, que ficava com o foco e
+  // engolia o Enter do "Seguir".
+  it('campo de texto desligado não fica com o Enter, e o ligado fica', () => {
+    const c = document.createElement('input');
+    document.body.appendChild(c);
+    expect(focoDeTeclado(c)).toBe(true);
+    c.disabled = true;
+    expect(focoDeTeclado(c)).toBe(false);
+  });
 });
