@@ -113,7 +113,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
   'a2-10': {
     titulo: 'As regras da fábrica',
     frases: [
-      { pecas: ['ラファエル', 'は', '友だち', 'が', '働いて=はたらいて<働く', 'いる', '工場', 'を', '見に=みに<見る', '行きました=いきました<行く'], pt: 'O Rafael foi ver a fábrica onde um amigo trabalha.' },
+      { pecas: ['ラファエル', 'は', '友だち', 'が', '働いて=はたらいて<働く', 'いる', '工場', 'で', 'も', '働く', 'こと', 'に', 'なりました'], pt: 'O Rafael vai trabalhar também na fábrica onde um amigo trabalha.' },
       { pecas: ['工場', 'に', 'は', 'きそく', 'が', '多い', 'です'], pt: 'Na fábrica há muitas regras.' },
       { pecas: ['中', 'で', 'は', 'せいふく', 'を', '着なければ=きなければ<着る', 'なりません<なる'], pt: 'Lá dentro, é obrigatório vestir o uniforme.' },
       { pecas: ['てぶくろ', 'と', 'マスク', 'も', 'かならず', 'つけます<つける'], pt: 'Luvas e máscara também, sempre.' },
@@ -197,7 +197,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['公園', 'に', 'は', '大きい', '木', 'が', '多くて=おおくて<多い', '、', 'あさ', 'は', 'とても', 'しずか', 'です'], pt: 'O parque tem muitas árvores grandes e, de manhã, é bem tranquilo.' },
       { pecas: ['きのう', 'は', '雨', 'が', 'ふらない<ふる', 'うちに', '、', '帰りました=かえりました<帰る'], pt: 'Ontem, voltou para casa antes que chovesse.' },
       { pecas: ['家', 'に', '着く=つく<着く', 'と', '、', 'すぐに', '雨', 'が', 'ふって<ふる', 'きました<来る'], pt: 'Assim que chegou em casa, começou a chover.' },
-      { pecas: ['明日', 'は', '九時', 'までに', '店', 'に', '着かなければ=つかなければ<着く', 'なりません<なる'], pt: 'Amanhã, tem de chegar à loja até as nove.' },
+      { pecas: ['明日', 'は', '八時=はちじ<八', 'までに', '店', 'に', '着かなければ=つかなければ<着く', 'なりません<なる'], pt: 'Amanhã, tem de chegar à loja até as oito.' },
       { pecas: ['雨', 'の', 'とき', 'は', '、', '駅', 'まで', '歩いて=あるいて<歩く', '、', '電車', 'で', '行く', 'こと', 'が', 'あります'], pt: 'Nos dias de chuva, às vezes anda até a estação e vai de trem.' },
     ],
   },

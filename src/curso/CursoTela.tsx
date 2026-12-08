@@ -1079,9 +1079,9 @@ function Objetivo({ unidade, onFim }: { unidade: Unidade; onFim: () => void }) {
           <p class="lc-linha">
             Em cima de todo kanji vem a furigana, a leitura em hiragana pequeno:{' '}
             <span lang="ja" class="cs-kanji-ex">
-              <Furigana texto="名前" leitura="なまえ" />
+              <Furigana texto="日本" leitura="にほん" />
             </span>{' '}
-            é なまえ, “nome”. Cada kanji volta muitas vezes, e a furigana fica ali até você não precisar mais dela.
+            é にほん, “Japão”. Cada kanji volta muitas vezes, e a furigana fica ali até você não precisar mais dela.
           </p>
         </div>
         <div class="actions center">

@@ -38,7 +38,9 @@ valendo.
     mais 6 de conversa (87 no `n4.ts`).
   - Cada unidade tem `numero` (no nível) e `ordem` (no curso). O que depende do que já foi ensinado
     usa `ordem`.
-  - Cada unidade tem no máximo 5 pontos de gramática.
+  - Cada unidade tem no máximo 5 pontos de gramática. A a1-01 tem 6: です, か e じゃありません
+    precisam umas das outras para as opções da prova e do montar, さん e は fazem a primeira frase, e
+    aisatsu é só um bloco de frases feitas (`tests/curso-carga.test.ts`).
   - Cada leitura de kanji tem cartão até a unidade em que aparece. Palavra vista em kana volta em
     kanji depois que o kanji é ensinado (`tests/curso-leituras-alinhadas.test.ts`).
 - **Motor** em `src/curso/`: a tela inicial abre com "Continuar o curso" (Enter), e o tocador percorre
