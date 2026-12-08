@@ -1822,7 +1822,7 @@ function Notas({ bloco, onFim }: { bloco: Extract<Bloco, { tipo: 'notas' }>; onF
  * Palavras em uso: a frase toca, aparece em japonês, e a pessoa escolhe a tradução. Errou, a frase
  * volta no fim, até cada uma ser entendida uma vez.
  */
-function UsoView({ unidade, exemplos, onFim }: { unidade: Unidade; exemplos: readonly Exemplo[]; onFim: (acertos: number) => void }) {
+export function UsoView({ unidade, exemplos, onFim }: { unidade: Unidade; exemplos: readonly Exemplo[]; onFim: (acertos: number) => void }) {
   const [fila, setFila] = useState(() => perguntasDeUso(unidade, exemplos, Math.random));
   const [base] = useState(fila.length);
   const [voltas, setVoltas] = useState(0);
@@ -1830,8 +1830,11 @@ function UsoView({ unidade, exemplos, onFim }: { unidade: Unidade; exemplos: rea
   const [acertos, setAcertos] = useState(0);
   const [vistas, setVistas] = useState(0);
   const q = fila[0];
+  // A digitada fica muda (e sem legenda) até a resposta: o "Ouvir" mostraria o japonês para copiar.
+  const mudo = !!q?.digitar && escolha === null;
+  useSemLegenda(mudo);
   const ouvir = () => {
-    if (q) void tocarSequencia([falaDoExemplo(q.exemplo)]);
+    if (q && !mudo) void tocarSequencia([falaDoExemplo(q.exemplo)]);
   };
   // A digitada (do português para o japonês) só toca depois da resposta: antes seria um ditado.
   useLayoutEffect(() => {
@@ -1914,7 +1917,7 @@ function UsoView({ unidade, exemplos, onFim }: { unidade: Unidade; exemplos: rea
         )}
       </div>
       <div class="actions center">
-        <button onClick={ouvir}>
+        <button onClick={ouvir} disabled={mudo} data-testid="cs-uso-ouvir">
           <Icone nome="volume-2" /> Ouvir <kbd>R</kbd>
         </button>
         <button class="primary" disabled={escolha === null} onClick={seguir} data-testid="cs-seguir">
