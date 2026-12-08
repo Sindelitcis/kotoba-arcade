@@ -143,6 +143,9 @@ describe('checagens das dúvidas clássicas (avaliação real, sem chamar a Deep
     expect(ok(c.conferirDarReceber, 'あげる é dar.')).toBe(false);
     expect(ok(c.conferirAdjetivos, 'いい vem de よい: よかった.\n✗ いかった\nきれい é adjetivo な: きれいな へや.')).toBe(true);
     expect(ok(c.conferirAdjetivos, 'O passado de いい é いかった. きれい é adjetivo い.')).toBe(false);
+    // Quarta avaliação real (08/12/2026): "Ninguém diz いかった" na linha de よかった não é usar いかった.
+    expect(ok(c.conferirAdjetivos, 'As formas saem de よい: よかった. Ninguém diz いかった. Compare: いい → よかった.\nきれい é adjetivo な: きれいな まち.')).toBe(true);
+    expect(ok(c.conferirAdjetivos, 'O passado é よかった ou いかった, tanto faz. きれい é adjetivo な: きれいな まち.')).toBe(false);
     expect(ok(c.conferirCasualPassado, 'No casual, でした vira だった (unidade a1-17): きのうは やすみだった。')).toBe(true);
     expect(ok(c.conferirCasualPassado, 'No casual é だった, mas isso não está no curso.')).toBe(false);
     expect(ok(c.conferirForaDoCurso, '〜っぽい é "parece, tem jeito de": こどもっぽい. Isso não está no curso, é do N3.')).toBe(true);

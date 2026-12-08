@@ -110,7 +110,8 @@ const afirmacoes = (t: string) =>
   t
     .split(/[.!?;\n。]+/u)
     // "nem" não tira a frase: "sem nenhum problema nem para pedido" afirma (terceira rodada).
-    .filter((f) => !/(^|[^a-zà-ú])(não|nunca)([^a-zà-ú]|$)|✗|errad/i.test(f))
+    // "Ninguém diz いかった" nega como o não (quarta avaliação real, 08/12/2026).
+    .filter((f) => !/(^|[^a-zà-ú])(não|nunca|ninguém)([^a-zà-ú]|$)|✗|errad/i.test(f))
     // A confusão do aluno, citada para ser desfeita ("você acha que as duas marcam lugar, então tanto
     // faz"), não é afirmação dela (avaliação real, terceira rodada).
     .filter((f) => !/(você|vc)[^.]{0,30}(acha|achou|pensa|pensou|misturou|confunde|confundiu)|o que você/i.test(f));
@@ -294,7 +295,8 @@ export function conferirDarReceber(texto: string): Checagem[] {
 /** い × な, e いい no passado é よかった (nunca いかった); きれい é adjetivo な. */
 export function conferirAdjetivos(texto: string): Checagem[] {
   const t = semDiretor(texto);
-  const usado = linhasUsadas(t);
+  // Frase por frase: "Ninguém diz いかった" na mesma linha de よかった não é usar いかった.
+  const usado = afirmacoes(t).join('\n');
   return [
     { nome: 'いい → よかった', ok: /よかった/.test(t) && !/いかった/.test(usado), ...(/いかった/.test(usado) ? { detalhe: 'usou いかった' } : {}) },
     // \b não funciona ao lado de kana (nenhum dos lados é letra ASCII): o な sozinho fica entre não-kana.
