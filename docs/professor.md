@@ -161,7 +161,7 @@ forma: o erro de ordem no montar (tem de dizer que é a ordem, não "a palavra q
 idade de 20 anos (はたち, nunca にじゅうさい), o casual com o chefe nas 3 frases (erro de registro),
 seis dúvidas clássicas no chat (は×が, に×で, ている de ação e de estado, たら×ば×と×なら,
 あげる/くれる/もらう, いい→よかった e きれい adjetivo な), だった (está na a1-17: ela explica e não
-pode dizer que não está no curso), は antes da palavra de pergunta (先生は だれですか está certo; desde a terceira rodada da auditoria, 04/12/2026, dizer que palavra de pergunta nunca vem com は sem mostrar o assunto com は reprova) e uma fora do curso de verdade (〜っぽい, que ela explica em vez de
+pode dizer que não está no curso), は antes da palavra de pergunta (先生は だれですか está certo; desde a terceira rodada da auditoria, 04/12/2026, dizer que palavra de pergunta nunca vem com は sem mostrar o assunto com は reprova, e dizer que ela leva が sem "quando é o sujeito" também: なにを たべますか) e uma fora do curso de verdade (〜っぽい, que ela explica em vez de
 recusar). Desde a segunda rodada da auditoria (03/12/2026), as checagens não só procuram a
 palavra-chave: a partícula tem de aparecer citada sozinha (と dentro de ともだち não conta), e cada
 dúvida tem as explicações erradas clássicas, que reprovam (são iguais, と para pedido, くれる para

@@ -366,7 +366,7 @@ const EXEMPLOS_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['お父さん', '、', 'ありがとう'], pt: 'Valeu, pai.' },
   ],
   'wa-ga': [
-    { pecas: ['だれ', 'が', 'たなか', 'さん', 'です', 'か'], pt: 'Quem é o Tanaka?', nota: 'Palavra de pergunta, como だれ, vem com が.' },
+    { pecas: ['だれ', 'が', 'たなか', 'さん', 'です', 'か'], pt: 'Quem é o Tanaka?', nota: 'だれ é o sujeito da pergunta: o foco está nela, então leva が.' },
     { pecas: ['わたし', 'が', 'たなか', 'です'], pt: 'O Tanaka sou eu.', nota: 'A resposta a "quem?" também vem com が.' },
     { pecas: ['父', 'は', '学生', 'じゃありません'], pt: 'Meu pai não é estudante.', nota: 'Aqui o pai é o assunto: は, e a informação vem depois.' },
     { pecas: ['どの', '人', 'が', 'お母さん', 'です', 'か'], pt: 'Qual pessoa é a sua mãe?' },

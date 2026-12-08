@@ -186,7 +186,7 @@ próxima parte; a tecla U mostra o mapa das unidades.
     partículas da mesma família (`opcoesDoItem`; へ de destino aceita に). Depois da 9, o completar
     de toda unidade traz até 2 lacunas de contraste (`contrastesDa`), uma de lugar e uma de は × が,
     das frases dela ou das anteriores: só os casos claros (に de estar, de hora e de destino, へ, で de
-    ação, が depois de palavra de pergunta, は antes de "pergunta + です"), com o porquê no retorno.
+    ação, が depois da palavra de pergunta que é o sujeito, は antes de "pergunta + です"), com o porquê no retorno.
     Nos condicionais a opção é forma de verbo (`ついたら<着く`), e a tela mostra só a escrita.
   - **Escuta** (`escutas.ts`): uma conversa de 6 a 10 falas só no áudio, com uma pergunta do tipo
     "o que a pessoa vai fazer primeiro?" (課題理解), e respostas imediatas (即時応答): uma fala e

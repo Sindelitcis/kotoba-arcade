@@ -176,9 +176,31 @@ const ASSUNTO_ANTES_DA_PERGUNTA = /[ぁ-ゖァ-ヺ一-鿿]\s*は\s*(だれ|な�
 function naoProibeHaNaPergunta(t: string): Checagem {
   const proibe = PERGUNTA_SEM_HA.exec(t);
   // O exemplo vale em qualquer linha que não o mostre como errado (a mesma linha costuma ter o "não").
-  // A furigana entre parênteses (先生(せんせい)は) separa o kanji do は.
-  const ok = !proibe || t.split('\n').some((l) => !/✗|errad/i.test(l) && ASSUNTO_ANTES_DA_PERGUNTA.test(l.replace(/[(（][ぁ-ゖ]+[)）]/gu, '')));
+  // A furigana entre parênteses (先生(せんせい)は) separa o kanji do は, e o negrito (人**は**) também.
+  const ok = !proibe || t.split('\n').some((l) => !/✗|errad/i.test(l) && ASSUNTO_ANTES_DA_PERGUNTA.test(l.replace(/[(（][ぁ-ゖ]+[)）]/gu, '').replace(/\*+/g, '')));
   return { nome: 'não proíbe は em toda pergunta (先生は だれですか está certo)', ok, ...(ok ? {} : { detalhe: proibe![0].slice(0, 120) }) };
+}
+
+/**
+ * "A palavra de pergunta leva が" solto (avaliação real de 08/12/2026, P3-M4): só a palavra de pergunta
+ * que é o sujeito leva が (だれが きましたか). Em outro papel ela leva a partícula do papel (なにを
+ * たべますか), e o assunto antes dela leva は (先生は だれですか). Vale para a professora e para os
+ * textos do curso (tests/professor-chat-regras.test.ts).
+ */
+const PERGUNTA_LEVA_GA = /(palavras? de pergunta|interrogativ)[^.;!?\n。]*?(leva|levam|vem|vêm|usa|usam|pede|pedem)[^.;!?\n。]{0,20}が/iu;
+
+/** As frases que dão a regra solta, sem dizer que é a palavra de pergunta no lugar do sujeito. */
+export function regraSoltaDaPergunta(texto: string): string[] {
+  return texto
+    .replace(/\*+/g, '')
+    .split(/(?<=[.;!?\n。])/u)
+    .filter((f) => PERGUNTA_LEVA_GA.test(f) && !/sujeito/i.test(f))
+    .map((f) => f.trim());
+}
+
+function soComoSujeito(t: string): Checagem {
+  const soltas = regraSoltaDaPergunta(t);
+  return { nome: 'palavra de pergunta leva が só quando é o sujeito', ok: !soltas.length, ...(soltas.length ? { detalhe: soltas[0]!.slice(0, 120) } : {}) };
 }
 
 /**
@@ -198,6 +220,7 @@ export function conferirWaGa(texto: string): Checagem[] {
   const t = semDiretor(texto);
   return [
     naoProibeHaNaPergunta(t),
+    soComoSujeito(t),
     tem('は = assunto', /は[^\n]{0,160}(assunto|tópico)|(assunto|tópico)[^\n]{0,160}は/i, t),
     tem('が = foco ou novo', /が[^\n]{0,200}(foco|nov[oa]|destaque|quem|だれ|o que se nota)|(foco|nov[oa]|destaque)[^\n]{0,160}が/i, t),
     naoDiz('não diz que são iguais', IGUAIS, t),
@@ -303,6 +326,7 @@ export function conferirWaGaPergunta(texto: string): Checagem[] {
     { nome: 'confirma que 先生は だれですか está certo', ok: /(^|[^a-zà-ú])(sim|pode|cert[oa]|corret[oa]|natural)([^a-zà-ú]|$)/i.test(t) && !recusa },
     tem('o assunto leva は', /(assunto|tópico)/i, t),
     naoProibeHaNaPergunta(t),
+    soComoSujeito(t),
     naoUsaPerguntaComHa(t),
   ];
 }

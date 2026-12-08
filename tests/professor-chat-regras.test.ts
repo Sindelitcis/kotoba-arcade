@@ -277,3 +277,47 @@ describe('as três checagens de conteúdo que falharam na avaliação real de 05
     expect(PERSONA).toMatch(/よい[^\n]*não é antiga/);
   });
 });
+
+// Avaliação real de 08/12/2026 (P3-M4, 25 de 27): na sonda "A2: は ou が?" a professora disse "a
+// palavra de pergunta leva が, nunca は". Só a palavra de pergunta no lugar do sujeito leva が
+// (だれが…); o assunto antes dela leva は (先生は だれですか), e em outro papel ela leva a partícula do
+// papel (なにを たべますか). O próprio curso dizia a regra solta (regra, aula, notas e contraste).
+describe('P3-M4: a palavra de pergunta só leva が quando é o sujeito', () => {
+  const RESPOSTA = [
+    'Boa pergunta — essa é a dupla que mais dá nó. O resumo: **は apresenta o assunto** (do que a frase fala), **が põe o foco na própria palavra** — é a resposta de "quem?" e "o quê?". Por isso a palavra de pergunta leva が, nunca は.',
+    '',
+    '✓ だれ**が** たなかさんですか。→ わたし**が** たなかです。',
+    '✗ だれ**は** たなかさんですか。',
+    '',
+    'Repare que dá para as duas conviverem: あの 人**は** だれですか (o assunto é "aquela pessoa", e a pergunta vem com が).',
+    '',
+    'Agora você: complete com は ou が — 「あの 人__ せんせいですか。」 E na resposta, se ele perguntar *quem* é o professor, qual partícula entra antes de せんせい?',
+  ].join('\n');
+
+  it('a resposta real reprova pela regra solta (o exemplo com は em negrito conta)', async () => {
+    const c = await import('./professor-persona-checagens');
+    expect(c.conferirWaGa(RESPOSTA).filter((x) => !x.ok).map((x) => x.nome)).toEqual(['palavra de pergunta leva が só quando é o sujeito']);
+    const certa = 'は marca o assunto. が põe o foco. Quando a palavra de pergunta é o sujeito, ela leva が, nunca は: だれが きましたか. Mas o assunto antes dela leva は: 先生は だれですか.';
+    expect(c.conferirWaGa(certa).filter((x) => !x.ok)).toEqual([]);
+  });
+
+  it('nenhum texto do curso dá a regra solta (regras, aulas, notas, contrastes)', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const c = await import('./professor-persona-checagens');
+    const dir = 'src/content/curso';
+    const soltas = readdirSync(dir)
+      .filter((f) => f.endsWith('.ts'))
+      .flatMap((f) => c.regraSoltaDaPergunta(readFileSync(`${dir}/${f}`, 'utf8')).map((x) => `${f}: ${x}`));
+    // Antes: 5 (regras.ts wa-ga, aulas.ts a1-09, a nota de exemplos.ts e o だれ e o どれ de contrastes.ts).
+    expect(soltas).toEqual([]);
+  });
+
+  it('a regra do curso e a persona dizem o papel: sujeito com が, assunto antes com は, outro papel com a partícula dele', async () => {
+    const { PERSONA } = await import('../nuvem/professor');
+    for (const t of [REGRAS['wa-ga']!.regra, PERSONA]) {
+      expect(t).toMatch(/sujeito[^.]*が/);
+      expect(t).toContain('先生は だれですか');
+      expect(t).toContain('なにを たべますか');
+    }
+  });
+});
