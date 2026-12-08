@@ -173,7 +173,9 @@ próxima parte; a tecla U mostra o mapa das unidades.
   a1-01 ficou com 6 pontos: o の foi para a a1-02, e 人 (ひと), para a a1-04. Os cartões de kanji que pesavam
   demais saíram das unidades cheias: 会社員 vem na a1-05, 名前 na a1-06 e 百, 千 e 万 na a1-04, com os preços, 車 (くるま) na
   a1-08 e 入口 na a1-15, em kana até lá. Nenhuma unidade do A1 passa de 1,5 vez a mediana em cartões
-  de kanji (P1-M4). A migração usa o
+  de kanji. No A2, a leitura que o aluno já via em kana não espera mais o último terço: 兄 e 弟 (com
+  お兄さん e 兄弟) vêm na a2-02, 大切 na a2-05, 大体 na a2-04 e 書 = しょ na a2-07, com 読書; ひるま saiu
+  da a2-07, e 昼間 chega na a2-18 já com o kanji (P1-M4, `tests/curso-carga.test.ts`). A migração usa o
   retrato da 17 (`retratos/partes-v17.json`).
 - **Partes novas da versão 11** (`partes-novas.ts`, `PartesNovas.tsx`, conteúdo em `content/curso/`):
   - **Contraste** (`contrastes.ts`): a mesma frase e a partícula que dá o sentido pedido; o erro

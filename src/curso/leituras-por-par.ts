@@ -33,10 +33,13 @@ export function cartaDoKanjiDoPar(chave: string): string | null {
 const NA_V13 = Date.parse('2026-12-03T16:55:00-03:00');
 const NA_V15 = Date.parse('2026-12-04T13:55:00-03:00');
 const NA_V17 = Date.parse('2026-12-05T04:57:00-03:00');
+/** A v18 (P1-M4): leituras que vieram para antes do último terço do A2. */
+const NA_V18 = Date.parse('2026-12-07T23:00:00-03:00');
 export const LEITURAS_DEPOIS_DO_PAR: Readonly<Record<string, number>> = Object.fromEntries([
   ...['小:しょう', '話:わ', '会:あ', '行:おこな', '火:ひ', '上:じょう', '高:こう', '分:わ', '聞:ぶん', '生:う', '口:くち', '港:みなと', '口:こう', '上:あ', '安:あん'].map((p) => [`k:${p}#reading`, NA_V13]),
   ...['兄:きょう', '空:す', '入:い', '弟:だい', '大:たい', '西:せい', '下:か', '回:まわ', '月:つき', '先:さき', '話:はなし', '着:き', '止:や', '建:たて', '開:ひら', '運:うん', '動:どう', '手:しゅ', '生:い', '下:さ', '小:こ', '写:うつ'].map((p) => [`k:${p}#reading`, NA_V15]),
   ...['時:とき', '上:うわ', '真:ま', '屋:おく', '多:た', '足:た', '品:ひん', '物:ぶつ', '間:ま', '使:し', '海:かい', '道:どう', '体:たい', '別:わか'].map((p) => [`k:${p}#reading`, NA_V17]),
+  ...['書:しょ', '読:どく', '切:せつ', '兄:あに', '兄:にい', '弟:おとうと'].map((p) => [`k:${p}#reading`, NA_V18]),
 ]);
 
 /** O kanji já tem carta de algum par: o save já passou pela migração, e par novo dele é leitura nova. */

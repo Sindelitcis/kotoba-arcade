@@ -29,12 +29,6 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
         em: '図書館',
         muda: 'Em 地図, 図 é ず, o desenho do mapa. Em 図書館, a biblioteca, ele é と, outra leitura chinesa antiga, que ficou nessa palavra.',
       },
-      {
-        k: '書',
-        leitura: 'しょ',
-        em: '図書館',
-        muda: 'No A1, 書 era か, de 書く. Em 図書館 vem a leitura chinesa しょ, a mesma de じしょ (dicionário).',
-      },
       { k: '館', leitura: 'かん', em: '図書館' },
       { k: '公', leitura: 'こう', em: '公園' },
       { k: '園', leitura: 'えん', em: '公園', extra: true },
@@ -311,7 +305,7 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       '動物|どうぶつ|animal|Na unidade 19, em kana; agora com o kanji.',
       '動物園|どうぶつえん|zoológico|Na unidade 13 do A2, em kana; agora com o kanji.',
       '見物|けんぶつ|passeio para conhecer um lugar|Na unidade 1 do A2, em kana; agora com o kanji.',
-      '昼間|ひるま|durante o dia|Na unidade 7 do A2, em kana; agora com o kanji.',
+      '昼間|ひるま|durante o dia',
       '映画館|えいがかん|cinema|Na unidade 12, em kana; agora com o kanji.',
     ],
     notas: [
@@ -346,7 +340,6 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       { k: '使', leitura: 'し', em: '大使館', muda: 'Em 使う, 使 é つか. Em 大使館, a embaixada, lê-se し.' },
       { k: '海', leitura: 'かい', em: '海外', muda: 'Sozinho, 海 é うみ. Em 海外, "fora do país", lê-se かい.' },
       { k: '道', leitura: 'どう', em: '水道', muda: 'Sozinho, 道 é みち. Em 水道, a água encanada, lê-se どう.' },
-      { k: '体', leitura: 'たい', em: '大体', muda: 'Sozinho, 体 é からだ. Em 大体, "mais ou menos", lê-se たい.' },
       { k: '別', leitura: 'わか', em: '別れる', muda: 'Em 別, "outro, separado", lê-se べつ. Em 別れる, despedir-se, lê-se わか.' },
     ],
     palavras: [
@@ -400,7 +393,6 @@ export const A2_16_20: readonly UnidadeEscrita[] = [
       '大使館|たいしかん|embaixada|Na unidade 13, em kana; agora com o kanji. 大 aqui é たい, como em 大切.',
       '海外|かいがい|exterior (fora do país)|Na unidade 1 do A2, em kana; agora com o kanji.',
       '水道|すいどう|água encanada|Na unidade 2 do A2, em kana; agora com o kanji.',
-      '大体|だいたい|mais ou menos, quase tudo|Na unidade 14 do A2, em kana; agora com o kanji.',
     ],
     notas: [
       {

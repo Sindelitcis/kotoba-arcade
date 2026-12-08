@@ -8,7 +8,8 @@
  * leitura nova para o último terço do A2 (unidade 14 em diante) com o motivo registrado abaixo.
  */
 import { describe, expect, it } from 'vitest';
-import { UNIDADES } from '../src/content/curso';
+import { UNIDADES, palavrasDa } from '../src/content/curso';
+import { frasesDa } from './corpus-do-curso';
 
 const mediana = (xs: readonly number[]) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -24,6 +25,17 @@ const LEITURA_TARDIA_COM_MOTIVO: Readonly<Record<string, string>> = {};
  * pode ficar para o fim do A2, como ficava (cinco cartões na a2-15).
  */
 const FAMILIA_DO_A1 = ['兄', '弟'];
+
+/**
+ * A palavra do cartão já tinha aparecido antes da unidade (em kanji ou em kana)? Se não, o cartão chega
+ * junto com a palavra nova, e não está atrasado: 高校 e 小学校 só entram na a2-14, a unidade da escola.
+ * Atrasado é o que o aluno já via em kana muito antes (あに desde a a1-09, com 兄 só na a2-15).
+ */
+function jaApareceuAntes(u: (typeof UNIDADES)[number], em: string): boolean {
+  const kana = UNIDADES.flatMap((v) => palavrasDa(v)).find((p) => p.jp === em)?.kana;
+  const formas = new Set([em, ...(kana ? [kana] : [])]);
+  return UNIDADES.filter((v) => v.ordem < u.ordem).some((v) => frasesDa(v).some((f) => f.e.pecas.some((p) => formas.has(p.t) || (p.base !== undefined && formas.has(p.base)))));
+}
 
 describe('carga das unidades', () => {
   for (const nivel of ['A1', 'A2'] as const) {
@@ -47,7 +59,7 @@ describe('carga das unidades', () => {
   it('kanji do A1 não deixa cartão de leitura para o último terço do A2 sem motivo', () => {
     const doA1 = new Set([...UNIDADES.filter((u) => u.nivel === 'A1').flatMap((u) => u.kanji.map((k) => k.k)), ...FAMILIA_DO_A1]);
     const tardias = UNIDADES.filter((u) => u.nivel === 'A2' && u.numero >= 14)
-      .flatMap((u) => u.kanji.filter((k) => doA1.has(k.k)).map((k) => `${k.k}=${k.leitura}`))
+      .flatMap((u) => u.kanji.filter((k) => doA1.has(k.k) && jaApareceuAntes(u, k.em)).map((k) => `${k.k}=${k.leitura}`))
       .filter((x) => !LEITURA_TARDIA_COM_MOTIVO[x]);
     expect(tardias).toEqual([]);
   });

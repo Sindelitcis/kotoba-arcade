@@ -16,7 +16,7 @@ import { marcarComoSabida } from '../src/curso/sabida';
 import RETRATO from '../src/curso/retratos/leituras-antes-da-v13.json';
 
 const ANTES = Date.parse('2026-11-30T12:00:00-03:00');
-const AGORA = Date.parse('2026-12-05T12:00:00-03:00');
+const AGORA = Date.parse('2026-12-08T12:00:00-03:00');
 const PARES = new Set(UNIDADES.flatMap((u) => u.kanji.map(cartaDaLeitura)));
 
 /** Quem pulou o curso todo com os kanji em `quando`: toda leitura de hoje ganha carta. */

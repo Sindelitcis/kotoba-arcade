@@ -371,7 +371,6 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       'すらすら|すらすら|sem travar, com fluência',
       'かなり|かなり|bastante',
       'ずいぶん|ずいぶん|bem, muito (mais do que se esperava)',
-      'だいたい|だいたい|mais ou menos, quase tudo',
       'ほとんど|ほとんど|quase todo, quase nada',
       'りゆう|りゆう|motivo, razão',
       'テキスト|テキスト|livro didático',
@@ -416,13 +415,6 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
     consigo: 'contar o que me fizeram, o que quero que façam e o que os outros sentem',
     gramatica: ['ukemi', 'te-hoshii', 'garu', 'you-to-suru'],
     kanji: [
-      { k: '兄', leitura: 'あに', em: '兄' },
-      {
-        k: '兄',
-        leitura: 'にい',
-        em: 'お兄さん',
-        muda: 'O meu irmão é 兄 (あに). O dos outros, ou o meu quando falo com ele, é お兄さん, e aí 兄 soa にい. É a ideia de うち e そと (dentro e fora), do A1.',
-      },
       { k: '姉', leitura: 'あね', em: '姉' },
       {
         k: '姉',
@@ -430,7 +422,6 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
         em: 'お姉さん',
         muda: 'Como no 兄: a minha irmã é 姉 (あね), a dos outros é お姉さん, e 姉 soa ねえ.',
       },
-      { k: '弟', leitura: 'おとうと', em: '弟' },
       { k: '妹', leitura: 'いもうと', em: '妹' },
       { k: '親', leitura: 'おや', em: '親' },
       {
@@ -438,12 +429,6 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
         leitura: 'しん',
         em: '親切',
         muda: 'Sozinho, 親 é おや, o pai ou a mãe. Em 親切, a gentileza (o cuidado de quem é próximo), vem a leitura chinesa しん.',
-      },
-      {
-        k: '切',
-        leitura: 'せつ',
-        em: '親切',
-        muda: 'Em 切る (unidade 3), 切 era き, de cortar. Em 親切 e em 大切 (importante) vem a leitura chinesa せつ.',
       },
       { k: '族', leitura: 'ぞく', em: '家族' },
       {
@@ -454,20 +439,13 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       },
       { k: '犬', leitura: 'いぬ', em: '犬' },
       { k: '主', leitura: 'しゅ', em: '主人' },
-      { k: '大', leitura: 'たい', em: '大切', muda: 'Em 大好き, 大 é だい; em 大きい, おお. Em 大切, importante, é たい, outra leitura chinesa do mesmo kanji.' },
-      { k: '兄', leitura: 'きょう', em: '兄弟', muda: 'Sozinho, 兄 é あに. Em 兄弟, irmãos, junto de 弟, é a leitura chinesa きょう.' },
-      { k: '弟', leitura: 'だい', em: '兄弟', muda: 'Sozinho, 弟 é おとうと. Em 兄弟, depois de 兄, é a leitura chinesa だい.' },
     ],
     palavras: [
-      '兄|あに|irmão mais velho (o meu)|É o あに do A1, agora com o kanji.',
-      'お兄さん|おにいさん|irmão mais velho (dos outros)|É o おにいさん do A1, agora com o kanji.',
       '姉|あね|irmã mais velha (a minha)|É o あね do A1, agora com o kanji.',
       'お姉さん|おねえさん|irmã mais velha (dos outros)|É o おねえさん do A1, agora com o kanji.',
-      '弟|おとうと|irmão mais novo|É o おとうと do A1, agora com o kanji.',
       '妹|いもうと|irmã mais nova|É o いもうと do A1, agora com o kanji.',
       '親|おや|pai ou mãe',
       '親切|しんせつ|gentil, prestativo',
-      '大切|たいせつ|importante, precioso|É o たいせつ do A1, agora com os kanji.',
       '家族|かぞく|família|É o かぞく do A1, agora com os kanji.',
       '犬|いぬ|cachorro|É o いぬ do A1, agora com o kanji.',
       '主人|しゅじん|marido (o meu)',
@@ -513,7 +491,6 @@ export const A2_11_15: readonly UnidadeEscrita[] = [
       'つれる|つれる|levar junto (pessoa, bicho)',
       'たずねる|たずねる|visitar',
       'おもちゃ|おもちゃ|brinquedo',
-      '兄弟|きょうだい|irmãos|Na unidade 9, em kana; agora com o kanji.',
     ],
     notas: [
       {
