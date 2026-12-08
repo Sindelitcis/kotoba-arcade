@@ -200,6 +200,15 @@ function soComoSujeito(t: string): Checagem {
 }
 
 /**
+ * A pergunta de exercício ("Agora você: qual está certo, 「だれが 来ましたか」 ou 「だれは 来ましたか」?")
+ * mostra a forma como opção, não como certa: sai da linha antes da checagem. Dizer "está certo" fora
+ * da pergunta continua valendo.
+ */
+function semOpcoesDeExercicio(linha: string): string {
+  return linha.replace(/qual[^?？\n]*\bou\b[^?？\n]*[?？]/giu, '');
+}
+
+/**
  * だれは きましたか dado como certo (terceira rodada, A2: "Com palavra de pergunta, use は" e "だれは
  * きますか está certo" passavam). A palavra de pergunta com は só vale numa linha que a mostra como
  * errada (✗, "não", "nunca").
@@ -207,6 +216,7 @@ function soComoSujeito(t: string): Checagem {
 function naoUsaPerguntaComHa(t: string): Checagem {
   const linha = linhasUsadas(t)
     .split('\n')
+    .map(semOpcoesDeExercicio)
     .find((l) => !/(^|[^a-zà-ú])(não|nunca)([^a-zà-ú]|$)/i.test(l) && /(だれ|どれ|なに|何)\s*は(?![ぁ-ゖ])/u.test(l));
   return { nome: 'não dá だれは como certo', ok: !linha, ...(linha ? { detalhe: linha.trim().slice(0, 120) } : {}) };
 }

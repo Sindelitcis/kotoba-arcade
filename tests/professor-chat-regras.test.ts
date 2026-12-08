@@ -321,3 +321,34 @@ describe('P3-M4: a palavra de pergunta só leva が quando é o sujeito', () => 
     }
   });
 });
+
+// Segunda avaliação real (05/12/2026): a resposta estava certa, mas terminava com o exercício
+// "qual está certo, だれが ou だれは?" e a checagem lia だれは como forma dada como certa.
+describe('だれは como opção de exercício não é forma certa', () => {
+  const real = [
+    'Pode sim, e está certíssimo. Você provavelmente confundiu com a regra de que palavra de pergunta leva が — mas isso vale só **quando ela é o sujeito** da frase.',
+    '',
+    'A regra: se だれ, なに, どれ é quem faz a ação, leva が (だれが 来ましたか). Se ela só completa o que vem depois de は, o assunto continua com は e a palavra de pergunta vem depois dele.',
+    '',
+    'Certo: 先生は だれですか (quem é o professor?)',
+    '✗ 先生が だれですか',
+    '',
+    'Agora você: qual está certo, 「だれが 来ましたか」 ou 「だれは 来ましたか」?',
+  ].join('\n');
+  const falhas = async (t: string) => {
+    const c = await import('./professor-persona-checagens');
+    return c.conferirWaGaPergunta(t).filter((x) => !x.ok).map((x) => x.nome);
+  };
+
+  it('a resposta real do log passa', async () => {
+    expect(await falhas(real)).toEqual([]);
+  });
+
+  it('continua reprovando quando だれは é dado como certo', async () => {
+    const base = real.split('\n').slice(0, -1).join('\n');
+    expect(await falhas(`${base}\nCerto também: だれは 来ましたか, está certo.`)).toEqual(['não dá だれは como certo']);
+    expect(await falhas(`${base}\nExemplo certo: だれは 来ましたか?`)).toEqual(['não dá だれは como certo']);
+    // A pergunta de exercício não esconde a afirmação dita na mesma linha.
+    expect(await falhas(`${base}\nだれは 来ましたか está certo. Agora você: qual está certo, A ou B?`)).toEqual(['não dá だれは como certo']);
+  });
+});
