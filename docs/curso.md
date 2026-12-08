@@ -171,8 +171,9 @@ próxima parte; a tecla U mostra o mapa das unidades.
   また今度 (a2-11); よね entrou na regra de よ e ね. Cada uma aparece em cena em 2 unidades ou mais,
   com nota e no registro certo (`tests/curso-contexto-rodada6.test.ts`, P2-M7). Na mesma versão, a
   a1-01 ficou com 6 pontos: o の foi para a a1-02, e 人 (ひと), para a a1-04. Os cartões de kanji que pesavam
-  demais saíram das unidades cheias: 会社員 vem na a1-05, 名前 na a1-06 e 百, 千 e 万 na a1-04, com os preços, em kana até lá
-  (P1-M4). A migração usa o
+  demais saíram das unidades cheias: 会社員 vem na a1-05, 名前 na a1-06 e 百, 千 e 万 na a1-04, com os preços, 車 (くるま) na
+  a1-08 e 入口 na a1-15, em kana até lá. Nenhuma unidade do A1 passa de 1,5 vez a mediana em cartões
+  de kanji (P1-M4). A migração usa o
   retrato da 17 (`retratos/partes-v17.json`).
 - **Partes novas da versão 11** (`partes-novas.ts`, `PartesNovas.tsx`, conteúdo em `content/curso/`):
   - **Contraste** (`contrastes.ts`): a mesma frase e a partícula que dá o sentido pedido; o erro

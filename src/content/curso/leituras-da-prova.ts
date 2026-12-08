@@ -104,7 +104,7 @@ const DA_PROVA_A1: Readonly<Record<string, TextoDoSimuladoLinhas>> = {
       { pecas: ['つぎ', 'の', '駅', 'で', 'おります<おりる'], pt: 'Ela desce na próxima estação.' },
       { pecas: ['駅', 'から', 'うち', 'まで', 'あるきます<あるく'], pt: 'Da estação até em casa, vai a pé.' },
       { pecas: ['電車', 'は', '高い', 'です'], pt: 'O trem é caro.' },
-      { pecas: ['よる', 'は', '車', 'で', 'かえります<かえる'], pt: 'À noite, volta de carro.' },
+      { pecas: ['よる', 'は', 'くるま', 'で', 'かえります<かえる'], pt: 'À noite, volta de carro.' },
     ],
     perguntas: [
       { pergunta: 'Onde a Yamada pega o ônibus?', certa: 'Na saída leste', erradas: ['Na saída norte da estação', 'Na saída oeste da estação', 'Na frente da konbini'], apoio: 0 },

@@ -827,7 +827,7 @@ export interface CursoSave {
  *    cartões das reações e frases curtas da conversa (えっと, あのう, どういたしまして, へえ,
  *    そうなんですか, じゃん, お大事に, また今度); a a1-01 ficou com 6 pontos (o の foi para a
  *    a1-02) e cartões de kanji saíram das unidades cheias (人 = ひと na a1-04, 会社員 na a1-05,
- *    名前 na a1-06, 百 千 万 na a1-04, em kana até lá).
+ *    名前 na a1-06, 百 千 万 na a1-04, 車 くるま na a1-08, 入口 na a1-15, em kana até lá).
  *    Mesma migração, com o retrato da 17.
  */
 export const VERSAO_DAS_PARTES = 18;

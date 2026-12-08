@@ -166,10 +166,10 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
   ],
   'a1-07': [
     { pecas: ['あした', '、', 'やまだ', 'さん', 'が', 'うち', 'に', '来ます=きます<来る'], pt: 'Amanhã a Yamada vem à minha casa.' },
-    { pecas: ['車', 'で', '行きます=いきます<行く'], pt: 'Vou de carro.' },
+    { pecas: ['くるま', 'で', '行きます=いきます<行く'], pt: 'Vou de carro.' },
     { pecas: ['きっぷ', 'を', 'かいます<かう'], pt: 'Compro o bilhete.' },
     { pecas: ['出口', 'は', '東口', 'です'], pt: 'A saída é a do lado leste.' },
-    { pecas: ['入口', 'は', '西口', 'です'], pt: 'A entrada é pelo lado oeste.' },
+    { pecas: ['いりぐち', 'は', '西口', 'です'], pt: 'A entrada é pelo lado oeste.' },
     { pecas: ['南口', 'から', '出ます=でます<出る'], pt: 'Saio pela saída sul.' },
     { pecas: ['つぎ', 'の', '駅', 'で', 'のりかえ', 'です'], pt: 'Na próxima estação tem baldeação.' },
     { pecas: ['電車', 'に', 'のります<のる'], pt: 'Pego o trem.' },
@@ -401,6 +401,7 @@ const FRASES_DE_USO_A1: Readonly<Record<string, readonly ExemploLinha[]>> = {
     { pecas: ['この', 'ページ', 'を', 'コピーして<コピーする', 'ください'], pt: 'Tire xerox desta página, por favor.' },
   ],
   'a1-15': [
+    { pecas: ['入口', 'は', 'どこ', 'です', 'か'], fim: '？', pt: 'Onde é a entrada?' },
     { pecas: ['じゅぎょう', 'は', '九時', 'に', 'はじまります<はじまる'], pt: 'A aula começa às nove.' },
     { pecas: ['じゅぎょう', 'は', '五時=ごじ<五', 'に', 'おわります<おわる'], pt: 'A aula termina às cinco.' },
     { pecas: ['ドア', 'が', 'あきます<あく'], pt: 'A porta se abre.' },
