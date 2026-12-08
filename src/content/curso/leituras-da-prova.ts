@@ -368,7 +368,7 @@ const DA_PROVA_A2: Readonly<Record<string, TextoDoSimuladoLinhas>> = {
       { pecas: ['やまだ', 'さん', 'は', 'くつ', 'が', 'ほしかった<ほしい', 'です'], pt: 'A Yamada queria uns sapatos.' },
       { pecas: ['でも', '、', 'その', 'くつ', 'は', '高すぎました=たかすぎました<高い'], pt: 'Mas aqueles sapatos eram caros demais.' },
       { pecas: ['さいふ', 'に', 'は', '五百円=ごひゃくえん<百円', 'しか', 'ありませんでした<あります'], pt: 'Na carteira, ela só tinha quinhentos ienes.' },
-      { pecas: ['やまだ', 'さん', 'は', '何', 'も', 'かいませんでした<かう'], pt: 'A Yamada não comprou nada.' },
+      { pecas: ['やまだ', 'さん', 'は', '何', 'も', '買いませんでした=かいませんでした<買う'], pt: 'A Yamada não comprou nada.' },
       { pecas: ['明日=あした', 'は', '時間', 'が', 'ある<あります', 'ので', '、', 'また', '見に=みに<見る', '行きます=いきます<行く'], pt: 'Amanhã ela tem tempo, então vai olhar de novo.' },
     ],
     perguntas: [
@@ -409,7 +409,7 @@ const DA_PROVA_A2: Readonly<Record<string, TextoDoSimuladoLinhas>> = {
     frases: [
       { pecas: ['けさ', '、', 'ラファエル', 'は', '電車', 'に', 'のりおくれて<のりおくれる', 'しまいました<しまう'], pt: 'Hoje de manhã, o Rafael perdeu o trem.' },
       { pecas: ['店', 'に', 'ちょっと', 'おくれて<おくれる', '着きました=つきました<着く'], pt: 'Chegou à loja um pouco atrasado.' },
-      { pecas: ['店長', 'は', 'ラファエル', 'に', 'レジ', 'の', '仕事', 'を', 'させました<させる'], pt: 'O gerente pôs o Rafael para trabalhar no caixa.' },
+      { pecas: ['店長', 'は', 'ラファエル', 'に', 'レジ', 'の', '仕事', 'を', 'させました<する'], pt: 'O gerente pôs o Rafael para trabalhar no caixa.' },
       { pecas: ['午後=ごご', 'は', '人', 'が', '多くて=おおくて<多い', '、', 'とても', 'いそがしかった<いそがしい', 'です'], pt: 'À tarde, tinha muita gente e foi muito corrido.' },
       { pecas: ['仕事', 'が', '終わって=おわって<終わる', 'から', '、', 'ラファエル', 'は', 'すぐに', 'ねて<ねる', 'しまいました<しまう'], pt: 'Depois do trabalho, o Rafael acabou dormindo logo.' },
     ],
