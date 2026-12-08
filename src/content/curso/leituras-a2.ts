@@ -69,7 +69,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['今日', '店', 'へ', '行って=いって<行く', '、', '店員', 'に', '話しました=はなしました<話す'], pt: 'Hoje fui à loja e falei com o atendente.' },
       { pecas: ['レシート', 'が', 'あった<あります', 'ので', '、', 'こうかん', 'できました<できる'], pt: 'Como eu tinha o recibo, deu para trocar.' },
       { pecas: ['新しい', 'シャツ', 'は', 'ぴったり', 'です'], pt: 'A camisa nova ficou certinha.' },
-      { pecas: ['セール', 'の', 'とき', 'も', '、', 'しちゃくしつ', 'で', '着て=きて<着る', 'から', '買おう=かおう<買う', 'と', '思います=おもいます<思う'], pt: 'Mesmo na promoção, acho que vou provar no provador antes de comprar.' },
+      { pecas: ['しちゃくしつ', 'で', '着て=きて<着る', 'から', '買おう=かおう<買う', 'と', '思います=おもいます<思う'], pt: 'Acho que vou provar no provador antes de comprar.' },
     ],
   },
   'a2-07': {
@@ -144,7 +144,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
       { pecas: ['スーパー', 'で', 'ざいりょう', 'を', '買いました=かいました<買う'], pt: 'Comprei os ingredientes no supermercado.' },
       { pecas: ['なべ', 'で', '牛肉', 'と', '野菜', 'を', 'いためました<いためる'], pt: 'Refoguei a carne e os legumes na panela.' },
       { pecas: ['それから', '、', 'お水', 'を', '入れて=いれて<入れる', '、', 'にました<にる'], pt: 'Depois, pus água e deixei cozinhar.' },
-      { pecas: ['ラジオ', 'を', '聞きながら=ききながら<聞く', '、', '三十分=さんじゅっぷん<三', 'ぐらい', '待ちました=まちました<待つ'], pt: 'Esperei uns trinta minutos ouvindo rádio.' },
+      { pecas: ['ラジオ', 'を', '聞きながら=ききながら<聞く', '、', '三十分=さんじゅっぷん<三', '待ちました=まちました<待つ'], pt: 'Esperei trinta minutos ouvindo rádio.' },
       { pecas: ['味', 'は', 'ちょっと', 'からかった<からい', 'です', 'が', '、', 'おいしかった<おいしい', 'です'], pt: 'Ficou um pouco apimentado, mas estava gostoso.' },
       { pecas: ['明日', 'は', 'みそしる', 'も', '作って=つくって<作る', 'みたい<みる', 'です'], pt: 'Amanhã, quero experimentar fazer missoshiru também.' },
     ],
@@ -192,7 +192,7 @@ export const LEITURAS_A2: Readonly<Record<string, LeituraLinhas>> = {
     titulo: 'De bicicleta',
     frases: [
       { pecas: ['ラファエル', 'は', '毎日', '自転車', 'で', '店', 'に', '通っています=かよっています<通う'], pt: 'O Rafael vai todo dia de bicicleta para a loja.' },
-      { pecas: ['家', 'から', '店', 'まで', 'は', '自転車', 'で', '十五分=じゅうごふん<五', 'ぐらい', 'です'], pt: 'Da casa até a loja são uns quinze minutos de bicicleta.' },
+      { pecas: ['家', 'から', '店', 'まで', 'は', '自転車', 'で', '十五分=じゅうごふん<五', 'です'], pt: 'Da casa até a loja são quinze minutos de bicicleta.' },
       { pecas: ['行く', 'とき', '、', '公園', 'の', '中', 'を', '通ります=とおります<通る'], pt: 'No caminho, ele passa por dentro do parque.' },
       { pecas: ['公園', 'に', 'は', '大きい', '木', 'が', '多くて=おおくて<多い', '、', 'あさ', 'は', 'とても', 'しずか', 'です'], pt: 'O parque tem muitas árvores grandes e, de manhã, é bem tranquilo.' },
       { pecas: ['きのう', 'は', '雨', 'が', 'ふらない<ふる', 'うちに', '、', '帰りました=かえりました<帰る'], pt: 'Ontem, voltou para casa antes que chovesse.' },
