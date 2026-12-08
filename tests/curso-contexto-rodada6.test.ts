@@ -280,3 +280,37 @@ describe('P2-M3: いってきます e いってらっしゃい como fala certa',
     expect(i.fala.pt).toMatch(/você (está|estava) em casa/u);
   });
 });
+
+// P2-M9: só ~2% das frases de uso tinham situação, e にもつをもってください e 日本語を教えてください
+// ficavam sem cena. Toda frase de uso de pedido, convite, oferta, cumprimento, desculpa, agradecimento,
+// casual ou keigo diz na nota quem fala com quem e onde.
+describe('P2-M9: frases de uso com cena', () => {
+  const TIPOS: [string, RegExp][] = [
+    ['keigo', /いらっしゃい|ございま|いただ|(?<![でを])おります|申し|もうしあげ|もうします|もうしわけ|まいり|なさい|さしあげ|うかが|めしあが|ぞんじ|存じ|はいけん|拝見|おまちください|お待ちください|ごらん|ご覧/u],
+    ['pedido', /ください|くれませんか|くれない|もらえ(ませんか|ますか)|おねがい|お願い/u],
+    ['convite', /(?<!あり|かまい)ませんか|ましょう|ない？$/u],
+    ['oferta', /どうぞ/u],
+    ['cumprimento', /おはよう|こんにちは|こんばんは|はじめまして|よろしく|さようなら|いってきます|いってらっしゃい|ただいま|おかえり|おやすみ|いただきます|ごちそうさま|おげんき|お元気|しつれい|失礼|ひさしぶり|久しぶり/u],
+    ['desculpa', /すみません|ごめん/u],
+    ['agradecimento', /ありがとう|どうも|どういたしまして|おせわ|お世話/u],
+    ['casual', /^(?!.*(で(す|した|しょう)|ま(す|した|せん|しょう)|ください|ございます)).*$/u],
+  ];
+  const PESSOA = /amig|colega|professor|Tanaka|Yamada|Suzuki|atendente|cliente|chefe|gerente|mãe|filh|desconhecid|funcionári|médic|enfermeir|recepcionista|motorista|guarda|Rafael|alun|turma|vendedor|corretor|dono|equipe|passageir|criança|visitante|entrevistador|paciente|hóspede|carregador|porteiro|fiscal|pedestre|cozinheiro|ajudante|morador|cabeleireiro|guia|turista|farmacêutic|treinador|jogador|fotógrafo|presidente/iu;
+  const LUGAR = /loja|konbini|escola|aula|sala|casa|rua|estação|trem|restaurante|café|trabalho|telefone|escritório|hospital|clínica|consultório|farmácia|prefeitura|hotel|correio|banco|imobiliária|cozinha|festa|parque|balcão|recepção|táxi|ônibus|empresa|entrevista|praia|prova|biblioteca|livraria|prédio|apartamento|mudança|viagem|agência|shopping|cabeleireiro|museu|universidade|padaria|confeitaria|campo|formatura|karaokê|elevador|reunião|despedida|entrada|quarto|oficina|passeio/iu;
+
+  it('toda frase de uso dessas falas tem nota com quem fala, com quem e onde', () => {
+    const sem: string[] = [];
+    let total = 0;
+    for (const u of UNIDADES)
+      for (const e of usoDa(u)) {
+        const jp = e.jp.replace(/[。！]$/u, '');
+        const tipos = TIPOS.filter(([, r]) => r.test(jp)).map(([n]) => n);
+        if (!tipos.length) continue;
+        total++;
+        const n = e.nota ?? '';
+        if (!PESSOA.test(n) || !LUGAR.test(n)) sem.push(`${u.id} ${tipos.join(',')} ${e.jp}`);
+      }
+    expect(total).toBeGreaterThan(200);
+    expect(sem).toEqual([]);
+  });
+});
