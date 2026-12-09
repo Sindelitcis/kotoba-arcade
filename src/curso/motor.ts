@@ -40,7 +40,7 @@ import { dialogoDa, exemplosDaUnidade, exemplosDoPonto, leituraDa, partesDaFala,
 import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
 import { mudadasDaFrase, variantesDaFrase } from './variantes';
 import { ditadoDa, gramaticaAte, lacunasDa } from './exercicios';
-import { contrasteDa, escutaDa, leituraAplicadaDa, type Contraste, type Escuta, type LeituraAplicada } from './partes-novas';
+import { contrasteDa, escutaDa, leituraAplicadaDa, leituraMediaDa, type Contraste, type Escuta, type LeituraAplicada } from './partes-novas';
 import { avaliar, emPratica, foiApresentado, itemDe, itensApresentados, notaDaPratica, registrarErro, type DetalheResposta } from '../core/ensino';
 import { shuffle, type Rng } from '../core/rng';
 import { retrievability, type CardState } from '../core/srs';
@@ -53,6 +53,7 @@ import RETRATO_V14 from './retratos/partes-v14.json';
 import RETRATO_V15 from './retratos/partes-v15.json';
 import RETRATO_V16 from './retratos/partes-v16.json';
 import RETRATO_V17 from './retratos/partes-v17.json';
+import RETRATO_V18 from './retratos/partes-v18.json';
 import ESCRITA_ANTES_DA_V11 from './retratos/escrita-antes-da-v11.json';
 
 /* ───────── Blocos ───────── */
@@ -390,6 +391,9 @@ export function montarBlocos(u: Unidade, palavras: readonly Palavra[], tamanho: 
   const junto = aplicada && leitura && u.nivel === 'A1' ? aplicada : undefined;
   if (leitura) out.push({ tipo: 'leitura', id: `${u.id}:leitura`, leitura, ...(junto ? { aplicada: junto } : {}) });
   if (aplicada && !junto) out.push({ tipo: 'aplicada', id: `${u.id}:aplicada`, leitura: aplicada });
+  // A leitura média do A2 (unidades 10 a 19): um texto de 300 a 450 caracteres, numa parte só dela.
+  const media = leituraMediaDa(u);
+  if (media) out.push({ tipo: 'aplicada', id: `${u.id}:media`, leitura: media });
   const notas = u.notas.filter((n) => n.conferida);
   if (notas.length > 0) out.push({ tipo: 'notas', id: `${u.id}:notas`, notas });
   const dialogo = dialogoDa(u);
@@ -544,6 +548,18 @@ const parte = (valores: readonly number[], alvo: number): number => (valores[0] 
  * 05/12/2026). Agora cada pergunta sorteia o papel da certa (a do meio, a da ponta ou nenhuma das
  * duas), quantas erradas ficam mais curtas que ela, e se o par "X / Não X" pode tê-la.
  */
+const NOME_COM_ARTIGO = /(?<!\p{L})([OoAa]) (senhora? )?(Tanaka|Yamada|Suzuki|Kimura|Rafael)(?!\p{L})/gu;
+
+/**
+ * A errada com o mesmo tratamento da certa: "A senhora Yamada" ao lado de "A Yamada" separava as
+ * opções pela forma do português (avaliação cega de 08/12/2026). Se a certa diz "o senhor"/"a
+ * senhora", as erradas dizem também; se não diz, as erradas também não.
+ */
+export function comTratamentoDa(certa: string, pt: string): string {
+  const comSenhor = [...certa.matchAll(NOME_COM_ARTIGO)].some((m) => !!m[2]);
+  return pt.replace(NOME_COM_ARTIGO, (_, art: string, _s: string | undefined, nome: string) => `${art} ${comSenhor ? (art.toLowerCase() === 'a' ? 'senhora ' : 'senhor ') : ''}${nome}`);
+}
+
 export function perguntasDeUso(u: Unidade, exemplos: readonly Exemplo[], rng: Rng): PerguntaDeUso[] {
   const daUnidade = [...exemplos, ...exemplosDaUnidade(u)];
   const banco = [...daUnidade, ...frasesVistasAte(u)];
@@ -553,18 +569,23 @@ export function perguntasDeUso(u: Unidade, exemplos: readonly Exemplo[], rng: Rn
     const vistas = new Set<string>([semPontos(e.pt)]);
     const pool: { pt: string; trocas: string[]; gramatica?: boolean }[] = [];
     for (const m of shuffle(rng, mudadasDaFrase(e))) {
-      const k = semPontos(m.pt);
+      const mpt = comTratamentoDa(e.pt, m.pt);
+      const k = semPontos(mpt);
       if (vistas.has(k)) continue;
       vistas.add(k);
-      pool.push({ pt: m.pt, trocas: m.mudancas.filter((x) => x.startsWith('substantivo:')).map((x) => x.split('>')[0]!), gramatica: m.mudancas.length === 1 && (m.mudancas[0] === 'negacao' || m.mudancas[0] === 'tempo') });
+      pool.push({ pt: mpt, trocas: m.mudancas.filter((x) => x.startsWith('substantivo:')).map((x) => x.split('>')[0]!), gramatica: m.mudancas.length === 1 && (m.mudancas[0] === 'negacao' || m.mudancas[0] === 'tempo') });
     }
     // Das outras frases, as que têm mais palavras da certa e o tamanho mais perto.
     const outras: string[] = [];
+    // Com o tratamento da certa (o senhor Tanaka ou o Tanaka), para a forma não separar as opções.
+    const porTexto = new Map<string, Exemplo>();
     for (const x of shuffle(rng, banco)) {
-      const k = semPontos(x.pt);
+      const pt = comTratamentoDa(e.pt, x.pt);
+      const k = semPontos(pt);
       if (vistas.has(k) || x.jp === e.jp) continue;
       vistas.add(k);
-      outras.push(x.pt);
+      outras.push(pt);
+      porTexto.set(pt, x);
     }
     const nota = (pt: string) => pistas.filter((s) => temSentido(pt, s)).length * 100 - Math.abs(pt.length - e.pt.length);
     const ordenadas = outras.sort((a, b) => nota(b) - nota(a));
@@ -573,11 +594,12 @@ export function perguntasDeUso(u: Unidade, exemplos: readonly Exemplo[], rng: Rn
     for (const pt of parecidas) pool.push({ pt, trocas: [] });
     // Das primeiras, também a frase negada (ou sem a negação): um par "X / Não X" que não tem a certa.
     for (const pt of parecidas.slice(0, 4)) {
-      const f = banco.find((x) => x.pt === pt);
-      const neg = f && variantesDaFrase(f).find((v) => v.troca === 'negacao');
-      if (neg && !vistas.has(semPontos(neg.pt))) {
-        vistas.add(semPontos(neg.pt));
-        pool.push({ pt: neg.pt, trocas: [] });
+      const f = porTexto.get(pt);
+      const negada = f && variantesDaFrase(f).find((v) => v.troca === 'negacao');
+      const neg = negada && comTratamentoDa(e.pt, negada.pt);
+      if (neg && !vistas.has(semPontos(neg))) {
+        vistas.add(semPontos(neg));
+        pool.push({ pt: neg, trocas: [] });
       }
     }
 
@@ -831,8 +853,10 @@ export interface CursoSave {
  *    No A2, 兄 e 弟 vieram para a a2-02, 大切 para a a2-05, 大体 para a a2-04 e 書 しょ (読書) para a a2-07.
  *    Palavras em uso ganharam frases para cada palavra com kanji aparecer em kanji em 3 frases (P1-M8).
  *    Mesma migração, com o retrato da 17.
+ * 19: as unidades 10 a 19 do A2 ganharam a leitura média (leituras-medias.ts), uma parte depois da
+ *    leitura aplicada. Mesma migração, com o retrato da 18.
  */
-export const VERSAO_DAS_PARTES = 18;
+export const VERSAO_DAS_PARTES = 19;
 
 /**
  * As chaves do retrato: o que cada parte apresenta ou exercita, como em `conteudoDo`, com a fala da
@@ -855,7 +879,7 @@ export function chavesDoRetrato(b: Bloco, antigas: Readonly<Record<string, strin
 const ESCRITA_ANTIGA: Readonly<Record<string, string>> = ESCRITA_ANTES_DA_V11;
 
 /** O retrato da ordem das partes numa versão antiga: unidade → partes → chaves. */
-const RETRATOS: Readonly<Record<number, Readonly<Record<string, string>>>> = { 8: RETRATO_V9, 9: RETRATO_V9, 10: RETRATO_V10, 11: RETRATO_V11, 12: RETRATO_V12, 13: RETRATO_V13, 14: RETRATO_V14, 15: RETRATO_V15, 16: RETRATO_V16, 17: RETRATO_V17 };
+const RETRATOS: Readonly<Record<number, Readonly<Record<string, string>>>> = { 8: RETRATO_V9, 9: RETRATO_V9, 10: RETRATO_V10, 11: RETRATO_V11, 12: RETRATO_V12, 13: RETRATO_V13, 14: RETRATO_V14, 15: RETRATO_V15, 16: RETRATO_V16, 17: RETRATO_V17, 18: RETRATO_V18 };
 export function partesDoRetrato(versao: number, unidade: string): string[][] | undefined {
   return RETRATOS[versao]?.[unidade]?.split(',').map((b) => b.split(' '));
 }

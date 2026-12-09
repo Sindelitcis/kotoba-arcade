@@ -10,7 +10,7 @@ import { dialogoDa, usoDa } from '../src/curso/exemplos';
 import { escutaDa, frasesDaEscuta } from '../src/curso/partes-novas';
 import { blocosDa } from '../src/curso/motor';
 import { leituraDa } from '../src/curso/exemplos';
-import { leituraAplicadaDa, tamanhoDaLeitura } from '../src/curso/partes-novas';
+import { leituraAplicadaDa, leituraMediaDa, tamanhoDaLeitura } from '../src/curso/partes-novas';
 import { montarProva } from '../src/curso/prova';
 import { textosDoSimulado } from '../src/curso/leituras-do-simulado';
 
@@ -233,6 +233,7 @@ describe('a história também nas leituras', () => {
   const textos = (x: Unidade) => [
     ...(leituraDa(x)?.frases ?? []).map((f) => ({ onde: `leitura ${x.id}`, jp: f.jp, autor: '' })),
     ...(leituraAplicadaDa(x)?.frases ?? []).map((f) => ({ onde: `aplicada ${x.id}`, jp: f.jp, autor: leituraAplicadaDa(x)!.tipo })),
+    ...(leituraMediaDa(x)?.frases ?? []).map((f) => ({ onde: `media ${x.id}`, jp: f.jp, autor: leituraMediaDa(x)!.tipo })),
     ...textosDoSimulado(x).flatMap((t) => t.t.frases.map((f) => ({ onde: `simulado ${x.id} ${t.t.titulo}`, jp: f.jp, autor: t.t.titulo }))),
   ];
 

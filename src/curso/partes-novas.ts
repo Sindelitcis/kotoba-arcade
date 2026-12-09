@@ -6,7 +6,8 @@
 import { UNIDADES, type Unidade } from '../content/curso';
 import { CONTRASTES, LACUNA } from '../content/curso/contrastes';
 import { ESCUTAS } from '../content/curso/escutas';
-import { LEITURAS_APLICADAS, type PerguntaDaLeitura } from '../content/curso/leituras-aplicadas';
+import { LEITURAS_APLICADAS, type LeituraAplicadaLinhas, type PerguntaDaLeitura } from '../content/curso/leituras-aplicadas';
+import { LEITURAS_MEDIAS } from '../content/curso/leituras-medias';
 import type { PerguntaDoDialogo } from '../content/curso/dialogos';
 import { exemplosDaUnidade, leituraDa, montarLinha, type Exemplo, type FalaDoDialogoMontada, type Leitura } from './exemplos';
 import { shuffle, type Rng } from '../core/rng';
@@ -118,10 +119,18 @@ export interface LeituraAplicada {
   perguntas: readonly PerguntaDaLeitura[];
 }
 
+const montarAplicada = (rotulo: string, u: Unidade, l: LeituraAplicadaLinhas): LeituraAplicada =>
+  ({ tipo: l.tipo, titulo: l.titulo, frases: l.frases.map((f) => montarLinha(`${rotulo}:${u.id}`, u, f)), perguntas: l.perguntas });
+
 export function leituraAplicadaDa(u: Unidade): LeituraAplicada | undefined {
   const l = LEITURAS_APLICADAS[u.id];
-  if (!l) return undefined;
-  return { tipo: l.tipo, titulo: l.titulo, frases: l.frases.map((f) => montarLinha(`aplicada:${u.id}`, u, f)), perguntas: l.perguntas };
+  return l ? montarAplicada('aplicada', u, l) : undefined;
+}
+
+/** A leitura média das unidades 10 a 19 do A2 (leituras-medias.ts): 300 a 450 caracteres, 3 perguntas. */
+export function leituraMediaDa(u: Unidade): LeituraAplicada | undefined {
+  const l = LEITURAS_MEDIAS[u.id];
+  return l ? montarAplicada('media', u, l) : undefined;
 }
 
 /** O tamanho do texto, em caracteres japoneses (sem contar espaço). */
@@ -129,7 +138,7 @@ export const tamanhoDaLeitura = (l: LeituraAplicada): number => [...l.frases.map
 
 /** Todas as frases japonesas das partes novas da unidade, para gravar a voz e gerar o furigana. */
 export function frasesDasPartesNovas(u: Unidade): Exemplo[] {
-  return [...(contrasteDa(u)?.itens.map((i) => i.frase) ?? []), ...frasesDaEscuta(u), ...(leituraAplicadaDa(u)?.frases ?? [])];
+  return [...(contrasteDa(u)?.itens.map((i) => i.frase) ?? []), ...frasesDaEscuta(u), ...(leituraAplicadaDa(u)?.frases ?? []), ...(leituraMediaDa(u)?.frases ?? [])];
 }
 
 

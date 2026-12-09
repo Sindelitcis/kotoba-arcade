@@ -201,6 +201,10 @@ export function simularAluno(perfil: PerfilDoAluno): Simulacao {
         maduras += r.maduras;
         madurasDigitadas += r.madurasDigitadas;
         minutos += r.minutos;
+        // A tela grava o fim da rodada (marcarRevisada), não o começo: a pausa conta daqui. Antes o
+        // simulador gravava a hora do começo, e a rodada de mais de 10 minutos emendava em outra sem
+        // parte nova no meio (avaliação cega de 08/12/2026: 8 dias de estudo seguidos sem parte nova).
+        save.revisouEm = now();
         continue;
       }
       if (passo.tipo === 'kana') {

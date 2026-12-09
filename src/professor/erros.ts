@@ -40,8 +40,40 @@ export function erroDaForma(q: PerguntaDeForma, dada: string, unidade: string): 
   };
 }
 
-/** A dica que o montar mostra quando a peça vem fora de ordem (e que vai junto para a professora). */
-export const DICA_DO_MONTAR = 'Pense na ordem do japonês: o verbo e o que fecha a frase, como です e か, ficam no fim.';
+/** A dica de quando o erro não é de nenhum dos tipos que `dicaDoMontar` reconhece. */
+export const DICA_DO_MONTAR = 'Confira peça por peça com a frase certa: em japonês, cada palavra vem antes da partícula dela.';
+
+const PARTICULAS_DO_MONTAR = new Set(['は', 'が', 'を', 'に', 'で', 'へ', 'と', 'も', 'の', 'や', 'から', 'まで']);
+
+/**
+ * A dica do montar pelo erro que a pessoa fez: o fim da frase fora do lugar, o assunto trocado, a
+ * partícula longe da palavra dela. Antes era sempre "o verbo e o que fecha a frase ficam no fim",
+ * mesmo com o です já no fim (ラファエルはわたしです) (avaliação cega de 08/12/2026).
+ * `montada` são as peças na ordem em que a pessoa pôs.
+ */
+export function dicaDoMontar(e: Exemplo, montada: readonly string[]): string {
+  const certa = e.pecas.map((p) => p.t).filter((t) => t !== '、');
+  const fim = certa[certa.length - 1]!;
+  if (montada[montada.length - 1] !== fim && !PARTICULAS_DO_MONTAR.has(fim))
+    return fim === 'か' ? 'A pergunta fecha com か: ele fica no fim da frase.' : `A frase fecha com ${fim}: ${fim} fica no fim, depois de tudo.`;
+  // O assunto: o que vem antes de は na frase certa (sem a abertura antes da vírgula).
+  const k = certa.indexOf('は');
+  const m = montada.indexOf('は');
+  if (k > 0 && m > 0) {
+    const virgula = e.pecas.findIndex((p) => p.t === '、');
+    const desde = virgula >= 0 && virgula < e.pecas.findIndex((p) => p.t === 'は') ? e.pecas.slice(0, virgula).length : 0;
+    const assunto = certa.slice(desde, k);
+    const posto = montada.slice(Math.max(0, m - assunto.length), m);
+    if (assunto.join('') !== posto.join('')) return `O assunto da frase é ${assunto.join('')}: ele vem antes de は (${assunto.join('')}は). O que se diz dele vem depois.`;
+  }
+  // A partícula longe da palavra dela.
+  for (const [i, t] of montada.entries()) {
+    if (!PARTICULAS_DO_MONTAR.has(t) || i === 0) continue;
+    const antes = certa.flatMap((x, j) => (x === t && j > 0 ? [certa[j - 1]!] : []));
+    if (antes.length > 0 && !antes.includes(montada[i - 1]!)) return `A partícula ${t} vem logo depois da palavra que ela marca: ${antes[0]}${t}.`;
+  }
+  return DICA_DO_MONTAR;
+}
 
 /** Onde a peça escolhida entraria e onde o aluno tentou pôr (contando de 0). */
 export interface PosicaoNoMontar {
@@ -57,7 +89,7 @@ export interface PosicaoNoMontar {
  * frase, então o erro é sempre de ORDEM: antes ia só "dada/certa", e a professora entendeu que です
  * tinha ido "no lugar da palavra que faltava".
  */
-export function erroDoMontar(e: Exemplo, postas: string, dada: string, certa: string, pos?: PosicaoNoMontar): ErroParaExplicar {
+export function erroDoMontar(e: Exemplo, postas: string, dada: string, certa: string, pos?: PosicaoNoMontar, dica = DICA_DO_MONTAR): ErroParaExplicar {
   const onde = pos && pos.daPeca < 0
     ? `Tipo de erro: PALAVRA. Escolheu ${dada} como peça nº ${pos.vaga + 1}, mas ${dada} era uma das peças que sobram: não entra nesta frase. `
     : pos
@@ -66,7 +98,7 @@ export function erroDoMontar(e: Exemplo, postas: string, dada: string, certa: st
   return {
     item: itemDoPonto(e.ponto),
     exercicio: 'montar',
-    enunciado: `${onde}Monte em japonês: “${e.pt}” (frase certa: ${e.jp}). Já tinha montado: ${postas || 'nada'}. Dica que o curso mostrou: "${DICA_DO_MONTAR}"`,
+    enunciado: `${onde}Monte em japonês: “${e.pt}” (frase certa: ${e.jp}). Já tinha montado: ${postas || 'nada'}. Dica que o curso mostrou: "${dica}" Explique a ORDEM da frase, não a regra do ponto.`,
     dada,
     certa,
     unidade: e.unidade.id,
@@ -98,7 +130,9 @@ export function erroDaQuestao(q: Questao, dada: string | undefined, unidade: str
     const base = q.tipo === 'ditado' ? `(só no áudio) ${alvo?.jp ?? ''}` : q.tipo === 'montar' ? `“${q.frase?.pt ?? ''}”` : (alvo?.certa ?? '');
     const certa = q.aceitas[0] ?? q.certa;
     const ordem = q.tipo === 'montar' && !!dada && !q.aceitas.includes(dada) && mesmasPecas(dada, certa);
-    return { item, exercicio: 'prova', enunciado: `${ordem ? 'Tipo de erro: ORDEM (as peças certas, na ordem errada). ' : ''}${q.enunciado} ${base}`.trim(), dada: marcou, certa, unidade };
+    // No montar errado por ordem, a professora fala da ordem (a dica do erro), não da regra do ponto.
+    const dica = ordem && q.frase ? ` Dica: ${dicaDoMontar(q.frase, dada!.split(' '))} Explique a ORDEM da frase, não a regra do ponto.` : '';
+    return { item, exercicio: 'prova', enunciado: `${ordem ? 'Tipo de erro: ORDEM (as peças certas, na ordem errada). ' : ''}${q.enunciado} ${base}${dica}`.trim(), dada: marcou, certa, unidade };
   }
   const frase = q.tipo === 'completar' && q.antes && q.depois ? `${juntar(q.antes)}＿${juntar(q.depois)}${q.frase.jp.slice(-1)}` : q.tipo === 'escuta' || q.tipo === 'imediata' ? `(só no áudio) ${q.frase.jp}` : q.tipo === 'conversa' ? `(conversa só no áudio) ${(q.falas ?? []).map((f) => f.jp).join(' ')}` : q.frase.jp;
   return { item: itemDoPonto(q.frase.ponto), exercicio: 'prova', enunciado: `${q.enunciado} ${frase}`, dada: marcou, certa: q.certa, unidade };

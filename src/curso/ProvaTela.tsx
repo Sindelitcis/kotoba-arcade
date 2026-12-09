@@ -83,6 +83,7 @@ import { anotarProva, ensureDiarioSave } from '../professor/diario';
 import { PlanoDaProva, PorQueErrei } from '../professor/PorQueErrei';
 import { marcarComoSabida as marcarSabida } from './sabida';
 import { diaDe, abrirProva, devePratica, ensureTentativas, esperaAmanha, fecharProva, guardarAndamento, praticou, provaEmAndamento, registrarAprovacao, registrarReprova } from './tentativas';
+import { soNoTeste } from '../core/teste';
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 const tentativas = () => ensureTentativas(app.data.games);
@@ -220,7 +221,7 @@ function Resposta({ q, valor, onResposta, testid, mostrarCerta, onEnter }: { q: 
     return (
       <>
         <div class="cs-montada" lang="ja" data-testid={`${testid}-montada`}>
-          {postas.map((k) => (
+          {postas.filter((k) => pecas[k]).map((k) => (
             <span key={k} class="cs-peca posta">
               <Furigana texto={pecas[k]!.t} leitura={pecas[k]!.kana} />
             </span>
@@ -250,7 +251,7 @@ function Resposta({ q, valor, onResposta, testid, mostrarCerta, onEnter }: { q: 
           aria-pressed={valor === o}
           onClick={() => onResposta(o)}
           data-testid={`${testid}-opcao`}
-          data-certa={o === q.certa ? '1' : undefined}
+          data-certa={soNoTeste(o === q.certa ? '1' : undefined)}
         >
           <kbd>{n + 1}</kbd> <TextoOpcao q={q} o={o} />
         </button>
@@ -285,7 +286,7 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
   // Na tela, a revisão pega o mais fraco e a prova volta ao que errou da última vez; isso vai no
   // código (o gabarito dele só abre depois de entregar).
   const prova = useMemo(
-    () => (codigoAberto && provaDoCodigo(codigoAberto)) || montarProva(unidade, semente, planoDaProva(unidade, { cards: app.data.cards, now: Date.now(), reaproveitar: tentativas()[unidade.id]?.errados, semKanji: cursoSave().semKanji })),
+    () => (codigoAberto && provaDoCodigo(codigoAberto)) || montarProva(unidade, semente, planoDaProva(unidade, { cards: app.data.cards, now: Date.now(), reaproveitar: tentativas()[unidade.id]?.errados, semKanji: cursoSave().semKanji, tentativas: cursoSave().provas[unidade.id]?.tentativas })),
     [unidade, semente, codigoAberto],
   );
   const [fase, setFase] = useState<'inicio' | 'questoes' | 'resultado' | 'rever' | 'praticar'>('inicio');
@@ -635,7 +636,7 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
   if (!q) return null;
   const valor = respostas[i];
   return (
-    <div class="koma lc-quadro" data-testid="pv-questao" data-n={q.n} data-tipo={q.tipo} data-resposta={deProducao(q) ? q.certa : undefined}>
+    <div class="koma lc-quadro" data-testid="pv-questao" data-n={q.n} data-tipo={q.tipo} data-resposta={soNoTeste(deProducao(q) ? q.certa : undefined)}>
       <div class="lc-conteudo">
         <span class="gr-tag">
           Questão {q.n} de {prova.questoes.length}
@@ -649,7 +650,9 @@ export function ProvaTela({ unidade, onSair }: { unidade: Unidade; onSair: () =>
             <Icone nome="volume-2" /> Ouvir de novo <kbd>R</kbd>
           </button>
         )}
-        <Resposta q={q} valor={valor} onResposta={responder} testid="pv" />
+        {/* Uma Resposta por questão: com a mesma, as peças postas do montar anterior iam para o seguinte, e
+            um montar de 7 peças antes de um de 5 quebrava a tela (avaliação cega de 08/12/2026). */}
+        <Resposta key={q.n} q={q} valor={valor} onResposta={responder} testid="pv" />
       </div>
       <div class="actions center">
         <button class="ghost" disabled={i === 0} onClick={() => irPara(i - 1)}>
@@ -785,7 +788,7 @@ function PraticaDosErros({ unidade, chaves, onFim, onSair }: { unidade: Unidade;
   if (!q) return null;
   const certa = escolha !== undefined && acertou(q, escolha);
   return (
-    <div class="koma lc-quadro" data-testid="pv-pratica" data-i={i} data-resposta={deProducao(q) ? q.certa : undefined}>
+    <div class="koma lc-quadro" data-testid="pv-pratica" data-i={i} data-resposta={soNoTeste(deProducao(q) ? q.certa : undefined)}>
       <div class="lc-conteudo">
         <span class="gr-tag">
           Praticar o que errou · {i + 1} de {fila.length}
@@ -797,7 +800,7 @@ function PraticaDosErros({ unidade, chaves, onFim, onSair }: { unidade: Unidade;
             <Icone nome="volume-2" /> Ouvir de novo <kbd>R</kbd>
           </button>
         )}
-        <Resposta q={q} valor={producao ? (escolha ?? rascunho) : escolha} onResposta={producao ? setRascunho : escolher} testid="pv-pratica" mostrarCerta={escolha !== undefined} onEnter={() => (escolha === undefined ? escolher(rascunho) : seguir())} />
+        <Resposta key={i} q={q} valor={producao ? (escolha ?? rascunho) : escolha} onResposta={producao ? setRascunho : escolher} testid="pv-pratica" mostrarCerta={escolha !== undefined} onEnter={() => (escolha === undefined ? escolher(rascunho) : seguir())} />
         {escolha !== undefined && (
           <p class={certa ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="pv-pratica-retorno">
             {certa ? (
@@ -1076,7 +1079,7 @@ export function NivelamentoTela({ onSair }: { onSair: () => void }) {
         <Destaque q={q} />
         <div class="lc-opcoes">
           {q.opcoes.map((o, n) => (
-            <button key={o} class={`lc-opcao${classeDaOpcao(o)}`} onClick={() => responder(o)} data-testid="nv-opcao" data-certa={o === q.certa ? '1' : undefined}>
+            <button key={o} class={`lc-opcao${classeDaOpcao(o)}`} onClick={() => responder(o)} data-testid="nv-opcao" data-certa={soNoTeste(o === q.certa ? '1' : undefined)}>
               <kbd>{n + 1}</kbd> <TextoOpcao q={q} o={o} />
             </button>
           ))}

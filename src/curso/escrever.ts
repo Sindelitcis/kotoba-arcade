@@ -11,7 +11,7 @@
  * Auditoria de 03/12/2026 (pilar 4): até aqui, o único português → japonês digitado era 1 palavra
  * na prova, e a escrita livre ficava fora do caminho.
  */
-import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
+import { GRAMATICA_EM_KANA, NOMES } from '../content/curso/exemplos';
 import { MODELOS, TAREFAS } from '../content/curso/tarefas';
 import { palavrasDa, UNIDADES, type Unidade } from '../content/curso';
 import { lerRomaji } from '../core/kana';
@@ -20,7 +20,7 @@ import { casar, ditadoDa, escritasDa, katakanaEmHiragana, normalizar, outrasDoCa
 import { outrasFormas, semGrafiaDeOutroSentido } from './grafias';
 import { exemplosDaUnidade, lerPeca, montarLinha, type Exemplo, type Peca } from './exemplos';
 import { itemDaPalavra, itemDoKanji, itensAte, PERGUNTAS_DO_MINITESTE, type ItemPratica } from './motor';
-import { boaParaProduzir, ordensAceitas, TEMPO_SEM_PARTICULA } from './prova';
+import { boaParaProduzir, FRASES_FEITAS, ordensAceitas, TEMPO_SEM_PARTICULA } from './prova';
 
 export const PALAVRAS_PARA_ESCREVER = 4;
 export const FRASES_PARA_ESCREVER = 8;
@@ -350,19 +350,40 @@ export function conferirFrase(digitado: string, e: Exemplo): Conferencia | null 
   return null;
 }
 
+/** Frases feitas de amigo e de família: com elas a frase é casual (お母さん、ありがとう). */
+const FEITAS_CASUAIS: ReadonlySet<string> = new Set(['ありがとう', 'ごめん', 'おはよう', 'おやすみ', 'おかえり', 'じゃあね', 'またね', 'バイバイ']);
+/** Quem se chama no fim ou no começo da frase (先生, たなかさん, みなさん, お母さん): não diz o registro. */
+const deChamamento = (p: Peca) => NOMES.has(p.t) || p.t === 'さん' || p.t === '先生' || p.t === 'みなさん' || /^お.+さん$/u.test(p.t);
+/** O que fecha a frase sem mudar o registro: か, ね, よ, の, な, a vírgula. */
+const FINAL_NEUTRO = new Set(['、', 'か', 'ね', 'よ', 'の', 'な']);
+
 /**
  * A frase pedida é casual (de amigo, sem です nem ます)? O enunciado diz, porque o português não
  * mostra: "Vou brincar no parque" cabe em あそぶ e em あそびます, e a correção só aceita a forma do
  * modelo (auditoria de prática, segunda rodada, 03/12/2026).
+ *
+ * Olha o predicado (a última peça que não é chamamento nem か/ね/よ): casual é a forma de dicionário,
+ * ない, た, だ, o adjetivo sem です, o pedido com て, e ありがとう, ごめん e afins. Cumprimento e frase
+ * feita (おはようございます、先生, みなさん、はじめまして) não são: antes qualquer frase sem です/ます
+ * era casual, e o curso pedia "forma casual" para a apresentação à turma (avaliação cega de 08/12/2026).
  */
 export function fraseCasual(e: Exemplo): boolean {
   const inteira = e.kana.replace(/[。、？！?!\s]/gu, '');
-  // Pedido com て (まって, 見せて), citação com って (こないって) e かな (雨かな) são de amigo.
-  if (/(て|で|かな)$/u.test(inteira)) return true;
-  const fim = inteira.replace(/(かな|か|ね|よ|の|な)+$/u, '');
-  // なさい é ordem de professor ou de pai, não fala de amigo (開きなさい).
-  if (/(です|ます|ません|ました|ませんでした|ましょう|ください|でしょう|でした|なさい)$/u.test(fim)) return false;
-  return /(る|う|く|ぐ|す|つ|ぬ|ぶ|む|た|だ|ない|い)$/u.test(fim);
+  // Citação com って (こないって) e かな (雨かな) são de amigo.
+  if (/(って|かな)$/u.test(inteira)) return true;
+  const ps = [...e.pecas];
+  while (ps.length > 1 && (FINAL_NEUTRO.has(ps[ps.length - 1]!.t) || deChamamento(ps[ps.length - 1]!))) ps.pop();
+  const fim = ps[ps.length - 1];
+  if (!fim) return false;
+  if (FEITAS_CASUAIS.has(fim.t)) return true;
+  if (FRASES_FEITAS.has(fim.t)) return false;
+  // なさい é ordem de professor ou de pai, não fala de amigo (開きなさい); ございます é polido.
+  if (/(です|ます|ません|ました|ませんでした|ましょう|ください|でしょう|でした|なさい|ございます)$/u.test(fim.kana)) return false;
+  if (['だ', 'だった', 'じゃない', 'じゃなかった', 'うん', 'ううん'].includes(fim.t)) return true;
+  // A resposta sozinha não diz o registro (はい、ラファエル).
+  if (['はい', 'いいえ', 'ええ'].includes(fim.t)) return false;
+  // Pedido com て (まって, 見せて) e as formas sem です (見る, たのしい, 行った, 行かない).
+  return /(て|で|る|う|く|ぐ|す|つ|ぬ|ぶ|む|た|だ|ない|い)$/u.test(fim.kana);
 }
 
 /** O que mais vale além do modelo, para dizer na tela (só o que a frase tem). */

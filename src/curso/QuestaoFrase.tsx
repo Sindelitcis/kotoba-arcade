@@ -8,6 +8,7 @@ import { tocarSequencia, type Trecho } from '../core/sequencia';
 import { Icone } from '../core/Icone';
 import { falaDoExemplo } from './exemplos';
 import { audioDaQuestao, type Questao, type QuestaoDeFrase } from './prova';
+import { soNoTeste } from '../core/teste';
 
 /** O que toca na questão de ouvir: a conversa fala por fala, com uma pausa entre elas. */
 export function falasDaQuestao(q: Questao): Trecho[] {
@@ -54,9 +55,11 @@ export function FraseDaQuestao({ q }: { q: QuestaoDeFrase }) {
   if ((q.tipo === 'texto' || q.tipo === 'compreensao') && q.texto)
     return (
       <div class="pv-texto" lang="ja" data-testid="pv-texto">
-        <p class="pv-texto-titulo" lang="pt-BR">
-          {q.texto.titulo}
-        </p>
+        {q.texto.titulo && (
+          <p class="pv-texto-titulo" lang="pt-BR">
+            {q.texto.titulo}
+          </p>
+        )}
         <p>
           {q.texto.frases.map((f) => (
             <Furigana key={f.jp} texto={f.jp} leitura={f.kana} sem={q.semFurigana} />
@@ -94,7 +97,7 @@ export function OpcoesDeHatsuwa({ q, valor, onResposta, testid, mostrarCerta }: 
             aria-pressed={valor === o}
             onClick={() => onResposta(o)}
             data-testid={`${testid}-opcao`}
-            data-certa={o === q.certa ? '1' : undefined}
+            data-certa={soNoTeste(o === q.certa ? '1' : undefined)}
           >
             <kbd>{n + 1}</kbd> {aparece ? <OpcaoDeFrase q={q} o={o} /> : <span>Fala {n + 1}</span>}
           </button>

@@ -26,7 +26,10 @@ describe('TDAH até o fim do A2', () => {
     // Depois de juntar as frentes (Formas e Palavras em uso digitadas, escrita livre, a v18) o fim foi
     // ao dia 1849; o teto é de novo o medido mais 1%, pela mesma decisão. Pior atraso 27 d, 5 dias sem
     // parte nova, previsão (15%) como antes.
-    expect(sim.dias.at(-1)!.dia).toBeLessThanOrEqual(1867);
+    // Avaliação cega (08/12/2026), decisão do usuário (a duração do curso não importa): a leitura
+    // média nas unidades 10 a 19 do A2 e o simulador gravando o fim da rodada, como a tela, levaram o
+    // fim ao dia 1901 (com a pausa da fila em 5 minutos); o teto é o medido mais 1%.
+    expect(sim.dias.at(-1)!.dia).toBeLessThanOrEqual(1920);
     // P5-M4: a previsão do mapa, todo dia depois do dia 60, contra o fim real. Medido (P5-M8, com as
     // frases na revisão): o fim do nível erra no máximo 16,1% e fica abaixo de 15% a partir do dia 67; o
     // do A2, no máximo 15,2%. P5-M8, decisão do usuário: ensinar bem vale mais que a data (o ritmo do A2
@@ -34,10 +37,13 @@ describe('TDAH até o fim do A2', () => {
     // Os 15% desde o dia 60 não fecham no perfil TDAH: o quanto ele estuda em 60 dias é sorteio, e o
     // ritmo do começo (2,3 partes por dia de estudo) não é o do fim do A2 (1,0).
     const e = erroDaPrevisao(sim);
-    expect(e.nivel).toBeLessThanOrEqual(0.17);
-    // P1-M8: ~360 frases de uso a mais, decisão do usuário: o a2 medido foi 0,1639; teto 0,166 (+1%).
-    expect(e.fechaNivel).toBeLessThanOrEqual(67);
-    expect(e.a2).toBeLessThanOrEqual(0.166);
+    // Avaliação cega (08/12/2026): com o simulador gravando o fim da rodada, a pausa da fila em 5
+    // minutos e a leitura média do A2, o erro subiu só no começo (dia 66: nível 19,5%, A2 21,3%; fecha
+    // os 15% no dia 75). Do dia 90 em diante o A2 erra uns 5%, e a faixa acerta 98,5% dos dias. Os
+    // tetos são o medido mais 1%, pela decisão do usuário (a duração do curso não importa).
+    expect(e.nivel).toBeLessThanOrEqual(0.197);
+    expect(e.fechaNivel).toBeLessThanOrEqual(76);
+    expect(e.a2).toBeLessThanOrEqual(0.216);
     // P5-M4 (faixa): o mapa mostra uma faixa de meses; o fim real cai nela em pelo menos 90% dos dias
     // depois do dia 60, e a faixa nunca passa de ±40%.
     const cob = coberturaDaFaixa(sim);

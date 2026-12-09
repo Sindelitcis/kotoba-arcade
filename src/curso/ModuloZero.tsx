@@ -23,6 +23,7 @@ import { useTeclado } from './teclado';
 import { tocarSequencia, type Tocador } from '../core/sequencia';
 import { shuffle } from '../core/rng';
 import { trechosDoTextoMisto } from '../content/falaMista';
+import { soNoTeste } from '../core/teste';
 
 /**
  * As mesmas opções em outra ordem sorteada, para a pergunta que volta. Antes ela voltava com a ordem
@@ -153,7 +154,7 @@ export function TreinoKana({
               disabled={escolha !== null}
               onClick={() => escolher(o)}
               data-testid="m0-opcao"
-              data-certa={o === q.p.certa ? '1' : undefined}
+              data-certa={soNoTeste(o === q.p.certa ? '1' : undefined)}
               lang={ouvindo ? 'ja' : undefined}
             >
               <kbd>{n + 1}</kbd> {o}

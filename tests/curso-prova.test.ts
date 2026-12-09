@@ -4,7 +4,7 @@ import { jlptDo, UNIDADES } from '../src/content/curso';
 import { seededRng } from '../src/core/rng';
 import { blocosDa, itensAte, sentidosDe } from '../src/curso/motor';
 import { exemplosDaUnidade } from '../src/curso/exemplos';
-import { escutaDoSimulado, textosDoSimulado } from '../src/curso/leituras-do-simulado';
+import { escutaDoSimulado, gramaticaDoSimuladoDa, textosDoSimulado } from '../src/curso/leituras-do-simulado';
 import {
   codigoDaProva,
   deEscolher,
@@ -165,7 +165,8 @@ describe('montagem da prova', () => {
     for (const u of SIMULADOS) {
     // A gramática do A2 também traz pontos do A1 (MISTURA_DO_NIVEL_ANTERIOR); nada de depois.
     // As frases novas da escuta do simulado (leituras-simulado.ts) só usam o que foi ensinado: curso-partes-novas confere.
-    const doNivel = new Set([...UNIDADES.filter((x) => x.ordem < u.ordem).flatMap(exemplosDaUnidade), ...escutaDoSimulado(u)].map((e) => e.jp));
+    // As de gramática (gramatica-do-simulado.ts), curso-simulado-gramatica-nova.
+    const doNivel = new Set([...UNIDADES.filter((x) => x.ordem < u.ordem).flatMap(exemplosDaUnidade), ...escutaDoSimulado(u), ...UNIDADES.filter((x) => x.revisao && x.ordem <= u.ordem).flatMap(gramaticaDoSimuladoDa)].map((e) => e.jp));
     for (const s of SEMENTES) {
       const frases = montarProva(u, s).questoes.filter((q) => !deItem(q));
       // A conversa e a resposta imediata vêm das escutas das unidades (curso-simulado-formatos.test.ts).
@@ -209,7 +210,7 @@ describe('montagem da prova', () => {
         const itensA1 = qs.filter(deItem).filter((q) => a1.has(q.item.id));
         expect(itensA1.length, `${u.id} ${s}: palavras do A1`).toBeGreaterThanOrEqual(u.revisao ? 4 : 3);
         // Ponto do A1 cobrado pela própria peça (ou pela forma).
-        const gramA1 = qs.filter((q) => !deItem(q) && (q.secao === 'gramatica' || q.secao === 'acumulado') && (q.tipo === 'forma' ? pontosA1.has(q.forma.ponto) : deFrase(q) && q.tipo === 'completar' && frasesA1.has(q.frase.jp)));
+        const gramA1 = qs.filter((q) => !deItem(q) && (q.secao === 'gramatica' || q.secao === 'acumulado') && (q.tipo === 'forma' ? pontosA1.has(q.forma.ponto) : deFrase(q) && q.tipo === 'completar' && (frasesA1.has(q.frase.jp) || pontosA1.has(q.frase.ponto))));
         expect(gramA1.length, `${u.id} ${s}: gramática do A1`).toBeGreaterThanOrEqual(1);
         // E nada do A1 tira o nível do centro: três quartos ou mais continuam do A2.
         expect(itensA1.length).toBeLessThanOrEqual(qs.filter(deItem).length / 2);

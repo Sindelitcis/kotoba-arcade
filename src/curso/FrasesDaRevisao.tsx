@@ -14,6 +14,7 @@ import { falaDoExemplo, type Exemplo } from './exemplos';
 import { avaliarFrase, type FraseDaRevisao } from './frases-da-revisao';
 import { useTeclado } from './teclado';
 import './partes-novas.css';
+import { soNoTeste } from '../core/teste';
 
 /** As opções com teclas 1 a 4, no mesmo desenho das partes (PartesNovas.tsx). */
 function Opcoes({ opcoes, escolha, certa, onEscolher, rotulo }: { opcoes: readonly string[]; escolha: string | null; certa: (o: string) => boolean; onEscolher: (o: string) => void; rotulo?: (o: string) => preact.ComponentChildren }) {
@@ -26,7 +27,7 @@ function Opcoes({ opcoes, escolha, certa, onEscolher, rotulo }: { opcoes: readon
           disabled={escolha !== null}
           onClick={() => onEscolher(o)}
           data-testid="cs-opcao"
-          data-certa={certa(o) ? '1' : undefined}
+          data-certa={soNoTeste(certa(o) ? '1' : undefined)}
         >
           <kbd>{n + 1}</kbd> {rotulo ? rotulo(o) : o}
         </button>

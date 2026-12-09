@@ -31,9 +31,10 @@ describe('a prova da unidade tem leitura', () => {
           if (!deFrase(q) || !q.texto) throw new Error(`${u.id}: questão de leitura sem texto`);
           // O texto é da própria unidade ou de uma de antes (só o que já foi ensinado): o texto novo da
           // prova (P4-M2) ou, sem ele, o da parte de leitura.
-          const titulo = q.texto.titulo;
-          const dono = UNIDADES.find((x) => (leituraDaProva(x)?.t ?? leituraDa(x))?.titulo === titulo);
-          expect(dono && dono.ordem <= u.ordem, `${u.id}: ${titulo}`).toBe(true);
+          // Pelas frases: o título sai quando entrega a resposta (avaliação cega de 08/12/2026).
+          const frases = q.texto.frases.map((f) => f.jp).join('');
+          const dono = UNIDADES.find((x) => [leituraDaProva(x)?.t, leituraDa(x)].some((t) => t?.frases.map((f) => f.jp).join('') === frases));
+          expect(dono && dono.ordem <= u.ordem, `${u.id}: ${frases}`).toBe(true);
           expect(q.opcoes).toContain(q.certa);
           expect(new Set(q.opcoes).size, `${u.id} ${q.enunciado}`).toBe(q.opcoes.length);
         }

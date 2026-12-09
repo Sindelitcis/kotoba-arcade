@@ -179,6 +179,8 @@ próxima parte; a tecla U mostra o mapa das unidades.
   frases para que toda palavra ensinada com kanji apareça em kanji em pelo menos 3 frases do curso
   (P1-M8, `tests/curso-kanji-em-frases.test.ts`). A migração usa o
   retrato da 17 (`retratos/partes-v17.json`).
+  Na versão 19 (avaliação cega de 08/12/2026) as unidades 10 a 19 do A2 ganharam a leitura média,
+  uma parte depois da leitura aplicada; a migração usa o retrato da 18 (`retratos/partes-v18.json`).
 - **Partes novas da versão 11** (`partes-novas.ts`, `PartesNovas.tsx`, conteúdo em `content/curso/`):
   - **Contraste** (`contrastes.ts`): a mesma frase e a partícula que dá o sentido pedido; o erro
     diz o porquê. に × へ × で no fim da unidade 8, は × が na 9 e と × ば × たら × なら na a2-16, antes do completar;
@@ -199,6 +201,10 @@ próxima parte; a tecla U mostra o mapa das unidades.
     a1-06, a1-07, a1-15) é um texto da rua curto (cardápio, cartaz de horário, placa da estação,
     aviso do onsen) e vai dentro da parte de leitura, logo depois do texto graduado: a ordem das
     partes não muda.
+  - **Leitura média** (`leituras-medias.ts`, desde a avaliação cega de 08/12/2026): nas unidades 10
+    a 19 do A2, um texto de 300 a 450 caracteres, contado pelo Rafael (diário ou redação da aula),
+    com 3 perguntas de compreensão, numa parte própria depois da leitura aplicada. Só usa o que foi
+    ensinado até a unidade e segue a história do curso (`tests/curso-leitura-media.test.ts`).
   - As frases delas entram na lista de vozes e de furigana (`frasesDasPartesNovas`).
   - **Escrever** (`escrever.ts`, desde 03/12/2026, sem subir a versão: entra logo antes do
     mini-teste, então nenhuma contagem `feitos` passa por cima dela): do português para o japonês
@@ -392,9 +398,10 @@ está em `src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
   pelo sentido, leitura do kanji), 4 de revisão das anteriores (as de menor chance de lembrar agora,
   pela retrievability do FSRS), gramática (uma por ponto, até 6; até 2 de passar para a outra forma
   quando o ponto tem tabela; montar quando o ponto não tem lacuna nem forma; e metade sem a tradução
-  embaixo quando há três partículas que ali não cabem), 3 de escuta e 3 de produção: uma palavra
-  ditada para escrever em kana, uma do português para o japonês e uma frase para montar com duas
-  peças sobrando. O resultado só aparece no fim, e dá para voltar e trocar uma resposta antes de
+  embaixo quando há três partículas que ali não cabem), 3 de escuta e 4 de produção: uma palavra
+  ditada para escrever em kana, uma do português para o japonês e duas frases para montar com duas
+  peças sobrando (as palavras dos cartões da unidade completam as sobras; com poucas frases na
+  unidade, entram as das anteriores). O resultado só aparece no fim, e dá para voltar e trocar uma resposta antes de
   entregar. Pelo menos 2 das 12 são leituras de kanji da unidade.
 - **Leitura na prova da unidade** (desde a quarta rodada da auditoria, 05/12/2026, B7): o texto da
   leitura graduada da unidade, com 3 perguntas: as 2 de compreensão (`compreensao.ts`) e "qual destas
@@ -410,7 +417,8 @@ está em `src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
   `tambem`, と e より (cabem quase sempre), の e や antes de um nome, nem a que o curso já usou entre
   as duas palavras vizinhas. Antes as erradas eram です e でしょう, e marcar a única partícula
   acertava sempre.
-- **Montar** (`ordensAceitas`): só troca de lugar quando a frase não tem vírgula nem peça de ligação
+- **Montar** (`ordensAceitas`): o chamamento troca de lado com o cumprimento (こんばんは、たなか先生 e
+  たなか先生、こんばんは, `vocativoTrocado`), dentro dele a ordem é fixa. Fora isso, só troca de lugar quando a frase não tem vírgula nem peça de ligação
   (て, から, まで, こと, ほう...) e cada pedaço é um nome fechado por は, が, を, に, で, へ ou も; a
   palavra de tempo sem partícula (きのう, 毎日) é um pedaço sozinho; citação com と fica na ordem.
 - **Nenhuma alternativa se destaca** (`erradasPara`): uma errada parecida com a certa, uma sorteada e
@@ -425,6 +433,7 @@ está em `src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
 - **Corte por seção:** passa com 80% no total e pelo menos 2 de cada 3 na gramática, na escuta e
   na produção (`minimoDaSecao`), e a produção pede pelo menos uma frase montada certa
   (`FRASE_DA_PRODUCAO`; antes o 2 de 3 fechava só com as palavras, `tests/curso-prova-frase.test.ts`).
+  São duas frases para montar: um erro só numa delas não reprova (`tests/curso-vocativo.test.ts`).
   Antes só o total contava, e dava para passar zerando a gramática. O
   resultado mostra a nota de cada seção e diz por que não passou; em cada erro, "você marcou X, que
   é Y" (`explicarErro`).
@@ -454,7 +463,10 @@ está em `src/curso/prova.ts` e a tela em `src/curso/ProvaTela.tsx`.
   kanji) e 75% delas certas, senão `semKanji`. Prova, revisão e erradas nunca usam o kanji de
   unidade em `semKanji` (ele vai no código).
 - **Simulado do nível:** é a prova da unidade de revisão, nas partes do JLPT, em ordem e sem tempo
-  marcado: vocabulário (文字・語彙, 16 de palavra, mais 2 de 表記, 2 de 言い換え e, no N4, 2 de 用法; `formatos-jlpt.ts`), gramática (文法, 12), leitura (読解, 8: duas perguntas de
+  marcado: vocabulário (文字・語彙, 16 de palavra, mais 2 de 表記, 2 de 言い換え e, no N4, 2 de 用法; `formatos-jlpt.ts`), gramática (文法, 12, com frases só do
+  simulado, uma por ponto, em `gramatica-do-simulado.ts`, e no máximo `COM_TRADUCAO_NO_SIMULADO` = 3
+  com a tradução embaixo; antes eram os exemplos estudados, com dois terços traduzidos,
+  `tests/curso-simulado-gramatica-nova.test.ts`), leitura (読解, 8: duas perguntas de
   compreensão em cada um de quatro textos entre seis novos, que nenhuma unidade mostra, em
   `leituras-simulado.ts`; o mais longo do nível entra sempre, e o do N4, "Viagem de fim de semana",
   tem mais de 400 caracteres, do tamanho do 中文; sem eles, a leitura graduada com `compreensao.ts`),
@@ -532,7 +544,7 @@ Tudo sai dos mesmos dados da lição, então o papel nunca fica diferente do sit
   a volta.
 - **Trava da fila:** com mais de 150 vencidos sem o kana (`FREIO_TRAVA`), a parte nova de palavras
   passa só a cada 3 dias de estudo segurados (`TRAVA_DIAS`), sempre depois da revisão do dia, e a
-  revisão volta 10 minutos depois da rodada anterior, não 3 horas (`PAUSA_COM_FILA`): uma rodada, uma
+  revisão volta 5 minutos depois do fim da rodada anterior, não 3 horas (`PAUSA_COM_FILA`): uma rodada, uma
   parte, outra rodada. Antes, a trava não deixava passar nada, e o perfil TDAH ficava de 12 a 53 dias
   de estudo seguidos só revisando (quarta rodada da auditoria). Como as partes vêm em ordem, o que vem
   depois da parte de palavras também espera, e a tela diz isso.
@@ -546,7 +558,7 @@ Tudo sai dos mesmos dados da lição, então o papel nunca fica diferente do sit
 - **O que venceu há mais tempo:** um quinto de cada rodada (palavras, kanji e também os pontos de
   gramática) vai para o que venceu há mais tempo (`comAtrasados`), e o que venceu há mais de 10
   dias (`ATRASO_URGENTE`) passa na frente de tudo, até a rodada inteira, venha de onde vier na fila.
-  Com algo assim na fila, a revisão volta 10 minutos depois da anterior mesmo com a fila pequena, o
+  Com algo assim na fila, a revisão volta 5 minutos depois do fim da anterior mesmo com a fila pequena, o
   kana leva só o mínimo da rodada, e qualquer parte nova (não só a de palavras) segue a regra da
   trava: uma a cada 3 dias de estudo. A tela da revisão explica isso (`cs-revisao-urgentes`). Antes, no fim do A2, a fila passava de 700 com 15 minutos por dia e de 1200 no perfil TDAH,
   e centenas de palavras ficavam meses sem voltar; depois, com a gramática em 3 por rodada, こそあど
@@ -956,6 +968,51 @@ progressão e nas dúvidas (`tests/curso-cinco-pilares.test.ts`):
   com a Yamada), nota nas frases de uso de favor com てください, telefonemas da a2-07 e da a2-08
   refeitos (もしもし, すずきぶちょう, かえってまいります), bilhete da senpai da konbini sem reunião, a fábrica dita
   outro trabalho (`tests/curso-contexto-rodada4.test.ts`).
+
+## Avaliação cega (08/12/2026)
+
+Uma avaliação cega fez a unidade 1 inteira e a prova dela e rodou o corretor sobre todas as frases do
+curso. O japonês estava certo; os problemas eram do corretor, de rótulos e do desenho das provas.
+
+- **Corretor:** aceita o chamamento do outro lado do cumprimento, じゃありません e ではありません (e
+  でした) uma pela outra (antes 0 de 68 casos passavam, agora 68), "dewa" em romaji, o que o cartão da
+  palavra declara (にっぽん, しち, なん na palavra sozinha, ええ por はい) e わたしは depois de いいえ, はい
+  e すみません (`tests/curso-ja-dewa.test.ts`, `tests/curso-vocativo.test.ts`,
+  `tests/curso-cartao-variantes.test.ts`, `tests/curso-escrever-watashi.test.ts`).
+- **Rótulos:** "casual" só para frase casual de verdade: です, ます, ください e frase feita polida não
+  são casuais (`fraseCasual`, `tests/curso-casual.test.ts`). "Quase" só quando a resposta está a
+  poucas letras da certa (`chegouPerto`), e o aviso de katakana digitado em hiragana vale dentro da
+  frase (ぶらじるじん, `avisoDoKatakana`; `tests/curso-quase-katakana.test.ts`).
+- **Montar:** a dica diz o erro de ordem que houve (o fim fora do lugar, o assunto antes do は, a
+  partícula longe da palavra), e o "Por que errei?" da prova fala de ordem, não da regra do ponto
+  (`dicaDoMontar`, `tests/curso-montar-dica.test.ts`).
+  Com duas frases de montar na prova, a segunda abria com as peças da primeira quando a primeira tinha
+  mais peças, e não dava para montar: cada questão tem agora a própria área de resposta
+  (`e2e/curso.spec.ts`, "dois montar seguidos").
+- **História e pistas:** a cena da missoshiru não fala do guarda-chuva, o convite de sábado vem uma vez
+  só, o Tanaka é sempre 先生 e a Yamada, colega; o título do texto da prova sai quando entrega a
+  resposta (`tituloEntrega`), a tradução das opções de uso trata a Yamada igual em todas
+  (`comTratamentoDa`), e o completar da a1-01 não é sempre は (`tests/curso-cena-e-pistas.test.ts`).
+- **Prova refeita:** a tentativa par troca o texto da leitura pelo da parte da unidade e prefere a
+  outra metade das frases no montar e na escuta; isso vai no código da prova (`COM_OUTRA`), e os códigos
+  antigos continuam valendo (`tests/curso-prova-refeita.test.ts`). Com `VERSAO_DA_PROVA` = 2, a
+  prova aberta de antes volta com o mesmo código e sem as respostas.
+- **Resposta fora do HTML:** `data-certa`, `data-resposta` e os outros atributos de gabarito só existem
+  no modo de teste (`soNoTeste` em `core/teste.ts`). O e2e usa um build próprio
+  (`vite build --mode e2e`, em `dist-e2e/`), e o build publicado não tem gabarito no HTML
+  (`tests/resposta-fora-do-html.test.ts`).
+- **Simulado:** a gramática usa frases próprias (`gramatica-do-simulado.ts`, uma por ponto, conferidas
+  como as das aulas), e no máximo 3 das de completar levam a tradução (`COM_TRADUCAO_NO_SIMULADO`):
+  antes 63% das questões de gramática traziam a tradução, agora 35%
+  (`tests/curso-simulado-gramatica-nova.test.ts`).
+- **Leitura média:** as unidades 10 a 19 do A2 ganharam um texto de 300 a 450 caracteres com 3
+  perguntas, contado pelo Rafael, só com o que já foi ensinado (`leituras-medias.ts`, partes na
+  versão 19, `tests/curso-leitura-media.test.ts`).
+- **Simulações:** o simulador gravava a hora da revisão no começo da rodada, e a tela grava no fim.
+  Corrigido, a rodada longa emendava em outra, e o perfil TDAH ficava 8 dias de estudo sem parte nova.
+  A pausa com a fila grande (`PAUSA_COM_FILA`) caiu de 10 para 5 minutos, o tempo de uma parte. Com
+  a leitura média, o fim do A2 do perfil TDAH foi do dia 1849 para o 1901 (decisão do Rafael: a
+  duração não importa), e o pior atraso do perfil de memória 0,88 no calendário 7 ficou em 29 dias.
 
 ## Contexto de uso
 

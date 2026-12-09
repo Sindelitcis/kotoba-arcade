@@ -18,7 +18,7 @@ import { Icone } from '../core/Icone';
 import { useSemLegenda } from '../core/LegendaVoz';
 import { lerRomaji } from '../core/kana';
 import { tocarSequencia } from '../core/sequencia';
-import { avisoDasFaladas, certasDa, completarDa, conferirDitado, type Lacuna } from './exercicios';
+import { avisoDasFaladas, certasDa, chegouPerto, completarDa, conferirDitado, type Lacuna } from './exercicios';
 import { app, commit } from '../core/app';
 import { avaliarPonto, cartaDoPonto } from './motor';
 import { confereForma, FORMAS, NOME_DO_TIPO, perguntasDeForma, type PerguntaDeForma } from './formas';
@@ -26,9 +26,10 @@ import { exemplosDoPonto, falaDoExemplo, falaEscrita, trechosDoQuadro, type Exem
 import { useTeclado } from './teclado';
 import { perguntasDaLeitura } from './partes-novas';
 import { juntarPecas, ordensAceitas, pecasDoMontar, SOBRAS_NA_PRATICA } from './prova';
-import { DICA_DO_MONTAR, erroDaForma, erroDoCompletar, erroDoDitado, erroDoMontar } from '../professor/erros';
+import { dicaDoMontar, erroDaForma, erroDoCompletar, erroDoDitado, erroDoMontar } from '../professor/erros';
 import { registrarErro } from '../core/ensino';
 import { PorQueErrei } from '../professor/PorQueErrei';
+import { soNoTeste } from '../core/teste';
 
 function ExemploNaTela({ e }: { e: Exemplo }) {
   return (
@@ -117,7 +118,7 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
   /** Quantas peças a frase tem (as outras sobram). */
   const daFrase = pecas.filter((p) => p.n >= 0).length;
   const [postas, setPostas] = useState<number[]>([]);
-  const [conferida, setConferida] = useState<null | { certa: boolean; sobra?: string }>(null);
+  const [conferida, setConferida] = useState<null | { certa: boolean; sobra?: string; dica?: string }>(null);
   const [ultimoErro, setUltimoErro] = useState<ReturnType<typeof erroDoMontar> | null>(null);
   const [acertos, setAcertos] = useState(0);
   const [voltou] = useState(() => new Set<number>());
@@ -142,14 +143,15 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
     const montada = postas.map((k) => pecas[k]!);
     const certa = ordensAceitas(e).includes(juntarPecas(montada.map((p) => p.t)));
     const sobra = montada.find((p) => p.n < 0)?.t;
-    setConferida(sobra ? { certa, sobra } : { certa });
+    const dica = certa || sobra ? undefined : dicaDoMontar(e, montada.map((p) => p.t));
+    setConferida(sobra ? { certa, sobra } : { certa, ...(dica ? { dica } : {}) });
     if (certa && !deVolta) setAcertos((a) => a + 1);
     if (!certa) {
       // A primeira peça fora do lugar vai para a professora (o resto costuma ser o mesmo engano).
       const vaga = montada.findIndex((p, j) => p.n !== j);
       const dada = montada[vaga]!;
       const devia = pecas.find((p) => p.n === vaga)!;
-      const erro = erroDoMontar(e, montada.slice(0, vaga).map((p) => p.t).join(''), dada.t, devia.t, { daPeca: dada.n, vaga, total: daFrase });
+      const erro = erroDoMontar(e, montada.slice(0, vaga).map((p) => p.t).join(''), dada.t, devia.t, { daPeca: dada.n, vaga, total: daFrase }, dica);
       setUltimoErro(erro);
       registrarErro(cartaDoPonto(e.ponto), erro, Date.now());
       // Volta uma vez no fim, para montar de novo depois de ver a certa.
@@ -231,7 +233,7 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
                   <kbd>{k + 1}</kbd> <Furigana texto={p.t} leitura={p.kana} />
                 </button>
               ) : (
-                <button key={k} class="cs-peca" onClick={() => por(k)} data-testid="cs-peca" data-t={p.t} data-n={p.n}>
+                <button key={k} class="cs-peca" onClick={() => por(k)} data-testid="cs-peca" data-t={p.t} data-n={soNoTeste(p.n)}>
                   <kbd>{k + 1}</kbd> <Furigana texto={p.t} leitura={p.kana} />
                 </button>
               ),
@@ -245,7 +247,7 @@ export function MontarView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
         )}
         {conferida && !conferida.certa && (
           <div class="lc-retorno" role="status" data-testid="cs-retorno">
-            <p>{conferida.sobra ? <>A peça <span lang="ja">{conferida.sobra}</span> sobrava: ela não entra nesta frase.</> : <>Não é essa a ordem. {DICA_DO_MONTAR}</>}</p>
+            <p>{conferida.sobra ? <>A peça <span lang="ja">{conferida.sobra}</span> sobrava: ela não entra nesta frase.</> : <>Não é essa a ordem. <span data-testid="cs-montar-dica">{conferida.dica}</span></>}</p>
             <p class="cs-montada-certa" lang="ja" data-testid="cs-montar-certa">
               <Furigana texto={e.jp} leitura={e.kana} />
             </p>
@@ -363,7 +365,7 @@ export function FormasView({ unidade, pontos, perguntas, onFim }: { unidade: Uni
               spellcheck={false}
               autoComplete="off"
               data-testid="cs-formas-texto"
-              data-certa={q.para.kana}
+              data-certa={soNoTeste(q.para.kana)}
             />
             <p class="cs-ditado-kana" lang="ja">
               {texto.trim() ? lerRomaji(texto.trim()) : ' '}
@@ -378,7 +380,7 @@ export function FormasView({ unidade, pontos, perguntas, onFim }: { unidade: Uni
               disabled={escolha !== null}
               onClick={() => escolher(o)}
               data-testid="cs-opcao"
-              data-certa={o === q.para.kana ? '1' : undefined}
+              data-certa={soNoTeste(o === q.para.kana ? '1' : undefined)}
             >
               <kbd>{n + 1}</kbd> {o}
             </button>
@@ -479,7 +481,7 @@ export function CompletarView({ unidade, lacunas: dadas, rotulo = 'Completar', o
               onClick={() => escolher(o)}
               data-testid="cs-opcao"
               data-t={o}
-              data-certa={certas.includes(o) ? '1' : undefined}
+              data-certa={soNoTeste(certas.includes(o) ? '1' : undefined)}
             >
               <kbd>{n + 1}</kbd> {o}
             </button>
@@ -516,6 +518,7 @@ export function DitadoView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
   const [texto, setTexto] = useState('');
   const [conferido, setConferido] = useState<boolean | null>(null);
   const [aviso, setAviso] = useState('');
+  const [perto, setPerto] = useState(false);
   const [acertos, setAcertos] = useState(0);
   const campo = useRef<HTMLInputElement>(null);
   const e = exemplos[fila[i] ?? -1];
@@ -538,6 +541,7 @@ export function DitadoView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
     const ok = c !== null;
     setConferido(ok);
     setAviso(avisoDasFaladas(c));
+    setPerto(!ok && chegouPerto(dada, [e.kana, e.jp]));
     // Só a primeira tentativa conta na nota; a segunda é para fixar.
     if (ok && !deNovo) setAcertos((a) => a + 1);
     if (!ok && !deNovo) setFila((f) => [...f, f[i]!]);
@@ -601,7 +605,7 @@ export function DitadoView({ exemplos, onFim }: { exemplos: readonly Exemplo[]; 
                 ? `Isso, igual ao áudio.${aviso}`
                 : deNovo
                   ? 'Ainda não. Compare com a frase certa e ouça de novo.'
-                  : 'Quase. Compare com a frase certa e ouça de novo. Ela volta no fim para você tentar outra vez.'}
+                  : `${perto ? 'Quase.' : 'Não é essa a frase.'} Compare com a frase certa e ouça de novo. Ela volta no fim para você tentar outra vez.`}
             </p>
             <ExemploNaTela e={e} />
             <p class="cs-ditado-kana certa" lang="ja">
@@ -719,7 +723,7 @@ export function LeituraView({ leitura, onFim }: { leitura: Leitura; onFim: () =>
                 disabled={escolha !== null}
                 onClick={() => setEscolha(o)}
                 data-testid="cs-opcao"
-                data-certa={o === pq.certa ? '1' : undefined}
+                data-certa={soNoTeste(o === pq.certa ? '1' : undefined)}
               >
                 <kbd>{n + 1}</kbd> {o}
               </button>

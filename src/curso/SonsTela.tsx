@@ -12,6 +12,7 @@ import { trechosDoTextoMisto } from '../content/falaMista';
 import { contador } from './contador';
 import { LICAO_SONS, perguntasDosPares, SONS_TROCADOS, type PalavraDoPar, type PerguntaDoPar } from './sons';
 import { useTeclado } from './teclado';
+import { soNoTeste } from '../core/teste';
 
 /** As duas palavras do par, uma depois da outra, com uma pausa no meio. */
 const doisJuntos = (par: readonly [PalavraDoPar, PalavraDoPar]): Trecho[] => [
@@ -203,7 +204,7 @@ function TreinoDosPares({ onFim }: { onFim: (r: { acertos: number; total: number
               disabled={escolha !== null}
               onClick={() => escolher(o.kana)}
               data-testid="m0-sons-opcao"
-              data-certa={o.kana === q.certa.kana ? '1' : undefined}
+              data-certa={soNoTeste(o.kana === q.certa.kana ? '1' : undefined)}
               lang="ja"
             >
               <kbd>{n + 1}</kbd> {o.kana}

@@ -10,6 +10,7 @@ import { tocarSequencia } from '../core/sequencia';
 import { contador } from './contador';
 import { rodadaDeNumeros } from './numeros';
 import { useTeclado } from './teclado';
+import { soNoTeste } from '../core/teste';
 
 export function NumerosView({ onFim }: { onFim: (acertos: number) => void }) {
   const [fila, setFila] = useState(() => rodadaDeNumeros(Math.random));
@@ -77,7 +78,7 @@ export function NumerosView({ onFim }: { onFim: (acertos: number) => void }) {
               disabled={escolha !== null}
               onClick={() => escolher(o)}
               data-testid="cs-opcao"
-              data-certa={o === q.certa ? '1' : undefined}
+              data-certa={soNoTeste(o === q.certa ? '1' : undefined)}
             >
               <kbd>{n + 1}</kbd> {o}
             </button>

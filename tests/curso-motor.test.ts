@@ -50,6 +50,7 @@ import PARTES_V14 from './fixtures/partes-v14.json';
 import PARTES_V15 from './fixtures/partes-v15.json';
 import PARTES_V16 from './fixtures/partes-v16.json';
 import PARTES_V17 from './fixtures/partes-v17.json';
+import PARTES_V18 from './fixtures/partes-v18.json';
 import ESCRITA_ANTIGA from '../src/curso/retratos/escrita-antes-da-v11.json';
 // A palavra que perdeu o kanji (versão 11) é a mesma que a pessoa viu com kanji.
 const antiga = (x: string): string => (ESCRITA_ANTIGA as Record<string, string>)[x] ?? x;
@@ -542,7 +543,7 @@ describe('progresso e liberação', () => {
     ).join('|');
     let h = 0x811c9dc5;
     for (const c of texto) h = Math.imul(h ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
-    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 18, impressao: '8ced04f2' });
+    expect({ versao: VERSAO_DAS_PARTES, impressao: h.toString(16) }, 'a ordem das partes mudou: suba VERSAO_DAS_PARTES e atualize a impressão').toEqual({ versao: 19, impressao: '1de55939' });
   });
 
   // O aluno do zero, terceira rodada: na unidade 1, seis pontos de gramática seguidos, sem pausa, e
@@ -972,6 +973,52 @@ describe('progresso e liberação', () => {
     expect(iguais).toBeGreaterThanOrEqual(certas);
     const n = blocosDa(unidadePorId('a2-08')!).length;
     expect(ensureCursoSave({ curso: { feitos: { 'a2-08': fixa['a2-08']!.length }, concluidas: { 'a2-08': 1 }, partes: 17 } }).feitos['a2-08']).toBe(n);
+  });
+
+  // Versão 19 (avaliação cega de 08/12): a leitura média nas unidades 10 a 19 do A2. O retrato da 18 (tests/fixtures/partes-v18.json,
+  // gravado antes) diz o que já foi feito.
+  it('save da versão 18: quem estava no meio segue da primeira parte com algo que ainda não fez', () => {
+    const fixa = PARTES_V18 as Record<string, string[][]>;
+    const h = (t: string) => {
+      let x = 0x811c9dc5;
+      for (const c of t) x = Math.imul(x ^ (c.codePointAt(0) as number), 0x01000193) >>> 0;
+      return x.toString(16);
+    };
+    const chave = (b: Bloco): string[] =>
+      b.tipo === 'palavras' ? [...b.palavras.map((p) => `p:${p.jp}`), ...kanjiDoBloco(b).map((k) => `k:${k.k}${k.leitura}`)]
+      : b.tipo === 'kanji' ? b.kanji.map((k) => `k:${k.k}${k.leitura}`)
+      : b.tipo === 'aula' ? b.quadros.map((q) => `q:${h(q.fala)}`)
+      : b.tipo === 'gramatica' ? b.pontos.map((p) => `g:${p}`)
+      : b.tipo === 'formas' ? b.pontos.map((p) => `f:${p}`)
+      : b.tipo === 'frases' ? [...new Set(b.exemplos.map((e) => `m:${e.ponto}`))]
+      : b.tipo === 'uso' ? b.exemplos.map((e) => `u:${e.jp}`)
+      : [`b:${b.id}`];
+    let iguais = 0;
+    let certas = 0;
+    for (const u of UNIDADES) {
+      const antigos = fixa[u.id];
+      expect(antigos, u.id).toBeDefined();
+      const bs = blocosDa(u);
+      for (let f = 1; f < antigos!.length; f++) {
+        const feito = new Set(antigos!.slice(0, f).flat());
+        const migrado = ensureCursoSave({ curso: { feitos: { [u.id]: f }, partes: 18 } }).feitos[u.id] ?? 0;
+        for (const b of bs.slice(1, migrado)) for (const x of chave(b)) expect(feito.has(x), `${u.id} f=${f}: ${x} ficou para trás`).toBe(true);
+        expect(migrado, `${u.id} f=${f}`).toBeLessThan(bs.length);
+        // Se tudo até a posição f ficou igual, a pessoa fica onde estava.
+        const prefixoIgual = JSON.stringify(antigos!.slice(0, f)) === JSON.stringify(bs.slice(0, f).map(chave));
+        if (prefixoIgual) expect(migrado, `${u.id}: nada mudou até a posição ${f}, e ela foi perdida`).toBe(f);
+        if (prefixoIgual) certas++;
+        if (migrado === f) iguais++;
+      }
+    }
+    // O que não mudou não perde nada: toda posição com as partes de antes iguais fica onde estava.
+    // (antes, só mais de 500 posições iguais no total: cada unidade que mudava gastava a folga.)
+    // Guarda de que o teste não ficou vazio: 150 desde o P1-M8, que pôs frases em Palavras em uso de
+    // quase todas as unidades (cada bloco de uso com frase nova muda o prefixo dali em diante).
+    expect(certas).toBeGreaterThan(150);
+    expect(iguais).toBeGreaterThanOrEqual(certas);
+    const n = blocosDa(unidadePorId('a2-08')!).length;
+    expect(ensureCursoSave({ curso: { feitos: { 'a2-08': fixa['a2-08']!.length }, concluidas: { 'a2-08': 1 }, partes: 18 } }).feitos['a2-08']).toBe(n);
   });
 
   it('save da versão 7: quem estava no meio segue da primeira parte com algo que ainda não fez', () => {

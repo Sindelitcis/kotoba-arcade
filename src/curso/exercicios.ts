@@ -99,12 +99,34 @@ export function lacunaDo(e: Exemplo, rng: Rng, conhecidas = gramaticaAte(e.unida
     const noFim = i === e.pecas.length - 1;
     const classe = classeDaPeca(p.t);
     const podem = [...conhecidas].filter((x) => !grupo.includes(x) && !cabeAli(x, noFim, p.t) && !e.tambem?.includes(x) && !e.pecas.some((q) => q.t === x));
+    // No começo do curso quase toda peça está no grupo do fim da frase: aí a tradução decide entre
+    // です, か e じゃありません (o "não" e o "?" do português), e elas viram erradas umas das outras.
+    if (podem.length < 2) podem.push(...fimQueATraducaoDecide(e, p.t, conhecidas).filter((x) => !podem.includes(x)));
     // Primeiro as da mesma classe; só no começo do curso, quando ainda há poucas, completa com outras.
     const erradas = [...shuffle(rng, podem.filter((x) => classeDaPeca(x) === classe)), ...shuffle(rng, podem.filter((x) => classeDaPeca(x) !== classe))].slice(0, 3);
     if (erradas.length < 2) continue;
     return { exemplo: e, antes: e.pecas.slice(0, i), resposta: p, depois: e.pecas.slice(i + 1), opcoes: shuffle(rng, [p.t, ...erradas]) };
   }
   return null;
+}
+
+/** O fim da frase que a tradução separa: afirmação, pergunta (?) e negação (não). */
+const FIM_PELA_TRADUCAO = ['です', 'か', 'じゃありません', 'ではありません'] as const;
+
+/**
+ * As erradas do fim da frase que a tradução desfaz: com "não" no português, です e か estão erradas;
+ * com "?", です e じゃありません; sem nenhum dos dois, か e じゃありません. Sem isto, a lacuna da a1-01
+ * era sempre は (avaliação cega de 08/12/2026: 6 de 6 no completar).
+ */
+export function fimQueATraducaoDecide(e: Exemplo, resposta: string, conhecidas: ReadonlySet<string>): string[] {
+  if (!(FIM_PELA_TRADUCAO as readonly string[]).includes(resposta)) return [];
+  const nega = /(^|[^\p{L}])não([^\p{L}]|$)/iu.test(e.pt);
+  const pergunta = e.pt.includes('?');
+  const certa = (x: string) => (x === 'か' ? pergunta : x === 'です' ? !nega && !pergunta : nega);
+  if (!certa(resposta)) return [];
+  // Uma só das negativas (じゃ e では são a mesma), e nada que já esteja na frase.
+  const negativa = conhecidas.has('じゃありません') ? 'じゃありません' : 'ではありません';
+  return ['です', 'か', negativa].filter((x) => x !== resposta && conhecidas.has(x) && !certa(x) && !e.pecas.some((q) => q.t === x));
 }
 
 /**
@@ -143,11 +165,13 @@ export function lacunasDa(u: Unidade, rng: Rng, max = 6): Lacuna[] {
   const conhecidas = gramaticaAte(u.ordem);
   const porPonto = u.gramatica.map((g) => exemplosDaUnidade({ ...u, gramatica: [g] }));
   const out: Lacuna[] = [];
+  // A peça que ainda não foi resposta vai na frente: com は em toda frase, eram 6 lacunas de は.
+  const ainda = () => new Set([...conhecidas].filter((x) => !out.some((l) => l.resposta.t === x)));
   for (let i = 0; out.length < max && porPonto.some((xs) => i < xs.length); i++)
     for (const xs of porPonto) {
       const e = xs[i];
       if (!e || out.length >= max) continue;
-      const l = lacunaDo(e, rng, conhecidas);
+      const l = lacunaDo(e, rng, conhecidas, ainda());
       if (l) out.push(l);
     }
   return out;
@@ -330,8 +354,16 @@ export function katakanaEmHiragana(digitado: string, pecas: readonly { t: string
   const d = digitado.replace(/[\s　]/gu, '');
   const modelo = pecas.map((p) => p.t).join('');
   const vezes = (em: string, t: string) => em.split(t).length - 1;
-  // Pela contagem: em ざいりゅうカードというカード, a segunda カード em hiragana também avisa.
-  return [...new Set(pecas.map((p) => p.t).filter((t) => /^[ァ-ヺー・]+$/u.test(t) && vezes(d, t) < vezes(modelo, t)))];
+  // O katakana de dentro da peça também conta: ブラジル em ブラジル人 (ぶらじるじん passava sem aviso,
+  // avaliação cega de 08/12/2026). Pela contagem: em ざいりゅうカードというカード, a segunda カード em
+  // hiragana também avisa.
+  const trechos = pecas.flatMap((p) => p.t.match(/[ァ-ヺ][ァ-ヺー・]*/gu) ?? []);
+  return [...new Set(trechos.filter((t) => vezes(d, t) < vezes(modelo, t)))];
+}
+
+/** A palavra sozinha com katakana digitada em hiragana: o aviso (vale, mas se escreve em katakana). */
+export function avisoDoKatakana(digitado: string, jp: string): string {
+  return avisoDasFaladas({ faladas: [], katakana: katakanaEmHiragana(digitado, [{ t: jp }]) });
 }
 
 /**
@@ -407,6 +439,34 @@ export function confereKana(digitado: string, kana: string, jp?: string): boolea
   if (d.length === 0) return false;
   if (escritasDa({ t: jp ?? kana, kana }).some((e) => e.t === d)) return true;
   return outrasDoCartao(jp ?? kana, kana, true).some((x) => normalizar(x) === d);
+}
+
+/** Quantas trocas de letra (inserir, tirar, trocar) levam de `a` a `b`. */
+export function distancia(a: string, b: string): number {
+  const xs = [...a];
+  const ys = [...b];
+  let antes = ys.map((_, j) => j + 1);
+  antes.unshift(0);
+  for (let i = 1; i <= xs.length; i++) {
+    const agora = [i];
+    for (let j = 1; j <= ys.length; j++) agora[j] = Math.min(antes[j]! + 1, agora[j - 1]! + 1, antes[j - 1]! + (xs[i - 1] === ys[j - 1] ? 0 : 1));
+    antes = agora;
+  }
+  return antes[ys.length]!;
+}
+
+/**
+ * A resposta errada chegou perto de alguma das certas (uma peça, uma partícula, um kana trocado)?
+ * Só aí a tela diz "Quase". Antes dizia "Quase" para qualquer coisa, até わたしわがくせいです no
+ * lugar de だれですか (avaliação cega de 08/12/2026). Tudo comparado em kana normalizado.
+ */
+export function chegouPerto(dada: string, certas: readonly string[]): boolean {
+  const d = normalizar(dada);
+  if (!d) return false;
+  return certas.some((c) => {
+    const n = normalizar(c);
+    return distancia(d, n) <= Math.max(2, Math.ceil([...n].length * 0.25));
+  });
 }
 
 /** O aviso de quando a partícula foi escrita como se fala: vale, mas a escrita é outra. */

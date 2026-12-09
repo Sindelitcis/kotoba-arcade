@@ -56,8 +56,9 @@ describe('a prova da unidade lê um texto novo', () => {
       const daParte = new Set((leituraDa(u)?.frases ?? []).map((f) => f.jp));
       // As fórmulas de uma peça só (はじめまして, よろしくおねがいします) podem repetir.
       expect(novo.t.frases.filter((f) => f.pecas.length > 1 && daParte.has(f.jp)).length, `${u.id}: frase igual à do texto da parte`).toBeLessThanOrEqual(1);
+      // A primeira prova (e a 3ª, a 5ª...) lê o texto novo; a refeita lê o da parte (curso-prova-refeita.test.ts).
       for (const s of SEMENTES.slice(0, 3))
-        for (const q of montarProva(u, s).questoes) if (q.secao === 'leitura' && deFrase(q)) expect(q.texto?.titulo, `${u.id} ${s}`).toBe(novo.t.titulo);
+        for (const q of montarProva(u, s).questoes) if (q.secao === 'leitura' && deFrase(q)) expect(q.texto?.frases, `${u.id} ${s}`).toBe(novo.t.frases);
     }
     expect(faltam).toEqual([]);
   });

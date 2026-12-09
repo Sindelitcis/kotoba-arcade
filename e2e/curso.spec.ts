@@ -229,6 +229,28 @@ async function responderProva(page: Page, certas: number): Promise<number> {
   return total;
 }
 
+// Avaliação cega (08/12/2026): com duas frases de montar na prova, um montar de 8 peças seguido de
+// um de 7 deixava a tela com as peças da anterior, e a frase não dava para montar. U01-ZMJT tem os
+// dois nas questões 17 e 18.
+test('dois montar seguidos: o segundo abre com as peças dele, e a prova passa', async ({ page }) => {
+  await comCurso(page, { feitos: { 'a1-01': 99 }, concluidas: { 'a1-01': 1 } });
+  const versao = Number(readFileSync('src/curso/tentativas.ts', 'utf8').match(/VERSAO_DA_PROVA = (\d+)/)?.[1]);
+  await page.evaluate(
+    ([chave, v]) => {
+      const save = JSON.parse(localStorage.getItem(chave as string)!);
+      save.games.cursoTentativas = { 'a1-01': { errados: [], praticar: false, dia: '', reprovas: 0, emAndamento: { codigo: 'U01-ZMJT', respostas: [], i: 0, versao: v } } };
+      localStorage.setItem(chave as string, JSON.stringify(save));
+    },
+    [SAVE_KEY, versao] as const,
+  );
+  await page.reload();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('pv-inicio')).toHaveAttribute('data-codigo', 'U01-ZMJT');
+  const total = await responderProva(page, 1e9);
+  await expect(page.getByTestId('pv-resultado')).toHaveAttribute('data-aprovada', '1');
+  await expect(page.getByTestId('pv-resultado')).toContainText(`${total} de ${total}`);
+});
+
 /** A prática do que errou, antes da tentativa seguinte: acerta cada uma até o fim. */
 async function praticarErros(page: Page): Promise<void> {
   const pratica = page.getByTestId('pv-pratica');

@@ -386,8 +386,11 @@ export const PAUSA_DA_REVISAO = 3 * HORA;
 /**
  * A pausa com a fila acima de `FREIO_TRAVA`: uma rodada, uma parte, outra rodada. Com 3 horas, quem
  * estuda 15 minutos fazia uma rodada só, e o resto do tempo ia para as partes enquanto a fila crescia.
+ * A pausa conta do fim da rodada: com 10 minutos, passavam duas partes entre as rodadas, e no perfil
+ * TDAH de memória 0,88 uma palavra chegava a 31 dias sem voltar (avaliação cega de 08/12/2026, com o
+ * simulador gravando o fim da rodada como a tela). Com 5, o tamanho de uma parte, é uma só.
  */
-export const PAUSA_COM_FILA = 10 * 60_000;
+export const PAUSA_COM_FILA = 5 * 60_000;
 
 /** A lição de kana pela metade foi estudada há pouco (a última carta dela, há menos de 3 horas). */
 function estudadaHaPouco(licao: LicaoKana, cards: Cards, now: number): boolean {

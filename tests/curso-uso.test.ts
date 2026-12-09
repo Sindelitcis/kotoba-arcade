@@ -155,7 +155,10 @@ describe('palavras em uso', () => {
         // Feitas da própria frase (uma coisa mudada ou duas) ou, para o par "X / Não X" sem a certa, de
         // uma frase já vista (sétima rodada da auditoria, M1).
         const feitas = new Set([...mudadasDaFrase(q.exemplo).map((v) => v.pt), ...[...vistasEx].flatMap((x) => variantesDaFrase(x).map((v) => v.pt))]);
-        for (const o of q.opcoes) expect(vistas.has(o) || feitas.has(o), `${u.id} ${o}`).toBe(true);
+        // A opção pode trazer o nome com o tratamento da certa ("A Kimura" por "A senhora Kimura", comTratamentoDa).
+        const sem = (t: string) => t.replace(/(?<!\p{L})([OoAa]) senhora? (?=Tanaka|Yamada|Suzuki|Kimura|Rafael)/gu, '$1 ');
+        const vistasSem = new Set([...vistas, ...feitas].map(sem));
+        for (const o of q.opcoes) expect(vistas.has(o) || feitas.has(o) || vistasSem.has(sem(o)), `${u.id} ${o}`).toBe(true);
       }
     }
   });

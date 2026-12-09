@@ -27,7 +27,8 @@ sons), o A1 (N5) e o A2 (N4), 20 unidades em cada nível. O plano e o detalhe de
 **Objetivo agora:** as melhorias das rodadas 5 a 7 foram feitas (`D:\Rafael\Documents\Rafael\melhorias-2026-12-05\relatorio.md`),
 e a auditoria da rodada 8 respondeu SIM em 08/12/2026: o curso é completo, do zero ao N4, sem precisar de
 fonte externa, e nenhum pilar tem bloqueante. As notas ficaram em 9,5 (1), 9 (2), 8,5 (3), 9 (4) e 9 (5).
-O que sobra são as melhorias baixas anotadas em `D:\Rafael\Documents\Rafael\auditoria-5-pilares-2026-12-08-rodada8`. Qualquer mudança
+Uma avaliação cega no mesmo dia achou falhas no corretor, em rótulos e no desenho das provas, já
+corrigidas (docs/curso.md, "Avaliação cega"). O que sobra são as melhorias baixas anotadas em `D:\Rafael\Documents\Rafael\auditoria-5-pilares-2026-12-08-rodada8`. Qualquer mudança
 grande no curso pede nova auditoria pelo método de "Regras de trabalho", "Auditorias", para o SIM continuar
 valendo.
 
@@ -47,7 +48,8 @@ valendo.
   a unidade em partes curtas. O progresso fica salvo.
   - As partes, na ordem: palavras com figura, kanji, aula falada, gramática com exemplo, formas,
     montar frases, palavras em uso, contraste; no fim, completar, ditado, leitura com shadowing,
-    notas, diálogo, Escrever (português para japonês digitado, e escrita livre de 2 frases pelo
+    leitura aplicada (A2) e, nas unidades 10 a 19 do A2, a leitura média (300 a 450 caracteres, 3
+    perguntas, `leituras-medias.ts`, `tests/curso-leitura-media.test.ts`), notas, diálogo, Escrever (português para japonês digitado, e escrita livre de 2 frases pelo
     menos, sem pular, que a Fuku corrige; sem rede, a pessoa compara com o modelo depois de
     escrever) e mini-teste.
   - **Produção:** Escrever com 4 palavras e 8 frases, ditado de até 6 frases, montar com 2 peças
@@ -55,7 +57,7 @@ valendo.
     ponto em Formas e uma frase de cada 3 de Palavras em uso digitada do português (`usoDigitado`):
     30% ou mais do caminho, e a frase traduzida do português 10% ou mais
     (`tests/curso-producao.test.ts`).
-  - As partes estão na versão 18. Uma mudança nelas pede versão nova, com retrato da anterior em
+  - As partes estão na versão 19. Uma mudança nelas pede versão nova, com retrato da anterior em
     `src/curso/retratos/` e migração conferida contra ele.
   - O Módulo 0 (onze lições, inclusive "Sons que o brasileiro troca") fica no alto do mapa e não
     tranca o A1.
@@ -89,6 +91,8 @@ valendo.
       pontos, e a "do meio" também (`comPosicaoSorteada`, `tests/curso-prova-tamanho.test.ts`).
   - **Simulado do JLPT:** a unidade de revisão é o simulado (vocabulário, gramática, leitura e
     escuta), com 60% por parte e os mínimos do JLPT. Ele dá o certificado do nível.
+    - Gramática com frases só do simulado, uma por ponto (`gramatica-do-simulado.ts`), e no máximo 3
+      das de completar com a tradução (`COM_TRADUCAO_NO_SIMULADO`, `tests/curso-simulado-gramatica-nova.test.ts`).
     - Seis textos novos (`leituras-simulado.ts`), o mais longo sempre na prova (o do N4 com 400+
       caracteres), e escutas novas (`ESCUTAS_DO_SIMULADO`).
     - Escuta com 3 perguntas de conversa e 3 de resposta imediata (即時応答), próprias do simulado e
@@ -101,6 +105,8 @@ valendo.
   - **Retentativa:**
     - prática do que errou, com metade dele de volta e o que reprovou primeiro (`errosParaVoltar`);
     - no máximo 3 tentativas por dia;
+    - a tentativa par troca o texto da leitura pelo da parte da unidade e prefere a outra metade das
+      frases no montar e na escuta, marcado no código (`COM_OUTRA`, `tests/curso-prova-refeita.test.ts`);
     - a prova aberta fica no save e volta igual, e o gabarito só abre depois de entregar. Mudou o
       sorteio de `montarProva`? Suba `VERSAO_DA_PROVA` (`tentativas.ts`): a prova aberta de antes volta
       com o mesmo código e sem as respostas.
@@ -123,10 +129,13 @@ valendo.
     possível que bata com a certa (`lerRomaji` em `core/kana.ts`), no ditado, no Escrever, na revisão
     e na prova (`tests/curso-romaji-n.test.ts`).
   - Recusa o kanji de outro sentido (`GRAFIAS_DE_OUTRA`, `HOMOFONOS`, `semGrafiaDeOutroSentido`).
-  - Katakana digitado em hiragana vale, com aviso.
+  - Katakana digitado em hiragana vale, com aviso, também dentro da frase (`avisoDoKatakana`). "Quase"
+    só quando a resposta está a poucas letras da certa (`chegouPerto`).
   - わたしは na frente vale quando o português fala da própria pessoa (`primeiraPessoa`); com はい、,
     いいえ、 ou すみません、 no começo, depois deles.
-  - Avisa quando a frase está no casual e o pedido era polido.
+  - Avisa quando a frase está no casual e o pedido era polido; です, ます, ください e frase feita polida
+    nunca contam como casual (`fraseCasual`, `tests/curso-casual.test.ts`).
+  - No montar, a dica diz o erro de ordem que houve (`dicaDoMontar` em `professor/erros.ts`).
 - **Memória** (FSRS).
   - **Nota pelo formato:** 2 ou 3 opções conta como difícil, em todo lugar. Nos passos de
     aprendizagem, a dica vale bom.
@@ -206,6 +215,9 @@ valendo.
 - **Base:** Vite, TypeScript strict, Preact com signals e ts-fsrs para a repetição espaçada. Os
   testes usam Vitest (`tests/`) e Playwright (`e2e/`).
 - **Rodar:** `npm run dev`. Antes de publicar, `npm run check` (tipos, unidade, local, build e e2e).
+  O gabarito no HTML (`data-certa`, `data-resposta`...) só existe no modo de teste (`soNoTeste`, em
+  `core/teste.ts`): o e2e roda num build próprio (`--mode e2e`, `dist-e2e/`), e o publicado não tem
+  (`tests/resposta-fora-do-html.test.ts`).
 - **Gravar vozes:** `npm run vozes` (japonês) e `npm run vozes-pt` (Voz 1). O segundo precisa de
   `local/config.local.json` com a seção `voz1` (fora do Git; os worktrees em `D:\KotobaArcade\worktrees`
   têm cópias).

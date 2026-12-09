@@ -15,6 +15,7 @@ import { Apresentacao } from '../../core/Apresentacao';
 import { itemNovoDe, type ItemNovo } from '../../content/ensino';
 import { Furigana, Misto } from '../../core/Furigana';
 import './kanaimagens.css';
+import { soNoTeste } from '../../core/teste';
 
 type Fase = 'menu' | 'rodada' | 'resumo' | 'teste' | 'teste-fim';
 type ModoTreino = Exclude<Modo, 'apresenta' | 'leitura'>;
@@ -33,7 +34,7 @@ function Opcoes({ p, respondida, onEscolha }: { p: Pergunta; respondida: number 
       {p.opcoes.map((o, i) => {
         const estado = respondida === null ? '' : i === p.certa ? ' certa' : i === respondida ? ' errada' : ' apagada';
         return (
-          <button key={i} class={`ki-opcao${estado}`} data-certa={i === p.certa ? 'sim' : 'nao'} disabled={respondida !== null} onClick={() => onEscolha(i)}>
+          <button key={i} class={`ki-opcao${estado}`} data-certa={soNoTeste(i === p.certa ? 'sim' : 'nao')} disabled={respondida !== null} onClick={() => onEscolha(i)}>
             <kbd>{i + 1}</kbd>
             {o.item && imagem ? (
               <Imagem item={o.item} letra={respondida !== null} />

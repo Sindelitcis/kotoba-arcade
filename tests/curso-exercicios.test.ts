@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { seededRng } from '../src/core/rng';
 import { exemplosDaUnidade, exemplosDoPonto } from '../src/curso/exemplos';
-import { avisoDasFaladas, certasDa, completarDa, CONTRASTE_DESDE, contrastesDa, lacunaDeContraste, confereDitado, confereKana, conferirDitado, ditadoDa, gramaticaAte, lacunaDo, lacunasDa, normalizar } from '../src/curso/exercicios';
+import { avisoDasFaladas, certasDa, completarDa, CONTRASTE_DESDE, contrastesDa, lacunaDeContraste, confereDitado, confereKana, conferirDitado, ditadoDa, fimQueATraducaoDecide, gramaticaAte, lacunaDo, lacunasDa, normalizar } from '../src/curso/exercicios';
 import { blocosDa } from '../src/curso/motor';
 
 const conteudo = UNIDADES.filter((u) => !u.revisao);
@@ -83,7 +83,9 @@ describe('completar', () => {
           const grupo = PARECIDAS.find((g) => g.includes(l.resposta.t)) ?? [l.resposta.t];
           for (const o of l.opcoes.filter((x) => x !== l.resposta.t)) {
             expect(vistas.has(o), `${u.id} ${l.exemplo.jp}: ${o}`).toBe(true);
-            expect(grupo.includes(o), `${l.exemplo.jp}: ${o} no lugar de ${l.resposta.t}`).toBe(false);
+            // です, か e じゃありません no fim: o "não" e o "?" da tradução decidem (avaliação cega de 08/12/2026).
+            const traducaoDecide = fimQueATraducaoDecide(l.exemplo, l.resposta.t, vistas).includes(o);
+            expect(grupo.includes(o) && !traducaoDecide, `${l.exemplo.jp}: ${o} no lugar de ${l.resposta.t}`).toBe(false);
             if (l.depois.length === 0) expect(o).not.toBe('の');
             else expect(['よ', 'ね']).not.toContain(o);
           }

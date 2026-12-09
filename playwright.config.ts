@@ -9,7 +9,9 @@ export default defineConfig({
   // Usa o Chrome já instalado na máquina (sem baixar navegador). PW_CHANNEL=chromium usa o do Playwright.
   use: { baseURL: `http://localhost:${PORT}`, viewport: { width: 1280, height: 800 }, channel: process.env.PW_CHANNEL ?? 'chrome' },
   webServer: {
-    command: `npx vite preview --port ${PORT} --strictPort`,
+    // O e2e roda no build de teste (`--mode e2e`, em dist-e2e): o de produção não tem as marcas das
+    // respostas (data-certa, data-resposta), que os testes usam (src/core/teste.ts).
+    command: `npx vite preview --outDir dist-e2e --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
   },

@@ -66,14 +66,14 @@ describe('chamamento e cumprimento trocam de lado', () => {
     for (let s = 0; s < 300 && achou < 3; s++) {
       const p = montarProva(a101, `V${s}`);
       for (const q of p.questoes) {
-        if (q.tipo !== 'montar' || !vocativoTrocado(q.frase)) continue;
+        if (q.tipo !== 'montar' || !q.frase || !vocativoTrocado(q.frase)) continue;
         achou++;
-        expect(acertou(q, vocativoTrocado(q.frase))).toBe(true);
+        expect(acertou(q, vocativoTrocado(q.frase!))).toBe(true);
       }
     }
     expect(achou).toBeGreaterThan(0);
     const pratica = praticaDosErros(a101, ['g:aisatsu@montar'], seededRng(3)).filter((q): q is QuestaoDeProducao => q.tipo === 'montar');
-    for (const q of pratica) if (vocativoTrocado(q.frase)) expect(q.aceitas).toContain(vocativoTrocado(q.frase));
+    for (const q of pratica) if (q.frase && vocativoTrocado(q.frase)) expect(q.aceitas).toContain(vocativoTrocado(q.frase));
   });
 });
 

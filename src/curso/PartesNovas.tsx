@@ -24,10 +24,11 @@ import { contador } from './contador';
 import { falaDoExemplo, type Exemplo } from './exemplos';
 import { avaliarPonto, cartaDoPonto, type Bloco } from './motor';
 import { comparaComModelo, conferirFrase, escreverDa, faltaNaEscritaLivre, fraseCasual, outrosJeitos, tarefaLivreDa, type ItemDeEscrever, type TarefaLivre } from './escrever';
-import { avisoDasFaladas, confereKana } from './exercicios';
+import { avisoDasFaladas, avisoDoKatakana, chegouPerto, confereKana } from './exercicios';
 import type { Contraste, Escuta, ItemDeContrasteMontado, LeituraAplicada } from './partes-novas';
 import { useTeclado } from './teclado';
 import './partes-novas.css';
+import { soNoTeste } from '../core/teste';
 
 type Fim = (acertos?: number) => void;
 
@@ -51,7 +52,7 @@ function Opcoes({ opcoes, escolha, certa, onEscolher, rotulo }: { opcoes: readon
           disabled={escolha !== null}
           onClick={() => onEscolher(o)}
           data-testid="cs-opcao"
-          data-certa={certa(o) ? '1' : undefined}
+          data-certa={soNoTeste(certa(o) ? '1' : undefined)}
         >
           <kbd>{n + 1}</kbd> {rotulo ? rotulo(o) : o}
         </button>
@@ -514,7 +515,7 @@ function EscreverView({ unidade, onFim }: { unidade: Unidade; onFim: Fim }) {
   const [fila, setFila] = useState<number[]>(() => itens.map((_, n) => n));
   const [i, setI] = useState(0);
   const [texto, setTexto] = useState('');
-  const [conferido, setConferido] = useState<{ ok: boolean; aviso: string } | null>(null);
+  const [conferido, setConferido] = useState<{ ok: boolean; aviso: string; perto?: boolean } | null>(null);
   const [acertos, setAcertos] = useState(0);
   const [fase, setFase] = useState<'traduzir' | 'livre'>(itens.length > 0 ? 'traduzir' : 'livre');
   const inicio = useRef(Date.now());
@@ -533,9 +534,12 @@ function EscreverView({ unidade, onFim }: { unidade: Unidade; onFim: Fim }) {
     const cards = app.data.cards;
     let ok: boolean;
     let aviso = '';
+    let perto = false;
     if (it.tipo === 'palavra') {
       const kana = lerRomaji(texto, (k) => confereKana(k, it.item.kana, it.item.jp));
       ok = confereKana(kana, it.item.kana, it.item.jp);
+      perto = !ok && chegouPerto(kana, [it.item.kana, it.item.jp]);
+      if (ok) aviso = avisoDoKatakana(kana, it.item.jp);
       if (!deNovo && foiApresentado(cards, it.item.carta))
         avaliar(cards, it.item.carta, notaDaPratica(ok, agora - inicio.current, 'digitado'), agora, ok ? undefined : { exercicio: 'pratica', enunciado: `Escrever em japonês: “${it.item.certa}”`, dada: kana, certa: it.item.kana, unidade: unidade.id });
     } else {
@@ -543,12 +547,13 @@ function EscreverView({ unidade, onFim }: { unidade: Unidade; onFim: Fim }) {
       const c = conferirFrase(kana, it.exemplo);
       ok = c !== null;
       aviso = avisoDasFaladas(c);
+      perto = !ok && chegouPerto(kana, [it.exemplo.kana, it.exemplo.jp]);
       const detalhe = { exercicio: 'montar' as const, enunciado: `Escrever a frase em japonês: “${it.exemplo.pt}”`, dada: kana, certa: it.exemplo.jp, unidade: unidade.id };
       if (!deNovo) avaliarPonto(cards, it.exemplo.ponto, ok, agora, detalhe);
       else if (!ok) registrarErro(cartaDoPonto(it.exemplo.ponto), detalhe, agora);
     }
     commit();
-    setConferido({ ok, aviso });
+    setConferido({ ok, aviso, perto });
     if (ok && !deNovo) setAcertos((a) => a + 1);
     if (!ok && !deNovo) setFila((f) => [...f, f[i]!]);
     if (it.tipo === 'frase') void tocarSequencia([falaDoExemplo(it.exemplo)]);
@@ -575,7 +580,7 @@ function EscreverView({ unidade, onFim }: { unidade: Unidade; onFim: Fim }) {
   if (!it) return null;
   const jeitos = it.tipo === 'frase' ? outrosJeitos(it.exemplo) : [];
   return (
-    <div class="koma lc-quadro" data-testid="cs-escrever" data-i={i} data-tipo={it.tipo} data-resposta={it.tipo === 'palavra' ? it.item.kana : it.exemplo.kana} data-de-novo={deNovo ? 'sim' : undefined}>
+    <div class="koma lc-quadro" data-testid="cs-escrever" data-i={i} data-tipo={it.tipo} data-resposta={soNoTeste(it.tipo === 'palavra' ? it.item.kana : it.exemplo.kana)} data-de-novo={deNovo ? 'sim' : undefined}>
       <div class="lc-conteudo">
         <span class="gr-tag">Escrever · {contador(i, fila.length, itens.length)}</span>
         <p class="lc-enunciado" data-testid="cs-escrever-enunciado">
@@ -608,7 +613,7 @@ function EscreverView({ unidade, onFim }: { unidade: Unidade; onFim: Fim }) {
         {conferido !== null && (
           <div class={conferido.ok ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
             <p>
-              {conferido.ok ? `Isso.${conferido.aviso}` : deNovo ? 'Ainda não. Compare com a certa.' : 'Quase. Compare com a certa; ela volta no fim para você tentar de novo.'}
+              {conferido.ok ? `Isso.${conferido.aviso}` : deNovo ? 'Ainda não. Compare com a certa.' : `${conferido.perto ? 'Quase.' : 'Não é essa.'} Compare com a certa; ela volta no fim para você tentar de novo.`}
             </p>
             <p lang="ja">
               {it.tipo === 'palavra' ? <Furigana texto={it.item.jp} leitura={it.item.kana} /> : <Frase e={it.exemplo} />} <span class="lc-ex-pt">({it.tipo === 'palavra' ? it.item.kana : it.exemplo.kana})</span>
@@ -662,7 +667,7 @@ export function FraseDigitada({ e, respondida, onResposta }: { e: Exemplo; respo
         spellcheck={false}
         autoComplete="off"
         data-testid="cs-uso-texto"
-        data-kana={e.kana}
+        data-kana={soNoTeste(e.kana)}
       />
       <p class="cs-ditado-kana" lang="ja">
         {texto.trim() ? kana : ' '}

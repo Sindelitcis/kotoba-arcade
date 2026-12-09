@@ -25,7 +25,7 @@ import { calar, sfx } from '../core/audio';
 import { acertou, errou } from '../core/cor';
 import { apresentar, avaliar, itemDe, notaDaPratica } from '../core/ensino';
 import { lerRomaji } from '../core/kana';
-import { confereKana } from './exercicios';
+import { avisoDoKatakana, confereKana } from './exercicios';
 import { Furigana, Misto } from '../core/Furigana';
 import { Icone } from '../core/Icone';
 import { useSemLegenda } from '../core/LegendaVoz';
@@ -66,6 +66,7 @@ import { FrasesDaRevisao } from './FrasesDaRevisao';
 import { semearFrases } from './frases-da-revisao';
 import type { LeituraAplicada } from './partes-novas';
 import './curso.css';
+import { soNoTeste } from '../core/teste';
 
 const voltarAoHub = () => {
   cursoAberto.value = null;
@@ -1305,7 +1306,7 @@ function PraticaView({
           {p.opcoes.map((o, i) => {
             const marca = pr.resposta ? (o === p.certa ? ' certa' : o === pr.resposta.escolhida ? ' errada' : ' apagada') : '';
             return (
-              <button key={o} class={`lc-opcao${marca}${classeDaOpcao(o)}`} disabled={!!pr.resposta} onClick={() => responder(o)} data-testid="cs-opcao" data-certa={o === p.certa ? '1' : undefined}>
+              <button key={o} class={`lc-opcao${marca}${classeDaOpcao(o)}`} disabled={!!pr.resposta} onClick={() => responder(o)} data-testid="cs-opcao" data-certa={soNoTeste(o === p.certa ? '1' : undefined)}>
                 <kbd>{i + 1}</kbd>{' '}
                 {p.inversa ? (
                   <span lang="ja">
@@ -1483,6 +1484,7 @@ function EscreverDaRevisao({ itens, onFim, rotulo = 'Revisão · escrever' }: { 
   const acertos = useRef(0);
   const [texto, setTexto] = useState('');
   const [conferido, setConferido] = useState<boolean | null>(null);
+  const [aviso, setAviso] = useState('');
   const inicio = useRef(Date.now());
   const campo = useRef<HTMLInputElement>(null);
   const atual = itens[i];
@@ -1503,6 +1505,7 @@ function EscreverDaRevisao({ itens, onFim, rotulo = 'Revisão · escrever' }: { 
     const dada = lerRomaji(texto, (k) => confereKana(k, certa, jp));
     const ok = confereKana(dada, certa, jp);
     setConferido(ok);
+    setAviso(ok && jp ? avisoDoKatakana(dada, jp) : '');
     const enunciado = enunciadoDaEscrita(atual);
     avaliar(app.data.cards, atual.item.carta, notaDaPratica(ok, Date.now() - inicio.current, 'digitado'), Date.now(), ok ? undefined : { exercicio: 'ditado', enunciado, dada, certa });
     commit();
@@ -1560,7 +1563,7 @@ function EscreverDaRevisao({ itens, onFim, rotulo = 'Revisão · escrever' }: { 
         {conferido !== null && (
           <>
             <p class={conferido ? 'lc-retorno bom' : 'lc-retorno'} role="status" data-testid="cs-retorno">
-              {conferido ? 'Isso.' : atual.modo === 'leitura' ? `Ainda não. Ali ${atual.item.destaque} se lê ${atual.item.certa}:` : 'Ainda não. A palavra é esta:'}
+              {conferido ? `Isso.${aviso}` : atual.modo === 'leitura' ? `Ainda não. Ali ${atual.item.destaque} se lê ${atual.item.certa}:` : 'Ainda não. A palavra é esta:'}
             </p>
             <p class="cs-ditado-kana certa" lang="ja">
               <Furigana texto={atual.item.jp} leitura={atual.item.kana} /> · {atual.item.certa}
@@ -1905,7 +1908,7 @@ export function UsoView({ unidade, exemplos, onFim }: { unidade: Unidade; exempl
               disabled={escolha !== null}
               onClick={() => escolher(o)}
               data-testid="cs-opcao"
-              data-certa={o === q.exemplo.pt ? '1' : undefined}
+              data-certa={soNoTeste(o === q.exemplo.pt ? '1' : undefined)}
             >
               <kbd>{n + 1}</kbd> {o}
             </button>
@@ -2051,7 +2054,7 @@ function DialogoView({ dialogo: s, onFim }: { dialogo: Dialogo; onFim: () => voi
                   disabled={escolha !== null}
                   onClick={() => escolher(o)}
                   data-testid="cs-opcao"
-                  data-certa={o === q.certa ? '1' : undefined}
+                  data-certa={soNoTeste(o === q.certa ? '1' : undefined)}
                 >
                   <kbd>{n + 1}</kbd> {o}
                 </button>

@@ -101,6 +101,10 @@ describe('a trava da fila', () => {
     save.revisouEm = agora - PAUSA_COM_FILA - 1000;
     expect(proximoPasso(save, semPendentes(vistas(itens.slice(0, 40), agora - 5 * DIA), u), agora)?.tipo).toBe('unidade');
     expect(PAUSA_COM_FILA).toBeLessThan(PAUSA_DA_REVISAO);
+    // A pausa conta do fim da rodada e cabe numa parte (uns 5 minutos): com 10, passavam duas partes
+    // entre as rodadas, e no perfil TDAH de memória 0,88 uma palavra ficava 31 dias sem voltar
+    // (avaliação cega de 08/12/2026).
+    expect(PAUSA_COM_FILA).toBeLessThanOrEqual(5 * 60_000);
   });
 });
 

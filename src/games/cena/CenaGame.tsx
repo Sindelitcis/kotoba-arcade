@@ -40,6 +40,7 @@ import {
 } from './engine';
 import { LUGARES } from './lugares';
 import { Furigana } from '../../core/Furigana';
+import { soNoTeste } from '../../core/teste';
 
 type Modo = 'menu' | 'rodada' | 'resumo';
 
@@ -437,7 +438,7 @@ export function CenaGame() {
                   {r.fase === 'pergunta' && (
                     <div class="cn-opcoes" data-testid="cn-opcoes">
                       {r.opcoes.map((w, i) => (
-                        <button key={w.id} class="gr-block" onClick={() => reagir(r.escolher(i))} data-palavra={w.id} data-certa={w === t.palavras[0] ? 'sim' : undefined}>
+                        <button key={w.id} class="gr-block" onClick={() => reagir(r.escolher(i))} data-palavra={w.id} data-certa={soNoTeste(w === t.palavras[0] ? 'sim' : undefined)}>
                           <kbd>{i + 1}</kbd>
                           <span lang="ja">
                             <Frase segs={[w.jp !== w.kana ? { t: w.jp, r: w.kana } : { t: w.jp }]} />

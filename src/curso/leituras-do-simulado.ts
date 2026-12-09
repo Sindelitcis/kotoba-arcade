@@ -8,10 +8,32 @@ import { LEITURAS_DA_PROVA } from '../content/curso/leituras-da-prova';
 import type { PerguntaDeCompreensao } from './compreensao';
 import { CONVERSAS_NOVAS_DO_SIMULADO, IMEDIATAS_NOVAS_DO_SIMULADO } from '../content/curso/escutas-do-simulado-novas';
 import { HATSUWA, IIKAE, YOUHOU } from '../content/curso/formatos-jlpt';
+import { GRAMATICA_DO_SIMULADO } from '../content/curso/gramatica-do-simulado';
 import { montarLinha, type Exemplo, type Leitura } from './exemplos';
 import type { Escuta, ImediataMontada } from './partes-novas';
 
 type Conversa = NonNullable<Escuta['tarefa']>;
+
+const gramatica = new Map<string, Exemplo[]>();
+
+/**
+ * As frases de gramática só do simulado para o ponto `g` (gramatica-do-simulado.ts), montadas com o que
+ * o nível do ponto ensinou até a unidade de revisão. Nenhuma aula mostra estas frases.
+ */
+export function gramaticaDoSimulado(g: string): Exemplo[] {
+  let x = gramatica.get(g);
+  if (!x) {
+    const dono = UNIDADES.find((u) => u.gramatica.includes(g));
+    const revisao = dono && UNIDADES.find((u) => u.nivel === dono.nivel && u.revisao);
+    x = revisao ? (GRAMATICA_DO_SIMULADO[g] ?? []).map((l) => montarLinha(g, revisao, l)) : [];
+    gramatica.set(g, x);
+  }
+  return x;
+}
+
+/** Todas as frases de gramática do simulado da unidade de revisão `u` (vazio nas outras), para a voz e o teste. */
+export const gramaticaDoSimuladoDa = (u: Unidade): Exemplo[] =>
+  u.revisao ? UNIDADES.filter((x) => x.nivel === u.nivel).flatMap((x) => x.gramatica).flatMap(gramaticaDoSimulado) : [];
 const conversas = new Map<string, { tarefas: Conversa[]; imediatas: ImediataMontada[] }>();
 
 /**

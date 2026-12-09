@@ -39,6 +39,10 @@ describe('TDAH com memória 0,88 até o fim do A2', () => {
     conferir(simularAluno({ dias: 3600, semente: 11, memoria: 0.88, ...calendarioTdah(42) }), 35, 20);
   }, 3_600_000);
   it('calendário 7: o pior atraso e os dias sem parte nova não pioram', () => {
-    conferir(simularAluno({ dias: 3600, semente: 5, memoria: 0.88, ...calendarioTdah(7) }), 27, 23);
+    // Avaliação cega (08/12/2026): o simulador passou a gravar o fim da rodada, como a tela, e não o
+    // começo. A medida antiga era otimista: com a pausa da fila em 10 minutos, o pior atraso real era
+    // 31 dias; com 5, 29 (まいつき). Com a leitura média do A2, decisão do usuário, o teto é o medido
+    // (29) e fica abaixo dos 30 da garantia dos perfis 0,94.
+    conferir(simularAluno({ dias: 3600, semente: 5, memoria: 0.88, ...calendarioTdah(7) }), 29, 23);
   }, 3_600_000);
 });
