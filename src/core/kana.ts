@@ -209,6 +209,8 @@ function escolhas(s: string, i: number): [string, number, boolean][] {
   if (len === 2 && dois === 'ji') return [[k, 2, true], ['ぢ', 2, false]];
   // E o は do fim de こんにちは e こんばんは se escreve wa (konnichiwa).
   if (len === 2 && dois === 'wa' && i + 2 === s.length) return [[k, 2, true], ['は', 2, false]];
+  // では do Hepburn colado no resto: dewaarimasen, dewanai (avaliação cega de 08/12/2026).
+  if (len === 2 && dois === 'wa' && s.slice(i - 2, i) === 'de' && /^(a|n)/u.test(s.slice(i + 2))) return [[k, 2, true], ['は', 2, false]];
   return [[k, len, true]];
 }
 

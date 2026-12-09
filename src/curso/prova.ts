@@ -18,7 +18,7 @@
  * quem chegou ali pelo caminho normal, e nunca são outra resposta certa.
  */
 import { jlptDo, palavrasDa, UNIDADES, type Unidade } from '../content/curso';
-import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
+import { GRAMATICA_EM_KANA, NOMES } from '../content/curso/exemplos';
 import { foiApresentado } from '../core/ensino';
 import { hashString, seededRng, shuffle, type Rng } from '../core/rng';
 import { retrievability, type CardState } from '../core/srs';
@@ -51,7 +51,12 @@ export const QUESTOES_DE_REVISAO = 4;
  * quando o ponto tem tabela), entender ouvindo e produzir (uma palavra ditada, uma do português para
  * o japonês e uma frase para montar). Sem isso a prova só cobrava escolher.
  */
-export const FRASES_DA_UNIDADE = { gramatica: 6, escuta: 3, producao: 3 } as const;
+/**
+ * Produção da prova: ditado, escrever e duas frases montadas. Com uma frase só, um falso negativo do
+ * corretor reprovava a prova inteira (avaliação cega de 08/12/2026: 96% e reprovado).
+ */
+export const FRASES_DA_UNIDADE = { gramatica: 6, escuta: 3, producao: 4 } as const;
+export const PRODUCAO_DA_UNIDADE: readonly ('ditado' | 'escrever' | 'montar')[] = ['ditado', 'escrever', 'montar', 'montar'];
 /** Das questões de gramática, quantas são de transformar a forma (quando há tabela). */
 export const FORMAS_NA_PROVA = 2;
 /**
@@ -622,7 +627,7 @@ export function montarProva(u: Unidade, semente: string, planoPedido: Partial<Pl
   const ouvir = frasesDaqui.filter(naoEstaEscrita(escritasNaGramatica));
   const escutaAntes = ouvir.filter((e) => voltar.has(`f:${e.jp}`) && !usadas.has(e.jp));
   const escuta = questoesDeEscuta([...escutaAntes, ...shuffle(rng, ouvir.filter((e) => !escutaAntes.includes(e)))], frasesDaqui, doNivel, usadas, FRASES_DA_UNIDADE.escuta, rng, false);
-  const producao = questoesDeProducao(daUnidade.filter(naoNoTexto), ate, frasesDaqui, gramaticaAte(u.ordem), ['ditado', 'escrever', 'montar'], rng, usadas, voltar, escuta.map((q) => q.frase.jp));
+  const producao = questoesDeProducao(daUnidade.filter(naoNoTexto), ate, frasesDaqui, gramaticaAte(u.ordem), PRODUCAO_DA_UNIDADE, rng, usadas, voltar, escuta.map((q) => q.frase.jp), doNivel.filter((e) => e.unidade.ordem < u.ordem && foraDoTexto(e)));
   const naProducao = new Set(producao.flatMap((q) => (q.alvo && digitadas.has(q.alvo.id) ? [q.alvo.id] : [])));
   const vocabulario = vocab.filter((q) => !naProducao.has(q.item.id)).slice(0, QUESTOES_DA_UNIDADE);
   const extra = acumulado ? questoesDoAcumulado(u, rng, usadas, new Set(vocabulario.map((q) => q.item.id)), new Set(gramatica.map((q) => q.certa)), voltar, naoVistos, foraDoTexto) : [];
@@ -1136,6 +1141,34 @@ export const TEMPO_SEM_PARTICULA: ReadonlySet<string> = new Set([
  */
 const ADVERBIO_SOLTO: ReadonlySet<string> = new Set(['もう', 'まだ', 'ぜんぜん', '全然', 'あまり', 'たいてい', 'また']);
 
+/** Cumprimentos e frases feitas que andam com um chamamento antes ou depois (こんばんは、先生 ou 先生、こんばんは). */
+export const FRASES_FEITAS: ReadonlySet<string> = new Set([
+  'おはようございます', 'おはよう', 'こんにちは', 'こんばんは', 'さようなら', 'おやすみなさい', 'おやすみ', 'はじめまして',
+  'ありがとうございます', 'ありがとう', 'すみません', 'ごめんなさい', 'ごめん', 'いってきます', 'いってらっしゃい', 'ただいま',
+  'おかえりなさい', 'おかえり', 'いただきます', 'ごちそうさまでした', 'おめでとうございます', 'おめでとう', 'しつれいします', '失礼します',
+  'よろしくおねがいします', 'よろしくお願いします', 'どうぞよろしく', 'おつかれさまでした', 'お疲れさまでした', 'じゃあね', 'またね', 'バイバイ',
+]);
+/** Quem se chama: o título sozinho ou depois do nome (たなか先生), e o parente. */
+const CHAMAMENTO: ReadonlySet<string> = new Set(['先生', 'みなさん', 'お母さん', 'お父さん', 'お兄さん', 'お姉さん', 'おばあさん', 'おじいさん']);
+
+/**
+ * O chamamento troca de lado com o cumprimento: こんばんは、たなか先生 e たなか先生、こんばんは estão
+ * certas as duas. Devolve a outra ordem, ou `undefined` se a frase não é "chamamento、frase feita".
+ * Antes só valia a ordem do modelo, e a prova da a1-01 reprovou quem montou たなか先生、こんばんは
+ * (avaliação cega de 08/12/2026). Dentro do chamamento a ordem não muda (先生たなか continua errado).
+ */
+export function vocativoTrocado(e: Exemplo): string | undefined {
+  const ts = e.pecas.map((p) => p.t);
+  const k = ts.indexOf('、');
+  if (k < 0 || ts.lastIndexOf('、') !== k) return undefined;
+  const lados = [ts.slice(0, k), ts.slice(k + 1)];
+  const chamamento = (l: readonly string[]) =>
+    l.length >= 1 && l.length <= 2 && (CHAMAMENTO.has(l[l.length - 1]!) || (l.length === 2 && l[1] === 'さん')) && (l.length === 1 || NOMES.has(l[0]!));
+  const feita = (l: readonly string[]) => l.length === 1 && FRASES_FEITAS.has(l[0]!);
+  if (!(chamamento(lados[0]!) && feita(lados[1]!)) && !(feita(lados[0]!) && chamamento(lados[1]!))) return undefined;
+  return juntarPecas([...lados[1]!, ...lados[0]!]);
+}
+
 /** Peça que só pode estar num pedaço móvel: nome (sem forma de verbo ou adjetivo) ou の, さん, と, や. */
 const nominal = (p: Peca): boolean => !p.base && !LIGA.has(p.t) && (!GRAMATICA_EM_KANA.has(p.t) || CABE_NO_PEDACO.has(p.t));
 
@@ -1148,6 +1181,8 @@ const nominal = (p: Peca): boolean => !p.base && !LIGA.has(p.t) && (!GRAMATICA_E
  */
 export function ordensAceitas(e: Exemplo): string[] {
   const certa = juntarPecas(e.pecas.filter((p) => p.t !== '、').map((p) => p.t));
+  const comVocativo = vocativoTrocado(e);
+  if (comVocativo) return [certa, comVocativo];
   if (e.pecas.some((p) => p.t === '、' || LIGA.has(p.t) || classeDaPeca(p.t) === 2)) return [certa];
   const pedacos: string[][] = [];
   let atual: Peca[] = [];
@@ -1187,6 +1222,9 @@ function questaoDeMontar(e: Exemplo, conhecidas: ReadonlySet<string>, rng: Rng):
   if (pecas.length < 3 || pecas.length > 7) return null;
   // As duas que sobram: peças de gramática já vistas, que não estão na frase e não trocam com nenhuma dela.
   const sobra = sobrasDoMontar(e, conhecidas, rng, 2);
+  // Na primeira unidade quase toda gramática troca com a da frase: completa com palavra dos cartões,
+  // como na prática (sem isso, a a1-01 só tinha uma frase para montar na produção).
+  if (sobra.length < 2) sobra.push(...shuffle(rng, palavrasDosCartoes(e)).slice(0, 2 - sobra.length));
   if (sobra.length < 2) return null;
   const leituras = leiturasDasOpcoes(sobra, frasesDoCurso());
   const banco = shuffle(rng, [...pecas, ...sobra.map((t) => ({ t, kana: leituras[t] ?? t }))]);
@@ -1209,6 +1247,7 @@ function questoesDeProducao(
   usadas: Set<string>,
   voltar: ReadonlyMap<string, string> = new Map(),
   ouvidas: readonly string[] = [],
+  reserva: readonly Exemplo[] = [],
 ): QuestaoDeProducao[] {
   // As peças do montar ficam escritas na tela: a frase não pode conter uma da escuta da mesma prova.
   const ouvidasSem = ouvidas.map(semPontuacao);
@@ -1220,7 +1259,8 @@ function questoesDeProducao(
     if (tipo === 'montar') {
       // O ponto errado volta a ser montado (também o que errou no montar: produção volta como produção).
       const voltou = frases.filter((e) => voltar.has(`g:${e.ponto}`));
-      for (const e of [...shuffle(rng, voltou), ...shuffle(rng, frases)]) {
+      // A unidade com poucas frases (a a1-14 tem 6) completa com as das unidades de antes.
+      for (const e of [...shuffle(rng, voltou), ...shuffle(rng, frases), ...shuffle(rng, reserva)]) {
         if (usadas.has(e.jp) || contemOuvida(e)) continue;
         const q = questaoDeMontar(e, conhecidas, rng);
         if (!q) continue;
@@ -1774,7 +1814,7 @@ export function minimoDaSecao(u: Unidade, secao: Secao, total: number): number {
 }
 
 /** O motivo de quando a produção não teve nenhuma frase certa. */
-export const FRASE_DA_PRODUCAO = 'Na produção, a frase montada ficou errada: para passar, pelo menos uma frase precisa estar certa.';
+export const FRASE_DA_PRODUCAO = 'Na produção, as frases montadas ficaram erradas: para passar, pelo menos uma frase precisa estar certa.';
 
 const pctTexto = (n: number) => `${Math.round(n * 100)}%`;
 

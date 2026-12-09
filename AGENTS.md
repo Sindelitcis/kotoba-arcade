@@ -70,7 +70,8 @@ valendo.
   - **Prova da unidade:** corte de 80%, mínimo por seção e as erradas da própria unidade. Ela libera a
     unidade seguinte.
     - Gramática por ponto: montar quando não há lacuna nem forma.
-    - Seção de produção (ditado, escrever, montar com peças sobrando), que só passa com a frase certa.
+    - Seção de produção (ditado, escrever e duas frases para montar com peças sobrando), que só passa
+      com uma frase montada certa pelo menos: um erro só do corretor não decide a prova.
     - A escuta nunca usa frase escrita na mesma prova. As erradas da escuta e do "o que o texto diz"
       são a certa mudada em quadrado (negada, com outra palavra, com as duas), e a certa não é a opção
       mais parecida com as outras (`tests/curso-escuta-centro.test.ts`).
@@ -100,7 +101,9 @@ valendo.
   - **Retentativa:**
     - prática do que errou, com metade dele de volta e o que reprovou primeiro (`errosParaVoltar`);
     - no máximo 3 tentativas por dia;
-    - a prova aberta fica no save e volta igual, e o gabarito só abre depois de entregar.
+    - a prova aberta fica no save e volta igual, e o gabarito só abre depois de entregar. Mudou o
+      sorteio de `montarProva`? Suba `VERSAO_DA_PROVA` (`tentativas.ts`): a prova aberta de antes volta
+      com o mesmo código e sem as respostas.
   - **Outros caminhos:**
     - prova direta com 90%;
     - nivelamento de 6 por unidade, um por dia, com checagem a cada 4.
@@ -111,13 +114,18 @@ valendo.
 - **Escrever** (`src/curso/escrever.ts`): aceita as variações certas.
   - Kanji do teclado pelo `grafias.json`, por peça e base (`npm run grafias`), e a gramática em kana
     com kanji (方, 所, 間, 事).
-  - Algarismos, に/へ e を/が com たい.
-  - Romaji em Hepburn ou do teclado japonês (konnichiwa, kinen, kinnyoubi): vale qualquer leitura
+  - Algarismos, に/へ e を/が com たい, e じゃありません/ではありません (com でした) uma pela outra.
+  - O chamamento troca de lado com o cumprimento (たなか先生、こんばんは), no montar, na prova e no
+    Escrever (`vocativoTrocado` em `prova.ts`); dentro do chamamento a ordem é fixa.
+  - O que o cartão da palavra declara (`outrasDoCartao`): "também se lê/existe X" vale na palavra e na
+    frase (にっぽん, しち), "vira X" só na palavra sozinha (何 → なん), e ええ onde se pede はい.
+  - Romaji em Hepburn ou do teclado japonês (konnichiwa, kinen, kinnyoubi, dewa): vale qualquer leitura
     possível que bata com a certa (`lerRomaji` em `core/kana.ts`), no ditado, no Escrever, na revisão
     e na prova (`tests/curso-romaji-n.test.ts`).
   - Recusa o kanji de outro sentido (`GRAFIAS_DE_OUTRA`, `HOMOFONOS`, `semGrafiaDeOutroSentido`).
   - Katakana digitado em hiragana vale, com aviso.
-  - わたしは na frente vale quando o português fala da própria pessoa (`primeiraPessoa`).
+  - わたしは na frente vale quando o português fala da própria pessoa (`primeiraPessoa`); com はい、,
+    いいえ、 ou すみません、 no começo, depois deles.
   - Avisa quando a frase está no casual e o pedido era polido.
 - **Memória** (FSRS).
   - **Nota pelo formato:** 2 ou 3 opções conta como difícil, em todo lugar. Nos passos de

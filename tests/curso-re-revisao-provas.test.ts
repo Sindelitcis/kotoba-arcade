@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { UNIDADES } from '../src/content/curso';
 import { classeDaPeca } from '../src/curso/exercicios';
 import { exemplosDaUnidade } from '../src/curso/exemplos';
-import { deForma, kanjiContam, leiturasCertas, leiturasDasQuestoes, podeNivelarHoje, questoesDeNivelamento, chaveDoErro, corrigir, deFrase, deItem, deProducao, errosParaVoltar, montarProva, ordensAceitas, planoDaProva, planoParaImprimir, praticaDosErros, provaDoCodigo, semFormato } from '../src/curso/prova';
+import { deForma, kanjiContam, leiturasCertas, leiturasDasQuestoes, podeNivelarHoje, questoesDeNivelamento, chaveDoErro, corrigir, deFrase, deItem, deProducao, errosParaVoltar, montarProva, ordensAceitas, planoDaProva, planoParaImprimir, praticaDosErros, provaDoCodigo, semFormato, vocativoTrocado } from '../src/curso/prova';
 import { seededRng } from '../src/core/rng';
 import { blocosDa, ensureCursoSave, itensAte, registrarProva } from '../src/curso/motor';
 import { CARTAS_POR_DIA, marcarComoSabida } from '../src/curso/sabida';
@@ -17,7 +17,7 @@ import { espelharLeitura, migrarLeiturasPorPar } from '../src/curso/leituras-por
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { COMPREENSAO } from '../src/curso/compreensao';
-import { abrirProva, codigoAberto, ensureTentativas, fecharProva, guardarAndamento, provaEmAndamento, registrarReprova } from '../src/curso/tentativas';
+import { abrirProva, codigoAberto, ensureTentativas, fecharProva, guardarAndamento, provaEmAndamento, registrarReprova, VERSAO_DA_PROVA } from '../src/curso/tentativas';
 
 // Estes testes percorrem o curso inteiro com várias sementes; com a bateria toda em paralelo, passam de 20 s.
 vi.setConfig({ testTimeout: 90_000 });
@@ -74,8 +74,9 @@ describe('Crítico 2: o montar só aceita ordens certas', () => {
       expect(aceitas.has(errada), errada).toBe(false);
   });
 
+  // A exceção é o chamamento com o cumprimento (たなか先生、こんばんは), em curso-vocativo.test.ts.
   it('frase com vírgula, から, こと, ほう ou て de ligação fica só na ordem dela', () => {
-    for (const e of todas()) {
+    for (const e of todas().filter((x) => !vocativoTrocado(x))) {
       const liga = e.pecas.some((p) => p.t === '、' || p.t === 'から' || p.t === 'まで' || classeDaPeca(p.t) === 2);
       if (liga) expect(ordensAceitas(e), e.jp).toHaveLength(1);
     }
@@ -161,7 +162,7 @@ describe('Altos 4 e 5: sair da prova não sorteia outra, e o gabarito espera a e
     // Abrir de novo a mesma prova não apaga o que já respondeu.
     abrirProva(t, 'a1-03', 'U03-K7QH');
     const lido = ensureTentativas(JSON.parse(JSON.stringify(games)));
-    expect(provaEmAndamento(lido, 'a1-03')).toEqual({ codigo: 'U03-K7QH', respostas: ['a', null, 'c'], i: 2 });
+    expect(provaEmAndamento(lido, 'a1-03')).toEqual({ codigo: 'U03-K7QH', respostas: ['a', null, 'c'], i: 2, versao: VERSAO_DA_PROVA });
   });
 
   it('save de antes (sem prova aberta) continua igual; prova aberta torta é descartada', () => {

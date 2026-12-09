@@ -16,7 +16,7 @@ import { MODELOS, TAREFAS } from '../content/curso/tarefas';
 import { palavrasDa, UNIDADES, type Unidade } from '../content/curso';
 import { lerRomaji } from '../core/kana';
 import { shuffle, type Rng } from '../core/rng';
-import { casar, ditadoDa, escritasDa, katakanaEmHiragana, normalizar, type Conferencia, type Escrita, type Molde } from './exercicios';
+import { casar, ditadoDa, escritasDa, katakanaEmHiragana, normalizar, outrasDoCartao, type Conferencia, type Escrita, type Molde } from './exercicios';
 import { outrasFormas, semGrafiaDeOutroSentido } from './grafias';
 import { exemplosDaUnidade, lerPeca, montarLinha, type Exemplo, type Peca } from './exemplos';
 import { itemDaPalavra, itemDoKanji, itensAte, PERGUNTAS_DO_MINITESTE, type ItemPratica } from './motor';
@@ -170,6 +170,8 @@ function vagasDe(ps: readonly Peca[], e: Exemplo): Escrita[][] {
     if (nome) vaga.push({ t: nome });
     // Do português para o japonês, a outra forma certa vale (はたち ou にじゅっさい); no ditado, não.
     for (const t of outrasFormas(p.t)) vaga.push({ t: normalizar(t) });
+    // O que o cartão da palavra diz que também vale (にっぽん para 日本, ええ no lugar de はい).
+    for (const t of outrasDoCartao(p.t, p.kana, false)) vaga.push({ t: normalizar(t) });
     if (p.t === 'に' && antes && RECEBER.has(baseDe(resto[0]))) vaga.push(...PARTICULA_KARA);
     if (p.t === 'を' && SAIR.has(baseDe(resto[0]))) vaga.push(...PARTICULA_KARA);
     if (p.t === 'は' && antes && !QUEM.has(antes.t) && !PERGUNTA.has(antes.t) && !TEMPO_SEM_PARTICULA.has(antes.t) && resto.length >= 1 && negativa(resto[0]!) && COM_OBJETO.has(baseDe(resto[0]))) vaga.push(...PARTICULA_WO);
@@ -292,8 +294,10 @@ function comQuemFala(ps: readonly Peca[], e: Exemplo): Peca[][] {
   if (ps.some((p) => QUEM.has(p.t) || p.t === 'ぼく')) return [];
   const out: Peca[][] = [];
   if (primeiraPessoa(e.pt)) {
-    const lugares = [0];
-    if (ps[0] && (ABRE_JP.has(ps[0].t) || TEMPO_SEM_PARTICULA.has(ps[0].t))) lugares.push(1);
+    // Depois de はい、 e いいえ、 (nunca antes: わたしは、いいえ… não é frase); a palavra de tempo, dos dois lados.
+    const abre = !!ps[0] && ABRE_JP.has(ps[0].t);
+    const lugares = abre ? [1] : [0];
+    if (ps[0] && TEMPO_SEM_PARTICULA.has(ps[0].t)) lugares.push(1);
     for (const k of lugares) out.push([...ps.slice(0, k), WATASHI, PECA_WA, ...ps.slice(k)]);
   }
   if (deMeu(e.pt)) out.push([WATASHI, PECA_NO, ...ps]);

@@ -34,7 +34,17 @@ export interface ProvaEmAndamento {
   respostas: (string | null)[];
   /** A questão em que parou. */
   i: number;
+  /** A versão do sorteio da prova em que as respostas foram dadas (`VERSAO_DA_PROVA`). */
+  versao?: number;
 }
+
+/**
+ * A versão do sorteio da prova. O código guarda só a semente: quando o sorteio muda (a produção
+ * ganhou a segunda frase montada em 08/12/2026), a mesma semente dá outras questões, e as respostas
+ * guardadas cairiam nas questões erradas. Com a versão de antes, a prova aberta volta com o mesmo
+ * código e sem as respostas. Mudou o sorteio de `montarProva`? Suba este número.
+ */
+export const VERSAO_DA_PROVA = 2;
 
 const vazia = (): Tentativa => ({ errados: [], praticar: false, dia: '', reprovas: 0 });
 
@@ -44,7 +54,9 @@ function lerAndamento(x: unknown): ProvaEmAndamento | undefined {
   if (typeof a.codigo !== 'string' || a.codigo.length > 120) return undefined;
   const respostas = Array.isArray(a.respostas) ? a.respostas.slice(0, 200).map((r) => (typeof r === 'string' ? r.slice(0, 200) : null)) : [];
   const i = typeof a.i === 'number' && Number.isFinite(a.i) ? Math.max(0, Math.floor(a.i)) : 0;
-  return { codigo: a.codigo, respostas, i };
+  // Respostas de outro sorteio não valem nesta prova: o código fica, e ela recomeça do começo.
+  if (a.versao !== VERSAO_DA_PROVA) return { codigo: a.codigo, respostas: [], i: 0, versao: VERSAO_DA_PROVA };
+  return { codigo: a.codigo, respostas, i, versao: VERSAO_DA_PROVA };
 }
 
 export type TentativasSave = Record<string, Tentativa>;
@@ -103,7 +115,7 @@ export function devePratica(save: TentativasSave, unidade: string): boolean {
 /** Abriu as questões: a prova fica guardada até ser entregue. */
 export function abrirProva(save: TentativasSave, unidade: string, codigo: string): void {
   const t = (save[unidade] ??= vazia());
-  if (t.emAndamento?.codigo !== codigo) t.emAndamento = { codigo, respostas: [], i: 0 };
+  if (t.emAndamento?.codigo !== codigo) t.emAndamento = { codigo, respostas: [], i: 0, versao: VERSAO_DA_PROVA };
 }
 
 /** Guarda as respostas e onde parou, para retomar. */

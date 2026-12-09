@@ -39,7 +39,8 @@ const daAuditoria = (pt: string) => {
   return /^(sou|estou|estava|fui|vou|tenho|tive|quero|gosto|posso|sei|acho|moro|preciso|eu)$/u.test(w) || (/ei$/u.test(w) && w.length > 3) || (/[^a]o$/u.test(w) && !NOMES.test(w));
 };
 
-const ABERTURA = /^(はい|いいえ|それで|だから|ですから|でも|それから|そして|それに|じゃあ)、/u;
+// Com はい、, いいえ、, すみません、 e as conjunções, わたしは vai depois (わたしは、すみません… não é frase).
+const ABERTURA = /^(はい|いいえ|ええ|それで|だから|ですから|でも|それから|そして|それに|じゃあ|すみません|あのう|あの)、/u;
 const semPontos = (t: string) => t.replace(/[。？！]/gu, '');
 /** O modelo com quem fala na frente (ou depois da abertura). */
 function comQuem(e: Exemplo, quem: string): string {

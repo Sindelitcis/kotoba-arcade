@@ -288,15 +288,17 @@ describe('retentativa', () => {
       const p = montarProva(u, 'K7QH');
       const prod = p.questoes.filter((q) => deProducao(q) && q.secao === 'producao');
       const erros = prod.map(chaveDoErro);
-      expect(erros.length, u.id).toBe(3);
+      expect(erros.length, u.id).toBe(FRASES_DA_UNIDADE.producao);
       const pr = praticaDosErros(u, erros, seededRng(3));
-      expect(pr, u.id).toHaveLength(prod.length);
+      // As duas frases montadas do mesmo ponto são uma coisa só para praticar.
+      const unicos = [...new Set(erros)];
+      expect(pr, u.id).toHaveLength(unicos.length);
       for (const q of pr) {
         expect(deProducao(q), `${u.id} ${q.tipo}`).toBe(true);
         expect(q.opcoes).toEqual([]);
         expect(acertou(q, q.certa)).toBe(true);
       }
-      expect(pr.map((q) => q.tipo).sort()).toEqual(prod.map((q) => q.tipo).sort());
+      expect(pr.map((q) => q.tipo).sort()).toEqual(unicos.map((c) => c.split('@')[1]).sort());
       // Na prova seguinte, a palavra errada no digitar volta digitada (no outro formato) e não como alternativa.
       const palavras = prod.flatMap((q) => (deProducao(q) && q.alvo ? [q.alvo.id] : []));
       const nova = montarProva(u, 'ZZ22', { voltar: erros });

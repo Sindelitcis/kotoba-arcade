@@ -7,7 +7,7 @@
  * caberia ali (は, が e も, por exemplo, se trocam em muitas frases). A tradução aparece junto e
  * desfaz o resto (電車で行きます é ir de trem; 電車が行きます, o trem que vai).
  */
-import { GRAMATICA, UNIDADES, type Unidade } from '../content/curso';
+import { GRAMATICA, palavrasDa, UNIDADES, type Unidade } from '../content/curso';
 import { GRAMATICA_EM_KANA } from '../content/curso/exemplos';
 import { kataToHira } from '../core/kana';
 import { comAlgarismos, comContador, grafiasDe, semGrafiaDeOutroSentido } from './grafias';
@@ -301,6 +301,10 @@ export function escritasDa(p: { t: string; kana: string; base?: string }): Escri
   // 帰った所です): é a mesma palavra, e a frase certa dava errado (quinta rodada da auditoria).
   const kanji = KANJI_DA_GRAMATICA[p.t];
   if (kanji) out.push({ t: kanji });
+  // じゃありません e ではありません são a mesma negativa (a regra ja-arimasen ensina as duas): antes o
+  // corretor recusava a troca em todas as frases do curso (avaliação cega de 08/12/2026).
+  const negativa = /^(じゃ|では)(ありません(でした)?)$/u.exec(p.t);
+  if (negativa) out.push({ t: `${negativa[1] === 'じゃ' ? 'では' : 'じゃ'}${negativa[2]}` });
   const som = SOM_DA_PARTICULA[p.t];
   if (som) out.push({ t: som, falada: p.t });
   return out;
@@ -370,10 +374,39 @@ export function conferirDitado(digitado: string, e: Exemplo): Conferencia | null
 
 export const confereDitado = (digitado: string, e: Exemplo): boolean => conferirDitado(digitado, e) !== null;
 
+/**
+ * As outras leituras que o cartão da palavra declara: "Também se lê にっぽん" (日本), "Também existe
+ * しち" (七). Valem na palavra sozinha e na frase. A avaliação cega de 08/12/2026 achou o cartão
+ * dizendo que にっぽん vale e o corretor recusando.
+ */
+const LEITURAS_DO_CARTAO = /[Tt]ambém (?:se lê|existe) ([ぁ-ゖ]+)/gu;
+/** Só na palavra sozinha: "vira なん" (何 é なに, mas o cartão ensina なん também). Na frase, depende do som de depois. */
+const LEITURA_QUE_VIRA = /[Vv]ira ([ぁ-ゖ]+)/gu;
+/** Sinônimo que o curso ensina no lugar da palavra: ええ é o "sim" mais solto e vale onde se pede はい. */
+const SINONIMOS: Readonly<Record<string, readonly string[]>> = { はい: ['ええ'] };
+
+const doCartao = new Map<string, { frase: string[]; sozinha: string[] }>();
+for (const u of UNIDADES)
+  for (const p of palavrasDa(u)) {
+    const chave = `${p.jp}|${p.kana}`;
+    if (doCartao.has(chave)) continue;
+    const frase = [...(p.nota ?? '').matchAll(LEITURAS_DO_CARTAO)].map((m) => m[1]!).filter((k) => k !== p.kana);
+    const sozinha = [...frase, ...[...(p.nota ?? '').matchAll(LEITURA_QUE_VIRA)].map((m) => m[1]!).filter((k) => k !== p.kana)];
+    if (sozinha.length > 0) doCartao.set(chave, { frase, sozinha });
+  }
+
+/** O que o cartão da palavra (`jp` lida `kana`) declara que também vale; `sozinha` é a palavra solta, não na frase. */
+export function outrasDoCartao(jp: string, kana: string, sozinha: boolean): string[] {
+  const c = doCartao.get(`${jp}|${kana}`);
+  return [...((sozinha ? c?.sozinha : c?.frase) ?? []), ...(SINONIMOS[jp] ?? [])];
+}
+
 /** A palavra digitada bate com o kana dela ou com a escrita com kanji (`jp`), sem ligar para katakana nem pontuação. */
 export function confereKana(digitado: string, kana: string, jp?: string): boolean {
   const d = normalizar(digitado);
-  return d.length > 0 && escritasDa({ t: jp ?? kana, kana }).some((e) => e.t === d);
+  if (d.length === 0) return false;
+  if (escritasDa({ t: jp ?? kana, kana }).some((e) => e.t === d)) return true;
+  return outrasDoCartao(jp ?? kana, kana, true).some((x) => normalizar(x) === d);
 }
 
 /** O aviso de quando a partícula foi escrita como se fala: vale, mas a escrita é outra. */

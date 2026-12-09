@@ -1498,8 +1498,10 @@ function EscreverDaRevisao({ itens, onFim, rotulo = 'Revisão · escrever' }: { 
   const conferir = () => {
     if (!atual || conferido !== null || !texto.trim()) return;
     const certa = respostaDaEscrita(atual);
-    const dada = lerRomaji(texto, (k) => confereKana(k, certa));
-    const ok = confereKana(dada, certa);
+    // Com o jp, vale o que o cartão da palavra declara (にっぽん para 日本); a leitura de kanji não.
+    const jp = atual.modo === 'leitura' ? undefined : atual.item.jp;
+    const dada = lerRomaji(texto, (k) => confereKana(k, certa, jp));
+    const ok = confereKana(dada, certa, jp);
     setConferido(ok);
     const enunciado = enunciadoDaEscrita(atual);
     avaliar(app.data.cards, atual.item.carta, notaDaPratica(ok, Date.now() - inicio.current, 'digitado'), Date.now(), ok ? undefined : { exercicio: 'ditado', enunciado, dada, certa });
