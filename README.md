@@ -19,6 +19,10 @@ Jogos que já dá para jogar:
 - **Memória** (tecla `M`): jogo da memória de imagem e palavra. Cada carta de imagem tem o par com a palavra em japonês. Começa com a palavra em kana, passa para o kanji, depois só o áudio (a carta fala e você acha a imagem) e por fim pares que se confundem, como いす (cadeira) e いぬ (cachorro). Uma rodada são três quadros curtos, com pausa entre eles, e leva de 1 a 3 minutos. Palavra nova aparece antes numa lição, com imagem e voz. Par errado só desvira; depois de dois enganos, o par certo brilha.
 - **Cena Viva** (tecla `L`): oito lugares de verdade (konbini, estação, quarto, escritório, cozinha, farmácia, restaurante e rua), cada um com 20 a 35 coisas que dá para clicar. A frase pede e você acha: começa em 傘はどこ？ e cresce para cor (赤い傘), tamanho, lugar (机の上の本), contadores (りんごが三つ), quem está fazendo o quê (読んでいる人), frases longas que juntam tudo e, no fim, você mesmo monta a frase que descreve a cena (テーブルの上にかばんがあります). Vai do N5 ao N3. Clicou na coisa errada, ela diz o próprio nome e o pedido continua. Cada rodada são oito pedidos.
 
+## No celular e sem internet
+
+Depois da primeira visita, o site publicado abre sem internet: o curso, as revisões e os jogos funcionam e o progresso continua gravando. Figuras e falas ficam guardadas na primeira vez que aparecem, então o que você ainda não viu precisa de internet, e a Conversa por voz e a Fuku-sensei sempre precisam. Em Ajustes dá para instalar como app (no iPhone, pelo Compartilhar do Safari, em Adicionar à Tela de Início) e pedir ao navegador para não apagar o progresso sozinho.
+
 ## Como rodar
 
 Precisa de Node 22 ou mais novo.

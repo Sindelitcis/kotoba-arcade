@@ -12,6 +12,7 @@ import { Icone } from '../core/Icone';
 import type { ModoFurigana, Ritmo, Tema } from '../core/save';
 import { useSubtelaAjuda } from '../core/help/ajuda';
 import { AjustesSom } from '../core/som/AjustesSom';
+import { AjustesSemInternet } from '../offline/AjustesSemInternet';
 import { levelInfo, readingMeter, recentDays } from '../core/progress';
 import { EXPLICA_FURIGANA, EXPLICA_RITMO, exportSave, MODOS_FURIGANA, NOME_FURIGANA, NOME_RITMO, RITMOS } from '../core/save';
 import { Furigana } from '../core/Furigana';
@@ -551,6 +552,7 @@ export function Hub() {
                 </button>
               ))}
             </div>
+            <AjustesSemInternet />
             <h3 id="progresso-titulo">Seu progresso</h3>
             <p class="muted" data-testid="ajustes-progresso">
               O progresso fica guardado só neste navegador. Limpar os dados do navegador ou trocar de aparelho apaga tudo, então exporte um backup de vez em quando: é

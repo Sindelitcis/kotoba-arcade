@@ -223,6 +223,15 @@ valendo.
   têm cópias).
 - **Publicação:** push na `main` dispara o GitHub Actions (`.github/workflows/publicar.yml`), que
   testa e publica na Cloudflare Pages. A conta é a do persoria, no plano gratuito.
+- **Sem internet e como app** (`src/offline/`): o build publica um `sw.js` gerado do molde
+  `src/offline/sw.js` (plugin `swDoSite` em `vite.config.ts`) e o `manifest.webmanifest` com os
+  ícones de `public/icones/` (`scripts/icones.py`). A página vem da rede primeiro; código e fontes
+  ficam guardados na instalação; figuras, músicas e falas, na primeira vez que aparecem; `/api/`
+  nunca é guardado. O `<audio>` recebe o pedaço certo (206) do arquivo guardado, como o Safari
+  pede. Sem `skipWaiting`. Nos Ajustes: o estado, "Instalar como app" e "Proteger o progresso"
+  (`navigator.storage.persist`). No `npm run dev` não liga; no build do e2e, só com `?sw=1`
+  (`tests/offline-sw.test.ts`, `tests/offline-registrar.test.ts`, `tests/offline-ajustes.test.tsx`,
+  `e2e/sem-internet.spec.ts`).
 - **Conversa por voz:**
   - Na nuvem, roda em Pages Functions (`functions/`, `nuvem/`) com Workers AI e é protegida por uma
     senha guardada só como segredo da Cloudflare (`SENHA`).

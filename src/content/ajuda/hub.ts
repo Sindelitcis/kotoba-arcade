@@ -77,6 +77,13 @@ export const AJUSTES: Ajuda = {
     { nome: 'Voz', texto: 'Liga ou desliga as falas gravadas: o japonês das palavras e frases e o português das aulas e explicações.' },
     { nome: 'Modo calmo', texto: 'Para as animações que se repetem, deixa o brilho mais lento e diminui os efeitos e as onomatopeias. Bom para dias de cabeça cheia. Toda a informação continua na tela.' },
     { nome: 'Leitura em cima do kanji', texto: 'Sempre: todo kanji vem com a leitura em kana por cima. Só no que ainda aprendo: a leitura some do kanji que você já lê bem e fica no resto.' },
+    {
+      nome: 'No celular e sem internet',
+      texto:
+        'Depois da primeira visita, o site abre sem internet neste aparelho. Figuras e falas ficam guardadas na primeira vez que aparecem. A Conversa por voz e a Fuku-sensei precisam de internet.',
+    },
+    { nome: 'Instalar como app', texto: 'Aparece quando o navegador deixa instalar. O Kotoba ganha um ícone e abre em tela cheia, como um app. No iPhone é pelo Compartilhar do Safari, em Adicionar à Tela de Início.' },
+    { nome: 'Proteger o progresso', texto: 'Pede ao navegador para não apagar o progresso sozinho quando faltar espaço. Limpar os dados do navegador ainda apaga, então o backup continua valendo.' },
     { nome: 'Exportar backup', texto: 'Baixa um arquivo .json com todo o seu progresso.' },
     { nome: 'Importar backup', texto: 'Troca o progresso deste navegador pelo do arquivo. O progresso atual é substituído.' },
   ],
@@ -84,6 +91,10 @@ export const AJUSTES: Ajuda = {
   perguntas: [
     SAVE,
     { p: 'Como levo meu progresso para outro computador?', r: 'Exporte o backup aqui, leve o arquivo e importe no outro navegador.' },
+    {
+      p: 'Dá para estudar sem internet?',
+      r: 'Dá, no site publicado. Depois da primeira visita, o curso, as revisões e os jogos abrem sem internet e o progresso continua gravando. O que você ainda não viu (figuras e falas novas) e a Conversa por voz e a Fuku-sensei precisam de internet.',
+    },
     { p: 'Importar apaga o que eu tenho?', r: 'Substitui. O que estava neste navegador dá lugar ao que está no arquivo. Se quiser guardar os dois, exporte antes.' },
   ],
 };

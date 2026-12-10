@@ -31,10 +31,14 @@ import { LicaoTela } from './jornada/LicaoTela';
 import { OuvirTela } from './ouvir/OuvirTela';
 import { ProfessorTela } from './professor/ProfessorTela';
 import { aoGravar, conferirCopia, enviarPendente } from './professor/nuvem';
+import { ligarSemInternet } from './offline/registrar';
 import './styles.css';
 
 // O manifesto das vozes gravadas já vem antes da primeira fala.
 void loadVoices();
+
+// Estudar sem internet e instalar como app (src/offline/).
+ligarSemInternet();
 
 // Os jogos do fliperama usam só o que o curso já ensinou (src/curso/ensinado.ts).
 ligarRecorteDoCurso();
