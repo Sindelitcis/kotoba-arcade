@@ -19,4 +19,12 @@ describe('workflow de publicação', () => {
     expect(yml).toMatch(/if: steps\.deploy\.outcome == 'failure'\r?\n\s+run: sleep \d+/);
     expect(yml).toMatch(/id: deploy-de-novo\r?\n\s+if: steps\.deploy\.outcome == 'failure'\r?\n\s+uses: actions\/deploy-pages@v\d[\s\S]*?artifact_name: github-pages-\$\{\{ github\.run_attempt \}\}/);
   });
+
+  // Revisão de 11/12/2026: todas as execuções dividiam o grupo "pages" com cancel-in-progress, e um
+  // push num PR podia cancelar a publicação da main no meio, e o site ficava na versão anterior.
+  it('cada branch e cada PR tem a própria fila: um PR não cancela a publicação da main', () => {
+    const grupo = /^concurrency:\r?\n\s+group: (.+)$/m.exec(yml)?.[1] ?? '';
+    expect(grupo).toContain('${{ github.ref }}');
+    expect(grupo).not.toBe('pages');
+  });
 });

@@ -11,8 +11,10 @@ permissions:
   pages: write
   id-token: write
 
+# Uma fila por branch e por PR: a execução nova cancela a anterior do mesmo lugar, mas um push num PR
+# nunca cancela a publicação da main no meio (tests/workflow.test.ts).
 concurrency:
-  group: pages
+  group: publicar-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
