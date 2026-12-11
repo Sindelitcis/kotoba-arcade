@@ -8,7 +8,8 @@
 import { signal } from '@preact/signals';
 
 /** Em que pé está o uso sem internet neste aparelho. */
-export type EstadoSemInternet = 'sem-suporte' | 'desligado' | 'preparando' | 'pronto';
+/** `falhou`: o site publicado tentou guardar e não conseguiu; tenta de novo na próxima vez que abrir. */
+export type EstadoSemInternet = 'sem-suporte' | 'desligado' | 'preparando' | 'pronto' | 'falhou';
 
 export const semInternet = signal<EstadoSemInternet>('desligado');
 /** O navegador ofereceu instalar (Chrome, Edge, Android). No iPhone isso nunca vem. */
@@ -67,7 +68,7 @@ export function ligarSemInternet(): void {
         semInternet.value = 'pronto';
       })
       .catch(() => {
-        semInternet.value = 'desligado';
+        semInternet.value = 'falhou';
       });
   };
   // Depois da página carregar: guardar o código não disputa a rede com a primeira tela.

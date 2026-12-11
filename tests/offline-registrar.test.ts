@@ -2,8 +2,8 @@
  * Quando o site liga o service worker e quando os Ajustes mostram o jeito do iPhone
  * (src/offline/registrar.ts).
  */
-import { describe, expect, it } from 'vitest';
-import { deveRegistrar, ehIos } from '../src/offline/registrar';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { deveRegistrar, ehIos, ligarSemInternet, semInternet } from '../src/offline/registrar';
 
 describe('ligar o service worker', () => {
   it('liga no site publicado', () => {
@@ -30,5 +30,27 @@ describe('iPhone e iPad', () => {
   it('não confunde Mac de mesa nem Android', () => {
     expect(ehIos('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 0)).toBe(false);
     expect(ehIos('Mozilla/5.0 (Linux; Android 15; Pixel 9)', 5)).toBe(false);
+  });
+});
+
+// Revisão de 11/12/2026: a falha no registro voltava para 'desligado', que nos Ajustes quer dizer
+// "só liga no site publicado".
+describe('quando o registro falha', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    semInternet.value = 'desligado';
+  });
+
+  it('fica em falhou, não em desligado', async () => {
+    vi.stubEnv('PROD', true);
+    vi.stubEnv('MODE', 'production');
+    const register = vi.fn(async () => {
+      throw new Error('sem espaço');
+    });
+    vi.stubGlobal('navigator', { userAgent: 'x', serviceWorker: { register, ready: new Promise(() => {}) } });
+    ligarSemInternet();
+    expect(register).toHaveBeenCalled();
+    await vi.waitFor(() => expect(semInternet.value).toBe('falhou'));
   });
 });

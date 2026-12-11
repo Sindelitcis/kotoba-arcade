@@ -26,6 +26,16 @@ describe('Ajustes: no celular e sem internet', () => {
     expect(TEXTO_SEM_INTERNET.pronto).toMatch(/Conversa por voz e a Fuku-sensei sempre precisam/);
   });
 
+  // Revisão de 11/12/2026: se o registro falhava no site publicado, a tela dizia "só liga no site
+  // publicado", o que não era verdade ali.
+  it('quando não deu para guardar o site, diz isso, e não que só liga no site publicado', async () => {
+    semInternet.value = 'falhou';
+    await act(() => render(<AjustesSemInternet />, document.body));
+    expect(texto('sem-internet')).toBe(TEXTO_SEM_INTERNET.falhou);
+    expect(TEXTO_SEM_INTERNET.falhou).not.toMatch(/site publicado/);
+    expect(TEXTO_SEM_INTERNET.falhou).toMatch(/tenta de novo/);
+  });
+
   it('o botão de instalar só aparece quando o navegador oferece, e some depois de instalado', async () => {
     await act(() => render(<AjustesSemInternet />, document.body));
     expect(document.querySelector('[data-testid="instalar-app"]')).toBeNull();

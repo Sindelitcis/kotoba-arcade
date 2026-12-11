@@ -10,6 +10,7 @@ export const TEXTO_SEM_INTERNET: Record<EstadoSemInternet, string> = {
     'Pronto: o site abre sem internet neste aparelho, e o progresso continua gravando. Figuras e falas ficam guardadas depois da primeira vez que aparecem, então o que você ainda não viu precisa de internet. A Conversa por voz e a Fuku-sensei sempre precisam.',
   preparando: 'Guardando o site neste aparelho para abrir sem internet.',
   desligado: 'O uso sem internet só liga no site publicado.',
+  falhou: 'Não deu para guardar o site neste aparelho agora, então ele ainda não abre sem internet. Ele tenta de novo na próxima vez que você abrir.',
   'sem-suporte': 'Este navegador não guarda o site para usar sem internet.',
 };
 
