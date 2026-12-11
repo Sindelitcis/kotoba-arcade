@@ -229,7 +229,9 @@ valendo.
   `src/offline/sw.js` (plugin `swDoSite` em `vite.config.ts`) e o `manifest.webmanifest` com os
   ícones de `public/icones/` (`scripts/icones.py`). A página vem da rede primeiro; código e fontes
   ficam guardados na instalação; figuras, músicas e falas, na primeira vez que aparecem; `/api/`
-  nunca é guardado. O `<audio>` recebe o pedaço certo (206) do arquivo guardado, como o Safari
+  nunca é guardado. Os manifestos das vozes (`vozes/` e `vozes-pt/voz1/`) vêm da rede primeiro. A
+  fala regravada mantém o nome, então a guardada é conferida com o servidor uma vez por dia, em
+  segundo plano (304 quando não mudou), e na troca de versão sai a fala que nenhum manifesto usa. O `<audio>` recebe o pedaço certo (206) do arquivo guardado, como o Safari
   pede. Sem `skipWaiting`. Nos Ajustes: o estado, "Instalar como app" e "Proteger o progresso"
   (`navigator.storage.persist`). No `npm run dev` não liga; no build do e2e, só com `?sw=1`
   (`tests/offline-sw.test.ts`, `tests/offline-registrar.test.ts`, `tests/offline-ajustes.test.tsx`,

@@ -48,15 +48,21 @@ class CacheFalso {
 
 /** Sobe o sw.js num ambiente de mentira. `online` liga e desliga a rede. */
 function montar(arquivos = ARQUIVOS, cachesAntigos: string[] = []) {
-  const estado = { online: true, pedidos: [] as string[], lenta: false };
-  const conteudo = (u: string) => `conteudo de ${u}`;
-  const rede = vi.fn(async (r: string | Pedido): Promise<Response> => {
+  /** `corpos` troca o que o servidor devolve num endereço (uma fala regravada, um manifesto). */
+  const estado = { online: true, pedidos: [] as string[], lenta: false, corpos: {} as Record<string, string> };
+  const conteudo = (u: string) => estado.corpos[u] ?? `conteudo de ${u}`;
+  /** Como a Cloudflare: cada conteúdo tem a sua ETag, e If-None-Match com a mesma dá 304. */
+  const etagDe = (corpo: string) => `"${Buffer.from(corpo).toString('hex')}"`;
+  const rede = vi.fn(async (r: string | Pedido, init?: { headers?: HeadersInit }): Promise<Response> => {
     const url = typeof r === 'string' ? r : r.url;
     estado.pedidos.push(url);
     if (estado.lenta) return new Promise(() => {});
     if (!estado.online) throw new TypeError('Failed to fetch');
     if (url.includes('nao-existe')) return new Response('não achei', { status: 404 });
-    return new Response(conteudo(url), { status: 200, headers: { 'Content-Type': 'text/plain' } });
+    const corpo = conteudo(url);
+    const etag = etagDe(corpo);
+    if (new Headers(init?.headers).get('If-None-Match') === etag) return new Response(null, { status: 304, headers: { ETag: etag } });
+    return new Response(corpo, { status: 200, headers: { 'Content-Type': 'text/plain', ETag: etag } });
   });
   const lojas = new Map<string, CacheFalso>();
   for (const n of cachesAntigos) lojas.set(n, new CacheFalso(rede));
@@ -82,12 +88,17 @@ function montar(arquivos = ARQUIVOS, cachesAntigos: string[] = []) {
     await p;
   };
   /** O que o sw responde, ou undefined se ele deixa o pedido passar direto. */
+  const pendentes: Promise<unknown>[] = [];
   const pedir = (p: Pedido): Promise<Response> | undefined => {
     let resposta: Promise<Response> | undefined;
-    ouvintes.fetch!({ request: p, respondWith: (r: Promise<Response>) => (resposta = r) });
+    ouvintes.fetch!({ request: p, respondWith: (r: Promise<Response>) => (resposta = r), waitUntil: (x: Promise<unknown>) => pendentes.push(x) });
     return resposta;
   };
-  return { estado, rede, lojas, self, esperar, pedir, conteudo };
+  /** Espera o que o sw deixou rodando depois de responder (a conferida das falas). */
+  const terminar = async () => {
+    while (pendentes.length) await pendentes.shift();
+  };
+  return { estado, rede, lojas, self, esperar, pedir, terminar, conteudo };
 }
 
 afterEach(() => {
@@ -220,6 +231,139 @@ describe('arquivos e falas', () => {
     await sw.pedir(pedido('vozes/manifesto.json'))!;
     sw.estado.online = false;
     expect(await (await sw.pedir(pedido('vozes/manifesto.json'))!).text()).toBe(sw.conteudo(SITE + 'vozes/manifesto.json'));
+  });
+
+  // Revisão de 11/12/2026: o manifesto do português mora em vozes-pt/voz1/, e o sw só reconhecia
+  // vozes-pt/manifesto.json. Ele era guardado como uma fala e nunca mais vinha da rede, então fala
+  // nova em português não tocava para quem já tinha aberto o site.
+  it('o manifesto das falas em português (vozes-pt/voz1/) também vem da rede quando dá', async () => {
+    const sw = montar();
+    const url = SITE + 'vozes-pt/voz1/manifesto.json';
+    await sw.pedir(pedido('vozes-pt/voz1/manifesto.json'))!;
+    sw.estado.corpos[url] = '{"falas":{"nova":"n.mp3"}}';
+    expect(await (await sw.pedir(pedido('vozes-pt/voz1/manifesto.json'))!).text()).toBe('{"falas":{"nova":"n.mp3"}}');
+    sw.estado.online = false;
+    expect(await (await sw.pedir(pedido('vozes-pt/voz1/manifesto.json'))!).text()).toBe('{"falas":{"nova":"n.mp3"}}');
+  });
+});
+
+// Revisão de 11/12/2026: o nome da fala vem do texto e da voz, não do som. Regravar (o --refazer
+// do gravar_vozes.py, que corrige acento) troca o som e mantém o nome, e a fala guardada valia
+// para sempre: a pronúncia corrigida não chegava a quem já tinha ouvido a errada.
+describe('fala regravada com o mesmo nome', () => {
+  const DIA = 24 * 60 * 60 * 1000;
+  const FALA = SITE + 'vozes/abc.mp3';
+
+  it('no mesmo dia, a guardada toca sem ir à rede', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-11T10:00:00Z') });
+    const sw = montar();
+    await sw.pedir(pedido('vozes/abc.mp3'))!;
+    const antes = sw.estado.pedidos.length;
+    vi.setSystemTime(new Date('2026-12-11T20:00:00Z'));
+    expect(await (await sw.pedir(pedido('vozes/abc.mp3'))!).text()).toBe(`conteudo de ${FALA}`);
+    await sw.terminar();
+    expect(sw.estado.pedidos.length).toBe(antes);
+  });
+
+  it('passado um dia, toca a guardada na hora e confere em segundo plano; a regravada vem na próxima vez', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-11T10:00:00Z') });
+    const sw = montar();
+    await sw.pedir(pedido('vozes/abc.mp3'))!;
+    sw.estado.corpos[FALA] = 'regravada';
+    vi.setSystemTime(Date.now() + DIA + 1);
+    expect(await (await sw.pedir(pedido('vozes/abc.mp3'))!).text()).toBe(`conteudo de ${FALA}`);
+    await sw.terminar();
+    expect(await (await sw.pedir(pedido('vozes/abc.mp3'))!).text()).toBe('regravada');
+    const parte = await sw.pedir(pedido('vozes/abc.mp3', { headers: new Headers({ Range: 'bytes=0-2' }) }))!;
+    expect(parte.status).toBe(206);
+    expect(await parte.text()).toBe('reg');
+  });
+
+  it('a que não mudou custa só um 304, e a conferida seguinte espera mais um dia', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-11T10:00:00Z') });
+    const sw = montar();
+    await sw.pedir(pedido('vozes-pt/voz1/x.mp3'))!;
+    vi.setSystemTime(Date.now() + DIA + 1);
+    await sw.pedir(pedido('vozes-pt/voz1/x.mp3'))!;
+    await sw.terminar();
+    expect(await sw.rede.mock.results.at(-1)!.value).toHaveProperty('status', 304);
+    const antes = sw.estado.pedidos.length;
+    vi.setSystemTime(Date.now() + DIA / 2);
+    expect(await (await sw.pedir(pedido('vozes-pt/voz1/x.mp3'))!).text()).toBe(sw.conteudo(SITE + 'vozes-pt/voz1/x.mp3'));
+    await sw.terminar();
+    expect(sw.estado.pedidos.length).toBe(antes);
+  });
+
+  it('a cópia guardada não leva o tamanho nem a compressão da rede, que não valem para o corpo já aberto', async () => {
+    const sw = montar();
+    sw.rede.mockImplementationOnce(async () => new Response('fala', { headers: { 'Content-Encoding': 'gzip', 'Content-Length': '99', ETag: '"x"' } }));
+    await sw.pedir(pedido('vozes/abc.mp3'))!;
+    const guardada = (await sw.lojas.get('kotoba-vozes')!.match(FALA))!;
+    expect(guardada.headers.get('Content-Encoding')).toBeNull();
+    expect(guardada.headers.get('Content-Length')).toBeNull();
+    expect(guardada.headers.get('ETag')).toBe('"x"');
+    expect(await guardada.text()).toBe('fala');
+  });
+
+  it('o <audio> pede pedaços várias vezes: a conferida vai à rede uma vez só', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-11T10:00:00Z') });
+    const sw = montar();
+    await sw.pedir(pedido('vozes/abc.mp3'))!;
+    vi.setSystemTime(Date.now() + DIA + 1);
+    const antes = sw.estado.pedidos.length;
+    await Promise.all([0, 1, 2].map(() => sw.pedir(pedido('vozes/abc.mp3', { headers: new Headers({ Range: 'bytes=0-' }) }))!));
+    await sw.terminar();
+    expect(sw.estado.pedidos.length).toBe(antes + 1);
+  });
+
+  it('sem internet, a conferida falha quieta e a guardada continua tocando', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-11T10:00:00Z') });
+    const sw = montar();
+    await sw.pedir(pedido('vozes/abc.mp3'))!;
+    sw.estado.online = false;
+    vi.setSystemTime(Date.now() + DIA + 1);
+    expect(await (await sw.pedir(pedido('vozes/abc.mp3'))!).text()).toBe(`conteudo de ${FALA}`);
+    await sw.terminar();
+    expect(await (await sw.pedir(pedido('vozes/abc.mp3'))!).text()).toBe(`conteudo de ${FALA}`);
+  });
+});
+
+// Revisão de 11/12/2026: as falas guardadas nunca saíam, nem as que os manifestos não usam mais.
+describe('falas que os manifestos não usam mais', () => {
+  const MANIFESTO_JP = JSON.stringify({ versao: 2, falas: { 'あ': { metan: 'a.mp3' }, 'い': { metan: 'i.mp3', mao: 'i2.mp3' } } });
+  const MANIFESTO_PT = JSON.stringify({ versao: 1, voz: 'voz1', falas: { 'Oi': 'b.mp3' } });
+
+  async function comFalasGuardadas() {
+    const sw = montar();
+    const vozes = new CacheFalso(sw.rede);
+    sw.lojas.set('kotoba-vozes', vozes);
+    for (const c of ['vozes/a.mp3', 'vozes/i2.mp3', 'vozes/velha.mp3', 'vozes/manifesto.json', 'vozes-pt/voz1/b.mp3', 'vozes-pt/voz1/velha.mp3', 'vozes-pt/voz1/manifesto.json']) {
+      await vozes.put(SITE + c, new Response('guardado'));
+    }
+    return { sw, vozes, chaves: () => [...vozes.itens.keys()].map((u) => u.slice(SITE.length)).sort() };
+  }
+
+  it('saem na troca de versão; as que os manifestos usam e os próprios manifestos ficam', async () => {
+    const { sw, chaves } = await comFalasGuardadas();
+    sw.estado.corpos[SITE + 'vozes/manifesto.json'] = MANIFESTO_JP;
+    sw.estado.corpos[SITE + 'vozes-pt/voz1/manifesto.json'] = MANIFESTO_PT;
+    await sw.esperar('activate');
+    expect(chaves()).toEqual(['vozes-pt/voz1/b.mp3', 'vozes-pt/voz1/manifesto.json', 'vozes/a.mp3', 'vozes/i2.mp3', 'vozes/manifesto.json']);
+  });
+
+  it('sem internet, ou com manifesto que não dá para ler, nada sai', async () => {
+    const { sw, chaves } = await comFalasGuardadas();
+    const tudo = chaves();
+    sw.estado.corpos[SITE + 'vozes/manifesto.json'] = 'não é json';
+    sw.estado.corpos[SITE + 'vozes-pt/voz1/manifesto.json'] = JSON.stringify({ falas: {} });
+    await sw.esperar('activate');
+    expect(chaves()).toEqual(tudo);
+
+    const outro = await comFalasGuardadas();
+    outro.sw.estado.online = false;
+    await outro.sw.esperar('activate');
+    expect(outro.chaves()).toEqual(tudo);
+    expect(outro.sw.self.clients.claim).toHaveBeenCalled();
   });
 });
 
