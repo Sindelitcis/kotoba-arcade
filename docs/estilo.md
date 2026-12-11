@@ -167,7 +167,7 @@ Lugares reais do Japão (Shibuya, Fushimi Inari, Dotonbori, Narita, Shinjuku) em
 
 ## Cartas do KanjiMon
 
-A arte de cada carta é a original, de `kanjimon.online`. A raridade fica na moldura:
+A arte de cada carta é a original do KanjiMon, guardada em `src/assets/kanjimon/` (como converter: `scripts/arte-kanjimon.py`). A raridade fica na moldura:
 
 - C: borda neutra.
 - R: borda azul clara.

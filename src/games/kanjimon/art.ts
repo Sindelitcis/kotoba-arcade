@@ -3,13 +3,18 @@ import { FX_COR } from '../../core/fx';
 import type { Rarity } from './engine';
 
 /**
- * As artes das cartas continuam hospedadas junto do KanjiMon original. Em 21/11/2026 ele foi para
- * /classic/ e o endereço antigo (/assets/) passou a dar 404: tests/kanjimon-arte.test.ts confere o endereço.
+ * As artes das cartas, as mesmas do KanjiMon original, moram aqui em `src/assets/kanjimon/`
+ * (`<n>_<raridade>.webp`). Até 09/12/2026 elas vinham do kanjimon.online, que passou a só
+ * redirecionar para o Kotoba Arcade, e todas as cartas ficaram sem imagem. Agora vão no build e
+ * abrem sem internet. `tests/kanjimon-arte.test.ts` confere que toda carta tem as quatro artes.
  */
-export const ART_BASE = 'https://kanjimon.online/classic/assets/';
+const ARTES = import.meta.glob<string>('../../assets/kanjimon/*.webp', { eager: true, query: '?url', import: 'default' });
 
-export function artUrl(k: Kanji, rarity: Rarity): string {
-  return `${ART_BASE}${k.n}_${rarity}.jpg`;
+/** O nome do arquivo da arte: `12_sr.webp`. */
+export const arquivoDaArte = (n: number, rarity: Rarity): string => `${n}_${rarity}.webp`;
+
+export function artUrl(k: Kanji, rarity: Rarity): string | undefined {
+  return ARTES[`../../assets/kanjimon/${arquivoDaArte(k.n, rarity)}`];
 }
 
 /** Faíscas de cada raridade: azul nas comuns, rosa e dourado nas raras. */

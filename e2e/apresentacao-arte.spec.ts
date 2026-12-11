@@ -9,7 +9,7 @@ test.use({ cursoFeito: true });
 const ARTE_VERTICAL = `<svg xmlns="http://www.w3.org/2000/svg" width="384" height="688"><rect width="384" height="688" fill="#36c"/></svg>`;
 
 test('a arte vertical aparece inteira no cartão de apresentação', async ({ page }) => {
-  await page.route('https://kanjimon.online/**', (route) =>
+  await page.route(/\/assets\/\d+_(c|r|sr|ur)-[^/]*\.webp$/, (route) =>
     route.fulfill({ status: 200, contentType: 'image/svg+xml', body: ARTE_VERTICAL }),
   );
   await page.goto('/');

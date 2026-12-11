@@ -203,6 +203,8 @@ valendo.
 - **Fliperama:** os jogos e a Jornada são prática livre e só mostram o que o curso já ensinou
   (`curso/ensinado.ts`, `jornada/recorte.ts`), com cadeado e "Abre depois da unidade X". A unidade
   feita pode abrir um jogo só com o conteúdo dela (`src/curso/praticar.ts`).
+  As artes das cartas do KanjiMon vão no build, em `src/assets/kanjimon/` (`scripts/arte-kanjimon.py`):
+  o kanjimon.online só redireciona para cá desde 09/12/2026 (`tests/kanjimon-arte.test.ts`).
 - **Navegação** (`CursoTela.tsx`).
   - **Mapa:** em abas (Módulo 0, A1, A2), com a página da unidade mostrando as partes em etapas.
   - **Parte feita:** abre em modo rever, que não conta de novo nem dá moeda.
